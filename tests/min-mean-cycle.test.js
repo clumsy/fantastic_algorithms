@@ -26,4 +26,9 @@ module.exports = (C, { R }) => {
         ok(Math.abs(m - b) < 1e-9, 'cycle has the minimum mean');
     }
     return withCycle + ' random graphs with cycles agree with brute force';
+    {
+    // the post's three stops
+    const tram = C.minMeanCycle(3, [[0, 1, 4], [1, 0, 2], [1, 2, 1], [2, 1, 3], [2, 0, 2]]);
+    ok(tram.mean === 2 && tram.cycle.slice().sort().join() === '1,2', 'the tram');
+    }
 };

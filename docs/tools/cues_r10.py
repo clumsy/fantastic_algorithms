@@ -51,40 +51,6 @@ def pd_grid():
     return pic(*out, h=y0 + 5 * c + 6)
 
 
-# ---------------------------------------------------------------- low discrepancy
-def ld_error():
-    ns = [2 ** k for k in range(4, 15)]
-    mc = [(math.log2(n), math.log2(1 / math.sqrt(n))) for n in ns]
-    qmc = [(math.log2(n), math.log2((math.log(n) ** 2) / n) - 2) for n in ns]
-    return plot([mc, qmc], 4, 14, h=100, colors=(Gy, B), labels=[(8, -3.0, "1/√n", Gy), (8, -8.8, "(log n)²/n", B)])
-
-
-# ---------------------------------------------------------------- Li Chao tree
-def lichao():
-    lines = [(0.6, 0.1), (-0.5, 1.0)]
-    X = lambda v: 12 + v * 196; Y = lambda v: 96 - v * 80
-    out = []
-    for (m, c), col in zip(lines, (B, G)):
-        out.append(L(X(0), Y(c), X(1), Y(m + c), color=col, w=1.8))
-    out.append(L(X(0.5), 8, X(0.5), 100, color=Gy, w=1, dash=True)); out.append(lab(X(0.5), 114, "mid", Gy))
-    out.append(lab(X(0.12), Y(0.1 + 0.07) - 6, "keeps node", B, anchor="start"))
-    out.append(lab(X(0.97), Y(0.5) - 10, "goes right", G, anchor="end"))
-    return pic(*out, h=118)
-
-
-def lichao_seg():
-    lv = 4; Wd = 196; x0 = 12; out = []
-    sel = {(3, 1), (2, 1), (2, 2), (3, 6)}
-    for d in range(lv):
-        cnt = 2 ** d; bw = Wd / cnt
-        for i in range(cnt):
-            on = (d, i) in sel
-            out.append(R(x0 + i * bw + 1, 8 + d * 22, bw - 2, 18, fill=LB if on else "white", stroke=B if on else "#bbbbbb", sw=1.4 if on else 0.6))
-    out.append(L(x0 + Wd / 8, 98, x0 + 7 * Wd / 8, 98, color=B, w=2.4))
-    out.append(lab(x0 + Wd / 8, 114, "l", B)); out.append(lab(x0 + 7 * Wd / 8, 114, "r", B))
-    return pic(*out, h=118)
-
-
 # ---------------------------------------------------------------- modular inverse (Montgomery's trick)
 def mi_clock():
     # a clock with 11 hours: steps of 3 from 0 reach 1 after four steps
@@ -292,7 +258,46 @@ def hld_fork():
     return pic(*out, lab(22, 60, "6", B, size=17), lab(190, 72, "2", Gy, size=17), h=106)
 
 
+# ---------------------------------------------------------------- Li Chao Trees
+def lc_fight():
+    # two lines cross once: the loser in the middle can win only on one side
+    out = [L(110, 6, 110, 92, color=Gy, w=1.4, dash=True), L(14, 20, 206, 66, color=B, w=2.6), L(14, 84, 206, 14, color=O, w=2.6), R(130, 4, 80, 90, fill="none", stroke=B, sw=1.2, rx=6)]
+    return pic(*out, C(110, 43, 5, fill=B, stroke=B), C(110, 49, 5, fill=O, stroke=O), h=100)
+
+
+# ---------------------------------------------------------------- Low-Discrepancy Sequences
+def ld_path():
+    # the path after one, three and seven measurements
+    out = []
+    for k, n in enumerate((1, 3, 7)):
+        y = 16 + k * 32; out.append(L(12, y, 208, y, color=Gy, w=1.4))
+        for i in range(1, n + 1):
+            v, f, j = 0, 0.5, i
+            while j: v += (j % 2) * f; j //= 2; f /= 2
+            new = i > n // 2; out.append(C(12 + v * 196, y, 6, fill=O if new else B, stroke=O if new else B))
+    return pic(*out, h=94)
+
+
+# ---------------------------------------------------------------- Monotonic Queue
+def mq_push_out():
+    # a tall newcomer lines up, and the smaller ones in front of it leave the queue
+    out = [L(8, 92, 212, 92, w=1.4)]
+    for i, (h, on) in enumerate(((72, True), (44, False), (32, False), (56, True))):
+        x = 22 + i * 46; new = i == 3; out.append(R(x, 92 - h, 28, h, fill=LB if on else "white", stroke=B if on else O, sw=2, rx=5) if on else R(x, 92 - h, 28, h, fill="#ffe2d9", stroke=O, sw=1.6, rx=5))
+    out += [L(82, 40, 82, 22, color=O, w=1.8, arrow=True), L(128, 52, 128, 34, color=O, w=1.8, arrow=True)]
+    return pic(*out, h=100)
+
+
 CUES = {
+"monotonic-queue": [
+    ("intuition", mq_push_out(), "The last one is new. The two orange ones are smaller and have to go. The tall one in front stays."),
+],
+"low-discrepancy": [
+    ("intuition", ld_path(), "The path after one, three and seven measurements. The new ones are orange, and each falls into a gap."),
+],
+"li-chao-tree": [
+    ("intuition", lc_fight(), "In the middle the blue one is a little cheaper and stays. The orange one can only win on the left."),
+],
 "heavy-light": [
     ("intuition", hld_fork(), "At the fork six villages lie on the left and two on the right. So the main river goes to the left."),
 ],
@@ -329,13 +334,6 @@ CUES = {
 "poisson-disk": [
     ("growing-from-active-points", pd_annulus(), "Candidates around the active point land in the ring from $r$ to $2r$; one too close to an existing point (red) is rejected."),
     ("growing-from-active-points", pd_grid(), "Cells $r/\\sqrt2$ wide hold one point at most; a candidate (red) checks only the $5 \\times 5$ cells around it (blue).", "Checking a candidate against every point"),
-],
-"low-discrepancy": [
-    ("discrepancy-and-error", ld_error(), "Error against $n$, on log scales: random points fall like $1/\\sqrt n$, low-discrepancy points like $(\\log n)^2/n$."),
-],
-"li-chao-tree": [
-    ("intuition", lichao(), "The node keeps the line that is lower at its middle (blue); the loser can only win on one side, so it goes down that one."),
-    ("segments", lichao_seg(), "A segment over $[l, r]$ is stored at the few nodes whose ranges it covers fully (blue), as a range update would be.", "A segment, a line valid only"),
 ],
 "modular-inverse": [
     ("intuition", mi_clock(), "Steps of $3$ on a clock with $11$ hours: $3$, $6$, $9$, and the fourth one ends at $1$. So $4$ undoes $3$."),

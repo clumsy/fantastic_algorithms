@@ -3,134 +3,86 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Two hikers stand on either side of a ridge. They want to reach two
-different huts in the valley, and their paths may never touch. Either they
-manage it, or there is one spot on the mountain that both of them have to
-pass.</p>
-<p>That race downhill is the heart of the Micali-Vazirani algorithm, which
-finds a maximum matching in a general graph in $O(E\sqrt{V})$ time. For bipartite graphs
-<a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a> reached that
-bound in 1973 by working in phases, each of which finds many shortest
-augmenting paths at once. In a general graph the odd cycles that
-<a href="../blossom/index.html">Edmonds' Blossom Algorithm</a> shrinks
-get in the way of a breadth-first search, and Micali and Vazirani's 1980
-paper was the first to carry the phase idea over. A complete proof
-took much longer; Vazirani gave one, with a simpler description of the
-algorithm, in a paper first posted in 2012, and this post follows it.
-That paper calls the algorithm, for all practical purposes, still the
-most efficient known for the problem. I like it because it gets the
-shortest paths of a graph with odd cycles from two depth first searches
-racing each other downhill.</p>
+<p>Hundreds of thousands of people want to go climbing in pairs, but only with somebody they know. How do you find as many pairs as possible?</p>
+<p>With <a href="../blossom/index.html">rings that become one person</a> there is a way to do it. But you search anew for each person who is left over, one after the other. With so many people that takes a long time.</p>
+<p>It would be better to help many at once. For helpers and jobs, where there are two sides, that has been known for a long time. It is called <a href="../hopcroft-karp/index.html">Hopcroft-Karp</a>, and it works in rounds. In every round as many people as possible change partners at the same time.</p>
+<p>Among climbers there are no two sides, and rings get in the way. It took years until somebody found out how to do it all the same. This post tells you the idea. It is one of the most difficult ones on this site, but the heart of it is a simple picture. Two people walk down a mountain and try not to meet.</p>
+<p>I like it because in the end only one question is left. Do they get down separately, or is there a place that both have to pass?</p>
 
-<h3 id="phases">Phases</h3>
-<p>An augmenting path runs between two unmatched (free) vertices,
-alternating between edges outside and inside the matching, and flipping
-it adds one edge to the matching. Hopcroft and Karp's argument works in
-any graph: if each phase augments along a <em>maximal</em> set of
-vertex-disjoint <em>shortest</em> augmenting paths, the shortest length
-grows every phase, and after about $\sqrt{V}$ phases fewer than
-$\sqrt{V}$ augmentations are missing. That gives $O(\sqrt{V})$ phases,
-so the work is finding such a set in $O(E)$ time.</p>
-<p>In a bipartite graph a breadth-first search from the free vertices
-does it, because every vertex is reached only at an even or only at an
-odd distance. With an odd cycle a vertex can be reached both ways, and
-the shortest odd path to it may run through a vertex whose shortest even
-path goes the other way round the cycle.</p>
+<h3 id="levels-and-bridges">How Far Away Is Everybody?</h3>
+<p>These are the eight climbers from the other post. Three pairs have formed, Bob and Cleo, Dan and Eve, Finn and Gus. Ann and Hal are left over. Ann knows Bob, Hal knows Dan, Cleo also knows Dan and Gus, and Eve knows Finn.</p>
+<p>Begin with those who are left over, and go outwards step by step. First to somebody they know, then to that one's partner, then again to somebody they know:</p>
+<table class="steps words">
+<thead><tr><th>step</th><th>who</th><th>because</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Ann, Hal</td><td>they have nobody</td></tr>
+<tr><td>1</td><td>Bob, Dan</td><td>Ann knows Bob, Hal knows Dan</td></tr>
+<tr><td>2</td><td>Cleo, Eve</td><td>they are the partners</td></tr>
+<tr><td>3</td><td>Gus, Finn</td><td>Cleo knows Gus, Eve knows Finn</td></tr>
+<tr><td></td><td class="result">Gus and Finn</td><td>are partners, so the two ways meet here</td></tr>
+</tbody>
+</table>
+<p>Draw it like a mountain. Those who are left over are at the bottom, and with every step you go up. At the top is the pair of Gus and Finn. Such a place, where two ways meet, we call a <b>bridge</b>.</p>
 
-<h3 id="levels-and-bridges">Levels and Bridges</h3>
-<p>Micali and Vazirani give every vertex two numbers: its
-<em>evenlevel</em> and <em>oddlevel</em>, the lengths of the shortest
-even and odd alternating paths to it from a free vertex. The smaller is
-its <em>minlevel</em>, the larger its <em>maxlevel</em>. The search goes
-level by level as in Hopcroft-Karp: from vertices at an even level along
-unmatched edges, from vertices at an odd level along their matched edge.
-An edge that gives its far end that end's minlevel is a <em>prop</em>,
-and the near end becomes one of the far end's predecessors. Any other
-edge is a <em>bridge</em>. Its <em>tenacity</em> is the length of the
-shortest alternating walk from a free vertex, over the bridge and back
-to a free vertex: $\text{evenlevel}(u) + \text{evenlevel}(v) + 1$ for an
-unmatched bridge, the same with oddlevels for a matched one.</p>
-<p>Maxlevels come from bridges. Processing the bridges of tenacity $t$
-at search level $(t - 1)/2$, the vertices "behind" a bridge get their
-maxlevel as $t$ minus their minlevel. Here the matching is $ab$, $ce$,
-$dg$ and $f$ is free:</p>
-<img src="img/levels.svg" alt="vertices drawn in layers by minlevel, f at level 0 up to e and g at level 4; the unmatched edge eg is a bridge of tenacity 9; the green and red search trees from e and g meet at b, the bud of the petal c, d, e, g, whose vertices get their second levels" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>The search reaches $e$ and $g$ at evenlevel $4$, along different
-sides of the odd cycle, so the unmatched edge $eg$ is a bridge of
-tenacity $9$. The shortest odd path to $e$ goes round through $g$: $5$
-edges, $9 - 4$.</p>
+<h3 id="double-depth-first-search">Two Walkers</h3>
+<p>Now put a walker on each side of the bridge, one with Gus and one with Finn. Both want to get down, each to a person who is left over, but to two <em>different</em> ones. And they may never step on the same place.</p>
+<img src="img/two-ways.svg" alt="two mountains; on the left the walkers start at Gus and Finn and come down on two sides to Ann and Hal; on the right Hal is missing, the walkers start at Eve and Finn, and both have to pass Cleo"/>
+<p>In the left picture they can. One goes over Cleo and Bob to Ann, the other over Eve and Dan to Hal. Put the two ways together, and you have what you need. All along the way people change partners. Ann takes Bob, Cleo takes Gus, Finn takes Eve, and Dan takes Hal. Now there are four pairs.</p>
+<p>In the right picture Hal has stayed at home. This time the bridge is higher up, between Eve and Finn. The walkers set off, and <b>both of them get to Cleo</b>. There is no way round. One of them goes back and looks for another path, then the other one, but there isn't any.</p>
+<p>So here nothing can be done. But the walkers have found something else. Cleo, Dan, Eve, Finn and Gus form a ring, and everybody who comes to it has to pass Cleo. From now on, whoever steps on one of the others jumps straight to Cleo. So the ring becomes one person here too, without anything having to be redrawn.</p>
 
-<h3 id="double-depth-first-search">Double Depth First Search</h3>
-<p>For a bridge $(s, t)$ the algorithm runs two depth first searches at
-once, a green one from $s$ and a red one from $t$, both stepping only
-from a vertex to its predecessors, so always downhill. They take turns
-so that neither gets ahead: the one at the higher level moves. Each wants
-to reach a free vertex, along paths that share no vertex. If they reach
-two different free vertices, the green path, the bridge and the red path
-form an augmenting path of length $t$, the shortest possible.</p>
-<p>If they run into each other at a vertex $v$, green first backs off
-and looks for another way down to $v$'s level or lower; failing that,
-red does. If neither can, every way down from either side passes through
-$v$: it is the <em>bottleneck</em>. In the figure both searches must
-pass through $b$. The vertices the two searches visited, apart from $v$,
-form a <em>petal</em> with bud $v$; they get their maxlevels, and later
-searches treat the whole petal as if it were its bud, jumping straight
-to it. These jumps are how the algorithm avoids contracting the graph
-the way Edmonds' algorithm does.</p>
-<p>After an augmenting path is found, its vertices are removed for the
-rest of the phase, and so is every vertex left with no predecessors, as
-it can no longer be reached by a shortest path. To flip the path, the
-parts that jumped over petals are filled in by "opening" each petal: from
-an <em>outer</em> vertex, one whose minlevel is even, walk down its
-predecessors to the bud; from an <em>inner</em> one go up its search tree to the petal's bridge, across it and down the
-other tree.</p>
+<h3 id="phases">Many at Once</h3>
+<p>Below all of this lie the rounds. A round goes like this:</p>
+<ul>
+<li>Climb the mountain step by step, from everybody who is left over at once.</li>
+<li>As soon as there is a bridge, send two walkers down.</li>
+<li>If they get down separately, these people change partners. They are done for this round, and nobody else may step on them.</li>
+<li>On the step where this has worked for the first time, go through all the other bridges too. Then the round is over.</li>
+</ul>
+<p>So in each round only the shortest ways are taken, but as many as there is room for. After that the shortest way that is left is longer than before. The longer the ways, the fewer of them can lie side by side. That is why few rounds are enough. With $100{,}000$ people who know three others on average, the program below needed $43$ rounds and two seconds.</p>
+<p>And no walker ever has to go up again for long. Whoever has been somewhere in vain leaves a mark there, and nobody tries it again. So a whole round looks at each acquaintance only a few times.</p>
 
-<h3 id="implementation">Implementation</h3>
-<p>The demo's code follows the steps in Vazirani's paper. On
-$6{,}000$ random graphs with up to $16$ vertices, half of them starting
-from a random maximal matching so that long paths through odd cycles
-are needed, every phase was checked against a brute-force search over
-all simple alternating paths. Its paths were vertex-disjoint and as
-short as any augmenting path, and none of that length was left after it.
-The final matchings were maximum. It also agreed with the blossom post's
-code on $20{,}000$ more graphs with up to $111$ vertices.</p>
-<p>On a random graph with $20{,}000$ vertices and $40{,}000$ edges it
-took $17$ phases and about $110$ milliseconds in Node, against
-$490$ milliseconds for the blossom post's $O(V^3)$-style search. With
-$100{,}000$ vertices and $150{,}000$ edges it took $43$ phases and
-$2$ seconds. On random graphs the phase count stays far below the
-$2\sqrt{V}$ worst case, which is $633$ there. The code is a direct
-transcription of the steps rather than a tuned implementation, and it
-does not reproduce every bookkeeping detail behind the paper's
-worst-case bound.</p>
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many people there are, and whether there are two sides:</p>
+<ul>
+<li><b>Two sides, such as helpers and jobs.</b> Take <a href="../hopcroft-karp/index.html">Hopcroft-Karp</a>. It is just as quick and much shorter.</li>
+<li><b>Up to some ten thousand people.</b> Take the <a href="../blossom/index.html">rings</a>. They are slower, but easier to get right.</li>
+<li><b>Really many people without two sides.</b> Take this, or better a finished library.</li>
+<li><b>Some pairs are better than others.</b> For that there is <a href="../weighted-matching/index.html">another method</a>.</li>
+<li><b>It needn't be the very best.</b> If you simply pair up whoever is free, you get at least half as many pairs as possible, usually more than ninety percent.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The two must take turns.</b> Always the one who is higher up moves. If one of them simply runs ahead, it may take the only way down from the other.</p>
+<p><b>The bridges have to be done in the right order,</b> the lowest first. Otherwise a ring is closed too early.</p>
+<p><b>When a way leads through a ring, open the ring afterwards.</b> The walker has jumped, but the people in between have to change partners too.</p>
+<p><b>Test it against something simple.</b> Take small groups and try all possibilities. Most mistakes only show with rings inside rings.</p>
+<p>Silvio Micali and Vijay Vazirani published it in 1980, when both were still students. A complete proof that it is right came only more than thirty years later, from Vazirani.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>phase() {
-  free vertices: evenlevel 0
-  for i = 0, 1, 2, ... {
-    MIN: from each vertex at level i
-      (even: unmatched edges; odd: matched)
-      edge reaching v first: prop, pred(v) += u
-      any other edge: bridge
-    MAX: for each bridge of tenacity 2 * i + 1 {
-      DDFS from bud*(s) and bud*(t)
-      two free vertices: open petals, augment,
-        erase the path and orphaned vertices
-      bottleneck b: new petal with bud b;
-        maxlevel(x) = 2 * i + 1 - minlevel(x)
+<pre><code>round() {
+  everybody who is left over stands on step 0
+  for step = 0, 1, 2, ... {
+    from everybody on this step go on
+      (even: to those they know, odd: to the partner)
+      somebody new: stands on the next step
+      somebody seen before: remember a bridge
+    for each bridge whose turn it is {
+      send two walkers down, the higher one moves
+      both down, at different people:
+        everybody on the way changes partners
+      both stuck at the same person:
+        the others jump to this one from now on
     }
-    stop after the level that augmented
+    if anybody has changed partners: the round is over
   }
 }
-repeat phase() while it augments
+
+repeat round() until nobody changes any more
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges (one "u v" pair per line or
-comma-separated) and step through the phases. Each phase shows the
-augmenting paths it found, with the edges that join the matching in
-red, those that stay in blue and those that leave it dashed, and how many
-petals it formed.</p>
+<p>These are the eight climbers, and at first nobody has a partner. Go through the rounds. Pairs that are new are orange, those that stay are blue, and dashed ones have split up. Then take out <code>Dan Hal</code>. Why is one pair fewer the best you can do now?</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
@@ -153,35 +105,34 @@ function mvRun() {
     });
     mvState = { names, E, steps, k: 0 };
     const sel = document.getElementById('mvphase');
-    sel.innerHTML = steps.map((_, k) => '<option value="' + k + '">phase ' + (k + 1) + '</option>').join('') || '<option>no edges</option>';
+    sel.innerHTML = steps.map((_, k) => '<option value="' + k + '">round ' + (k + 1) + '</option>').join('') || '<option>nobody</option>';
     mvShow(0);
 }
 function mvShow(k) {
     const { names, E, steps } = mvState, out = document.getElementById('mvout');
-    if (!steps.length) { out.innerHTML = gdDraw(names, E, {}) + '<p>No edges, nothing to match.</p>'; return; }
+    if (!steps.length) { out.innerHTML = gdDraw(names, E, {}) + '<p>Nobody knows anybody, so there are no pairs.</p>'; return; }
     mvState.k = k = Math.max(0, Math.min(steps.length - 1, k));
     document.getElementById('mvphase').value = k;
     const S = steps[k], on = new Set();
     S.paths.forEach(P => { for (let j = 0; j + 1 < P.length; j++) on.add(Math.min(P[j], P[j + 1]) + '-' + Math.max(P[j], P[j + 1])); });
     const col = i => { const [u, v] = E[i], key = Math.min(u, v) + '-' + Math.max(u, v);
-        if (S.after[u] === v) return on.has(key) ? 'red' : 'blue';
+        if (S.after[u] === v) return on.has(key) ? 'darkorange' : 'blue';
         return 'gray'; };
     const left = i => { const [u, v] = E[i]; return S.before[u] === v && S.after[u] !== v; };
     const size = S.after.filter((v, u) => v > u).length, len = S.paths[0].length - 1;
-    out.innerHTML = gdDraw(names, E, { edgeColor: col, edgeDash: left, nodeStroke: v => S.before[v] < 0 && S.after[v] >= 0 ? 'red' : 'black' }) +
-        '<p>Phase ' + (k + 1) + ' of ' + steps.length + ': ' + S.paths.length + ' augmenting path' + (S.paths.length > 1 ? 's' : '') + ' of length ' + len + ' (' +
-        S.paths.map(P => P.map(v => escapeHtml(names[v])).join('–')).join('; ') + '), ' + S.petals + ' petal' + (S.petals === 1 ? '' : 's') + ' formed. Matching now ' + size +
-        ' edges (red: new, blue: kept' + (E.some((_, i) => left(i)) ? ', dashed: left the matching' : '') + '). ' + (k === steps.length - 1 ? 'The next phase finds no augmenting path, so the matching is maximum.' : '') + '</p>';
+    out.innerHTML = gdDraw(names, E, { edgeColor: col, edgeDash: left, nodeStroke: v => S.before[v] < 0 && S.after[v] >= 0 ? 'darkorange' : 'black' }) +
+        '<p>Round ' + (k + 1) + ' of ' + steps.length + '. ' + (S.paths.length === 1 ? 'One way was found, ' : S.paths.length + ' ways were found, ') + (len === 1 ? 'just from one to the next' : 'with ' + len + ' steps') + ': ' +
+        S.paths.map(P => P.map(v => escapeHtml(names[v])).join('–')).join('; ') + '. ' + (S.petals ? S.petals + (S.petals === 1 ? ' ring' : ' rings') + ' turned up. ' : '') + 'Now there ' + (size === 1 ? 'is 1 pair. ' : 'are ' + size + ' pairs. ') + (k === steps.length - 1 ? 'In the next round nobody can change any more, so it can’t be done better.' : '') + '</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <textarea id="mvedges" rows="3" cols="60">0 1, 2 3, 4 3, 4 1, 0 5, 6 7, 8 2, 2 7, 8 3, 9 10, 8 1, 1 5, 11 6, 1 3, 0 6, 0 10</textarea><br/>
-  <button onClick="mvRun()">Match</button>
-  <button onClick="mvRandom()">Random graph</button>
-  <button onClick="mvShow(mvState.k - 1)">&larr; phase</button>
+  <textarea id="mvedges" rows="3" cols="50" style="max-width: 100%;" aria-label="who knows whom">Bob Cleo, Dan Eve, Finn Gus, Ann Bob, Cleo Dan, Cleo Gus, Eve Finn, Dan Hal</textarea><br/>
+  <button onClick="mvRun()">Find pairs</button>
+  <button onClick="mvRandom()">Other people</button>
+  <button onClick="mvShow(mvState.k - 1)">&larr; round</button>
   <select id="mvphase" onchange="mvShow(+this.value)"></select>
-  <button onClick="mvShow(mvState.k + 1)">phase &rarr;</button>
+  <button onClick="mvShow(mvState.k + 1)">round &rarr;</button>
   <div id="mvout"></div>
 </div>'''
 further = [

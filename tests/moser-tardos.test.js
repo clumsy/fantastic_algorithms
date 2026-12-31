@@ -24,4 +24,9 @@ module.exports = C => {
     const k = 3, U = []; for (let s = 0; s < 8; s++) U.push([1, 2, 3].map((v, i) => s >> i & 1 ? v : -v));
     ok(!C.lllHolds(k, C.dependencyDegree(3, U)) && C.moserTardos(3, U, 2000) === null, 'unsatisfiable');
     return solved + ' random 6-, 7- and 8-CNF formulas meeting the Local Lemma condition, ' + runs + ' runs: every run satisfied all clauses, with average resamplings at most ' + (100 * ratio).toFixed(0) + '% of the m/d bound; the unsatisfiable 3-variable formula is not solved';
+    {
+    // the post's six guests: who complains after each of the tosses it shows
+    const wish = [[1, 2, -3], [3, -4, 5], [-5, 6, -1]], says = s => wish.map((w, i) => C.falseClause(w, [0, ...s].map(v => v === '1')) ? i : '').join('');
+    ok(['221122', '122122', '122112', '122111'].map(says).join() === '0,1,2,', 'a wedding ' + ['221122', '122122', '122112', '122111'].map(says));
+    }
 };

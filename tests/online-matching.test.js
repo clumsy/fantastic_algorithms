@@ -16,5 +16,11 @@ module.exports = (C, { R }) => {
     const avg = sum / trials / n;
     ok(Math.abs(bad / n - 0.5) < 0.01, 'bad greedy ' + bad / n);
     ok(avg > 1 - 1 / Math.E - 0.01 && avg < 0.7, 'Ranking ratio ' + avg);
+    {
+    // the post's four guests: 2 with the last free room, and 2.79 on average over all 24 orders
+    const four = C.triangleInstance(4), orders = []; (function go(left, acc) { if (!left.length) orders.push(acc); left.forEach((x, i) => go([...left.slice(0, i), ...left.slice(i + 1)], [...acc, x])); })([0, 1, 2, 3], []);
+    const got = o => C.greedyOnline(4, four, f => o.find(r => f.includes(r))), num = r => typeof r === 'number' ? r : r.size;
+    ok(num(C.greedyOnline(4, four, f => f[f.length - 1])) === 2 && num(got([1, 3, 0, 2])) === 3 && (orders.reduce((s, o) => s + num(got(o)), 0) / 24).toFixed(2) === '2.79', 'four guests');
+    }
     return 'greedy and Ranking always get at least half the maximum on 1500 random graphs; on the 400 x 400 upper triangle, adversarial greedy gets ' + (bad / n).toFixed(3) + ' of the maximum, Ranking averages ' + avg.toFixed(3) + ' over 200 random orders (1 - 1/e = ' + (1 - 1 / Math.E).toFixed(3) + ')';
 };

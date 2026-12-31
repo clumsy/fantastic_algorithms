@@ -23,5 +23,10 @@ module.exports = (C, { R }) => {
     // rate: Halton error falls about like 1/n, random like 1/sqrt(n)
     const e1 = Math.abs(C.estimate(f, 1024, 'halton') - I), e2 = Math.abs(C.estimate(f, 16384, 'halton') - I);
     ok(e1 / e2 > 6, 'Halton rate ' + e1 / e2);
+    {
+    // the post's table for the lake of known depth
+    const f = (x, y) => Math.exp(x + y), I = (Math.E - 1) ** 2, off = n => Math.abs(C.estimate(f, n, 'halton') - I), rnd = n => Math.sqrt(Array.from({ length: 200 }, () => (C.estimate(f, n, 'random') - I) ** 2).reduce((s, v) => s + v, 0) / 200);
+    ok(off(100).toFixed(2) === '0.07' && off(1000).toFixed(3) === '0.009' && off(10000).toFixed(4) === '0.0013' && Math.abs(rnd(1000) - 0.035) < 0.009, 'how far off');
+    }
     return 'star discrepancy of 256 points: Halton ' + dH.toFixed(4) + ', R2 ' + dR.toFixed(4) + ', random ' + dU.toFixed(4) + '; integral of e^(x+y) with 4096 points: random errs ' + mc.toExponential(1) + ' (rms of 30 runs), Halton ' + eh.toExponential(1) + ', R2 ' + er.toExponential(1) + '; Halton from 1024 to 16384 points: error / ' + (e1 / e2).toFixed(0);
 };

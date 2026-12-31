@@ -11,5 +11,10 @@ module.exports = (C, { R }) => {
     ok(C.squares(tm).length === C.squaresNaive(tm).length, 'Thue-Morse');
     const sf = (() => { let w = ''; for (let i = 0; w.length < 200; i++) { const a = tm[i], b = tm[i + 1]; w += a === b ? '0' : a === '0' ? '1' : '2'; } return w; })();
     ok(C.squares(sf.slice(0, 200)).length === 0, 'a square-free ternary word has no squares');
+    {
+    // the post's word, and a thousand A
+    ok(JSON.stringify(C.squares('mississippi')) === '[[1,3],[2,1],[2,3],[5,1],[8,1]]' && C.squares('banana').length === 2 && C.squares('aaaa').length === 4, 'echoes ' + JSON.stringify(C.squares('mississippi')));
+    let c = 0; C.mainLorentz('a'.repeat(1000), () => c++); ok(c === 250000, 'a thousand A: ' + c);
+    }
     return 'every square occurrence of 2000 random strings matches brute force; a 200-letter ternary word derived from Thue-Morse has none';
 };

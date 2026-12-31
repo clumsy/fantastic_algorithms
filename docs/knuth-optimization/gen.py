@@ -1,47 +1,31 @@
-"""The DP table for merging 8 piles: each cell (i, j) shows opt(i, j), the best split; the windows
-[opt(i, j-1), opt(i+1, j)] searched along one diagonal (outlined) overlap only at their ends."""
+"""table: all rows of eight piles. Each square shows the best cut and the cuts that were tried; along the blue diagonal they follow each other."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
 w = [7, 2, 9, 4, 3, 8, 1, 6]
 n = len(w)
 S = [0]
-for x in w:
-    S.append(S[-1] + x)
-dp = [[0] * (n + 1) for _ in range(n + 1)]
-opt = [[0] * (n + 1) for _ in range(n + 1)]
-for i in range(n):
-    opt[i][i + 1] = i + 1
-win = {}
-for L in range(2, n + 1):
-    for i in range(0, n - L + 1):
-        j = i + L
-        lo, hi = max(i + 1, opt[i][j - 1]), min(j - 1, opt[i + 1][j])
-        best, arg = None, lo
-        for k in range(lo, hi + 1):
-            v = dp[i][k] + dp[k][j]
-            if best is None or v < best:
-                best, arg = v, k
-        dp[i][j] = best + S[j] - S[i]; opt[i][j] = arg; win[(i, j)] = (lo, hi)
-C, X0, Y0 = 40, -20, 30
-s = SVG(480, 364)
-DIAG = 4
-for i in range(n - 1):
-    s.text(X0 + 2 * C - 14 + i * C, Y0 + i * C + C / 2 + 4, f"i={i}", size=10, color="gray", anchor="end")
-for j in range(2, n + 1):
-    s.text(X0 + j * C + C / 2, Y0 - 8, f"j={j}", size=10, color="gray")
-for i in range(n):
-    for j in range(i + 2, n + 1):
-        x, y = X0 + j * C, Y0 + i * C
-        on = j - i == DIAG
-        s.rect(x, y, C, C, stroke="blue" if on else "#bbbbbb", fill="#dde6ff" if on else "none", sw=2 if on else 0.8)
-        if j - i >= 2:
-            s.text(x + C / 2, y + 17, opt[i][j], size=13, color="black")
-            lo, hi = win[(i, j)]
-            s.text(x + C / 2, y + 32, f"{lo}..{hi}", size=9, color="red" if on else "#999999")
-tries_diag = sum(win[(i, i + DIAG)][1] - win[(i, i + DIAG)][0] + 1 for i in range(n - DIAG + 1))
-s.text(14, 340, "each cell: the best split for piles i..j-1 (black) and the window searched (red)", size=11, color="gray", anchor="start")
-s.text(14, 356, f"on the blue diagonal the windows overlap only at their ends: {tries_diag} tries, against {(n - DIAG + 1) * (DIAG - 1)} without them", size=11, color="gray", anchor="start")
+for x in w: S.append(S[-1] + x)
+cost, cut, tried = {}, {}, {}
+for i in range(1, n + 1): cost[i, i] = 0; cut[i, i] = i
+for length in range(2, n + 1):
+    for i in range(1, n - length + 2):
+        j = i + length - 1
+        lo, hi = cut[i, j - 1], min(cut[i + 1, j], j - 1)
+        k = min(range(lo, hi + 1), key=lambda k: cost[i, k] + cost[k + 1, j])
+        assert cost[i, k] + cost[k + 1, j] == min(cost[i, q] + cost[q + 1, j] for q in range(i, j))
+        cost[i, j] = cost[i, k] + cost[k + 1, j] + S[j] - S[i - 1]; cut[i, j] = k; tried[i, j] = (lo, hi)
+assert [tried[i, i + 3] for i in range(1, 6)] == [(2, 3), (3, 3), (3, 5), (5, 5), (5, 6)]
+C, X0, Y0 = 62, 84, 58
+s = SVG(X0 + 7 * C + 12, Y0 + 7 * C + 10)
+s.text(X0 + 3.5 * C, 20, Plain("up to pile"), size=19, color="gray"); s.text(X0 - 34, 42, Plain("from pile"), size=19, color="gray")
+for j in range(2, n + 1): s.text(X0 + (j - 2) * C + C / 2, Y0 - 10, Plain(str(j)), size=20, color="gray")
+for i in range(1, n):
+    s.text(X0 + (i - 1) * C - 16, Y0 + (i - 1) * C + C / 2 + 7, Plain(str(i)), size=20, color="gray")
+    for j in range(i + 1, n + 1):
+        x, y = X0 + (j - 2) * C, Y0 + (i - 1) * C; on = j - i == 3; lo, hi = tried[i, j]
+        s.rect(x, y, C, C, stroke="blue" if on else "#bbbbbb", fill="#dde6ff" if on else "none", sw=2 if on else 1)
+        s.text(x + C / 2, y + 28, Plain(str(cut[i, j])), size=22)
+        s.text(x + C / 2, y + 51, Plain(str(lo) if lo == hi else f"{lo} to {hi}"), size=16, color="darkorange" if on else "gray")
 s.save("img/table.svg")
-print(dp[0][n], tries_diag)

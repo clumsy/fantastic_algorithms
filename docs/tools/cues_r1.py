@@ -60,34 +60,6 @@ def dp_digits():
     return pic(*out, h=102)
 
 
-# ---------------------------------------------------------------- Morris counter
-def morris_intuition():
-    w = 30; x0 = 66
-    C_ = ["0", "1", "2", "3", "4"]
-    out = [lab(x0 - 6, 23, "C", anchor="end"), boxes(x0, 8, C_, w=w, hi={3: B}),
-           lab(x0 - 6, 51, "bump", anchor="end"), boxes(x0, 36, ["1", "1/2", "1/4", "1/8", "1/16"], w=w, size=12, mono=False, hi={3: Rd}, stroke="#dddddd"),
-           lab(x0 - 6, 79, "2ᶜ − 1", anchor="end"), boxes(x0, 64, ["0", "1", "3", "7", "15"], w=w, size=12, hi={3: B}, stroke="#dddddd")]
-    return pic(*out, h=92)
-
-
-def morris_bits():
-    out = [lab(4, 20, "10⁹", anchor="start"), boxes(36, 8, [""] * 30, w=6, h=16, fills={i: LB for i in range(30)}), lab(214, 40, "30 bits", B, anchor="end"),
-           lab(4, 70, "C = 30", anchor="start"), boxes(62, 56, list("11110"), w=20, h=20, hi={i: Rd for i in range(5)}), lab(214, 90, "5 bits", Rd, anchor="end")]
-    return pic(*out, h=96)
-
-
-def morris_runs():
-    rnd = random.Random(7); runs = []
-    for k in range(4):
-        c, pts = 0, []
-        for n in range(0, 61):
-            if n and rnd.random() < 2 ** -c:
-                c += 1
-            pts.append((n, 2 ** c - 1))
-        runs.append(pts)
-    return plot(runs + [lambda n: n], 0, 60, y0=0, y1=70, colors=(Gy, Gy, Gy, Gy, Rd), h=96, labels=[(50, 40, "E = n", Rd)])
-
-
 # ---------------------------------------------------------------- sparse set
 def sparse_intuition():
     w = 20; x0 = 52
@@ -319,7 +291,20 @@ def am_level():
     return pic(*out, h=106)
 
 
+# ---------------------------------------------------------------- Morris Counters
+def mc_steps():
+    # each step is twice as high as the last, and takes twice as many cars
+    out = []; x, y = 14, 92
+    for i, (w, h) in enumerate(((8, 5), (16, 10), (32, 20), (64, 40))):
+        out += [L(x, y, x + w, y, color=B, w=2.4), L(x + w, y, x + w, y - h, color=B, w=2.4)]; x += w; y -= h
+    out += [L(x, y, x + 60, y, color=B, w=2.4), L(14, 92, 200, -6 + 14, color=O, w=1.8, dash=True)]
+    return pic(*out, lab(166, 74, Plain("8 cars, 8 up"), Gy, size=13), h=100)
+
+
 CUES = {
+"morris-counter": [
+    ("intuition", mc_steps(), "Each step is twice as high as the one before, and on average it takes twice as many cars to get there."),
+],
 "alias-method": [
     ("intuition", am_level(), "Two shares of $30$ and $70$ percent. Move $20$ over, and both columns are equally high. A coin picks the column."),
 ],
@@ -345,11 +330,6 @@ CUES = {
     ("the-recipe", dp_robber(), "Houses $2, 7, 9, 3, 1$: the state $dp_i$ is the best total so far, $dp_i = \\max(dp_{i-1},\\ dp_{i-2} + a_i)$.", "The first question is the hard one"),
     ("subsets-and-digits", dp_mask(), "$dp[\\text{mask}][v]$: which cities are done, and where we stand; not the order.", "Bitmask DP."),
     ("subsets-and-digits", dp_digits(), "Counting up to $N = 352$: a prefix equal to $N$'s caps the next digit; one below it frees the rest.", "Digit DP."),
-],
-"morris-counter": [
-    ("intuition", morris_intuition(), "Store only $C$; bump it with chance $2^{-C}$; the estimate is $2^C - 1$."),
-    ("counting-the-exponent", morris_bits(), "A billion needs $30$ bits; its exponent $30 = 11110_2$ needs $5$.", "An exact counter that reaches"),
-    ("why-its-unbiased", morris_runs(), "Four runs of $2^{C_n} - 1$ against $n$: each is jumpy, their expectation is the red line.", "Each event adds exactly"),
 ],
 "sparse-set": [
     ("intuition", sparse_intuition(), "$x$ is a member when $dense[sparse[x]] = x$; the garbage at $3$ points at slot $1$, which holds $2$, so $3$ is not."),

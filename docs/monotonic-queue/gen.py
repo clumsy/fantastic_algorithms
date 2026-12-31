@@ -1,34 +1,23 @@
-"""A window of k = 5 over an array drawn as bars: the values kept in the monotonic queue
-(blue, decreasing from front to back), the ones a later larger value removed (dashed),
-and the maximum at the front."""
+"""window: the seven days on the evening of the fifth. Blue bars are in the queue, the frame holds the last three days."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-a = [4, 7, 2, 9, 3, 6, 5, 1, 8, 2, 6, 3]
-k, at = 5, 7                                       # the window ends at index 7
+T, K, NOW = [18, 21, 19, 17, 16, 23, 20], 3, 4
 q = []
-for i in range(at + 1):
-    while q and a[q[-1]] <= a[i]:
-        q.pop()
+for i in range(NOW + 1):
+    while q and T[q[-1]] <= T[i]: q.pop()
     q.append(i)
-    while q[0] <= i - k:
-        q.pop(0)
-W, B, BW, SC = 480, 220, 30, 18
-x = lambda i: 30 + i * 36
-s = SVG(W, 296)
-s.rect(x(at - k + 1) - 5, B - 9.6 * SC - 8, (k - 1) * 36 + BW + 10, 9.6 * SC + 16, stroke="gray", dash=True)
-s.text(x(at - k + 1) - 5, B - 9.6 * SC - 14, f"window of k = {k}", size=11, color="gray", anchor="start")
-for i, v in enumerate(a):
-    inq, inw = i in q, at - k + 1 <= i <= at
-    color = "blue" if inq else ("#999999" if inw else "#dddddd")
-    s.rect(x(i), B - v * SC, BW, v * SC, stroke=color, fill="#dde6ff" if inq else "none", dash=inw and not inq, sw=2 if inq else 1)
-    s.text(x(i) + BW / 2, B - v * SC - 5, v, size=12, color="black" if i <= at else "#999999")
-    s.text(x(i) + BW / 2, B + 16, i, size=10, color="gray")
-s.line(20, B, W - 10, B, color="gray", arrow=False)
-for n, i in enumerate(q):
-    s.text(x(i) + BW / 2, B + 34, "front" if n == 0 else ("back" if n == len(q) - 1 else ""), size=11, color="blue")
-s.text(14, 270, f"the queue holds indices {q}, values {[a[i] for i in q]}: decreasing, and the front is the maximum", size=11, color="gray", anchor="start")
-s.text(14, 286, f"3 left when 6 arrived; the next value, {a[at + 1]}, will remove 1, 5 and 6, and 9 leaves when the window passes it", size=11, color="gray", anchor="start")
+    if q[0] <= i - K: q.pop(0)
+assert [T[i] for i in q] == [19, 17, 16]
+C, X0, B = 74, 12, 232
+s = SVG(X0 * 2 + 7 * C, 276)
+top = lambda v: B - (v - 8) * 13
+s.rect(X0 + (NOW - K + 1) * C + 2, 10, K * C - 4, B - 2, stroke="gray", dash=True, sw=1.6)
+for i, t in enumerate(T):
+    on = i in q; col = "blue" if on else "#999999" if i <= NOW else "#cccccc"
+    s.rect(X0 + i * C + 14, top(t), C - 28, B - top(t), stroke=col, fill="#dde6ff" if on else "none", sw=2.4 if on else 1.4, dash=i > NOW)
+    s.text(X0 + i * C + C / 2, top(t) - 9, Plain(str(t)), size=20, color="blue" if on else "gray")
+    s.text(X0 + i * C + C / 2, B + 36, Plain(str(i + 1)), size=18, color="black" if i <= NOW else "gray")
+s.line(X0, B, X0 + 7 * C, B, color="gray", arrow=False)
 s.save("img/window.svg")
-print(q)

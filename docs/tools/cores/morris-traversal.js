@@ -43,12 +43,12 @@ function morrisSteps(root) {
     const frames = [], out = [], threads = [];
     let cur = root;
     const snap = (line, extra, note) => frames.push({ line, cur: cur && cur.key, out: out.slice(), threads: threads.map(([a, b]) => [a.key, b.key]), ...extra, note });
-    snap(0, {}, 'start at the root, with no stack');
+    snap(0, {}, 'You are at the top and have nothing with you.');
     while (cur) {
         if (!cur.left) {
             out.push(cur.key);
             const next = cur.right, viaThread = threads.some(([a, b]) => a === cur && b === next);
-            snap(1, { visit: cur.key }, cur.key + ' has no left child: visit it, then go right' + (viaThread ? ', along a thread, back to ' + next.key : next ? ' to ' + next.key : ', and the walk is over'));
+            snap(1, { visit: cur.key }, 'There is nothing on the left of ' + cur.key + ', so visit it. ' + (viaThread ? 'Then go up the rope to ' + next.key + '.' : next ? 'Then slide right to ' + next.key + '.' : 'There is nothing on the right either.'));
             cur = next;
             continue;
         }
@@ -56,17 +56,17 @@ function morrisSteps(root) {
         while (pred.right && pred.right !== cur) pred = pred.right;
         if (!pred.right) {
             pred.right = cur; threads.push([pred, cur]);
-            snap(3, { pred: pred.key }, 'the predecessor of ' + cur.key + ' is ' + pred.key + ': point its empty right link back to ' + cur.key + ' and go left');
+            snap(3, { pred: pred.key }, 'The last one on the left of ' + cur.key + ' is ' + pred.key + '. Tie a rope from there back to ' + cur.key + ' and slide left.');
             cur = cur.left;
         } else {
             pred.right = null;
             threads.splice(threads.findIndex(([a, b]) => a === pred && b === cur), 1);
             out.push(cur.key);
-            snap(4, { pred: pred.key, visit: cur.key }, 'back at ' + cur.key + ' by the thread from ' + pred.key + ': remove the thread, visit ' + cur.key + ', go right');
+            snap(4, { pred: pred.key, visit: cur.key }, 'The rope from ' + pred.key + ' is here already, so the left side is done. Untie it, visit ' + cur.key + ' and slide right.');
             cur = cur.right;
         }
     }
-    frames.push({ line: 5, cur: null, out: out.slice(), threads: [], note: 'done: every node visited in order, and every thread removed' });
+    frames.push({ line: 5, cur: null, out: out.slice(), threads: [], note: 'All chambers have been visited in order, and no rope is left.' });
     return frames;
 }
 // END core

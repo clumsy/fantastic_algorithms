@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Minimum-Cost Flow</title>
     <!-- preview -->
-    <meta name="description" content="Sending flow through a network as cheaply as possible, one cheapest residual path at a time, with potentials for Dijkstra."/>
+    <meta name="description" content="Two lorries go from a factory to a shop, and each road takes only one of them. The first takes the cheapest way, and then the second is stuck. So it may drive backwards along a used road and gets the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/min-cost-flow/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Minimum-Cost Flow"/>
-    <meta property="og:description" content="Sending flow through a network as cheaply as possible, one cheapest residual path at a time, with potentials for Dijkstra."/>
+    <meta property="og:description" content="Two lorries go from a factory to a shop, and each road takes only one of them. The first takes the cheapest way, and then the second is stuck. So it may drive backwards along a used road and gets the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/min-cost-flow/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,68 +37,82 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You have goods to ship and several roads, each with a price and a
-limit. The first batch takes the cheapest route. The second finds one of
-those roads full. Should the first have gone another way? The method here
-lets you change your mind later, and charges you exactly the
-difference.</p>
-<p>The problem is minimum-cost flow: send a given amount of flow
-from a source to a sink through a network whose edges have capacities
-and a cost per unit, as cheaply as possible. The <em>successive shortest
-paths</em> algorithm repeatedly sends flow along the cheapest path that
-still has room, with costs of reverse edges negated so that earlier
-choices can be undone. Shipping goods from factories to shops, assigning
-workers to jobs, and scheduling with time windows are minimum-cost flow
-problems, and so are the assignment problem and shortest paths as
-special cases. I'm fond of it because one rule, always take the
-cheapest remaining path, is enough, once you allow taking flow back.</p>
+<p>A factory sends lorries to a shop. There are several roads. Each of them costs a toll, and only so many lorries may use it. How do you get all the goods there as cheaply as possible?</p>
+<p>The first lorry is easy. It takes the cheapest way. But then the second one comes, and one of the roads is full. Should the first one have gone another way? If you have to think of all lorries at once from the start, it gets terribly complicated.</p>
+<p>Here is a way that needn't do that. Send one lorry after the other, always the cheapest way. But <b>allow it to change what has been decided before.</b> For that there is a refund.</p>
+<p>Many things can be solved in this way that have nothing to do with roads. Who does which job? Which aeroplane flies where? Which photos belong to the same person?</p>
+<p>I like it because you never have to regret a decision. Taking it back is part of the plan.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Ship one batch at a time along the cheapest route that still has room. Sometimes a cheaper plan needs an earlier batch rerouted, so let a route run backwards along a used pipe, which refunds that pipe's cost. With refunds allowed, always taking the cheapest route gives the cheapest plan for every amount shipped so far.</p>
+<p data-cue="0">Send one lorry after the other, each by the cheapest way that still has room. Sometimes a lorry has to get past a road that is full. Then it may drive backwards along a used road, and gets the toll back. In truth an earlier lorry has given way and gone elsewhere. Because everything can be taken back like that, the plan is always the cheapest one for the lorries that have left so far.</p>
 
-<h3 id="cheapest-paths-first">Cheapest Paths First</h3>
-<p>Keep the <em>residual network</em>: an edge with spare capacity can
-carry more at its cost, and an edge that carries flow can give it back,
-which saves its cost, so it appears reversed with the cost negated. Find
-the cheapest path from source to sink in the residual network, push as
-much as the path allows, and repeat until the required amount is sent or
-no path is left. Here $4$ units go from $s$ to $t$:</p>
-<img src="img/network.svg" alt="a five-vertex network s, a, b, c, t; edges labelled with flow, capacity and cost; sending 4 units costs 25" style="display: block; width: 75%; margin: 2em auto;"/>
-<p>Here is the refund at work. Five roads carry one unit each:
-$s \to a$, $a \to b$ and $b \to t$ cost $1$, and $s \to b$ and $a \to t$
-cost $5$. The first unit goes $s, a, b, t$ for $3$. The second goes
-$s \to b$ for $5$, then backwards along $a \to b$, which refunds $1$, and
-on by $a \to t$ for $5$: $9$ in all. Together that is $12$. In effect one
-unit now travels $s, a, t$ and the other $s, b, t$, which also costs
-$6 + 6 = 12$, and nothing cheaper is possible.</p>
-<p>A flow is of minimum cost for its amount exactly when its residual
-network has no cycle of negative cost, a certificate that is easy to
-check. The empty flow has none, and pushing along a shortest path never
-creates one, so the flow after each step is the cheapest way to send
-that much. With
-integer capacities each push is a whole number, so the algorithm makes
-at most $F$ pushes for a flow of $F$ units.</p>
+<h3 id="cheapest-paths-first">Two Lorries</h3>
+<p>There are two places on the way from the factory F to the shop S, called A and B. Each road takes only one lorry. The tolls are 1 or 5:</p>
+<table class="steps words">
+<thead><tr><th>road</th><th>toll</th></tr></thead>
+<tbody>
+<tr><td>F to A</td><td>1</td></tr>
+<tr><td>A to B</td><td>1</td></tr>
+<tr><td>B to S</td><td>1</td></tr>
+<tr><td>F to B</td><td>5</td></tr>
+<tr><td>A to S</td><td>5</td></tr>
+</tbody>
+</table>
+<p>The first lorry goes F, A, B, S. That costs $1 + 1 + 1 = 3$, and nothing is cheaper.</p>
+<p>Now the second one. It can go from F to B for 5. But from there the road to S is taken. It is stuck.</p>
+<p>Unless the first lorry goes another way. It drives to A as before, but from there directly to S. Then the road from B to S is free. For the second lorry that looks as if it were driving <b>backwards</b> along the road from A to B. And because nobody needs this road any more, its toll is paid back:</p>
+<table class="steps words">
+<thead><tr><th>second lorry</th><th>costs</th></tr></thead>
+<tbody>
+<tr><td>F to B</td><td>5</td></tr>
+<tr><td>B back to A</td><td>−1</td></tr>
+<tr><td>A to S</td><td>5</td></tr>
+<tr><td>together</td><td class="result">9</td></tr>
+</tbody>
+</table>
+<p>So both together cost $3 + 9 = 12$. Look at what is really on the roads in the end. One lorry goes F, A, S for 6, and the other F, B, S for 6. That makes 12 as well.</p>
+<img src="img/network.svg" alt="the roads twice; on the left the first lorry goes from F over A and B to S; on the right, after the second one, the road between A and B is empty, and one lorry goes over A and the other over B"/>
 
-<h3 id="potentials">Potentials</h3>
-<p>Reverse edges have negative costs, which rules out Dijkstra's
-algorithm. Johnson's trick fixes that: keep a potential $\pi(v)$ for
-every vertex, the distance from the source found in the previous round,
-and use the reduced cost $c(u, v) + \pi(u) - \pi(v)$, which is never
-negative on an edge with room. Every path from $s$ to $t$ changes by the
-same constant, $\pi(s) - \pi(t)$, so the cheapest path is the same, and
-each round is one Dijkstra run, $O(V^2)$ with an array or $O(E \log V)$
-with a heap. On a $60 \times 60$ assignment problem the demo's code needed
-exactly $60$ shortest paths, one per worker.</p>
+<h3 id="why-it-is-the-cheapest">Is That Really the Cheapest?</h3>
+<p>Yes, and at every step. After the first lorry you have the cheapest plan for one, after the second one the cheapest plan for two, and so on.</p>
+<p>You can check it for any plan. Look whether you could go round in a circle somewhere, over free roads and backwards over used ones, and get money back in the end. If there is such a circle, the plan can be improved. If there isn't, nothing is cheaper. And if you always take the cheapest way, no such circle ever comes about.</p>
+<p>If a road has room for several lorries, you send as many at once as fit on the whole way. That saves many steps.</p>
+
+<h3 id="potentials">How Do You Find the Cheapest Way?</h3>
+<p>For cheapest ways there is a good method, <a href="../dijkstra/index.html">Dijkstra's</a>. But it only works if no road pays you money. And here the way back does.</p>
+<p>There is a trick for that. Remember for each place how much it has cost so far to get there from F. For a road from A to B look only at the <em>difference</em>. How much more does this road cost than the best way to B that we know? This number is never below zero. And the cheapest way stays the cheapest, because for every way from F to S the same amount is taken away.</p>
+<p>So you can use the quick method again and again. For 60 workers and 60 jobs it has to run just 60 times.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on whether the price matters:</p>
+<ul>
+<li><b>As much as possible, and as cheaply as possible.</b> Take this.</li>
+<li><b>As much as possible, whatever it costs.</b> Then <a href="../dinic/index.html">Dinic</a> is much quicker.</li>
+<li><b>Only a single lorry.</b> Then it is simply the cheapest way, and Dijkstra is enough.</li>
+<li><b>Each worker gets exactly one job.</b> That works here too. But for large tables the <a href="../hungarian/index.html">Hungarian method</a> is quicker.</li>
+<li><b>There are other conditions as well,</b> such as "at most three lorries a day in all". Then it is a case for <a href="../simplex/index.html">linear programming</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Lay both directions for each road.</b> The way back has no room at first, and its price is the same with a minus. When a lorry goes there, the way back gets room for one.</p>
+<p><b>Are there roads that pay you from the start?</b> Then the first search has to be a different one, such as <a href="../bellman-ford/index.html">Bellman-Ford</a>. After that you can go on as here.</p>
+<p><b>Whole lorries stay whole.</b> If all limits are whole numbers, so is the result. Nobody gets half a job.</p>
+<p><b>Many units and small steps.</b> If a million litres are to flow and only one fits at a time, it takes long. For that there are methods with large steps first.</p>
+<p>In books this is called minimum-cost flow, and the way through it successive shortest paths.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">min_cost_flow</span>(G, s, t, F) {
-  <span class="tk-fn">pi</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> all v; flow <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; cost <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
-  <span class="tk-kw">while</span> flow &lt; F {
-    d <span class="tk-op">&lt;-</span> Dijkstra from s <span class="tk-kw">in</span> the residual network, with costs <span class="tk-fn">c</span>(u, v) + <span class="tk-fn">pi</span>(u) - <span class="tk-fn">pi</span>(v)
-    <span class="tk-kw">if</span> t is unreachable <span class="tk-kw">then</span> stop
-    <span class="tk-fn">pi</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">pi</span>(v) + <span class="tk-fn">d</span>(v)                 <span class="tk-com"># now the reduced costs stay non-negative</span>
-    P <span class="tk-op">&lt;-</span> the shortest path; push <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(F - flow, smallest residual capacity on P)
-    send push along P: cost <span class="tk-op">&lt;-</span> cost + push * (<span class="tk-fn">pi</span>(t) - <span class="tk-fn">pi</span>(s)); flow <span class="tk-op">&lt;-</span> flow + push
+<pre><code><span class="tk-fn">cheapest_plan</span>(roads, F, S, lorries) {
+  add to <span class="tk-kw">each</span> road a way back: no room, price minus
+  height[v] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> <span class="tk-kw">each</span> place
+  <span class="tk-kw">while</span> lorries are left {
+    d <span class="tk-op">&lt;-</span> cheapest ways from F to all places, where
+         a road u to v costs
+         price + height[u] - height[v]
+    <span class="tk-kw">if</span> S can't be reached: stop, no more fit
+    height[v] <span class="tk-op">&lt;-</span> height[v] + d[v] <span class="tk-kw">for</span> <span class="tk-kw">each</span> place
+    n <span class="tk-op">&lt;-</span> as many lorries as fit on the way to S
+    send n of them along it
+        (a road loses room, its way back gains it)
   }
 }
 </code></pre>
@@ -110,9 +124,7 @@ exactly $60$ shortest paths, one per worker.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the cheapest paths on the network above, sending as many
-units as you choose. Below, solve a random assignment problem as a
-flow.</p>
+<p>Step through the two lorries. Where does the second one drive backwards? Then take the larger map, where roads have room for several lorries, and send four, seven or ten. Below, six workers get six jobs in the same way.</p>
 
 <script>
 
@@ -173,48 +185,51 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const MC_CODE = ['pi <- 0; flow <- 0', 'd <- shortest paths from s with reduced costs; pi <- pi + d', 'push along the cheapest path as much as it allows', 'no path left, or the amount is sent'];
-const MC_N = ['s', 'a', 'b', 'c', 't'], MC_P = [[50, 120], [200, 40], [200, 200], [360, 120], [500, 120]];
-const MC_E = [[0, 1, 3, 1], [0, 2, 2, 4], [1, 2, 2, 1], [1, 3, 2, 5], [2, 3, 3, 1], [2, 4, 1, 6], [3, 4, 4, 2]];
+const MC_CODE = ['no lorry has left yet', 'look for the cheapest way that still has room', 'send as many lorries along it as fit', 'all are there, or no more fit'];
+const MC_MAPS = [{ N: ['F', 'A', 'B', 'S'], P: [[60, 120], [280, 36], [280, 204], [500, 120]], E: [[0, 1, 1, 1], [0, 2, 1, 5], [1, 2, 1, 1], [1, 3, 1, 5], [2, 3, 1, 1]] },
+    { N: ['F', 'A', 'B', 'C', 'S'], P: [[50, 120], [200, 40], [200, 200], [360, 120], [500, 120]], E: [[0, 1, 3, 1], [0, 2, 2, 4], [1, 2, 2, 1], [1, 3, 2, 5], [2, 3, 3, 1], [2, 4, 1, 6], [3, 4, 4, 2]] }];
+let MC_N, MC_P, MC_E;
 let mcPlayer = null;
 function mcDraw(f) {
     const on = new Set(f.path || []);
-    let svg = '<svg viewBox="0 0 560 240" width="560" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the network and its flow">';
+    let svg = '<svg viewBox="0 0 560 240" width="560" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the roads and the lorries on them">';
     svg += '<defs><marker id="mcarrow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker></defs>';
     MC_E.forEach(([u, v, c, w], k) => {
         const [x1, y1] = MC_P[u], [x2, y2] = MC_P[v], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, fl = f.flows[k], hot = on.has(k);
         let nx = -uy, ny = ux; if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
-        svg += '<line x1="' + (x1 + 18 * ux) + '" y1="' + (y1 + 18 * uy) + '" x2="' + (x2 - 19 * ux) + '" y2="' + (y2 - 19 * uy) + '" stroke="' + (hot ? 'darkorange' : fl ? 'red' : 'gray') + '" stroke-width="' + (1 + fl) + '" marker-end="url(#mcarrow)"/>';
-        svg += '<text x="' + ((x1 + x2) / 2 + 16 * nx) + '" y="' + ((y1 + y2) / 2 + 16 * ny + 4) + '" text-anchor="middle" font-size="11" fill="' + (fl ? 'red' : 'gray') + '">' + fl + '/' + c + ', $' + w + '</text>';
+        svg += '<line x1="' + (x1 + 18 * ux) + '" y1="' + (y1 + 18 * uy) + '" x2="' + (x2 - 19 * ux) + '" y2="' + (y2 - 19 * uy) + '" stroke="' + (hot ? 'darkorange' : fl ? 'blue' : 'gray') + '" stroke-width="' + (hot ? 3 : 1 + fl) + '" marker-end="url(#mcarrow)"/>';
+        svg += '<text x="' + ((x1 + x2) / 2 + (ux && uy ? 46 : 0) * nx + (ux ? 0 : 52)) + '" y="' + ((y1 + y2) / 2 + (ux ? 16 : 0) * ny + 4) + '" text-anchor="middle" font-size="14" fill="' + (fl ? 'blue' : 'gray') + '">' + fl + ' of ' + c + ', toll ' + w + '</text>';
     });
-    MC_P.forEach(([x, y], v) => svg += '<circle cx="' + x + '" cy="' + y + '" r="17" fill="white" stroke="black"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-style="italic">' + MC_N[v] + '</text>');
+    MC_P.forEach(([x, y], v) => svg += '<circle cx="' + x + '" cy="' + y + '" r="17" fill="white" stroke="black"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="15">' + MC_N[v] + '</text>');
     return svg + '</svg>';
 }
 function mcRun() {
-    const want = Math.max(1, parseInt(document.getElementById('mcf').value, 10) || 1), F = new MinCostFlow(5), ids = MC_E.map(([u, v, c, w]) => F.addEdge(u, v, c, w));
+    ({ N: MC_N, P: MC_P, E: MC_E } = MC_MAPS[+document.getElementById('mcmap').value]);
+    const want = Math.max(1, parseInt(document.getElementById('mcf').value, 10) || 1), F = new MinCostFlow(MC_N.length), ids = MC_E.map(([u, v, c, w]) => F.addEdge(u, v, c, w));
     const flows = () => ids.map(e => F.flowOn(e)), edgeOf = new Map(ids.map((e, k) => [e, k]));
-    const frames = [{ line: 0, flows: flows(), note: 'no flow yet; send up to ' + want + ' units' }];
-    const r = F.run(0, 4, want, p => {
-        const path = p.edges.map(e => edgeOf.has(e) ? edgeOf.get(e) : edgeOf.get(e ^ 1)), names = [0].concat(p.edges.map(e => F.to[e])).map(v => MC_N[v]).join('');
-        frames.push({ line: 1, flows: frames[frames.length - 1].flows, path, note: 'the cheapest path with room is ' + names + ', at $' + p.unitCost + ' per unit' + (p.edges.some(e => !edgeOf.has(e)) ? ', taking back flow on a reversed edge' : '') });
-        frames.push({ line: 2, flows: flows(), path, note: 'push ' + p.push + ' unit' + (p.push > 1 ? 's' : '') + ': ' + p.flow + ' sent so far for $' + p.cost });
+    const frames = [{ line: 0, flows: flows(), note: want + (want === 1 ? ' lorry wants' : ' lorries want') + ' to go from F to S.' }];
+    const r = F.run(0, MC_N.length - 1, want, p => {
+        const path = p.edges.map(e => edgeOf.has(e) ? edgeOf.get(e) : edgeOf.get(e ^ 1)), names = [0].concat(p.edges.map(e => F.to[e])).map(v => MC_N[v]).join(', ');
+        frames.push({ line: 1, flows: frames[frames.length - 1].flows, path, note: 'The cheapest way with room is ' + names + ' for ' + p.unitCost + '.' + (p.edges.some(e => !edgeOf.has(e)) ? ' On one of the roads it goes backwards and gets a refund.' : '') });
+        frames.push({ line: 2, flows: flows(), path, note: p.push + (p.push > 1 ? ' lorries go' : ' lorry goes') + ' this way. So far that makes ' + p.flow + ' for ' + p.cost + '.' });
     });
-    frames.push({ line: 3, flows: flows(), note: r.flow < want ? 'no path is left: at most ' + r.flow + ' units fit, for $' + r.cost : r.flow + ' units sent for $' + r.cost + ', the least possible' });
+    frames.push({ line: 3, flows: flows(), note: r.flow < want ? 'No way has any room left. Only ' + r.flow + ' lorries fit, for ' + r.cost + '.' : 'All ' + r.flow + ' are there for ' + r.cost + '. It can’t be done for less.' });
     if (!mcPlayer) mcPlayer = new Player(document.getElementById('mcplayer'), { code: MC_CODE, frames: [], draw: mcDraw });
     mcPlayer.load(frames);
     mcPlayer.go(1e9);
 }
 function mcAssign() {
     const n = 6, c = Array.from({ length: n }, () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 20))), r = assignmentByFlow(c), m = new Map(r.match.map(([i, j]) => [i, j]));
-    document.getElementById('mcaout').innerHTML = '<table class="trace"><tr><th></th>' + c.map((_, j) => '<th>job ' + (j + 1) + '</th>').join('') + '</tr>' + c.map((row, i) => '<tr><td>worker ' + (i + 1) + '</td>' + row.map((x, j) => '<td' + (m.get(i) === j ? ' style="color: red; font-weight: bold;"' : '') + '>' + x + '</td>').join('') + '</tr>').join('') + '</table><p>Minimum total cost <b>' + r.cost + '</b> (red), from ' + n + ' shortest paths in a network of ' + (2 * n + 2) + ' vertices.</p>';
+    document.getElementById('mcaout').innerHTML = '<table class="trace"><tr><th></th>' + c.map((_, j) => '<th>job ' + (j + 1) + '</th>').join('') + '</tr>' + c.map((row, i) => '<tr><td>worker ' + (i + 1) + '</td>' + row.map((x, j) => '<td' + (m.get(i) === j ? ' style="color: blue; font-weight: bold;"' : '') + '>' + x + '</td>').join('') + '</tr>').join('') + '</table><p>The blue jobs cost <b>' + r.cost + '</b> together, and it can’t be done for less. For that a cheapest way was looked for ' + n + ' times.</p>';
 }
 
 </script>
 <script src="../player.js"></script>
 <div id="demo">
-  <label>units to send <input type="number" id="mcf" value="4" min="1" max="10" style="width: 4em;" oninput="mcRun()" /></label>
+  <label>map <select id="mcmap" onchange="document.getElementById('mcf').value = this.value === '0' ? 2 : 4; mcRun();"><option value="0" selected>two places</option><option value="1">three places</option></select></label>
+  <label>lorries <input type="number" id="mcf" value="2" min="1" max="10" style="width: 4em;" oninput="mcRun()" /></label>
   <div id="mcplayer"></div>
-  <button onClick="mcAssign()">Random assignment</button>
+  <button onClick="mcAssign()">Other prices for the jobs</button>
   <div id="mcaout"></div>
 </div>
 <script>
@@ -231,13 +246,13 @@ mcRun(); mcAssign();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Always the cheapest route that is left, and going backwards gets you a refund.</p>
-<details class="recall"><summary>Why does a reverse edge have a negative cost?</summary>
-<p>Using it takes back a unit that was sent along the edge before. What that unit cost is saved.</p></details>
-<details class="recall"><summary>Why can't Dijkstra's algorithm be run on the residual network as it is?</summary>
-<p>It relies on paths never getting cheaper when they get longer. With refunds they can. The potentials change the costs so that none is negative and the cheapest path stays the cheapest.</p></details>
-<details class="recall"><summary>How do you assign workers to jobs with this?</summary>
-<p>Draw an edge from the source to every worker and from every job to the sink, with room for one unit and no cost. Between a worker and a job goes an edge with the cost of that pair. Then send one unit per worker.</p></details>
+<p class="remember">Always the cheapest way that has room. And whoever drives backwards gets a refund.</p>
+<details class="recall"><summary>Why does driving backwards give money back?</summary>
+<p>It means that a lorry which had used this road doesn’t use it any more. So its toll is saved.</p></details>
+<details class="recall"><summary>The first lorry costs 3 and the second one 9. What do the two lorries really pay at the tolls?</summary>
+<p>Six each. The first one has given way, so now one goes over A and the other over B.</p></details>
+<details class="recall"><summary>How do you share out jobs among workers in this way?</summary>
+<p>Every worker sends one lorry, and every job takes one. The road between a worker and a job costs what this pair costs. At the start and at the end there is no toll.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -249,7 +264,7 @@ mcRun(); mcAssign();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="28.5" y1="54.2" x2="77.8" y2="26.8" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><path transform="translate(55.96,51.90) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="90.0" y1="32.0" x2="90.0" y2="86.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><path transform="translate(96.56,64.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="101.2" y1="95.8" x2="182.9" y2="64.9" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><path transform="translate(137.36,75.60) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="28.5" y1="65.8" x2="77.8" y2="93.2" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><path transform="translate(54.69,76.10) scale(0.012)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="101.2" y1="24.2" x2="182.9" y2="55.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><path transform="translate(136.09,52.40) scale(0.012)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path d="M98,88 C108,70 108,50 98,33" fill="none" stroke="red" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/><circle cx="18.0" cy="60.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(14.57,64.70) scale(0.013)" fill="black" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><circle cx="90.0" cy="20.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(86.35,24.70) scale(0.013)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="90.0" cy="100.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(86.02,104.70) scale(0.013)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="196.0" cy="60.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(193.87,64.70) scale(0.013)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(124.00,66.00) scale(0.012)" fill="red" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>Unit capacities: first $s, a, b, t$ costs $3$; then $s, b$, back over $a \to b$ for a refund of $1$, and $a, t$: $3 - 1 + 3 = 5$, total $8$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="28.0" y1="54.0" x2="126.0" y2="30.0" stroke="blue" stroke-width="1.6"/><line x1="94.0" y1="86.0" x2="192.0" y2="62.0" stroke="blue" stroke-width="1.6"/><line x1="28.0" y1="63.0" x2="73.0" y2="84.0" stroke="darkorange" stroke-width="1.4" marker-end="url(#cue-ar-darkorange)"/><line x1="91.0" y1="79.0" x2="129.0" y2="36.0" stroke="darkorange" stroke-width="1.4" marker-end="url(#cue-ar-darkorange)"/><line x1="147.0" y1="32.0" x2="192.0" y2="53.0" stroke="darkorange" stroke-width="1.4" marker-end="url(#cue-ar-darkorange)"/><circle cx="18.0" cy="58.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(13.87,63.00) scale(0.014)" fill="black" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314z"/><circle cx="84.0" cy="88.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(79.42,93.00) scale(0.014)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="136.0" cy="28.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(131.17,33.00) scale(0.014)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="202.0" cy="58.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(197.51,63.00) scale(0.014)" fill="black" d="M321 13q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28z"/><path transform="translate(39.55,92.00) scale(0.015)" fill="darkorange" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(81.97,56.00) scale(0.015)" fill="darkorange" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(171.55,32.00) scale(0.015)" fill="darkorange" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/></svg><figcaption>The second lorry in orange. Between B and A it drives against the first one and gets its toll back.</figcaption></figure>
 </aside>
 </article>
       </div>

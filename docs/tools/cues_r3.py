@@ -37,38 +37,6 @@ def wt_ranges():
     return pic(*out, h=98)
 
 
-# ---------------------------------------------------------------- Myers
-def myers_column():
-    P_, T_ = "abc", "abd"
-    w, h, x0, y0 = 26, 20, 50, 22
-    D = [[i + j if i == 0 or j == 0 else 0 for j in range(4)] for i in range(4)]
-    for i in range(1, 4):
-        for j in range(1, 4):
-            D[i][j] = min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (P_[i - 1] != T_[j - 1]))
-    out = []
-    for j, ch in enumerate(" " + T_):
-        out.append(T(x0 + j * w + w / 2, 15, ch, size=12, color=Gy, mono=True))
-    for i in range(4):
-        out.append(T(x0 - 10, y0 + i * h + 14, (" " + P_)[i], size=12, color=Gy, mono=True))
-        out.append(boxes(x0, y0 + i * h, [str(v) for v in D[i]], w=w, h=h, size=12, hi={3: B}))
-    for i in range(1, 4):
-        d = D[i][3] - D[i - 1][3]
-        out.append(lab(x0 + 4 * w + 8, y0 + i * h + 4, f"{d:+d}" if d else "0", Rd if d else Gy, anchor="start"))
-    out.append(lab(x0 + 4 * w + 8, y0 - 6, "Δ", Rd, anchor="start"))
-    return pic(*out, h=y0 + 4 * h + 6)
-
-
-def myers_carry():
-    w = 20; x0 = 70
-    a = "0100111"; b = "0000001"; s = "0101000"
-    out = [lab(x0 - 6, 21, "X", anchor="end"), boxes(x0, 6, list(a), w=w, h=20, size=12, hi={4: B, 5: B, 6: B}),
-           lab(x0 - 6, 45, "+ 1", anchor="end"), boxes(x0, 30, list(b), w=w, h=20, size=12),
-           lab(x0 - 6, 75, "sum", anchor="end"), boxes(x0, 60, list(s), w=w, h=20, size=12, hi={3: Rd, 4: Gy, 5: Gy, 6: Gy})]
-    out.append(f'<path d="M{x0 + 6.5 * w:.0f},82 C{x0 + 6 * w:.0f},96 {x0 + 4 * w:.0f},96 {x0 + 3.5 * w:.0f},84" fill="none" stroke="red" stroke-width="1.3" stroke-dasharray="3 2"/>')
-    out.append(lab(x0 - 6, 104, "carry", Rd, anchor="end"))
-    return pic(*out, h=108)
-
-
 # ---------------------------------------------------------------- Lyndon
 def lyndon_split():
     s = "banana"
@@ -92,38 +60,6 @@ def lyndon_rotation():
         out.append(lab(52, y + 15, f"i={i}", B if r == 0 else Gy, anchor="end"))
     out.append(lab(170, 21, "least", B, anchor="start"))
     return pic(*out, h=6 + 3 * 24 + 2)
-
-
-# ---------------------------------------------------------------- MinHash
-def mh_perm():
-    order = ["e", "b", "a", "d", "c", "f"]
-    A = {"a", "b", "c"}; Bs = {"b", "c", "d", "e"}
-    w = 28; x0 = 30; out = [lab(x0 - 4, 23, "π", anchor="end")]
-    out.append(boxes(x0, 8, order, w=w))
-    for r, (S, nm, col) in enumerate(((A, "A", B), (Bs, "B", G))):
-        y = 40 + r * 28
-        out.append(lab(x0 - 4, y + 15, nm, col, anchor="end"))
-        first = next(c for c in order if c in S)
-        out.append(boxes(x0, y, [c if c in S else "" for c in order], w=w, hi={order.index(first): Rd}, fills={i: FILL[col] for i, c in enumerate(order) if c in S and c != first}))
-    out.append(lab(x0 + 6 * w + 4, 70, "", Gy, anchor="start"))
-    return pic(*out, h=98)
-
-
-def mh_shingles():
-    words = ["the", "cat", "sat", "on", "the", "mat"]
-    out = []
-    xs = [8]
-    for wd in words[:-1]:
-        xs.append(xs[-1] + len(wd) * 7.6 + 12)
-    for x, wd in zip(xs, words):
-        out.append(T(x, 18, wd, size=13, anchor="start"))
-    for k in range(4):
-        x1 = xs[k] - 2; x2 = xs[k + 2] + len(words[k + 2]) * 7.6 + 2
-        y = 28 + k * 10
-        col = [B, G, O, Pu][k]
-        out.append(L(x1, y, x2, y, color=col, w=2))
-    out.append(lab(110, 82, "4 shingles"))
-    return pic(*out, h=88)
 
 
 # ---------------------------------------------------------------- patience sorting
@@ -229,7 +165,34 @@ def dlx_ring():
     return pic(*out, lab(128, 20, Plain("knows both"), B, anchor="start"), h=126)
 
 
+# ---------------------------------------------------------------- MinHash and LSH
+def mh_top_card():
+    # five cards: three are on both lists, and any of them may lie on top
+    out = []
+    for i, (n, both) in enumerate((("a", False), ("b", True), ("c", True), ("d", True), ("f", False))):
+        x = 12 + i * 40; out += [R(x, 14, 34, 46, fill=LB if both else "white", stroke=B if both else "#999999", sw=1.6, rx=4), lab(x + 17, 44, Plain(n), B if both else Gy, size=19)]
+    out += [P([(54, 68), (54, 76), (164, 76), (164, 68)], color=B, w=1.6), lab(109, 94, "on both lists", B, size=14)]
+    return pic(*out, h=102)
+
+
+# ---------------------------------------------------------------- Myers' Bit-Parallel Edit Distance
+def my_stairs():
+    # the blue column as a staircase: level, down three times, up twice
+    hs = [4, 4, 3, 2, 1, 2, 3]; out = []; X = lambda i: 14 + i * 28; Y = lambda v: 96 - v * 20
+    for i, h in enumerate(hs):
+        out.append(L(X(i), Y(h), X(i + 1), Y(h), color="black", w=2.4))
+        if i and h != hs[i - 1]: out.append(L(X(i), Y(hs[i - 1]), X(i), Y(h), color=O if h > hs[i - 1] else B, w=2.4))
+        out.append(lab(X(i) + 14, Y(h) - 5, str(h), Gy, size=14))
+    return pic(*out, h=94)
+
+
 CUES = {
+"myers-bit-parallel": [
+    ("intuition", my_stairs(), "The column as a staircase. No step is higher than one, so up, level and down are enough to describe it."),
+],
+"minhash": [
+    ("intuition", mh_top_card(), "Any of the five cards may lie on top. For three of them the two lists agree."),
+],
 "dancing-links": [
     ("intuition", dlx_ring(), "One has stepped out, and her neighbours have joined hands. She still knows both, so she can step back in at once."),
 ],
@@ -243,17 +206,9 @@ CUES = {
     ("intuition", wt_levels(), "Values $3, 1, 6, 2, 7, 0, 5, 4$: one bit each, is it $\\ge 4$? Zeros go left in order, ones right."),
     ("ranges-map-to-ranges", wt_ranges(), "Positions $[2, 6)$ hold two zeros, and two zeros come before position $2$: so they sit at $[2, 4)$ of the left child.", "The tree works because"),
 ],
-"myers-bit-parallel": [
-    ("intuition", myers_column(), "Edit distance from $abc$ to $abd$: down the last column each cell differs from the one above by $-1$, $0$ or $+1$."),
-    ("the-step", myers_carry(), "$X + 1$: the run of three ones at the bottom turns to zeros and the carry sets the next bit, all in one addition instead of a loop.", "Each cell's new difference depends"),
-],
 "lyndon-factorization": [
     ("intuition", lyndon_split(), "$banana = b \\cdot an \\cdot an \\cdot a$: Lyndon words that never increase, the only such split."),
     ("least-rotation", lyndon_rotation(), "The rotations of $cabab$ in order: the least, $ababc$, starts at $i = 1$.", "The smallest rotation of"),
-],
-"minhash": [
-    ("intuition", mh_perm(), "One shuffle $\\pi$: the first member of $A = \\{a, b, c\\}$ is $b$, and of $B$ it is $e$; they agree with chance $J = 2/5$."),
-    ("jaccard-similarity", mh_shingles(), "The shingles of $w = 3$ words: $the\\ cat\\ sat$, $cat\\ sat\\ on$, and so on.", "Turn each document into a set"),
 ],
 "patience-sorting": [
     ("intuition", patience_piles(), "Dealing $5, 2, 8, 3, 9, 1, 6$ makes $3$ piles, and $2, 3, 6$ is an increasing run of length $3$, one card per pile."),

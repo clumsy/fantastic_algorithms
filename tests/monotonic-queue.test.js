@@ -26,5 +26,10 @@ module.exports = (C, { R }) => {
     ok(Q.q.length <= 2 * 1000 + 64, 'memory stays O(k): ' + Q.q.length);
     const b = Array.from({ length: 20000 }, () => R(200) - 100);
     ok(C.maxGappedSum(b, 5000) === C.maxGappedSumNaive(b, 5000), 'large k');
+    {
+    // the post's week, and the two piles for the greatest common divisor
+    const gcd2 = (a, b) => b ? gcd2(b, a % b) : a;
+    ok(C.windowMax([18, 21, 19, 17, 16, 23, 20], 3).join() === '21,21,19,23,23' && C.windowOp([12, 18, 24, 9, 27, 36], 3, gcd2).join() === '6,3,3,9', 'a week in spring');
+    }
     return 'sliding maxima and the gapped-sum DP match brute force on 2000 random arrays, and two-stack windows of gcd, min and concatenation on 1000';
 };

@@ -20,12 +20,6 @@ def chain(words, y=20, w=None, cols=None):
     return out
 
 
-# ---------------------------------------------------------------- min mean cycle
-def mmc_ratio():
-    vals = [("k = 0", 2.0), ("k = 1", 2.5), ("k = 2", 3.0)]
-    return pic(inner(hbars([(n, v, B if v == 3.0 else Gy) for n, v in vals], fmt=lambda v: f"{v:g}")), h=96)
-
-
 # ---------------------------------------------------------------- partition refinement
 def pr_swap():
     a = ["a", "b", "c", "d", "e"]
@@ -82,23 +76,6 @@ def pd_clumps():
     return pic(*out, h=120)
 
 
-# ---------------------------------------------------------------- low discrepancy
-def ld_vdc():
-    def vdc(n):
-        v, d = 0, 1
-        while n:
-            d *= 2; v += (n & 1) / d; n >>= 1
-        return v
-    X = lambda v: 14 + v * 192
-    out = [L(14, 40, 206, 40, color="#999999", w=1)]
-    for k in range(1, 8):
-        v = vdc(k)
-        out.append(C(X(v), 40, 4, fill=Rd if k == 7 else B, stroke=Rd if k == 7 else B)); out.append(lab(X(v), 28, str(k), Rd if k == 7 else B))
-    out.append(lab(14, 60, "0", anchor="start")); out.append(lab(206, 60, "1", anchor="end"))
-    out.append(lab(110, 80, "7 = 111₂ → .111₂", Rd))
-    return pic(*out, h=86)
-
-
 # ---------------------------------------------------------------- modular inverse
 def mi_euclid():
     out = [lab(110, 12, "3x + 11y = 1")]
@@ -134,16 +111,6 @@ def sr_cycle():
     return pic(*out, h=122)
 
 
-# ---------------------------------------------------------------- matrix-tree
-def mt_weights():
-    p = {1: (30, 30), 2: (110, 30), 3: (70, 96)}
-    out = [edge(*p[1], *p[2], r=11, color=B, label="2"), edge(*p[2], *p[3], r=11, color=B, label="3"), edge(*p[1], *p[3], r=11, color=B, label="1", off=-9)]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, str(k), r=11))
-    out.append(lab(170, 40, Tex(r"$2 \cdot 3 + 2 \cdot 1$"), Gy)); out.append(lab(170, 58, Tex(r"$+\ 3 \cdot 1$"), Gy)); out.append(lab(170, 82, Tex("$= 11$"), Rd))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- Largest Rectangle in a Histogram
 def lr_wait():
     # 3, 5 and 6 wait; the 1 comes, and the banner of the 5 ends on both sides at a lower house
@@ -157,9 +124,6 @@ CUES = {
 "largest-rectangle": [
     ("intuition", lr_wait(), "The $1$ comes, and the $5$ is done. Its banner ends here on the right, and on the left at the $3$ that waits before it."),
 ],
-"min-mean-cycle": [
-    ("intuition", mmc_ratio(), "For one vertex, the average cost per extra step from $D_k$ to $D_n$; its worst over $k$, here $3$, is what the formula takes."),
-],
 "partition-refinement": [
     ("intuition", pr_swap(), "Refining $\\{a, ..., e\\}$ by $S = \\{c, e\\}$: two swaps bring $c$ and $e$ to the front, and the slice splits in two."),
 ],
@@ -172,17 +136,11 @@ CUES = {
 "poisson-disk": [
     ("intuition", pd_clumps(), "Forty random points clump and leave holes (red); forty with a minimum spacing spread evenly (blue)."),
 ],
-"low-discrepancy": [
-    ("intuition", ld_vdc(), "The van der Corput points: $k$ in binary, read backwards after the point; $7 = 111_2$ lands at $0.111_2 = 0.875$, into the largest gap."),
-],
 "modular-inverse": [
     ("one-inverse", mi_euclid(), "The same steps in a table: every row is $3x + 11y$. In the last one it is $1$, so $x = 4$ is the inverse of $3$.", "Euclid's way"),
     ("all-inverses-up-to-n", mi_all(), "All inverses on the clock with $11$ hours. The one of $4$ comes from the one of $3$, since $11 = 2 \\cdot 4 + 3$.", "Take $4$ on the clock"),
 ],
 "stable-roommates": [
     ("intuition", sr_cycle(), "When people still hold several names, a chain of second choices $A \\to B \\to C \\to D \\to A$ closes into a rotation, and everyone in it moves along."),
-],
-"matrix-tree": [
-    ("variants", mt_weights(), "With weights $2, 3, 1$ on a triangle, the determinant sums the products over its three spanning trees: $6 + 2 + 3 = 11$."),
 ],
 }

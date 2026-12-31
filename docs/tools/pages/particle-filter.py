@@ -2,99 +2,87 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A ship is lost in fog. Now and then you get a rough distance from it to a
-lighthouse, and nothing else. Where is it? Put a thousand toy ships on the
-map and let each sail the way the real one might. After every measurement,
-take away those that don't fit and copy those that do. Soon the toys crowd
-around the real ship.</p>
-<p>This is the particle filter. It tracks a hidden state that
-changes over time, such as a robot's position, from noisy measurements,
-when the model linking them is known but not linear or not Gaussian.
-The Kalman filter family is exact for
-linear models with Gaussian noise and approximates the rest with one
-Gaussian; the particle filter instead carries a cloud of samples, so it
-can follow any shape of uncertainty, two separate guesses included.
-Gordon, Salmond and Smith introduced the bootstrap filter in 1993, and
-the method now runs robot localisation (Monte Carlo localisation),
-object tracking in video and inference in nonlinear time series. I like
-it because it is
-<a href="../metropolis-hastings/index.html">Metropolis-Hastings</a> sampling
-that keeps up with time: simulate, compare with what was seen, keep the
-plausible simulations.</p>
+<p>A ship is lost in the fog. All you get every hour is a rough distance from it to the lighthouse. Where is it?</p>
+<p>Put a thousand toy ships on a map, all over the place. Each of them is a guess. Let every toy sail as the real ship might be sailing. When a measurement comes, <b>take away the toys that don't fit it, and put copies of the good ones in their place</b>. After a few hours all of them crowd around one spot. There is your ship.</p>
+<p>In this way a vacuum cleaner finds out in which corner of the flat it is, and a car knows on which lane it is driving. A camera follows a face like that, even if somebody walks through the picture.</p>
+<p>I like it because nobody has to calculate where the ship is. You let the bad guesses die out.</p>
 
-<h3 id="predict-weight-resample">Predict, Weight, Resample</h3>
-<p>The model has two parts: how the state moves, $x_t \sim f(x_t \mid x_{t-1})$,
-and how an observation depends on it, $g(y_t \mid x_t)$. The goal at each
-step is the distribution of $x_t$ given all the observations so far.
-Keep $N$ particles $x^{(1)}, \dots, x^{(N)}$ and repeat:</p>
+<h3 id="four-toy-ships">Four Toy Ships</h3>
+<p>To keep it simple, the ship sails straight away from the lighthouse, about 3 kilometres an hour. We have four toys. They stand at 2, 5, 8 and 12 kilometres. Now the first measurement comes, about 7 kilometres. It may be off by 2 or so.</p>
+<p>How well does each of them fit? The closer to 7, the better. We share out a hundred percent among them. Then we make four new ones, as many of each as it deserves:</p>
+<table class="steps">
+<thead><tr><th>toy at</th><th>2</th><th>5</th><th>8</th><th>12</th></tr></thead>
+<tbody>
+<tr><td>fits</td><td>3 %</td><td>38 %</td><td>56 %</td><td>3 %</td></tr>
+<tr><td>new ones</td><td>0</td><td class="result">2</td><td class="result">2</td><td>0</td></tr>
+</tbody>
+</table>
+<p>So now two stand at 5 and two at 8. The ones at 2 and at 12 are gone.</p>
+<p>An hour passes. Each of them sails about 3 kilometres, but not all exactly the same. That is important, because otherwise the copies would stay on the same spot for ever. Say they get to 7, 9, 11 and 12. Then the lighthouse says "about 10":</p>
+<table class="steps">
+<thead><tr><th>toy at</th><th>7</th><th>9</th><th>11</th><th>12</th></tr></thead>
+<tbody>
+<tr><td>fits</td><td>12 %</td><td>33 %</td><td>33 %</td><td>22 %</td></tr>
+</tbody>
+</table>
+<p>Where is the ship? Take the average, and let those that fit better count for more. That makes $0.12 \cdot 7 + 0.33 \cdot 9 + 0.33 \cdot 11 + 0.22 \cdot 12 \approx 10.1$. Then again you make four new ones, and so on.</p>
+
+<h3 id="predict-weight-resample">Always the Same Three Steps</h3>
+<p>Each hour it goes like this:</p>
 <ul>
-<li><strong>Predict.</strong> Move every particle through the model:
-draw $x^{(i)}_t \sim f(\cdot \mid x^{(i)}_{t-1})$.</li>
-<li><strong>Weight.</strong> Give each the weight
-$w_i \propto g(y_t \mid x^{(i)}_t)$, normalised to sum to $1$. The
-weighted particles approximate the distribution given $y_1, \dots, y_t$;
-their weighted mean is the estimate.</li>
-<li><strong>Resample.</strong> Draw $N$ new particles from the weighted
-ones, so heavy particles are copied and light ones vanish. Without this,
-after a few steps one particle holds almost all the weight and the rest
-are wasted.</li>
+<li><b>Sail on.</b> Move every toy as the real ship might have moved, with a little chance in it.</li>
+<li><b>Compare.</b> How well does each of them fit the measurement?</li>
+<li><b>Copy.</b> Put new ones in place of the old, many of the good ones and few or none of the bad ones.</li>
 </ul>
-<p>Only the ability to simulate $f$ and evaluate $g$ is needed. The plot
-is one run of the test model from Gordon et al.: the state moves
-nonlinearly and the observation is $x^2/20$ plus noise, which cannot tell
-$x$ from $-x$. Where the cloud splits, the mean falls between the two
-groups or on the wrong side, which a single Gaussian estimate could not
-even represent:</p>
-<img src="img/run.svg" alt="forty time steps of the growth model: the hidden state as a black line, the particle cloud as gray dots at each step, often split between positive and negative values, and the filter mean as a dashed blue line that follows the state except where the cloud splits" style="display: block; width: 92%; margin: 2em auto;"/>
+<p>On a real map with a thousand toys it looks like this. Three lighthouses measure the distance:</p>
+<img src="img/run.svg" alt="the same map three times with three lighthouses as squares and a black ship; at the start the toy ships are spread all over it; after one measurement they form a cloud around the ship; after eight it is small and dense"/>
+<p>Why do you copy at all? You could also keep every toy and only write down how well it has fitted so far. But after ten hours a single one would have nearly everything, and the other 999 would be sailing around for nothing. If you copy, they are always where it matters.</p>
 
-<h3 id="resampling-and-degeneracy">Resampling and Degeneracy</h3>
-<p>The <em>effective sample size</em> $1 / \sum_i w_i^2$ is $N$ when all
-weights are equal and $1$ when one particle has them all. Common practice
-resamples every step, as here, or only when it drops below $N/2$.
-<em>Systematic resampling</em> draws one uniform offset $u$ and takes the
-particles at the $N$ evenly spaced points $(u + k)/N$ of the cumulative
-weights. Each particle is copied $\lfloor N w_i \rfloor$ or
-$\lceil N w_i \rceil$ times, which adds less noise than $N$ independent
-draws and costs $O(N)$.</p>
-<p>Take four particles with the weights $0.1, 0.2, 0.6$ and $0.1$, and
-$u = 0.5$. The points are $0.125, 0.375, 0.625$ and $0.875$, and the
-cumulative weights are $0.1, 0.3, 0.9$ and $1$. The first point falls to the
-second particle and the other three to the third. So the heavy particle is
-copied three times, and the two light ones at the ends are gone.</p>
-<p>Resampling cannot restore diversity that was
-lost: if the observations are very precise, or the state does not move,
-copies pile up on a few values. Adding noise to the moves, or using a
-better proposal than the model's own motion, helps.</p>
+<h3 id="two-places">When Two Places Fit</h3>
+<p>With only two lighthouses there are often two places that have the same distances. Then the toys form two groups. That isn't a mistake. It is just what you know. As soon as the ship turns or another measurement comes, one of the groups dies out.</p>
+<p>But be careful with the average then. It lies in the middle between the two groups, and that is the one place where the ship certainly isn't.</p>
 
-<h3 id="implementation">Implementation</h3>
-<p>On a linear-Gaussian random walk, where the Kalman filter is exact,
-the demo's code with $20{,}000$ particles stayed within $0.03$ standard
-deviations of the Kalman mean at every step. On the growth model, its
-mean squared error was about $21$ with $1{,}000$ particles, against
-$92$ for the same particles moved without looking at the observations.
-Each step costs $O(N)$ model evaluations; the error of the estimates
-shrinks like $1/\sqrt{N}$, as for any Monte Carlo average.</p>
+<h3 id="resampling-and-degeneracy">How Do You Copy Fairly?</h3>
+<p>You could spin a wheel of fortune for each new toy, with a field for every old one, as large as it fits. But chance might then forget a good one. It is better to spin only once, with <b>as many hands on the wheel as you need toys</b>, all at the same distance from each other. Whoever has 56 percent then gets two or three of four, and never none.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what the movement and the measurement are like:</p>
+<ul>
+<li><b>Things move in bends, and it may be here or there.</b> Take this.</li>
+<li><b>Everything runs straight, and mistakes are small and even.</b> Then the Kalman filter is exact, and it needs only a few numbers instead of a thousand toys. That is how most navigation works.</li>
+<li><b>Only a few places are possible, such as the rooms of a flat.</b> Then write down for each room how likely it is, and work that out exactly.</li>
+<li><b>Nothing moves, and you have a lot of time.</b> Then a <a href="../metropolis-hastings/index.html">walk that prefers good places</a> is better.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't take too few.</b> If at the start no toy is near the ship, none will ever get there. In a large area you need many.</p>
+<p><b>Give them enough freedom.</b> If all sail exactly alike, soon there are only copies of a single one. Then the cloud can't follow when the ship turns.</p>
+<p><b>A very exact measurement can do harm.</b> If hardly any toy fits it, all are taken away but one. It helps to pretend that it is a little less exact.</p>
+<p><b>Many quantities at once.</b> For position and speed a thousand are enough. For ten quantities even a million may be too few.</p>
+<p>Neil Gordon, David Salmond and Adrian Smith published it in 1993. In books the toy ships are called particles.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>particle_filter(y_1 .. y_T, N) {
-  x[i] ~ initial distribution, i = 1 .. N
-  for t = 1 .. T {
-    x[i] ~ f(. | x[i])           # predict
-    w[i] <- g(y_t | x[i])        # weight
-    normalise w; report sum w[i] x[i]
-    u ~ U(0, 1/N)                # systematic
-    x <- x at the points u + k/N,
-         k = 0 .. N-1, of cumsum(w)
+<pre><code>follow(measurements, N) {
+  toys <- N places, spread all over the map
+  for each measurement {
+    for each toy: let it sail on, with some chance
+    for each toy: fit <- how likely is this
+                         measurement if it is here
+    share out 100 percent according to fit
+    say the average of the toys, weighted by fit
+    toys <- N new ones, copied according to fit
   }
+}
+
+copy(toys, fit, N) {
+  put the toys on a wheel, each as wide as its fit
+  spin once
+  N hands at equal distances show whom to copy
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below a target (black) moves around the plane, and three beacons
-(squares) measure only its distance, with noise. The particles (gray)
-start spread over the whole area; step through time or play, and watch
-the cloud collapse onto the target. With one beacon switched off, two
-distances leave two mirror-image positions, and the cloud splits.</p>
+<p>The black ship sails around, and three lighthouses measure how far away it is, but only roughly. The grey dots are the toys. Go on step by step and watch them. The blue ring is what they think. Then switch off the third lighthouse. Can you see two groups?</p>
 '''
 demo_js = ESC + r'''
 
@@ -136,8 +124,8 @@ function pfDraw() {
     svg += '<circle cx="' + truth[0].toFixed(1) + '" cy="' + truth[1].toFixed(1) + '" r="6" fill="currentColor"/>';
     if (S.est) svg += '<circle cx="' + S.est[0].toFixed(1) + '" cy="' + S.est[1].toFixed(1) + '" r="7" fill="none" stroke="blue" stroke-width="2.5"/>';
     document.getElementById('pffig').innerHTML = svg + '</svg>';
-    document.getElementById('pfnote').textContent = 'Step ' + S.t + ' with ' + S.N.toLocaleString('en-US') + ' particles. ' +
-        (S.err === null ? 'No measurements yet: the particles are spread uniformly.' : 'Estimate (blue ring) off by ' + S.err.toFixed(1) + '; effective sample size before resampling ' + S.ess.toFixed(0) + '. Teal circles: the measured distances.');
+    document.getElementById('pfnote').textContent = (S.t === 0 ? '' : S.t === 1 ? 'One measurement so far. ' : S.t + ' measurements so far. ') +
+        (S.err === null ? 'Nothing has been measured yet, so ' + S.N.toLocaleString('en-US') + ' toys stand all over the map.' : 'The blue ring is ' + S.err.toFixed(1) + ' away from the ship. The circles are the distances that were measured. About ' + S.ess.toFixed(0) + ' of the ' + S.N.toLocaleString('en-US') + ' toys fitted well.');
 }
 function pfPlay() {
     if (pfTimer) { clearInterval(pfTimer); pfTimer = null; document.getElementById('pfplay').textContent = 'Play'; return; }
@@ -146,11 +134,11 @@ function pfPlay() {
 '''
 demo_html = r'''
 <div id="demo">
-  <label>particles <select id="pfn" onchange="pfReset()"><option>200</option><option selected>1000</option><option>5000</option></select></label>
-  <label><input type="checkbox" id="pf3" checked onchange="pfReset()"/> third beacon</label>
-  <button onClick="pfStep()">Step</button>
+  <label>toy ships <select id="pfn" onchange="pfReset()"><option>200</option><option selected>1000</option><option>5000</option></select></label>
+  <label><input type="checkbox" id="pf3" checked onchange="pfReset()"/> third lighthouse</label>
+  <button onClick="pfStep()">One measurement</button>
   <button id="pfplay" onClick="pfPlay()">Play</button>
-  <button onClick="pfReset()">Reset</button>
+  <button onClick="pfReset()">Start again</button>
   <div id="pffig"></div>
   <p id="pfnote"></p>
 </div>'''

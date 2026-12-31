@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Li Chao Trees</title>
     <!-- preview -->
-    <meta name="description" content="The lowest of a set of lines at any x, with lines and queries in any order, in O(log U): a segment tree where each node keeps the line that wins at its midpoint."/>
+    <meta name="description" content="Ten thousand offers for hired bikes, new ones all the time, and everybody rides for a different time. Which is the cheapest? Let the offers fight for a few places. The one that is cheaper in the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/li-chao-tree/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Li Chao Trees"/>
-    <meta property="og:description" content="The lowest of a set of lines at any x, with lines and queries in any order, in O(log U): a segment tree where each node keeps the line that wins at its midpoint."/>
+    <meta property="og:description" content="Ten thousand offers for hired bikes, new ones all the time, and everybody rides for a different time. Which is the cheapest? Let the offers fight for a few places. The one that is cheaper in the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/li-chao-tree/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,80 +37,82 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Phone companies offer price plans: so much a month and so much a minute.
-New plans keep coming out, in no particular order, and customers keep
-asking which one is cheapest for the minutes they use. You'd rather not
-go through all of them every time.</p>
-<p>A Li Chao tree holds a set of
-lines and answers "which line is lowest at $x$?" for integer $x$ in a
-range of $U$ values, with insertions and queries in any order, each in
-$O(\log U)$. It also takes segments, lines that exist only on part of the
-range, in $O(\log^2 U)$.</p>
-<p><a href="../convex-hull-trick/index.html">Convex Hull Trick</a> keeps the
-lower envelope of the lines explicitly, which is simplest when the lines
-arrive sorted by slope; when they do not, the envelope needs a balanced
-tree with awkward deletions. The Li Chao tree avoids keeping the envelope
-at all.</p>
-<p>Dynamic programs with linear transitions use it, as do problems
-about the upper or lower envelope of a set of segments. It is
-named after Li Chao, who described it for Chinese olympiad training,
-and it is mostly known in competitive programming.</p>
-<p>I
-like it because each node only ever remembers one line, and the tree as
-a whole still knows the envelope.</p>
+<p>You want to hire a bike. There are several offers. One costs a fixed price for the whole day, another so much an hour, and a third something of both. Which is the cheapest depends on how long you ride.</p>
+<p>With three offers you see that at once. But imagine a website that compares ten thousand of them. New ones keep coming in, in no particular order, and thousands of people ask. One rides for two hours, the next one for six. It would be much too slow to go through all offers every time.</p>
+<p>So the offers have to be stored in a clever way. Here is one that fits on half a page. Every place in it remembers <b>only a single offer</b>, and still nobody ever gets a wrong answer.</p>
+<p>Programmers use it mostly in contests, when a step costs a fixed amount and something more for the distance.</p>
+<p>I like it because the offers fight for their places by themselves.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Split the range of $x$ in half again and again, and let each piece remember a single line: the one that is lowest at its middle. When a new line arrives, it fights the line stored at a piece; the loser is beaten in the middle, and since two lines cross only once, it can only still win on one side, so it moves down to that half and fights again. To find the lowest line at some $x$, look at the pieces that contain $x$, from the whole range down.</p>
+<p data-cue="0">Every place remembers one offer, the one that is cheapest for a ride of middle length. A new offer has to fight for the place. The loser can only be cheaper on one side, for shorter rides or for longer ones, and there it tries again. If you ask, you go down to your number of hours and take the cheapest you meet on the way.</p>
 
-<h3 id="one-line-per-node">One Line per Node</h3>
-<p>The tree is a segment tree over $x \in [lo, hi]$: the root covers the
-whole range, and each node's two children cover the halves of its
-range. Each node stores at most one line. Inserting a line at a node
-compares it with the stored line at the node's midpoint $m$. The one
-that is lower at $m$ stays. The other one, the loser, is higher at $m$,
-and since two lines cross at most once, it can be lower only on one side
-of $m$: the side where it is lower at the end of the range. If it is lower
-at neither end, it is useless in the whole range and is dropped.
-Otherwise it moves on to that child, and the same step repeats there.</p>
-<p>Say the range is $0$ to $8$, the root holds $y = 4$, and $y = x$
-arrives. At the midpoint both give $4$, a tie, so the old line stays. The
-new one is lower at the left end, $0$ against $4$, so it goes to the left
-half. Now $y = 7 - x$ arrives. It gives $3$ at the midpoint and wins, and
-$y = 4$ has to go. It is lower at the left end, $4$ against $7$, so it
-moves left, where it meets $y = x$ and the same thing happens again.</p>
-<p>One insertion walks a single path down the tree, $O(\log U)$ nodes.</p>
-<img src="img/tree.svg" alt="four lines A, B, C, D over x from 0 to 7 with their lower envelope dashed, and below them the Li Chao tree after inserting A, B, C and D: the root [0, 7] keeps D, its children [0, 3] and [4, 7] keep C and B; a query at x = 6 checks D and B" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>Why queries are right: for every node, and every $x$ in its range,
-the lowest line at $x$ among all lines inserted is stored at one of the
-nodes on the path from the root to $x$. A line is only ever pushed away
-from the part of a range where another line beats it, and only dropped
-where it beats nobody. So a query walks from the root to the leaf for
-$x$ and returns the lowest of the stored lines it meets, also in
-$O(\log U)$. Nodes are created only when a line reaches them, and a line
-insertion stops at the first empty node, so $n$ lines make at most $n$
-nodes, however large $U$ is: $10^9$ or more is fine.</p>
+<h3 id="one-line-per-node">Four Offers for a Bike</h3>
+<p>You can ride for 0 to 7 hours. The offers come one after the other:</p>
+<table class="steps words">
+<thead><tr><th>offer</th><th>fixed</th><th>per hour</th><th>for 3 hours</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>7</td><td>–</td><td>7</td></tr>
+<tr><td>B</td><td>–</td><td>2</td><td>6</td></tr>
+<tr><td>C</td><td>4</td><td>0.50</td><td>5.50</td></tr>
+<tr><td>D</td><td>2</td><td>1.50</td><td>6.50</td></tr>
+</tbody>
+</table>
+<p>There is one place for everybody, and below it one for short rides and one for long ones. When a new offer comes, it is compared with the one in the first place, for a ride of <b>middle length</b>, here three hours. The cheaper one stays. And the loser?</p>
+<p>Two offers change places at most once. If the loser is dearer in the middle, it can only be cheaper on <em>one</em> side. So look at both ends. If it is cheaper there, it goes to that side and fights for the place there. If it is cheaper at neither end, nobody will ever need it.</p>
+<table class="steps words">
+<thead><tr><th>comes</th><th>3 hours</th><th>stays</th><th>the loser</th></tr></thead>
+<tbody>
+<tr><td>A</td><td></td><td>A</td><td></td></tr>
+<tr><td>B</td><td>6 against 7</td><td>B</td><td>A costs 7 for 7 hours, B 14. A goes to the long rides</td></tr>
+<tr><td>C</td><td>5.50 against 6</td><td class="result">C</td><td>B is cheaper for 0 hours. B goes to the short rides</td></tr>
+<tr><td>D</td><td>6.50 against 5.50</td><td>C</td><td>D goes to the short rides, loses to B there and is out</td></tr>
+</tbody>
+</table>
+<p>In the end C is in the first place, B with the short rides and A with the long ones:</p>
+<img src="img/tree.svg" alt="the prices of the four offers as straight lines for 0 to 7 hours, with the lowest price thick; below them three boxes, C for 0 to 7 hours, under it B for 0 to 3 and A for 4 to 7"/>
 
-<h3 id="segments">Segments</h3>
-<p data-cue="1">A segment, a line valid only for $x \in [l, r]$, is split like a range
-update in a segment tree: it goes down to the $O(\log U)$ nodes whose
-ranges lie inside $[l, r]$ and together cover it, and at each of them it
-is inserted as a line on that node's range, pushing losers down as
-before. That makes $O(\log^2 U)$ per segment. Queries are unchanged. In
-the tests, inserting $3000$ random lines over $2^{16}$ values compared
-lines at most $7$ times each, and a random segment at most $24$
-times.</p>
+<h3 id="asking">Which Is the Cheapest for Seven Hours?</h3>
+<p>Begin in the first place. C costs $4 + 7 \cdot 0.50 = 7.50$. Seven hours is a long ride, so go on to the right. A costs 7. That's all. The answer is A for 7.</p>
+<p>For two hours you go to the left. C costs 5 and B costs 4, so B.</p>
+<p>You only look at the places on one way down. Every step halves the number of hours that are left, so with a thousand different lengths it is ten steps, and with a million it is twenty. That holds no matter how many offers there are.</p>
+<p>And can the right one be missing on this way? No. An offer is only ever sent away from a side where another one beats it. If it could win for seven hours, it has been sent to where seven hours are, or it has kept its place above.</p>
+
+<h3 id="segments">An Offer Only for Some Hours</h3>
+<p>Some offers are only for rides of two to five hours. Then the offer may not simply stand at the top. Put it where the piece fits exactly, here one half of the short rides and one half of the long ones. From there it fights its way down as before. For that you need a few more steps, but asking doesn't change at all.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on when the offers come:</p>
+<ul>
+<li><b>New ones come all the time, in any order, and people keep asking.</b> Take this.</li>
+<li><b>All offers are known beforehand.</b> Then sort them by the price per hour and throw away those that are never the cheapest. That is the <a href="../convex-hull-trick/index.html">rubber band around the lines</a>. Asking is just as quick, and it is a little shorter to write.</li>
+<li><b>Only a few offers.</b> Simply go through all of them.</li>
+<li><b>Offers are withdrawn again.</b> This is hard here, because the losers are gone. If you know beforehand when each one ends, you can <a href="../offline-dynamic-connectivity/index.html">sort them by time</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Two offers may cross only once.</b> With straight lines that is always so. With a discount from the third hour on, it isn't, and then the loser might be cheaper on both sides.</p>
+<p><b>Fix beforehand how long a ride can be.</b> You need the ends for comparing. If you aren't sure, choose them generously. A thousand million costs only thirty steps.</p>
+<p><b>Do you want the dearest one?</b> Then turn all the signs round, or keep the larger one each time.</p>
+<p><b>Large numbers.</b> Price per hour times hours can get very large. Think of that if your numbers have only 32 bits.</p>
+<p>It is named after Li Chao, who showed it to Chinese students for the olympiad in computer science.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">insert</span>(node, [lo, hi], f) {
-  mid <span class="tk-op">&lt;-</span> (lo + hi) / <span class="tk-num">2</span>
-  <span class="tk-kw">if</span> node has no line: store f; <span class="tk-kw">return</span>
-  <span class="tk-kw">if</span> <span class="tk-fn">f</span>(mid) &lt; <span class="tk-fn">g</span>(mid) <span class="tk-kw">for</span> the stored g: swap f <span class="tk-kw">and</span> g     <span class="tk-com"># node keeps the winner at mid</span>
-  <span class="tk-kw">if</span> lo = hi: <span class="tk-kw">return</span>
-  <span class="tk-kw">if</span> <span class="tk-fn">f</span>(lo) &lt; <span class="tk-fn">g</span>(lo): <span class="tk-fn">insert</span>(left child, [lo, mid], f)
-  <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">f</span>(hi) &lt; <span class="tk-fn">g</span>(hi): <span class="tk-fn">insert</span>(right child, [mid + <span class="tk-num">1</span>, hi], f)
+<pre><code><span class="tk-fn">new_offer</span>(place, f) {           <span class="tk-com"># hours from lo to hi</span>
+  <span class="tk-kw">if</span> the place is empty: f takes it, done
+  mid <span class="tk-op">&lt;-</span> the middle of lo <span class="tk-kw">and</span> hi
+  g <span class="tk-op">&lt;-</span> the offer <span class="tk-kw">in</span> this place
+  <span class="tk-kw">if</span> f is cheaper than g <span class="tk-kw">for</span> mid hours: swap f <span class="tk-kw">and</span> g
+  <span class="tk-com"># g stays, f is the loser</span>
+  <span class="tk-kw">if</span> f is cheaper <span class="tk-kw">for</span> lo hours
+    <span class="tk-fn">new_offer</span>(left place, f)    <span class="tk-com"># lo to mid</span>
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> f is cheaper <span class="tk-kw">for</span> hi hours
+    <span class="tk-fn">new_offer</span>(right place, f)   <span class="tk-com"># mid + 1 to hi</span>
 }
 
-<span class="tk-fn">query</span>(x) = min of <span class="tk-fn">g</span>(x) over the lines g stored on the path from the root to x
+<span class="tk-fn">cheapest</span>(x) {
+  go from the first place down to where x is
+  <span class="tk-kw">return</span> the lowest price <span class="tk-kw">for</span> x that you meet
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -120,12 +122,7 @@ times.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through inserting random lines (or segments), one comparison per
-step. The plot shows the lines and their lower envelope; the tree shows
-each node's range and the line it keeps, with the current node in red.
-The last step queries the tree at every $x$ and compares with brute
-force. The growth chart answers $n$ queries over $n$ inserted lines with
-the tree and by scanning every line.</p>
+<p>Step through the four offers. Above are their prices, and the dashed line is always the lowest. Below you see who has which place. The one that is being fought for is orange. Then take more offers. How many of them are thrown out?</p>
 
 <script>
 
@@ -184,15 +181,15 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const LC_CODE = ['an empty node keeps the line', 'keep the lower line at mid', 'the loser is lower at one end: push it to that side', 'the loser is lower nowhere here: drop it', 'query every x along its path'];
-const LC_COL = ['blue', 'red', 'green', 'darkorange', 'purple', 'teal', 'brown', 'black'];
-let lcPlayer = null, lcLines = [], lcLo = 0, lcHi = 15;
+const LC_CODE = ['an empty place: the offer takes it', 'who is cheaper in the middle stays', 'the loser is cheaper at one end: it goes there', 'the loser is cheaper nowhere: it is out', 'ask for every number of hours'];
+const LC_COL = ['purple', 'blue', 'darkorange', 'gray', 'teal', 'brown', 'deeppink', 'black'];
+let lcPlayer = null, lcLines = [], lcLo = 0, lcHi = 7;
 function lcDraw(f) {
     const W = 480, L = 30, R = 440, T = 10, B = 160;
     const ys = []; f.lines.forEach(s => { ys.push(lineAt(s, s[2]), lineAt(s, s[3])); });
-    const ymin = Math.min(0, ...ys), ymax = Math.max(10, ...ys);
+    const ymin = Math.min(0, ...ys), ymax = Math.max(6, ...ys);
     const X = x => L + (x - lcLo) / (lcHi - lcLo) * (R - L), Y = y => B - (y - ymin) / (ymax - ymin) * (B - T);
-    let svg = '<svg viewBox="0 0 ' + W + ' 330" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the lines and the tree">';
+    let svg = '<svg viewBox="0 0 ' + W + ' 330" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the prices of the offers, and below them the places">';
     svg += '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#999999"/>';
     for (let x = lcLo; x <= lcHi; x++) svg += '<text x="' + X(x) + '" y="' + (B + 12) + '" text-anchor="middle" font-size="9" fill="gray">' + x + '</text>';
     f.lines.forEach((s, i) => svg += '<line x1="' + X(s[2]) + '" y1="' + Y(lineAt(s, s[2])) + '" x2="' + X(s[3]) + '" y2="' + Y(lineAt(s, s[3])) + '" stroke="' + LC_COL[i % 8] + '" stroke-width="' + (i === f.cur ? 3 : 1.5) + '"' + (i === f.cur ? '' : ' stroke-opacity="0.7"') + '/>');
@@ -204,8 +201,8 @@ function lcDraw(f) {
         const cx = X((n.lo + n.hi) / 2), cy = Y0 + n.depth * DY, w = Math.max(14, (X(n.hi) - X(n.lo)) * 0.9);
         if (n.parent) svg += '<line x1="' + X((n.parent.lo + n.parent.hi) / 2) + '" y1="' + (Y0 + (n.depth - 1) * DY + 9) + '" x2="' + cx + '" y2="' + (cy - 9) + '" stroke="#999999" stroke-width="0.7"/>';
         const hot = f.at && f.at.lo === n.lo && f.at.hi === n.hi;
-        svg += '<rect x="' + (cx - w / 2) + '" y="' + (cy - 9) + '" width="' + w + '" height="18" fill="none" stroke="' + (hot ? 'red' : '#999999') + '" stroke-width="' + (hot ? 2 : 0.8) + '"/>';
-        if (n.line !== null) svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + LC_COL[n.line % 8] + '"/>';
+        svg += '<rect x="' + (cx - w / 2) + '" y="' + (cy - 9) + '" width="' + w + '" height="18" fill="none" stroke="' + (hot ? 'darkorange' : '#999999') + '" stroke-width="' + (hot ? 2 : 0.8) + '"/>';
+        if (n.line !== null) svg += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="14" fill="' + LC_COL[n.line % 8] + '">' + String.fromCharCode(65 + n.line) + '</text>';
     });
     return svg + '</svg>';
 }
@@ -221,26 +218,26 @@ function lcSnapshot(T) {                        // every node with its range, de
     walk(0, T.lo, T.hi, 0, null);
     return out;
 }
-function lcRun() {
-    const segs = document.getElementById('lcseg').checked, k = +document.getElementById('lck').value;
-    lcLines = [];
-    for (let i = 0; i < k; i++) {
-        const m = Math.round((Math.random() * 2 - 1) * 10) / 10 * 1.5, c = Math.round(Math.random() * 20 - 5 - m * 7);
+function lcRun(fresh = false) {
+    const segs = document.getElementById('lcseg').checked, k = +document.getElementById('lck').value, first = k === 4 && !segs && !fresh;
+    lcLines = first ? [[0, 7, 0, 7], [2, 0, 0, 7], [0.5, 4, 0, 7], [1.5, 2, 0, 7]] : []; lcHi = first ? 7 : 15;
+    for (let i = lcLines.length; i < k; i++) {
+        const m = Math.floor(Math.random() * 7) / 2, c = Math.max(0, Math.round(19 - 6 * m + Math.random() * 9));
         let a = lcLo, b = lcHi;
         if (segs) { a = lcLo + Math.floor(Math.random() * 12); b = Math.min(lcHi, a + 3 + Math.floor(Math.random() * 10)); }
         lcLines.push([m, c, a, b]);
     }
-    const T = new LiChaoTree(lcLo, lcHi), frames = [{ line: 0, lines: [], nodes: lcSnapshot(T).filter(n => n.line !== null || n.depth === 0), cur: -1, at: null, note: 'an empty tree over x = ' + lcLo + '..' + lcHi }];
+    const T = new LiChaoTree(lcLo, lcHi), frames = [{ line: 0, lines: [], nodes: lcSnapshot(T).filter(n => n.line !== null || n.depth === 0), cur: -1, at: null, note: 'No offers yet. A ride takes ' + lcLo + ' to ' + lcHi + ' hours.' }];
     lcLines.forEach((s, i) => {
         T.add(s[0], s[1], s[2], s[3], e => {
-            const name = l => l ? 'line ' + (lcIndex(l) + 1) : '';
+            const name = l => l ? String.fromCharCode(65 + lcIndex(l)) : '';
             frames.push({ line: e.empty ? 0 : e.pushed ? 2 : 3, lines: lcLines.slice(0, i + 1), nodes: lcSnapshot(T), cur: i, at: e,
-                note: 'line ' + (i + 1) + (s[2] > lcLo || s[3] < lcHi ? ' (on ' + s[2] + '..' + s[3] + ')' : '') + ' at [' + e.lo + ', ' + e.hi + ']: ' + (e.empty ? 'an empty node keeps it' : name(e.kept) + ' is lower at the middle and stays; ' + (e.pushed ? name(e.pushed) + ' goes ' + (e.side ? 'right' : 'left') : 'the other is lower nowhere in this range and is dropped')) });
+                note: 'Offer ' + String.fromCharCode(65 + i) + (s[2] > lcLo || s[3] < lcHi ? ', only for ' + s[2] + ' to ' + s[3] + ' hours,' : '') + ' comes. The place for ' + e.lo + ' to ' + e.hi + ' hours ' + (e.empty ? 'is empty, so ' + (e.kept ? name(e.kept) : 'it') + ' takes it.' : 'stays with the one that is cheaper for ' + Math.floor((e.lo + e.hi) / 2) + ' hours, ' + name(e.kept) + '. ' + (e.pushed ? name(e.pushed) + ' is cheaper for ' + (e.side ? 'longer' : 'shorter') + ' rides and goes ' + (e.side ? 'right.' : 'left.') : 'The other one is cheaper nowhere here, so it is out.')) });
         });
     });
     let okAll = true;
     for (let x = lcLo; x <= lcHi; x++) { const want = Math.min(Infinity, ...lcLines.filter(s => s[2] <= x && x <= s[3]).map(s => lineAt(s, x))); if (T.query(x) !== want) okAll = false; }
-    frames.push({ line: 4, lines: lcLines, nodes: lcSnapshot(T), cur: -1, at: null, note: 'queries at all ' + (lcHi - lcLo + 1) + ' values of x ' + (okAll ? 'match' : 'DIFFER FROM') + ' brute force; ' + lcSnapshot(T).filter(n => n.line !== null).length + ' nodes hold a line' });
+    frames.push({ line: 4, lines: lcLines, nodes: lcSnapshot(T), cur: -1, at: null, note: 'We ask for every number of hours from ' + lcLo + ' to ' + lcHi + '. ' + (okAll ? 'Each answer is the same as when all offers are compared.' : 'AN ANSWER IS WRONG.') + ' ' + lcSnapshot(T).filter(n => n.line !== null).length + ' places are taken.' });
     if (!lcPlayer) lcPlayer = new Player(document.getElementById('lcplayer'), { code: LC_CODE, frames: [], draw: lcDraw });
     lcPlayer.load(frames);
     lcPlayer.go(1e9);
@@ -248,8 +245,8 @@ function lcRun() {
 function lcGrowth() {
     growthChart(document.getElementById('lcgrowth'), { sizes: [2000, 8000, 32000],
         make: n => ({ L: Array.from({ length: n }, () => [Math.floor(Math.random() * 2001) - 1000, Math.floor(Math.random() * 2e6) - 1e6]), Q: Array.from({ length: n }, () => Math.floor(Math.random() * 1e6)) }),
-        methods: [{ name: 'Li Chao tree', run: d => { const T = new LiChaoTree(0, 1e6); d.L.forEach(l => T.add(l[0], l[1])); let s = 0; d.Q.forEach(x => s += T.query(x)); return s; }, order: n => n * Math.log2(n) },
-                  { name: 'scan every line', run: d => { let s = 0; d.Q.forEach(x => { let b = Infinity; for (const l of d.L) { const v = l[0] * x + l[1]; if (v < b) b = v; } s += b; }); return s; }, order: n => n * n }],
+        methods: [{ name: 'with places', run: d => { const T = new LiChaoTree(0, 1e6); d.L.forEach(l => T.add(l[0], l[1])); let s = 0; d.Q.forEach(x => s += T.query(x)); return s; }, order: n => n * Math.log2(n) },
+                  { name: 'compare all offers', run: d => { let s = 0; d.Q.forEach(x => { let b = Infinity; for (const l of d.L) { const v = l[0] * x + l[1]; if (v < b) b = v; } s += b; }); return s; }, order: n => n * n }],
         same: (a, b) => a === b });
 }
 
@@ -257,9 +254,9 @@ function lcGrowth() {
 <script src="../player.js"></script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>lines <select id="lck" onchange="lcRun()"><option>4</option><option selected>6</option><option>10</option></select></label>
-  <label><input type="checkbox" id="lcseg" onchange="lcRun()" /> segments</label>
-  <button onClick="lcRun()">New lines</button>
+  <label>offers <select id="lck" onchange="lcRun()"><option selected>4</option><option>6</option><option>10</option></select></label>
+  <label><input type="checkbox" id="lcseg" onchange="lcRun()" /> only for some hours</label>
+  <button onClick="lcRun(true)">New offers</button>
   <div id="lcplayer"></div>
   <div id="lcgrowth"></div>
 </div>
@@ -277,13 +274,13 @@ lcRun(); lcGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Fight in the middle. The winner stays, and the loser moves to the only side where it can still win.</p>
-<details class="recall"><summary>Why can the loser only be useful on one side?</summary>
-<p>Two straight lines cross at most once. The loser is higher in the middle, so it can get below the winner to the left or to the right, but not on both sides.</p></details>
-<details class="recall"><summary>A query looks at only one path of the tree. Why can't the best line be hidden somewhere else?</summary>
-<p>A line only leaves the part of a range where another line beats it. Wherever it is the lowest, it is stored on the way down to that $x$.</p></details>
-<details class="recall"><summary>What can't you do easily with this tree?</summary>
-<p>Take a line out again. Its victories pushed other lines down or threw them away, and nobody remembers which.</p></details>
+<p class="remember">Who is cheaper in the middle stays. The loser may try on one side.</p>
+<details class="recall"><summary>The loser is dearer in the middle and dearer at both ends. Why can you throw it away?</summary>
+<p>Two straight lines cross at most once. To be cheaper somewhere in between, it would have to cross twice.</p></details>
+<details class="recall"><summary>You ask for six hours. Why don’t you have to look at the places for short rides?</summary>
+<p>Whoever stands there was sent there because it is cheaper for short rides. For the long ones another offer beats it.</p></details>
+<details class="recall"><summary>There are ten thousand offers for rides of up to a thousand hours. How many do you look at for one question?</summary>
+<p>At most about eleven. Each step down halves the hours that are left, and in each place there is only one offer.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#convex-hull-trick-or-li-chao-tree">Convex hull trick</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -294,8 +291,7 @@ lcRun(); lcGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="88.0" x2="208.0" y2="40.0" stroke="blue" stroke-width="1.8"/><line x1="12.0" y1="16.0" x2="208.0" y2="56.0" stroke="darkgreen" stroke-width="1.8"/><line x1="110.0" y1="8.0" x2="110.0" y2="100.0" stroke="gray" stroke-width="1" stroke-dasharray="4 3"/><path transform="translate(99.62,114.00) scale(0.012)" fill="gray" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM953 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1400 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(35.50,76.40) scale(0.012)" fill="blue" d="M160-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM834 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1417 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1770 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2568 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3279-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM4004 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4587 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM5224 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(144.93,46.00) scale(0.012)" fill="darkgreen" d="M298 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM912 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1520 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2059 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2682 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3068 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3531 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM4011-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM4729-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>The node keeps the line that is lower at its middle (blue); the loser can only win on one side, so it goes down that one.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="segments"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="13.0" y="8.0" width="194.0" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="13.0" y="30.0" width="96.0" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="111.0" y="30.0" width="96.0" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="13.0" y="52.0" width="47.0" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="62.0" y="52.0" width="47.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="111.0" y="52.0" width="47.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="160.0" y="52.0" width="47.0" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="13.0" y="74.0" width="22.5" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="37.5" y="74.0" width="22.5" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="62.0" y="74.0" width="22.5" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="86.5" y="74.0" width="22.5" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="111.0" y="74.0" width="22.5" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="135.5" y="74.0" width="22.5" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="160.0" y="74.0" width="22.5" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="184.5" y="74.0" width="22.5" height="18.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><line x1="36.5" y1="98.0" x2="183.5" y2="98.0" stroke="blue" stroke-width="2.4"/><path transform="translate(35.05,114.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728z"/><path transform="translate(181.24,114.00) scale(0.012)" fill="blue" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>A segment over $[l, r]$ is stored at the few nodes whose ranges it covers fully (blue), as a range update would be.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="110.0" y1="6.0" x2="110.0" y2="92.0" stroke="gray" stroke-width="1.4" stroke-dasharray="4 3"/><line x1="14.0" y1="20.0" x2="206.0" y2="66.0" stroke="blue" stroke-width="2.6"/><line x1="14.0" y1="84.0" x2="206.0" y2="14.0" stroke="darkorange" stroke-width="2.6"/><rect x="130.0" y="4.0" width="80.0" height="90.0" fill="none" stroke="blue" stroke-width="1.2" rx="6"/><circle cx="110.0" cy="43.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="110.0" cy="49.0" r="5.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/></svg><figcaption>In the middle the blue one is a little cheaper and stays. The orange one can only win on the left.</figcaption></figure>
 </aside>
 </article>
       </div>

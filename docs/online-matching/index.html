@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Online Bipartite Matching by Ranking</title>
     <!-- preview -->
-    <meta name="description" content="Match arrivals immediately and for good: greedy gets half the maximum, and one random order of the known side, fixed in advance, gets 1 - 1/e, the best possible."/>
+    <meta name="description" content="Guests come to a small hotel one after the other, and each wants a key at once. Give the first one the wrong room, and the next has to go away. If you shuffle the rooms once in the morning, you do as…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/online-matching/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Online Bipartite Matching by Ranking"/>
-    <meta property="og:description" content="Match arrivals immediately and for good: greedy gets half the maximum, and one random order of the known side, fixed in advance, gets 1 - 1/e, the best possible."/>
+    <meta property="og:description" content="Guests come to a small hotel one after the other, and each wants a key at once. Give the first one the wrong room, and the next has to go away. If you shuffle the rooms once in the morning, you do as…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/online-matching/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,69 +37,80 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Guests arrive at a small hotel one at a time, and each likes only some
-of the rooms. Every guest wants a key on the spot, and nobody can be moved
-later. Give the first one the wrong room, and the next may have to be sent
-away.</p>
-<p>This is online <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> matching, and the Ranking algorithm is the
-best way to play it. One side of a bipartite graph, say ad slots, is known in
-advance; the other side, users, arrives one vertex at a time with its
-edges, and each arrival must be matched to a free neighbour immediately
-and irrevocably, or left unmatched.</p>
-<p>No algorithm can see the future, so
-the measure is the <em>competitive ratio</em>: the worst case, over all
-graphs and arrival orders, of the expected matching size divided by the
-maximum matching. Greedy, matching each arrival to any free neighbour,
-achieves $1/2$, and a bad choice of neighbour keeps it there.</p>
-<p>Karp, Umesh
-Vazirani and Vijay Vazirani showed in 1990 that one random decision made
-up front, a random order of the known side, raises it to $1 - 1/e \approx 0.632$,
-and that no online algorithm can do better.</p>
-<p>Online advertising (the
-AdWords problem), ride-hailing and kidney exchange all face versions of
-it.</p>
-<p>I like it because choosing a random order once, before anything
-happens, beats any clever decisions made along the way.</p>
+<p>You are at the reception of a small hotel. The guests come one after the other, and each of them likes only some of the rooms. Everybody wants a key at once. Later you can't move anybody any more, and you don't know who is still to come.</p>
+<p>So you give the first guest a room. And then the next one comes and wants exactly this one, no other. If only you had known!</p>
+<p>Is there a way to be right as often as possible, even if you know nothing about the future? There is, and it is surprisingly simple. <b>You shuffle the rooms once in the morning</b>, and then you stick to that order.</p>
+<p>The same question comes up millions of times a day. Which advertisement does a visitor get to see? Which taxi goes to which customer? The answer has to come at once, and nobody knows who will be next.</p>
+<p>I like it because one bit of chance at the beginning beats every clever rule on the way.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">When people arrive one by one and each must be given a seat on the spot, handing out any free seat wastes seats a later arrival needed. Shuffling the seats once, before anyone arrives, and always handing out the free seat that came first in the shuffle protects against an unlucky pattern of arrivals: on average it fills about 63% as many seats as the best plan made with hindsight, and nothing that has to decide on the spot can promise more.</p>
+<p data-cue="0">Whatever rule you have, somebody can send you just the wrong guest. Unless nobody knows what you will do. So shuffle the rooms once and then always give away the first free one that the guest likes. The rooms at the back of the order stay free for longer and are kept for the choosy ones who come late. On average that makes 63 out of 100, and nobody can promise more.</p>
 
-<h3 id="greedy-gets-half">Greedy Gets Half</h3>
-<p data-cue="1">Greedy never leaves an arriving vertex unmatched while it has a free
-neighbour, so its matching is <em>maximal</em>: every edge of a maximum
-matching touches a greedy edge, and a greedy edge touches at most two of
-them, so greedy has at least half as many edges. The bound is tight. Take
-$n$ users and $n$ slots where user $i$ may take slots $i$ to $n - 1$: user $i$
-taking slot $i$ matches everyone, but a greedy that takes the
-<em>last</em> free slot gives the first half of the users the slots the
-second half needed, and matches only $n/2$.</p>
+<h3 id="two-rooms">Two Rooms</h3>
+<p>There is a red room and a blue one. The first guest likes both. The second likes only one of them, but you don't know which yet. How many guests get a room?</p>
+<table class="steps words">
+<thead><tr><th>first guest gets</th><th>second wants red</th><th>second wants blue</th></tr></thead>
+<tbody>
+<tr><td>always red</td><td>1</td><td>2</td></tr>
+<tr><td>always blue</td><td>2</td><td>1</td></tr>
+<tr><td>toss a coin</td><td class="result">1.5 on average</td><td class="result">1.5 on average</td></tr>
+</tbody>
+</table>
+<p>Whatever fixed rule you have, somebody can send you just the wrong guest. Then only one of two is happy. With the coin nobody can do that, because nobody knows what you will do.</p>
 
-<h3 id="ranking">Ranking</h3>
-<p>Start with two slots. The first user can take either, the second only
-one of them. Whatever fixed rule you follow, there is a case in which the
-first user gets the very slot that the second one needs, and only one of
-the two is served. Toss a coin, and you are right half of the time:
-$1.5$ users on average.</p>
-<p>Ranking draws a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> of the slots before any
-user arrives, and matches each arrival to its free neighbour that comes
-first in that permutation. The analysis (later simplified by Birnbaum
-and Mathieu, and others) shows that each edge of a maximum matching is
-"covered" with probability at least $1 - 1/e$ when the random order is
-averaged over, so the expected matching has at least $(1 - 1/e)$ times as
-many edges as the maximum. On the triangle above with $400$ users and
-slots, the last-free-slot greedy matched exactly half, and Ranking averaged
-$0.632$ of the maximum over $200$ random orders, so the bound is tight for
-Ranking. The same triangle, with its slots relabelled at random, is also
-the instance behind the lower bound: against it, no online algorithm,
-randomised or not, does better than $1 - 1/e$ in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span>.</p>
-<img src="img/triangle.svg" alt="the upper-triangle instance with eight users and eight slots, user i may take slots i to 7; on the left a greedy that takes the last free slot matches 4, on the right Ranking with one random order of the slots matches 5" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="greedy-gets-half">Take Any Free Room</h3>
+<p>Let us take four rooms and four guests. The first likes all of them, the second only 2, 3 and 4, the third only 3 and 4, and the last only 4. If you knew that beforehand, you would give 1, 2, 3 and 4, and all of them would be happy.</p>
+<p>Suppose you always give away the last free room. Then the first guest gets 4, the second gets 3, and for the other two nothing is left. That is half.</p>
+<p>It can never be worse than half, whatever free room you give away. Think of somebody who could have had a room but goes away with nothing. Then this room must have been given to somebody else. So for each guest who is sent away there is one who has got a key.</p>
+
+<h3 id="ranking">Shuffle Once</h3>
+<p>Now write the room numbers on cards and shuffle them in the morning. With me the order is 2, 4, 1, 3. Each guest gets the free room they like that comes <b>first in this order</b>:</p>
+<table class="steps words">
+<thead><tr><th>guest</th><th>likes</th><th>still free of these</th><th>gets</th></tr></thead>
+<tbody>
+<tr><td>first</td><td>1, 2, 3, 4</td><td>2, 4, 1, 3</td><td class="result">2</td></tr>
+<tr><td>second</td><td>2, 3, 4</td><td>4, 3</td><td class="result">4</td></tr>
+<tr><td>third</td><td>3, 4</td><td>3</td><td class="result">3</td></tr>
+<tr><td>fourth</td><td>4</td><td></td><td>nothing</td></tr>
+</tbody>
+</table>
+<img src="img/triangle.svg" alt="four guests and four rooms twice, with grey lines for what each guest likes; on the left always the last free room is given away and two guests get one; on the right the rooms are given away in the order 2, 4, 1, 3 and three guests get one"/>
+<p>Three out of four. There are 24 ways to shuffle four cards, and over all of them it is $2.8$ guests on average. With many guests it goes down to</p>
+<p>$$1 - \frac1e \approx 0.632$$</p>
+<p>of what would have been possible. So that is 63 out of 100 and not 50. And the best thing is that <b>nobody can promise more</b> if they have to decide at once. That has been proved.</p>
+
+<h3 id="why-only-once">Why Only Once?</h3>
+<p>You could toss a coin for each guest anew. But then you can be led astray again, and in the worst case hardly more than half is left.</p>
+<p>With a fixed order the rooms at the back stay free for as long as possible. Whoever can live in many rooms gets one from the front. The ones at the back are kept for those who come later and are choosy. So without knowing anything about the future, you keep something for it.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know beforehand:</p>
+<ul>
+<li><b>One after the other, at once and for good.</b> Take this.</li>
+<li><b>You know all the guests beforehand.</b> Then find the best plan. See <a href="../hopcroft-karp/index.html">Hopcroft-Karp</a>.</li>
+<li><b>Guests may be moved.</b> Then help each newcomer by a chain of moves. In the end you have the best plan as well.</li>
+<li><b>The guests come in random order.</b> Then even a simple rule gets 63 percent, and with this one it is even more.</li>
+<li><b>Some guests pay more than others.</b> For that there are related methods. They too keep something back for later.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't shuffle anew in between.</b> The order from the morning holds all day.</p>
+<p><b>Always give a room away if one is free.</b> If you send somebody away to be careful, you may lose this guest and gain nobody.</p>
+<p><b>Don't show anybody the order.</b> Whoever knows it can again send you the wrong guests.</p>
+<p><b>63 percent is the worst case.</b> On an ordinary day it is much more. In the demo you see how large the difference is.</p>
+<p>Richard Karp, Umesh Vazirani and Vijay Vazirani found this in 1990. In books it is called Ranking.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">ranking</span>(slots) {
-  order <span class="tk-op">&lt;-</span> a uniformly random permutation of the slots        <span class="tk-com"># once, before anything arrives</span>
-  when a user u arrives with neighbours <span class="tk-fn">N</span>(u):
-    v <span class="tk-op">&lt;-</span> the free slot <span class="tk-kw">in</span> <span class="tk-fn">N</span>(u) that comes first <span class="tk-kw">in</span> order
-    <span class="tk-kw">if</span> v exists: match u with v, <span class="tk-kw">for</span> good
+<pre><code><span class="tk-kw">in</span> the morning:
+  order <span class="tk-op">&lt;-</span> the rooms, well shuffled
+
+when a guest comes {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> room <span class="tk-kw">in</span> order
+    <span class="tk-kw">if</span> it is free <span class="tk-kw">and</span> the guest likes it {
+      give the guest this room, <span class="tk-kw">for</span> good
+      stop
+    }
+  send the guest away
 }
 </code></pre>
 
@@ -110,9 +121,7 @@ randomised or not, does better than $1 - 1/e$ in <span class="term" tabindex="0"
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Run Ranking many times on the triangle instance, or on a random
-bipartite graph, and see the average fraction of the maximum matching it
-achieves, against greedy with the worst choices.</p>
+<p>A hundred guests come to a hundred rooms, each one choosier than the last, as with the four above. Three hundred times the rooms are shuffled anew. The bars show how often so many got a room. The orange line is the rule "always the last free room". Then take guests with a random taste. How large is the difference there?</p>
 
 <script>
 
@@ -168,19 +177,20 @@ function rkRun() {
     // a histogram of Ranking's sizes as a fraction of the maximum
     const bins = 20, cnt = new Array(bins).fill(0); sizes.forEach(s => cnt[Math.min(bins - 1, Math.floor(s / Math.max(1, M) * bins))]++);
     const top = Math.max(...cnt), X = f => 30 + f * 420;
-    let svg = '<svg viewBox="0 0 480 160" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the distribution of Ranking\'s matching sizes">';
+    let svg = '<svg viewBox="0 0 480 160" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="how many guests got a room, for each way to shuffle">';
     cnt.forEach((c, b) => svg += '<rect x="' + X(b / bins) + '" y="' + (130 - 110 * c / top) + '" width="' + (420 / bins - 2) + '" height="' + (110 * c / top) + '" fill="#dde6ff" stroke="blue"/>');
-    [[bad / Math.max(1, M), 'red', 'greedy', 20], [1 - 1 / Math.E, 'gray', '1 - 1/e', 34]].forEach(([f, c, l, y]) => svg += '<line x1="' + X(f) + '" y1="10" x2="' + X(f) + '" y2="130" stroke="' + c + '" stroke-dasharray="4,3"/><text x="' + (X(f) - 3) + '" y="' + y + '" text-anchor="end" font-size="11" fill="' + c + '">' + l + '</text>');
-    [0, 0.5, 1].forEach(f => svg += '<text x="' + X(f) + '" y="146" text-anchor="middle" font-size="10" fill="gray">' + f + '</text>');
+    [[bad / Math.max(1, M), 'darkorange', 'last free room', 20], [1 - 1 / Math.E, 'gray', '63 %', 36]].forEach(([f, c, l, y]) => svg += '<line x1="' + X(f) + '" y1="10" x2="' + X(f) + '" y2="130" stroke="' + c + '" stroke-dasharray="4,3"/><text x="' + (X(f) - 3) + '" y="' + y + '" text-anchor="end" font-size="13" fill="' + c + '">' + l + '</text>');
+    [0, 0.5, 1].forEach(f =>
+         svg += '<text x="' + X(f) + '" y="146" text-anchor="middle" font-size="13" fill="gray">' + ['nobody', 'half', 'all'][2 * f] + '</text>');
     document.getElementById('rkfig').innerHTML = svg + '</svg>';
-    document.getElementById('rknote').textContent = 'maximum matching ' + M + '; worst-choice greedy ' + bad + ' (' + (bad / Math.max(1, M)).toFixed(3) + '); Ranking over ' + trials + ' random orders: average ' + avg.toFixed(1) + ' (' + (avg / Math.max(1, M)).toFixed(3) + '), from ' + lo + ' to ' + hi + '.';
+    document.getElementById('rknote').textContent = 'At best ' + M + ' guests could get a room. If you always give away the last free one, it is ' + bad + '. With shuffled rooms it is ' + avg.toFixed(1) + ' on average, that is ' + (100 * avg / Math.max(1, M)).toFixed(1) + '%. In ' + trials + ' tries it was between ' + lo + ' and ' + hi + '.';
 }
 
 </script>
 <div id="demo">
-  <label>graph <select id="rkk" onchange="rkRun()"><option value="triangle" selected>upper triangle</option><option value="random">random, about 3 edges each</option></select></label>
-  <label>n <select id="rkn" onchange="rkRun()"><option>20</option><option selected>100</option><option>400</option></select></label>
-  <button onClick="rkRun()">Run again</button>
+  <label>guests <select id="rkk" onchange="rkRun()"><option value="triangle" selected>choosier and choosier</option><option value="random">each likes about three rooms</option></select></label>
+  <label>how many <select id="rkn" onchange="rkRun()"><option>20</option><option selected>100</option><option>400</option></select></label>
+  <button onClick="rkRun()">Again</button>
   <div id="rkfig"></div>
   <p id="rknote"></p>
 </div>
@@ -198,13 +208,13 @@ rkRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Shuffle once before anyone arrives, then always hand out the first free one.</p>
-<details class="recall"><summary>Why does greedy always reach at least half of the best possible?</summary>
-<p>Every edge of the best matching has an end that greedy has used, or greedy would have taken that edge. One greedy edge can account for at most two of them.</p></details>
-<details class="recall"><summary>Why shuffle once at the start, and not toss a new coin for every arrival?</summary>
-<p>With fresh coins there are graphs that hold you to little more than half. With one fixed order, the slots at the end of it tend to stay free for those who come later.</p></details>
-<details class="recall"><summary>A guest finds all the suitable rooms taken. May you move somebody?</summary>
-<p>No, every match is final. If moves were allowed, augmenting paths would find the best matching.</p></details>
+<p class="remember">Shuffle once in the morning. Then always the first free one that fits.</p>
+<details class="recall"><summary>Why do at least half as many guests get a room as in the best plan, whatever free room you give away?</summary>
+<p>If somebody goes away with nothing, the room meant for them has been given to somebody else. So for each guest who is sent away there is one who has a key.</p></details>
+<details class="recall"><summary>Why do you shuffle only once and not for each guest?</summary>
+<p>With one order the rooms at the back stay free for a long time, for guests who come late and are choosy. If you toss anew each time, nothing is kept for them.</p></details>
+<details class="recall"><summary>You find out only in the evening how you could have shared out the rooms better. Would it have helped to move somebody?</summary>
+<p>Yes, with moves you would reach the best plan. But here every key is given for good.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -216,8 +226,7 @@ rkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 82" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="50.0" y1="14.0" x2="170.0" y2="14.0" stroke="red" stroke-width="2.4"/><line x1="49.8" y1="16.0" x2="170.2" y2="40.0" stroke="#bbbbbb" stroke-width="1.2"/><line x1="49.8" y1="40.0" x2="170.2" y2="16.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="40.0" cy="14.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(37.56,18.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="40.0" cy="42.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(36.34,46.30) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="180.0" cy="14.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(176.63,18.30) scale(0.012)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="180.0" cy="42.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(176.33,46.30) scale(0.012)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><path transform="translate(68.28,78.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1222-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1338 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1668-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2376 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2969 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3745 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM4650-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM4920 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM5412-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM6086 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM6527-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>Vertex $1$ arrives and takes $a$; then $2$, whose only neighbour is $a$, finds it gone. Shuffling the seats first limits that loss.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="greedy-gets-half"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="49.8" y1="16.0" x2="170.2" y2="40.0" stroke="red" stroke-width="2.4"/><line x1="49.8" y1="44.0" x2="170.2" y2="68.0" stroke="red" stroke-width="2.4"/><line x1="50.0" y1="14.0" x2="170.0" y2="14.0" stroke="blue" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="50.0" y1="42.0" x2="170.0" y2="42.0" stroke="blue" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="50.0" y1="70.0" x2="170.0" y2="70.0" stroke="blue" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="40.0" cy="14.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(37.56,18.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="40.0" cy="42.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(36.34,46.30) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="40.0" cy="70.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(36.29,74.30) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="180.0" cy="14.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(176.63,18.30) scale(0.012)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="180.0" cy="42.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(176.33,46.30) scale(0.012)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="180.0" cy="70.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(176.57,74.30) scale(0.012)" fill="black" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><path transform="translate(63.64,106.00) scale(0.012)" fill="gray" d="M298 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM690 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1279 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1862 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2420 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2823 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM3673 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM4270 175l43-277l101 0l-76 277zM5108 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM5696 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM6235 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM6792-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM7418 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>Greedy's edges (red) touch every edge of the best matching (blue dashed); each red edge touches at most two, so greedy gets at least half.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="26.0" y1="24.0" x2="76.0" y2="24.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="26.0" y1="24.0" x2="76.0" y2="68.0" stroke="darkorange" stroke-width="3"/><line x1="26.0" y1="68.0" x2="76.0" y2="68.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="24.0" cy="24.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(21.15,29.00) scale(0.014)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="24.0" cy="68.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(19.73,73.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="76.0" y="13.0" width="20.0" height="22.0" fill="#ffe2d9" stroke="black" stroke-width="1" rx="0"/><rect x="76.0" y="57.0" width="20.0" height="22.0" fill="#dde6ff" stroke="black" stroke-width="1" rx="0"/><line x1="136.0" y1="24.0" x2="186.0" y2="24.0" stroke="blue" stroke-width="3"/><line x1="136.0" y1="24.0" x2="186.0" y2="68.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="136.0" y1="68.0" x2="186.0" y2="68.0" stroke="blue" stroke-width="3"/><circle cx="134.0" cy="24.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(131.15,29.00) scale(0.014)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="134.0" cy="68.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(129.73,73.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="186.0" y="13.0" width="20.0" height="22.0" fill="#ffe2d9" stroke="black" stroke-width="1" rx="0"/><rect x="186.0" y="57.0" width="20.0" height="22.0" fill="#dde6ff" stroke="black" stroke-width="1" rx="0"/></svg><figcaption>On the left the first guest got the only room that the second one likes. On the right both have one.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Low-Discrepancy Sequences</title>
     <!-- preview -->
-    <meta name="description" content="Van der Corput, Halton and R2 points that fill a square more evenly than random ones, and quasi-Monte Carlo integration with error near 1/n instead of 1/√n."/>
+    <meta name="description" content="How deep is a lake on average? If you measure at random, some places heap up and a whole bay is left out. Count instead, and read the numbers backwards. Then each new place falls into a large gap…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/low-discrepancy/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Low-Discrepancy Sequences"/>
-    <meta property="og:description" content="Van der Corput, Halton and R2 points that fill a square more evenly than random ones, and quasi-Monte Carlo integration with error near 1/n instead of 1/√n."/>
+    <meta property="og:description" content="How deep is a lake on average? If you measure at random, some places heap up and a whole bay is left out. Count instead, and read the numbers backwards. Then each new place falls into a large gap…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/low-discrepancy/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,80 +37,89 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You want to know the average depth of a lake and may drop a plumb line
-a few hundred times. Drop it at random, and some spots are measured twice
-while whole bays are missed. Is there an order in which every new drop
-goes where the largest gap is?</p>
-<p>Low-discrepancy sequences are such orders. They are deterministic points
-that fill a square or cube more evenly than random ones: the van der
-Corput sequence, its multidimensional form the Halton sequence, and
-Roberts' R2 sequence. Averaging a function over random points estimates
-its integral with an error that falls like $1 / \sqrt{n}$, so each extra
-digit of accuracy costs a hundred times more points. Over a
-low-discrepancy sequence the error falls almost like $1 / n$, which is
-called quasi-Monte Carlo. Option pricing, rendering (where the samples
-are pixel and light positions), uncertainty quantification and
-sensitivity analysis use these points, and they also make good
-"random-looking" layouts that never clump. Van der Corput described his
-sequence in 1935 and Halton his in 1960. I like the van der Corput
-sequence because it comes from writing a counter in binary and reading
-the digits backwards.</p>
+<p>You want to know how deep a lake is on average. You row out and let down a line with a weight, here and there. But where exactly?</p>
+<p>If you choose the places at random, some of them lie close together, and somewhere there is a whole bay where you have never been. If you take a regular grid, you have to know beforehand how often you want to measure. Perhaps in the end there is time for more, or for less.</p>
+<p>Is there an order in which <b>every new place falls into a large gap</b>? Then you could stop at any time, and the lake would be covered evenly so far.</p>
+<p>There is. Computers use it to draw light and shadow in films, to work out prices at the stock exchange, and wherever an average over very many possibilities is needed.</p>
+<p>I like it because the trick is so simple. Count, and read the numbers backwards.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="1">Random points clump by chance and leave holes, and an average over them is only as good as their worst holes. Counting 1, 2, 3, 4 in binary and reading each number's digits backwards after a decimal point gives one half, one quarter, three quarters, one eighth and so on: every new point drops into the biggest gap left so far. Using a different base for each coordinate spreads points over a square the same way.</p>
+<p data-cue="0">At random, places heap up and leave holes. So choose them by counting. Write 1, 2, 3, 4 and so on with zeros and ones and read each one backwards behind the point. The digit that changes all the time then decides between left and right, so you change sides with each step, and every new place falls into a large gap. For the second direction count in threes.</p>
 
-<h3 id="mirrored-digits">Mirrored Digits</h3>
-<p>Write $i$ in base $b$, $i = \sum_k d_k b^k$, and reflect the digits
-about the point: $\phi_b(i) = \sum_k d_k b^{-k-1}$. In base $2$ the
-integers $1, 2, 3, 4, 5, 6, 7$ are $1, 10, 11, 100, 101, 110, 111$ and
-become $0.1, 0.01, 0.11, 0.001, 0.101, 0.011, 0.111$ in binary:
-$$\tfrac12, \tfrac14, \tfrac34, \tfrac18, \tfrac58, \tfrac38, \tfrac78, \dots$$
-$6$, for example, is $110$ in binary. Read backwards that is $011$, and
-$0.011$ stands for $\frac14 + \frac18 = \frac38$.
-Each new point lands in the largest gap left so far, and the first $b^k$
-points hit each interval $[j/b^k, (j+1)/b^k)$ exactly once: the lowest
-digit of $i$, which changes fastest, becomes the most significant digit
-of the point. For more dimensions, the Halton sequence uses a different
-prime base for each coordinate: $(\phi_2(i), \phi_3(i), \phi_5(i), \dots)$.
-Coprime bases keep the coordinates from lining up.</p>
-<p>The R2 sequence instead adds a fixed step to each coordinate and keeps
-the fractional part: $x_i = (0.5 + i \alpha_1, 0.5 + i \alpha_2) \bmod 1$
-with $\alpha_1 = 1/\rho$, $\alpha_2 = 1/\rho^2$ and $\rho \approx 1.3247$
-the plastic number, the real root of $x^3 = x + 1$. In one dimension the
-golden ratio gives the most even additive sequence, and Roberts
-proposed the plastic number as its two-dimensional analogue in
-2018.</p>
-<img src="img/points.svg" alt="three unit squares with 256 points each: random points with clumps and gaps, Halton points spread evenly, and R2 points in an even, slightly lattice-like pattern" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="mirrored-digits">Along a Straight Path</h3>
+<p>Let us begin with a path that is one kilometre long. Where do you measure first? In the middle. After that in the middle of the left half, then of the right half, and then in the four quarters.</p>
+<p>You can get these places by counting. Write the number with zeros and ones, as a computer does. Read it backwards, and put "0." in front. The first digit then means halves, the second quarters, the third eighths:</p>
+<table class="steps">
+<thead><tr><th>number</th><th>zeros and ones</th><th>backwards</th><th>place</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>0.1</td><td>1/2</td></tr>
+<tr><td>2</td><td>10</td><td>0.01</td><td>1/4</td></tr>
+<tr><td>3</td><td>11</td><td>0.11</td><td>3/4</td></tr>
+<tr><td>4</td><td>100</td><td>0.001</td><td>1/8</td></tr>
+<tr><td>5</td><td>101</td><td>0.101</td><td class="result">5/8</td></tr>
+<tr><td>6</td><td>110</td><td>0.011</td><td>3/8</td></tr>
+<tr><td>7</td><td>111</td><td>0.111</td><td>7/8</td></tr>
+</tbody>
+</table>
+<p>After seven measurements there is one at every eighth. And why does it work? When you count, the last digit changes every time, from 0 to 1 and back. Read backwards it is the first one, and this decides whether you are in the left or in the right half. So you change sides with every step, and never stay in the same corner for long.</p>
 
-<h3 id="discrepancy-and-error">Discrepancy and Error</h3>
-<p data-cue="0">The <em>star discrepancy</em> $D^*_n$ of $n$ points measures how
-unevenly they fill the square: the largest difference, over all boxes
-$[0, x) \times [0, y)$, between the box's area and the share of points
-inside it. Random points have $D^*_n \approx 1/\sqrt{n}$; for Halton points
-in $d$ dimensions it is $O((\log n)^d / n)$. The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\left| \frac{1}{n} \sum_{i=1}^{n} f(x_i) - \int_{[0,1]^d} f \right| \le V(f)\, D^*_n" data-where="$V(f)$ the variation of $f$ (Hardy-Krause), $D^*_n$ the star discrepancy of the points $x_1, \dots, x_n$">Koksma-Hlawka
-inequality</span> bounds the integration error by $D^*_n$ times the variation
-of the function, so lower discrepancy means a smaller error for every
-function of bounded variation, with no randomness involved. For $256$
-points the star discrepancy is $0.019$ for Halton, $0.023$ for R2 and
-$0.075$ for one random set.</p>
-<p>Integrating $e^{x+y}$ over the unit square with $4096$ points,
-random points err by $2.1 \cdot 10^{-2}$ (root mean square over $30$
-runs), Halton by $2.0 \cdot 10^{-3}$ and R2 by $1.1 \cdot 10^{-3}$. Going
-from $1024$ to $16{,}384$ Halton points divides the error by $11$, close
-to the factor $16$ of a $1/n$ rate; random points would divide it by
-about $4$. The $(\log n)^d$ factor grows with the dimension, and plain
-Halton points develop visible correlations in high dimensions, which is
-why practice uses scrambled Halton or Sobol sequences there, and
-randomised QMC to get error bars back.</p>
+<h3 id="a-lake">Now the Whole Lake</h3>
+<p>A place on a lake needs two numbers, how far across and how far up. If you took the same one for both, all places would lie on a slanting line. So take a different way of counting for the second one. Count in threes, with the digits 0, 1 and 2, and read that backwards. It gives thirds and ninths:</p>
+<table class="steps">
+<thead><tr><th>number</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+<tbody>
+<tr><td>across</td><td>1/2</td><td>1/4</td><td>3/4</td><td>1/8</td><td>5/8</td></tr>
+<tr><td>up</td><td>1/3</td><td>2/3</td><td>1/9</td><td>4/9</td><td>7/9</td></tr>
+</tbody>
+</table>
+<p>On the left you see 256 places chosen at random, and on the right 256 places that were found like this. The left ones have heaps and holes. On the right there are none:</p>
+<img src="img/points.svg" alt="two squares with 256 points each; on the left the random points form heaps and leave holes; on the right the points are spread evenly"/>
+<p>There is an even simpler way. Always go the same step further, and when you reach the edge, begin again on the other side. The step has to be chosen well. A good one is about $0.755$ across and $0.570$ up. You find that in the demo as well.</p>
+
+<h3 id="discrepancy-and-error">How Much Does It Help?</h3>
+<p>I took a lake whose depth I know exactly. It is one metre deep in one corner and gets deeper to more than seven in the opposite one. On average it is $2.95$. That is how far off you usually are:</p>
+<table class="steps">
+<thead><tr><th>measurements</th><th>at random</th><th>spread evenly</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>0.11</td><td>0.07</td></tr>
+<tr><td>1,000</td><td>0.035</td><td>0.009</td></tr>
+<tr><td>10,000</td><td>0.012</td><td class="result">0.0013</td></tr>
+</tbody>
+</table>
+<p>At random you have to measure a hundred times as often for one more correct digit. Spread evenly, a little more than ten times is enough.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what the places are for:</p>
+<ul>
+<li><b>An average over an area or over a few quantities.</b> Take this.</li>
+<li><b>You know how often you will measure.</b> Then a grid is fine too, or one place in each of many equal squares.</li>
+<li><b>No two places may be too close, as with trees in a wood.</b> See <a href="../poisson-disk/index.html">places with a minimum distance</a>.</li>
+<li><b>Very many quantities at once, say more than twenty.</b> Then it gets difficult, and simple counting isn't enough any more. Programs take something called Sobol points for that, or choose at random after all.</li>
+<li><b>Nobody may guess the places.</b> Then this is wrong, because anybody can work them out. Take real chance.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Begin with 1, not with 0.</b> The number 0 always gives the corner.</p>
+<p><b>Take different ways of counting that don't fit together,</b> in twos, threes, fives and sevens. With twos and fours the points would form patterns.</p>
+<p><b>You don't know how far off you are.</b> At random you could tell from how much the results differ. Here everybody gets the same places. As a way out, shift all of them by the same random amount, and do that a few times.</p>
+<p><b>Don't take out single ones.</b> If you leave out every second measurement, only half of the lake is left.</p>
+<p>Johannes van der Corput described the trick for the path in 1935, and John Halton the one for areas in 1960. In books such numbers are called low-discrepancy sequences.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">radical_inverse</span>(i, b) {
-  x <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; f <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> / b
-  <span class="tk-kw">while</span> i &gt; <span class="tk-num">0</span> { x <span class="tk-op">&lt;-</span> x + (i mod b) * f; i <span class="tk-op">&lt;-</span> <span class="tk-fn">floor</span>(i / b); f <span class="tk-op">&lt;-</span> f / b }
-  <span class="tk-kw">return</span> x
+<pre><code><span class="tk-fn">backwards</span>(i, b) {         <span class="tk-com"># count in twos, threes, ...</span>
+  place <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  step <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> / b
+  <span class="tk-kw">while</span> i &gt; <span class="tk-num">0</span> {
+    place <span class="tk-op">&lt;-</span> place + (last digit of i) * step
+    i <span class="tk-op">&lt;-</span> i without its last digit
+    step <span class="tk-op">&lt;-</span> step / b
+  }
+  <span class="tk-kw">return</span> place
 }
-<span class="tk-fn">halton</span>(i, d) = (<span class="tk-fn">radical_inverse</span>(i, <span class="tk-num">2</span>), <span class="tk-fn">radical_inverse</span>(i, <span class="tk-num">3</span>), ..., <span class="tk-fn">radical_inverse</span>(i, p_d))
-<span class="tk-fn">r2</span>(i) = ((<span class="tk-num">0.5</span> + i / rho) mod <span class="tk-num">1</span>, (<span class="tk-num">0.5</span> + i / rho^<span class="tk-num">2</span>) mod <span class="tk-num">1</span>)
+
+<span class="tk-fn">measure_at</span>(i) {              <span class="tk-com"># i = 1, 2, 3, ...</span>
+  <span class="tk-kw">return</span> <span class="tk-fn">backwards</span>(i, <span class="tk-num">2</span>) across, <span class="tk-fn">backwards</span>(i, <span class="tk-num">3</span>) up
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -120,10 +129,7 @@ randomised QMC to get error bars back.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Choose a point set and a number of points; the square shows them, and
-the chart below plots the error of each method integrating the chosen
-function as $n$ doubles from $16$ to $16{,}384$, on log-log axes (random
-points: one run, so its line wobbles).</p>
+<p>Choose how the places are found and how many there are. Can you see the holes with random ones? The lines below show how far off the average is with more and more measurements. The lower, the better.</p>
 
 <script>
 
@@ -175,15 +181,15 @@ function escapeHtml(s) {
 }
 
 const LD_F = [
-    { name: 'e^(x + y)', f: (x, y) => Math.exp(x + y), I: (Math.E - 1) ** 2 },
-    { name: 'a smooth bump', f: (x, y) => Math.exp(-((x - 0.5) ** 2 + (y - 0.5) ** 2) * 8), I: (() => { const e = t => { let s = 0; for (let k = 0; k < 20000; k++) { const x = (k + 0.5) / 20000; s += Math.exp(-((x - 0.5) ** 2) * 8); } return s / 20000; }; const v = e(); return v * v; })() },
-    { name: 'the disc x^2 + y^2 < 1 (pi / 4)', f: (x, y) => x * x + y * y < 1 ? 1 : 0, I: Math.PI / 4 },
+    { name: 'the lake that gets deeper towards one corner', f: (x, y) => Math.exp(x + y), I: (Math.E - 1) ** 2 },
+    { name: 'the lake with a hollow in the middle', f: (x, y) => Math.exp(-((x - 0.5) ** 2 + (y - 0.5) ** 2) * 8), I: (() => { const e = t => { let s = 0; for (let k = 0; k < 20000; k++) { const x = (k + 0.5) / 20000; s += Math.exp(-((x - 0.5) ** 2) * 8); } return s / 20000; }; const v = e(); return v * v; })() },
+    { name: 'the round lake with a depth of 1', f: (x, y) => x * x + y * y < 1 ? 1 : 0, I: Math.PI / 4 },
 ];
 function ldPoints(kind, n) { return Array.from({ length: n }, (_, i) => kind === 'random' ? [Math.random(), Math.random()] : kind === 'r2' ? r2(i) : halton(i + 1, 2)); }
 function ldDraw() {
     const kind = document.getElementById('ldk').value, n = +document.getElementById('ldn').value, F = LD_F[+document.getElementById('ldf').value];
     const S = 260, P = ldPoints(kind, n);
-    let svg = '<svg viewBox="0 0 ' + (S + 20) + ' ' + (S + 20) + '" width="' + (S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="the points">';
+    let svg = '<svg viewBox="0 0 ' + (S + 20) + ' ' + (S + 20) + '" width="' + (S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="the places">';
     svg += '<rect x="10" y="10" width="' + S + '" height="' + S + '" fill="none" stroke="#999999"/>';
     const r = n > 1000 ? 1 : n > 300 ? 1.6 : 2.4;
     P.forEach(([x, y]) => svg += '<circle cx="' + (10 + x * S).toFixed(1) + '" cy="' + (10 + (1 - y) * S).toFixed(1) + '" r="' + r + '" fill="black"/>');
@@ -193,26 +199,26 @@ function ldDraw() {
     for (let m = 16; m <= 16384; m *= 2) { ns.push(m); for (const k in E) E[k].push(Math.max(Math.abs(estimate(F.f, m, k) - F.I), 1e-9)); }
     const W = 480, L = 50, R = 460, T = 10, B = 200, lx = v => L + Math.log2(v / 16) / 10 * (R - L);
     const lo = -8, hi = 0, ly = e => T + (hi - Math.max(lo, Math.log10(e))) / (hi - lo) * (B - T);
-    let g = '<svg viewBox="0 0 ' + W + ' 240" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="integration error against the number of points">';
+    let g = '<svg viewBox="0 0 ' + W + ' 240" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="how far off the average is, for more and more measurements">';
     g += '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#999999"/><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#999999"/>';
     [[0, /*math 10 gray end 1*/'<path transform="translate(-5.15,0) scale(0.01)" fill="gray" d="M219-595l-13 5q-14 5-41 10t-60 7h-20v-47h20q48-2 90-16t57-24t29-23q2-3 13-3q9 0 17 6v308l1 309q7 7 12 9t25 5t64 2h27v47h-12q-21-3-163-3q-140 0-162 3h-12v-47h26q23 0 40 0t25-1t17-4t8-2t6-5t6-4v-532z"/>'], [-2, /*math 10 gray end 10^{-2}*/'<path transform="translate(-20.47,0) scale(0.01)" fill="gray" d="M219-595l-13 5q-14 5-41 10t-60 7h-20v-47h20q48-2 90-16t57-24t29-23q2-3 13-3q9 0 17 6v308l1 309q7 7 12 9t25 5t64 2h27v47h-12q-21-3-163-3q-140 0-162 3h-12v-47h26q23 0 40 0t25-1t17-4t8-2t6-5t6-4v-532zM614-603q58-83 157-83q50 0 99 27t81 95q38 85 38 234q0 160-44 245q-21 43-57 69t-63 31t-53 8q-26 0-53-7t-63-32t-57-69q-44-85-44-245q0-179 59-273zm232-12q-31-33-74-33q-43 0-74 33q-25 27-34 74t-8 198q0 163 8 214t37 82q29 31 71 31q42 0 71-31q29-31 37-87t8-209q0-149-8-197t-34-75zM1125-577t0-10t10-15h423q11 6 11 15t-11 15h-423q-10-5-10-15zM1710-717q-20 0-31-13t-12-32q0-52 39-90t96-38q66 0 110 41t46 105q0 32-15 60t-35 50t-58 54q-26 22-73 67l-43 40l55 1q115 0 122-4q5-1 17-64v-3h30v3q-1 2-10 66t-11 67v2h-270v-14v-8q0-6 4-11t22-26q21-23 37-41q6-7 24-27t25-27t21-24t21-24t16-22t16-23t11-22t9-23t5-22t2-24q0-46-24-79t-71-34q-24 0-42 13t-26 24t-7 14q0 0 4 0q13 0 26 11t14 33q0 18-11 31t-33 13z"/>'], [-4, /*math 10 gray end 10^{-4}*/'<path transform="translate(-20.47,0) scale(0.01)" fill="gray" d="M219-595l-13 5q-14 5-41 10t-60 7h-20v-47h20q48-2 90-16t57-24t29-23q2-3 13-3q9 0 17 6v308l1 309q7 7 12 9t25 5t64 2h27v47h-12q-21-3-163-3q-140 0-162 3h-12v-47h26q23 0 40 0t25-1t17-4t8-2t6-5t6-4v-532zM614-603q58-83 157-83q50 0 99 27t81 95q38 85 38 234q0 160-44 245q-21 43-57 69t-63 31t-53 8q-26 0-53-7t-63-32t-57-69q-44-85-44-245q0-179 59-273zm232-12q-31-33-74-33q-43 0-74 33q-25 27-34 74t-8 198q0 163 8 214t37 82q29 31 71 31q42 0 71-31q29-31 37-87t8-209q0-149-8-197t-34-75zM1125-577t0-10t10-15h423q11 6 11 15t-11 15h-423q-10-5-10-15zM1967-405q-13-2-94-2q-84 0-98 2h-6v-33h22q15 0 20 0t13-2t10-3t5-6q1-2 1-40v-36h-189v-34l110-168q111-169 113-169q1-2 15-2h13l5 4v335h67v34h-67v37q0 30 0 35t4 9q6 5 41 6h22v33h-7zm-123-154v-243l-160 243l80 0h80z"/>'], [-6, /*math 10 gray end 10^{-6}*/'<path transform="translate(-20.47,0) scale(0.01)" fill="gray" d="M219-595l-13 5q-14 5-41 10t-60 7h-20v-47h20q48-2 90-16t57-24t29-23q2-3 13-3q9 0 17 6v308l1 309q7 7 12 9t25 5t64 2h27v47h-12q-21-3-163-3q-140 0-162 3h-12v-47h26q23 0 40 0t25-1t17-4t8-2t6-5t6-4v-532zM614-603q58-83 157-83q50 0 99 27t81 95q38 85 38 234q0 160-44 245q-21 43-57 69t-63 31t-53 8q-26 0-53-7t-63-32t-57-69q-44-85-44-245q0-179 59-273zm232-12q-31-33-74-33q-43 0-74 33q-25 27-34 74t-8 198q0 163 8 214t37 82q29 31 71 31q42 0 71-31q29-31 37-87t8-209q0-149-8-197t-34-75zM1125-577t0-10t10-15h423q11 6 11 15t-11 15h-423q-10-5-10-15zM1661-633q0-119 59-188t131-69q50 0 72 26t22 59q0 18-10 29t-28 11q-17 0-28-11t-11-28q0-32 34-39q-16-16-45-18q-52 0-85 44q-34 48-34 147l0 3q4-4 6-10q30-43 78-43h3q33 0 59 14q17 10 35 29t28 41q16 36 16 78v13q0 17-4 32q-8 43-47 83t-97 41q-21 0-40-6t-40-22t-37-43t-27-70t-10-103zm157-61q-22 0-38 12t-25 33t-12 42t-5 45q0 60 9 86t28 43q17 13 38 13q37 0 57-28q10-13 13-33t4-76q0-58-4-78t-13-33q-20-26-52-26z"/>'], [-8, /*math 10 gray end 10^{-8}*/'<path transform="translate(-20.47,0) scale(0.01)" fill="gray" d="M219-595l-13 5q-14 5-41 10t-60 7h-20v-47h20q48-2 90-16t57-24t29-23q2-3 13-3q9 0 17 6v308l1 309q7 7 12 9t25 5t64 2h27v47h-12q-21-3-163-3q-140 0-162 3h-12v-47h26q23 0 40 0t25-1t17-4t8-2t6-5t6-4v-532zM614-603q58-83 157-83q50 0 99 27t81 95q38 85 38 234q0 160-44 245q-21 43-57 69t-63 31t-53 8q-26 0-53-7t-63-32t-57-69q-44-85-44-245q0-179 59-273zm232-12q-31-33-74-33q-43 0-74 33q-25 27-34 74t-8 198q0 163 8 214t37 82q29 31 71 31q42 0 71-31q29-31 37-87t8-209q0-149-8-197t-34-75zM1125-577t0-10t10-15h423q11 6 11 15t-11 15h-423q-10-5-10-15zM1682-709t0-56t39-90t90-35q52 0 92 31t40 79q0 22-8 41t-19 30t-23 21t-19 13t-8 6l11 6q10 8 20 15t12 8q54 43 54 108q0 58-42 100t-109 43q-66 0-108-37t-42-92q0-78 94-131l-13-9q-16-10-20-15q-41-36-41-92zm157 23l4-3q5-3 7-4t7-5t9-8t8-8t8-10t7-12t7-12t3-14t2-16q0-32-21-54t-49-27q-5-1-24-1q-30 0-56 19t-27 47q0 17 9 31t19 21t37 23q5 4 8 5l42 28zm-26 266q42 0 72-25t31-60q0-12-4-23t-8-18t-16-16t-17-13t-21-14t-20-13q-10-6-22-13t-19-13l-6-3q-4 0-21 12t-35 40t-19 60q0 43 32 70t73 29z"/>']].forEach(([p, power]) => g += '<g transform="translate(' + (L - 5) + ',' + (ly(10 ** p) + 4) + ')">' + power + '</g>');
     [16, 128, 1024, 16384].forEach(m => g += '<text x="' + lx(m) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="10" fill="gray">' + m + '</text>');
-    g += '<g transform="translate(' + ((L + R) / 2) + ',' + (B + 30) + ')">' + /*text 11 gray middle points*/'<path transform="translate(-13.45,0) scale(0.011)" fill="gray" d="M470-247c0-124-70-213-167-213c-56 0-100 25-144 79l0-77l-6-2c-54 21-89 34-144 51l0 16c9-1 16-1 25-1c34 0 41 10 41 57l0 468c0 52-11 63-70 69l0 17l242 0l0-18c-75-1-88-12-88-75l0-157c35 33 59 43 101 43c118 0 210-112 210-257zm-86 39c0 111-49 186-121 186c-47 0-104-36-104-66l0-246c0-30 56-66 102-66c74 0 123 76 123 192zM970-234c0-131-92-226-220-226c-130 0-221 96-221 234c0 135 93 236 219 236c126 0 222-106 222-244zm-90 35c0 113-45 181-120 181c-39 0-76-24-97-64c-28-52-44-122-44-193c0-95 47-157 118-157c84 0 143 96 143 233zM1253 0l0-15c-66-5-74-15-74-87l0-355l-4-3l-155 55l0 15l8-1c12-2 25-3 34-3c24 0 33 16 33 60l0 232c0 72-10 83-79 87l0 15zm-65-590c0-28-22-51-51-51c-28 0-51 23-51 51c0 29 23 51 51 51c29 0 51-22 51-51zM1763 0l0-15c-49-5-61-17-61-66l0-229c0-94-44-150-118-150c-46 0-77 17-145 81l0-79l-7-2c-49 18-83 29-138 45l0 17c6-3 16-4 27-4c28 0 37 15 37 64l0 248c0 57-11 71-62 75l0 15l212 0l0-15c-51-4-66-16-66-52l0-281c48-45 70-57 103-57c49 0 73 31 73 97l0 209c0 63-13 80-63 84l0 15zM2057-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM2404-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128z"/>' + '</g>';
-    [['random', 'black', 'random'], ['halton', 'blue', 'Halton'], ['r2', 'red', 'R2']].forEach(([k, c, name], i) => {
+    g += '<g transform="translate(' + ((L + R) / 2) + ',' + (B + 30) + ')">' + /*text 11 gray middle measurements*/'<path transform="translate(-31.47,0) scale(0.011)" fill="gray" d="M775 0l0-15l-26-2c-30-2-43-20-43-59l0-206c0-118-39-178-116-178c-58 0-109 26-163 84c-18-57-52-84-106-84c-44 0-72 14-155 77l0-75l-7-2c-51 19-85 30-140 45l0 17c13-3 21-4 32-4c26 0 35 16 35 64l0 253c0 54-14 69-70 70l0 15l222 0l0-15c-53-2-68-13-68-52l0-282c0 0 8-12 15-19c25-23 68-40 103-40c44 0 66 35 66 105l0 217c0 56-11 67-68 71l0 15l224 0l0-15c-57-1-72-18-72-80l0-252c30-43 63-61 109-61c57 0 75 27 75 110l0 211c0 57-8 65-66 72l0 15zM1202-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM1664-40l0-26c-17 14-29 19-44 19c-23 0-30-14-30-58l0-195c0-51-5-79-19-102c-21-38-64-58-125-58c-51 0-99 14-127 37c-25 21-41 50-41 75c0 23 19 43 43 43c24 0 45-20 45-42c0-4-1-9-2-16c-2-9-3-17-3-24c0-27 32-49 72-49c49 0 76 29 76 83l0 61c-154 62-171 70-214 108c-22 20-36 54-36 87c0 63 43 107 105 107c44 0 85-21 146-73c5 53 23 73 64 73c34 0 55-12 90-50zm-155-83c0 31-5 40-26 53c-24 14-52 22-73 22c-35 0-63-34-63-77l0-4c0-59 41-95 162-139zM2014-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128zM2534-36l0-14l-5 0c-46 0-57-11-57-57l0-343l-158 0l0 17c62 3 74 13 74 63l0 235c0 27-5 42-17 51c-28 24-59 36-90 36c-39 0-71-34-71-76l0-326l-146 0l0 14c48 3 62 18 62 64l0 252c0 79 48 130 121 130c37 0 76-16 103-43l43-43l0 83l4 2c50-20 86-31 137-45zM2890-407c0-33-21-53-55-53c-42 0-71 23-120 94l0-92l-5-2c-53 22-89 35-148 54l0 16c14-3 23-4 35-4c25 0 34 16 34 60l0 250c0 50-7 57-71 69l0 15l240 0l0-15c-68-3-85-18-85-75l0-225c0-32 43-82 70-82c6 0 15 5 26 15c16 14 27 20 40 20c24 0 39-17 39-45zM3312-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM4107 0l0-15l-26-2c-30-2-43-20-43-59l0-206c0-118-39-178-116-178c-58 0-109 26-163 84c-18-57-52-84-106-84c-44 0-72 14-155 77l0-75l-7-2c-51 19-85 30-140 45l0 17c13-3 21-4 32-4c26 0 35 16 35 64l0 253c0 54-14 69-70 70l0 15l222 0l0-15c-53-2-68-13-68-52l0-282c0 0 8-12 15-19c25-23 68-40 103-40c44 0 66 35 66 105l0 217c0 56-11 67-68 71l0 15l224 0l0-15c-57-1-72-18-72-80l0-252c30-43 63-61 109-61c57 0 75 27 75 110l0 211c0 57-8 65-66 72l0 15zM4534-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM5039 0l0-15c-49-5-61-17-61-66l0-229c0-94-44-150-118-150c-46 0-77 17-145 81l0-79l-7-2c-49 18-83 29-138 45l0 17c6-3 16-4 27-4c28 0 37 15 37 64l0 248c0 57-11 71-62 75l0 15l212 0l0-15c-51-4-66-16-66-52l0-281c48-45 70-57 103-57c49 0 73 31 73 97l0 209c0 63-13 80-63 84l0 15zM5333-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM5680-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128z"/>' + '</g>';
+    [['random', 'black', 'at random'], ['halton', 'blue', 'read backwards'], ['r2', 'darkorange', 'same step']].forEach(([k, c, name], i) => {
         g += '<path d="M' + ns.map((m, j) => lx(m).toFixed(1) + ',' + ly(E[k][j]).toFixed(1)).join(' L') + '" fill="none" stroke="' + c + '" stroke-width="1.5"/>';
         g += '<text x="' + (R - 4) + '" y="' + (T + 14 + 16 * i) + '" text-anchor="end" font-size="12" fill="' + c + '">' + name + '</text>';
     });
     document.getElementById('lderr').innerHTML = g + '</svg>';
     const est = estimate(F.f, n, kind);
-    document.getElementById('ldnote').textContent = n + ' ' + (kind === 'random' ? 'random' : kind === 'r2' ? 'R2' : 'Halton') + ' points: the integral of ' + F.name + ' is ' + F.I.toFixed(6) + ', the estimate ' + est.toFixed(6) + ', error ' + Math.abs(est - F.I).toExponential(1) + '; star discrepancy ' + (n <= 512 ? starDiscrepancy(ldPoints(kind, n)).toFixed(4) : 'not computed above 512 points (it is slow)');
+    document.getElementById('ldnote').textContent = 'With ' + n.toLocaleString() + ' measurements the average depth comes out as ' + est.toFixed(4) + '. In truth it is ' + F.I.toFixed(4) + ', so it is off by ' + Math.abs(est - F.I).toFixed(4) + '.' + (n <= 512 ? ' The worst corner piece of the square has ' + (100 * starDiscrepancy(P)).toFixed(1) + ' percent too many or too few of the places.' : '');
 }
 
 </script>
 <div id="demo">
-  <label>points <select id="ldk" onchange="ldDraw()"><option value="random">random</option><option value="halton" selected>Halton</option><option value="r2">R2</option></select></label>
-  <label>n <select id="ldn" onchange="ldDraw()"><option>64</option><option selected>256</option><option>1024</option><option>4096</option></select></label>
-  <label>function <select id="ldf" onchange="ldDraw()"><option value="0" selected>e^(x + y)</option><option value="1">a smooth bump</option><option value="2">the quarter disc</option></select></label>
-  <button onClick="ldDraw()">Redraw</button>
+  <label>places <select id="ldk" onchange="ldDraw()"><option value="random">at random</option><option value="halton" selected>read backwards</option><option value="r2">always the same step</option></select></label>
+  <label>how many <select id="ldn" onchange="ldDraw()"><option>64</option><option selected>256</option><option>1024</option><option>4096</option></select></label>
+  <label>lake <select id="ldf" onchange="ldDraw()"><option value="0" selected>deeper towards one corner</option><option value="1">with a hollow in the middle</option><option value="2">round</option></select></label>
+  <button onClick="ldDraw()">Again</button>
   <div id="ldfig"></div>
   <p id="ldnote"></p>
   <div id="lderr"></div>
@@ -231,13 +237,13 @@ ldDraw();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Count, write the number in binary, and read it backwards.</p>
-<details class="recall"><summary>Where does point number $5$ fall?</summary>
-<p>At $\frac58$. $5$ is $101$ in binary, which reads the same backwards, and $0.101$ stands for $\frac12 + \frac18$.</p></details>
-<details class="recall"><summary>Why not use the same base for both coordinates of a square?</summary>
-<p>The two coordinates would always be equal, and all the points would lie on the diagonal.</p></details>
-<details class="recall"><summary>You have used $1{,}000$ points and want one more correct digit. How many do you need?</summary>
-<p>About $100{,}000$ random ones, because ten times the accuracy costs a hundred times the points. With a low-discrepancy sequence it costs little more than ten times as many, so a little more than $10{,}000$.</p></details>
+<p class="remember">Count, and read the number backwards. That is where the next gap is.</p>
+<details class="recall"><summary>Where on the path does number 5 fall?</summary>
+<p>At 5/8. With zeros and ones 5 is 101, and that is the same backwards. So one half and one eighth.</p></details>
+<details class="recall"><summary>Why don’t you use the same way of counting for across and up?</summary>
+<p>Both numbers would then always be equal, and all places would lie on one slanting line.</p></details>
+<details class="recall"><summary>You have measured 1,000 times and want one more correct digit. How often do you have to measure?</summary>
+<p>At random about 100,000 times. Spread evenly, a little more than 10,000 times is enough.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#monte-carlo-or-low-discrepancy-points">Monte Carlo</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -245,14 +251,12 @@ ldDraw();
 <li><a rel="external" href="https://doi.org/10.1007/BF01386213">On the Efficiency of Certain Quasi-Random Sequences of Points in Evaluating Multi-Dimensional Integrals</a> - Halton (1960).</li>
 <li>The Unreasonable Effectiveness of Quasirandom Sequences - Martin Roberts (2018), the blog post that introduced the R2 sequence.</li>
 <li>Random Number Generation and Quasi-Monte Carlo Methods - Harald Niederreiter (SIAM, 1992), the standard reference.</li>
-<li class="related"><a href="../poisson-disk/index.html">Poisson Disk Sampling</a> - random points that keep their distance, the other even pattern.</li>
 <li class="related"><a href="../gaussian-quadrature/index.html">Gaussian Quadrature</a> - a few well-chosen points for integrals in one dimension.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="1" data-section="intuition"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="14.0" y1="40.0" x2="206.0" y2="40.0" stroke="#999999" stroke-width="1"/><circle cx="110.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(107.56,28.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="62.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(58.34,28.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="158.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(154.29,28.00) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="38.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(34.12,28.00) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="134.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(130.44,28.00) scale(0.012)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="86.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(82.28,28.00) scale(0.012)" fill="blue" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="182.0" cy="40.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(178.60,28.00) scale(0.012)" fill="red" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(14.00,60.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(201.12,60.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(60.24,80.00) scale(0.012)" fill="red" d="M61-504q1-2 18-120l18-117q0-3 22-3h22v5q0 11 16 18t58 10t185 3h134v42l-75 103q-10 13-33 44t-30 40t-23 36t-22 39t-15 41t-15 51t-9 59t-6 75t-4 90q0 15 0 31t-1 26v10q-4 19-21 32t-37 13q-12 0-23-3t-23-21t-12-44q0-174 107-361q22-35 92-133l51-69h-103q-191 0-201 6q-7 4-12 27t-11 47l-3 23v3h-44v-3zM917-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2251-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-24-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM2801-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-24-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM3351-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-24-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM3788-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 26-28t27-29t22-26t22-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-26 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t14 36q0 19-12 32t-35 14zM4514-261t0-14t16-22h841q-127-96-157-245q0-1 0-4t-1-3q0-13 18-13h4q10 0 13 1t7 4t3 10t3 18t9 27q24 74 80 132t131 83q10 3 10 12q0 7-5 10t-27 11t-42 21q-45 28-78 66t-49 73t-23 56t-9 34q-2 11-6 13t-17 3q-22 0-22-12q0-8 5-28q35-138 153-225h-841q-16-8-16-22zM5944-66q0-26 19-46t47-20q26 0 46 18t21 47q0 27-19 47t-47 20t-47-19t-20-47zM6398-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q3-4 14-4q9 0 18 7v329l1 330q8 8 14 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM6948-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q3-4 14-4q9 0 18 7v329l1 330q8 8 14 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM7498-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q3-4 14-4q9 0 18 7v329l1 330q8 8 14 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM7935-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t49 112q0 34-16 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h32v2q-1 3-11 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 27-28t26-29t23-26t21-26t18-24t17-24t11-23t10-25t6-23t2-26q0-49-26-85t-76-35q-25 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14z"/></svg><figcaption>The van der Corput points: $k$ in binary, read backwards after the point; $7 = 111_2$ lands at $0.111_2 = 0.875$, into the largest gap.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="discrepancy-and-error"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="90.0" x2="208.0" y2="90.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,10.0 31.6,15.4 51.2,20.7 70.8,26.1 90.4,31.5 110.0,36.9 129.6,42.2 149.2,47.6 168.8,53.0 188.4,58.4 208.0,63.7" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="12.0,21.4 31.6,25.2 51.2,30.3 70.8,36.3 90.4,42.9 110.0,50.0 129.6,57.4 149.2,65.2 168.8,73.3 188.4,81.5 208.0,90.0" fill="none" stroke="blue" stroke-width="1.8"/><path transform="translate(74.21,20.70) scale(0.012)" fill="gray" d="M234-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q2-4 14-4q9 0 18 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM1015-825q10 0 17 7t6 15q0 5-190 530t-197 537q-7 11-19 11q-7 0-14-5t-6-16q0-11 191-537t195-531q4-11 17-11zM2061-316q1-6 4-17t13-42t22-52t36-41t51-18q39 0 66 20t33 37t6 23q0 2 2 2l12-12q67-70 152-70q60 0 96 29t38 87t-42 173t-42 140q0 28 19 28q6 0 10-1q31-5 57-42t38-88q2-8 22-8q22 0 22 8q0 2-4 17q-9 32-24 63t-51 61t-76 30q-51 0-75-30t-23-61q0-21 40-132t41-168q0-64-49-64h-5q-95 0-160 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-2-11q0-14 42-179t44-179q1-6 1-26q0-43-27-43q-42 0-69 110q-7 22-7 24q-2 6-21 6h-15q-7-6-7-10zM1204-177q-6 0-15-9t-10-15t34-33t73-55t42-32q2-2 5-2h1q7 0 16 18t59 129q21 47 34 76l94 203q1 0 114-234t227-472t117-243q7-15 22-15q8 0 14 6t7 13v7l-256 531l-258 535q-5 8-21 8q-10 0-14-4q-2-2-107-233l-106-231l-18 12q-16 13-34 27t-20 13zM2038-795h660v-66h-660z"/><path transform="translate(61.63,83.10) scale(0.012)" fill="blue" d="M103-275q0-76 11-144t26-118t40-97t42-73t46-58t37-37t27-23h14h5q15 0 15 10q0 3-18 23t-46 58t-53 95t-47 152t-18 212t18 211t46 153t53 95t47 58t18 23q0 10-16 10h-4h-14l-31-26q-103-94-150-234t-48-290zM474-51h16q42 0 51-15v-9q0-10 0-25t0-36t1-48t0-55t0-60t0-63q0-41 0-86t0-82t0-66t-1-49t0-18q-3-21-15-28t-50-10h-19v-25q0-25 2-25l11-1q11-2 32-3t40-2q19-1 41-2t33-3t12-1h3v346q0 349 1 351q5 9 14 12q23 3 54 3h17v51h-9l-25-1q-25-1-54-1t-42-1t-41 0t-55 2l-26 1h-8v-51h17zM764-235q0-105 72-181t173-77q99 0 170 75t73 181q0 105-71 176t-172 72q-107 0-175-74t-70-172zm245 202q134 0 134-179v-36v-27q0-24-1-42t-8-42t-18-39t-34-31t-54-22q-5-1-17-1q-33 0-63 13q-47 24-61 67t-15 101v22q0 106 21 149q35 67 116 67zM1646-450q48-48 110-48q33 0 47 21t14 41q0 16-10 28t-29 12q-37 0-41-33q-2-15 3-23q0-1 1-3v-2q-31 4-58 25q-9 5-9 7q0 1 5 6t9 13t13 20t9 28t5 37q0 68-54 115t-133 49q-55 0-109-31q-12 20-12 42q0 38 29 57q9 7 18 7t79 2q93 1 119 6q67 10 106 45q43 43 43 108q0 74-86 114q-66 34-156 34q-92 0-158-34q-85-39-85-111q0-39 23-66t46-36l12-6q-40-35-40-93q0-51 32-93q-48-49-48-109q0-70 55-117t133-48q56 0 105 28l12 8zm-33 73q-6-31-29-49t-57-18q-32 0-55 17t-29 50q-3 18-3 56q0 48 8 71t33 39q18 11 47 11q24 0 42-8t25-20t12-22t6-16q3-18 3-55t-3-56zm114 459q0-27-15-45t-46-25t-53-10t-60-2h-29q-74 0-88 7q-22 9-35 30t-13 44q0 11 7 26t23 33t53 30t88 14q76 0 122-31t46-71zM2040-316q1-6 3-17t14-42t22-52t36-41t51-18q39 0 66 20t33 37t6 23q0 2 1 2l12-12q67-70 153-70q60 0 96 29t37 87t-41 173t-42 140q0 28 18 28q7 0 10-1q32-5 58-42t38-88q2-8 22-8q22 0 22 8q0 2-4 17q-9 32-25 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 40-132t40-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 42-179t44-179q1-6 1-26q0-43-26-43q-42 0-69 110q-7 22-7 24q-2 6-21 6h-15q-7-6-7-10zM2743-824l4-1q6 0 11 0h14l30 26q104 94 151 234t47 290q0 75-11 144t-25 118t-41 97t-41 73t-45 56t-36 37t-25 21q-3 3-4 4h-14q-8 0-12 0t-5-3t-3-10q1-1 12-14q170-178 170-523t-170-523q-11-13-12-14q0-9 5-12zM3226-733q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 43t48 113q0 34-15 64t-37 53t-63 57q-28 24-77 72l-46 43l59 1q122 0 130-4q5-1 18-69v-2h31v2q0 2-10 71t-11 71v3h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-8 26-29t27-28t22-26t22-27t18-23t16-25t12-22t10-25t6-23t2-26q0-49-26-85t-76-36q-26 0-45 14t-27 25t-8 15q0 1 4 1q14 0 29 11t14 35q0 20-12 33t-35 14zM4050-825q10 0 17 7t7 15q0 5-191 530t-197 537q-7 11-18 11q-8 0-15-5t-6-16q0-11 191-537t195-531q4-11 17-11zM4158-316q1-6 4-17t13-42t22-52t36-41t51-18q39 0 66 20t33 37t6 23q0 2 1 2l12-12q68-70 153-70q60 0 96 29t37 87t-41 173t-42 140q0 28 19 28q6 0 9-1q32-5 58-42t38-88q2-8 22-8q22 0 22 8q0 2-4 17q-9 32-24 63t-51 61t-76 30q-52 0-75-30t-23-61q0-21 40-132t40-168q0-64-48-64h-5q-95 0-160 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-2-11q0-14 41-179t44-179q1-6 1-26q0-43-26-43q-42 0-69 110q-7 22-7 24q-2 6-21 6h-15q-7-6-7-10z"/></svg><figcaption>Error against $n$, on log scales: random points fall like $1/\sqrt n$, low-discrepancy points like $(\log n)^2/n$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 94" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="16.0" x2="208.0" y2="16.0" stroke="gray" stroke-width="1.4"/><circle cx="110.0" cy="16.0" r="6.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><line x1="12.0" y1="48.0" x2="208.0" y2="48.0" stroke="gray" stroke-width="1.4"/><circle cx="110.0" cy="48.0" r="6.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="61.0" cy="48.0" r="6.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><circle cx="159.0" cy="48.0" r="6.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><line x1="12.0" y1="80.0" x2="208.0" y2="80.0" stroke="gray" stroke-width="1.4"/><circle cx="110.0" cy="80.0" r="6.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="61.0" cy="80.0" r="6.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="159.0" cy="80.0" r="6.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="36.5" cy="80.0" r="6.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><circle cx="134.5" cy="80.0" r="6.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><circle cx="85.5" cy="80.0" r="6.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><circle cx="183.5" cy="80.0" r="6.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/></svg><figcaption>The path after one, three and seven measurements. The new ones are orange, and each falls into a gap.</figcaption></figure>
 </aside>
 </article>
       </div>

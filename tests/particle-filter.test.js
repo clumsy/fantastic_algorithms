@@ -28,5 +28,11 @@ module.exports = C => {
     }
     const n = runs * 50;
     ok(ePF < 0.5 * ePrior, 'the data help: ' + ePF / n + ' vs ' + ePrior / n);
+    {
+    // the post's four toy ships: how well they fit, and two copies each of the middle ones
+    const fits = (xs, y) => { const l = xs.map(x => Math.exp(-(((x - y) / 2) ** 2) / 2)), s = l.reduce((a, b) => a + b, 0); return l.map(v => v / s); }, pc = f => f.map(v => Math.round(100 * v)).join();
+    ok(pc(fits([2, 5, 8, 12], 7)) === '3,38,56,3' && pc(fits([7, 9, 11, 12], 10)) === '12,33,33,22', 'fits ' + pc(fits([2, 5, 8, 12], 7)));
+    let even = 0; for (let t = 0; t < 400; t++) { const c = C.systematicResample(fits([2, 5, 8, 12], 7), 4), n = k => c.filter(i => i === k).length; ok(n(2) === 2 || n(2) === 3, 'copies'); if (c.join() === '1,1,2,2') even++; } ok(even > 100, 'two and two: ' + even);
+    }
     return 'systematic resampling copies each particle floor or ceil of N w times; with 20,000 particles the mean stays within ' + worst.toFixed(3) + ' standard deviations of the exact Kalman filter on a random walk; on the growth model of Gordon et al. the mean squared error is ' + (ePF / n).toFixed(1) + ' with 1,000 particles, against ' + (ePrior / n).toFixed(1) + ' without the observations';
 };

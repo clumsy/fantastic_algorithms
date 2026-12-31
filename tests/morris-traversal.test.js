@@ -19,5 +19,10 @@ module.exports = (C, { R }) => {
     for (let k = 1; k <= n; k++) root = { key: k, left: root, right: null };   // each new key is the parent of the last
     let c = 0, prev = -1, sorted = true; C.morrisInorder(root, x => { c++; if (x.key < prev) sorted = false; prev = x.key; });
     ok(c === n && sorted, 'deep path');
+    {
+    // the post's five chambers: the ropes in order, and what is visited
+    const cave = C.bstFromKeys([4, 2, 5, 1, 3]), fr = C.morrisSteps(cave);
+    ok(JSON.stringify(fr.map(f => f.threads.map(t => t.join('-')).join()).filter((x, i, a) => x !== a[i - 1])) === '["","3-4","3-4,1-2","3-4",""]' && fr[fr.length - 1].out.join('') === '12345', 'five chambers');
+    }
     return 'a left-leaning path of 1,000,000 nodes walked in order with no stack';
 };

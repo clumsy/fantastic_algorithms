@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Matrix-Tree Theorem</title>
     <!-- preview -->
-    <meta name="description" content="The number of spanning trees of a graph is a determinant of its Laplacian, in O(n³): with weights, modulo a prime, for arborescences of directed graphs, and the share of trees through each edge."/>
+    <meta name="description" content="Four villages, five roads and snow. How many ways are there to clear just three roads so that everybody gets everywhere? A small table with the roads of each village tells you, even for forty…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/matrix-tree/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Matrix-Tree Theorem"/>
-    <meta property="og:description" content="The number of spanning trees of a graph is a determinant of its Laplacian, in O(n³): with weights, modulo a prime, for arborescences of directed graphs, and the share of trees through each edge."/>
+    <meta property="og:description" content="Four villages, five roads and snow. How many ways are there to clear just three roads so that everybody gets everywhere? A small table with the roads of each village tells you, even for forty…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/matrix-tree/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,92 +37,90 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Four towns are joined by five roads. Three roads are enough to keep them
-all connected, if you choose the right three. There are ten ways to choose,
-and eight of them work. With forty towns you could never go through the
-choices, and yet you can count the ones that work.</p>
-<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\tau(G) = \det L_0" data-where="$\tau(G)$ the number of spanning trees, $L = D - A$ the Laplacian, $L_0$ the matrix $L$ with one row and the same column deleted">Kirchhoff's matrix-tree theorem</span> does it: the number of
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning trees</span> of a graph is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>, computable in $O(n^3)$ even
-though the count itself can be exponential. Kirchhoff found it in 1847
-while working out the currents in electrical networks. In programming it
-counts spanning trees, possibly <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime, for graphs far too large
-to enumerate; with weights it sums the products of weights over all
-spanning trees, which gives network reliability and partition functions
-of spanning-tree models; and Tutte's directed version counts
-arborescences (Tutte, 1948). I like it because a question about trees, which have no
-obvious algebra, is answered by Gaussian elimination.</p>
+<p>It has snowed. Four villages are joined by five roads, and the snow plough hasn't got much time. It should clear only as many roads as are needed so that everybody can get everywhere. For four villages that is three roads. How many ways are there to choose them?</p>
+<p>With five roads you can write them all down. With forty villages there are more ways than anybody could ever write. And yet you can find out how many there are, with a small table and a little arithmetic.</p>
+<p>What is it good for? For example, to know how many ways a net of cables can fail and still hold together. Or how important a single road is. Is it in every one of these plans, or only in a few?</p>
+<p>I like it because you count something without looking at a single one.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Write down, for each vertex, how many edges it has, and minus one for each pair of neighbours. Strike out one vertex's row and column and take the determinant: expanding it in full gives one term for every way to choose one fewer edge than there are vertices, and the terms are one exactly for the choices that connect everything without a cycle, and zero for the others. So all the trees are counted at once, without listing a single one.</p>
+<p data-cue="0">Look at one road. In every plan it is either cleared or not. If not, you can act as if it weren’t there. If it is, its two villages become one. So the number of plans falls into two smaller questions. A table with the roads of each village can be split in exactly the same way. That is why one short calculation with the table counts all plans at once, without writing down any of them.</p>
 
-<h3 id="the-theorem">The Theorem</h3>
-<p>The <em>Laplacian</em> of a graph with $n$ vertices is the
-$n \times n$ matrix $L = D - A$: each vertex's degree on the diagonal,
-and minus the number of edges between $i$ and $j$ off it. Every row sums
-to zero, so $L$ is singular. The theorem says that deleting any one row
-and the same column leaves a matrix whose determinant is the number of
-spanning trees:</p>
-<img src="img/diamond.svg" alt="the diamond graph a, b, c, d with the chord ac; its Laplacian with row and column a struck out has determinant 8; below, its 8 spanning trees in red" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Here the determinant is $2 \cdot (3 \cdot 2 - 1) - 1 \cdot 2 = 8$. Of
-the ten ways to choose three of the five edges, only the two triangles
-fail.</p>
-<p>A short proof goes through the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\det(A B) = \sum_{|S| = m} \det\big(A_{[\cdot,\, S]}\big) \det\big(B_{[S,\, \cdot]}\big)" data-where="for $A$ of size $m \times n$ and $B$ of size $n \times m$; $S$ runs over the $m$-element sets of columns of $A$ (rows of $B$)">Cauchy-Binet formula</span>. Write $L = B B^T$
-where $B$ is the vertex-by-edge incidence matrix with the edges given any
-orientation ($+1$ at one end, $-1$ at the other). Deleting a row of $B$
-gives $B_0$, and Cauchy-Binet expands $\det(B_0 B_0^T)$ as the sum of
-$\det(B_0[\cdot, F])^2$ over all sets $F$ of $n - 1$ edges. That square
-is $1$ when $F$ is a spanning tree and $0$ otherwise. A set with a cycle
-gives dependent columns, so its determinant is $0$. A tree has a leaf other
-than the deleted vertex, and the leaf's row has a single entry, $\pm 1$.
-Expand along that row, take the leaf away and repeat: the determinant is a
-product of such entries, $\pm 1$, and its square is $1$.</p>
+<h3 id="four-villages">Four Villages</h3>
+<p>They are called A, B, C and D. The roads go once around, and one more goes across from A to C. There are ten ways to choose three of five roads. Two of them don't work, because the three roads form a triangle and leave one village out. So there are <b>eight</b> plans:</p>
+<img src="img/diamond.svg" alt="four villages A, B, C and D in a square with a road across from A to C, and below it the eight plans with three blue roads each"/>
+<p>Now the same with a table. In each row stands a village. Where it meets itself, write how many roads it has. Where two villages have a road between them, write $-1$. Everywhere else is a $0$:</p>
+<table class="steps">
+<thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>3</td><td>−1</td><td>−1</td><td>−1</td></tr>
+<tr><td>B</td><td>−1</td><td>2</td><td>−1</td><td>0</td></tr>
+<tr><td>C</td><td>−1</td><td>−1</td><td>3</td><td>−1</td></tr>
+<tr><td>D</td><td>−1</td><td>0</td><td>−1</td><td>2</td></tr>
+</tbody>
+</table>
+<p>Then strike out one village, say A, with its row and its column. What is left is a table with three rows.</p>
 
-<h3 id="variants">Variants</h3>
-<ul data-cue="1">
-<li><strong>Weights.</strong> Put the edge weights in $L$ (weighted
-degrees on the diagonal, minus the weights off it), and the determinant
-is the sum over spanning trees of the products of their weights. With
-weights $x$ on some edges it is a polynomial counting trees by how many
-of those edges they use.</li>
-<li><strong>Directed graphs.</strong> With in-degrees on the diagonal,
-deleting row and column $r$ counts the spanning arborescences rooted at
-$r$: trees with every edge directed away from $r$, so every other vertex
-has exactly one edge coming in. This is Tutte's matrix-tree theorem; the
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\operatorname{ec}(G) = t_w(G) \prod_v (\deg v - 1)!" data-where="$\operatorname{ec}(G)$ the Eulerian circuits of a directed graph, $t_w(G)$ its spanning trees directed towards any vertex $w$, $\deg v$ the out-degree">BEST theorem</span> multiplies it by <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> of degrees to count Eulerian
-circuits.</li>
-<li><strong>Edge shares.</strong> The fraction of spanning trees that
-contain an edge $uv$ is $1 - \tau(G - uv) / \tau(G)$, where $\tau$
-counts spanning trees. Kirchhoff's other result says it equals the
-effective resistance between $u$ and $v$ when every edge is a
-$1$-ohm resistor. It is also the probability that a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span>
-spanning tree, as drawn by <a href="../wilson/index.html">Wilson's Algorithm</a>, uses $uv$.</li>
+<h3 id="calculate">Work It Out by Hand</h3>
+<p>Bring the table into the shape of stairs, as when you <a href="../gauss-jordan/index.html">solve equations</a>. Take the row of B and add half of it to the row of C. Then the $-1$ at the front of C disappears, and the $3$ becomes $2.5$. With C and D you do the same:</p>
+<table class="steps">
+<thead><tr><th></th><th>B</th><th>C</th><th>D</th></tr></thead>
+<tbody>
+<tr><td>B</td><td class="result">2</td><td>−1</td><td>0</td></tr>
+<tr><td>C</td><td>0</td><td class="result">2.5</td><td>−1</td></tr>
+<tr><td>D</td><td>0</td><td>0</td><td class="result">1.6</td></tr>
+</tbody>
+</table>
+<p>For D it was $2 - \frac{1}{2.5} = 1.6$. Now multiply the numbers on the stairs:</p>
+<p>$$2 \cdot 2.5 \cdot 1.6 = 8.$$</p>
+<p>That is the right number. It also comes out if you strike out B, C or D. For forty villages it is about twenty thousand small sums, and a computer does them at once.</p>
+
+<h3 id="the-theorem">Why Does It Work?</h3>
+<p>Take the road from A to B. In every plan it is either cleared or not. So the plans fall into two piles.</p>
+<ul>
+<li><b>It isn't cleared.</b> Then act as if it weren't there. In the table B now has one road less, $1$ in place of $2$. That gives $3$ plans.</li>
+<li><b>It is cleared.</b> Then A and B belong together, like a single village. So B is struck out as well. What is left is $3 \cdot 2 - 1 = 5$ plans.</li>
+</ul>
+<p>And $3 + 5 = 8$. So the number of plans falls into two parts. The number from the table does just the same. If you make the $2$ in it out of $1$ and $1$, the result falls into the same two parts. And in both of them there is one road or one village less.</p>
+<p>So you can go on like this until there is hardly anything left, and there it is easy to see. That is why the table and the counting always agree.</p>
+
+<h3 id="variants">What Else It Can Tell You</h3>
+<p>With small changes you learn more:</p>
+<ul>
+<li><b>How important is a road?</b> Of the eight plans five use the road from A to B. If a road is in all of them, it is a bridge, and without it the net falls apart.</li>
+<li><b>Two roads between the same villages.</b> Then write $-2$, and count both of them. It still works.</li>
+<li><b>One-way streets.</b> Count only the roads that arrive at a village, and strike out the one where the plough begins.</li>
+</ul>
+<p>There is also a surprise. If each road is a wire with the same resistance, the whole net has a resistance of $\frac58$ between A and B. That is exactly the share of the plans that use this road.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to know about the plans:</p>
+<ul>
+<li><b>How many are there?</b> Take this.</li>
+<li><b>Which is the shortest or the cheapest?</b> Then you don't have to count. See <a href="../minimum-spanning-tree/index.html">the cheapest net</a>.</li>
+<li><b>Give me one of them at random, each with the same chance.</b> For that there is a <a href="../wilson/index.html">walk without a goal</a>.</li>
+<li><b>Everybody is joined with everybody.</b> Then you don't need a table. With $n$ villages there are $n^{n-2}$, and a <a href="../prufer-code/index.html">short code</a> shows why.</li>
 </ul>
 
-<h3 id="implementation">Implementation</h3>
-<p>Counts grow fast ($K_{30}$ has $30^{28}$ spanning trees), so the demo
-counts exactly with BigInt and Bareiss' fraction-free elimination, in
-which every division is exact. It also counts modulo the prime
-$998{,}244{,}353$ by ordinary elimination, as contest problems ask. The
-exact counts, the counts modulo the prime and the arborescence counts
-matched a brute-force check of every set of $n - 1$ edges on $400$
-random graphs, multigraphs and weighted graphs among them. They gave
-Cayley's $n^{n-2}$ for complete graphs up to $n = 30$ and
-$m^{n-1} n^{m-1}$ for $K_{4,5}$.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't forget to strike one out.</b> In the full table each row adds up to $0$. Then $0$ always comes out, and that tells you nothing.</p>
+<p><b>The numbers get huge.</b> With thirty villages that are all joined, there are $30^{28}$ plans. Decimal numbers can't hold that exactly. Calculate with fractions, with very long whole numbers or with remainders.</p>
+<p><b>A road from a village to itself</b> is never needed. Leave it out.</p>
+<p><b>If the result is 0,</b> the villages don't hang together at all.</p>
+<p>Gustav Kirchhoff found it in 1847, when he was working out how electric current spreads in a net of wires. In books such a plan is called a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span>, and the number from the table is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">spanning_trees</span>(G) {
-  L <span class="tk-op">&lt;-</span> n x n zero matrix
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge uv, weight w (u <span class="tk-op">!=</span> v) {
-    L[u][u] += w; L[v][v] += w
-    L[u][v] -= w; L[v][u] -= w
+<pre><code><span class="tk-fn">how_many_plans</span>(villages, roads) {
+  T <span class="tk-op">&lt;-</span> table full of zeros
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> road between u <span class="tk-kw">and</span> v {
+    T[u][u] <span class="tk-op">&lt;-</span> T[u][u] + <span class="tk-num">1</span>
+    T[v][v] <span class="tk-op">&lt;-</span> T[v][v] + <span class="tk-num">1</span>
+    T[u][v] <span class="tk-op">&lt;-</span> T[u][v] - <span class="tk-num">1</span>
+    T[v][u] <span class="tk-op">&lt;-</span> T[v][u] - <span class="tk-num">1</span>
   }
-  delete row <span class="tk-num">0</span> <span class="tk-kw">and</span> column <span class="tk-num">0</span> of L
-  <span class="tk-kw">return</span> <a href="../gauss-jordan/index.html">det</a>(L)          <span class="tk-com"># Gaussian elimination</span>
+  strike out one village, row <span class="tk-kw">and</span> column
+  bring T into the shape of stairs
+  <span class="tk-kw">return</span> the numbers on the stairs, multiplied
 }
-
-<span class="tk-fn">arborescences</span>(G, r):     <span class="tk-com"># directed: u -&gt; v</span>
-  L[v][v] += w; L[u][v] -= w
-  delete row r <span class="tk-kw">and</span> column r; <span class="tk-kw">return</span> <span class="tk-fn">det</span>(L)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -132,11 +130,7 @@ $m^{n-1} n^{m-1}$ for $K_{4,5}$.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges (one "u v" or "u v w" per line or
-comma-separated, up to $40$ vertices) and count the spanning trees, also
-modulo $998{,}244{,}353$. Each edge is labelled with the share of spanning
-trees that use it, in thicker red the larger it is; a bridge is in all of
-them.</p>
+<p>Each pair of letters is a road. The number on a road says in what share of the plans it is, and the thicker it is drawn, the more there are. Take out the road <code>a c</code>. How many plans are left? Then hang a village on with a single road. Why does it say 1.00 there?</p>
 
 <script>
 
@@ -257,14 +251,14 @@ function mtRandom() {
 }
 function mtRun() {
     const { names, E } = gdParse(document.getElementById('mtedges').value, true), out = document.getElementById('mtout'), n = names.length;
-    if (n > 40) { out.textContent = 'At most 40 vertices for the demo.'; return; }
-    if (E.some(e => !Number.isInteger(e[2]) || e[2] < 0)) { out.textContent = 'Weights must be whole numbers, 0 or more.'; return; }
+    if (n > 40) { out.textContent = 'At most 40 villages, please.'; return; }
+    if (E.some(e => !Number.isInteger(e[2]) || e[2] < 0)) { out.textContent = 'The third number says how many roads there are, so it must be a whole number, 0 or more.'; return; }
     const total = countSpanningTrees(n, E), mod = countSpanningTreesMod(n, E), share = E.length <= 60 ? edgeShares(n, E) : null;
     out.innerHTML = gdDraw(names, E, {
-        edgeColor: i => share && share[i] > 0 ? 'red' : 'gray',
+        edgeColor: i => share && share[i] > 0 ? 'blue' : 'gray',
         edgeLabel: i => share ? (E[i][0] === E[i][1] ? '' : share[i].toFixed(2)) : (E[i][2] !== 1 ? E[i][2] : ''),
     }) +
-        '<p>' + (total === 0n ? 'Not connected: no spanning tree.' : total.toLocaleString('en-US') + ' spanning tree' + (total === 1n ? '' : 's') + (E.some(e => e[2] !== 1) ? ', counted with the products of their weights' : '') + '; modulo ' + P + ': ' + mod + '.') + '</p>';
+        '<p>' + (total === 0n ? 'The villages don’t hang together, so there is no plan.' : (total === 1n ? 'There is only one plan.' : 'There are ' + total.toLocaleString('en-US') + ' plans.') + (total > 1000000n ? ' Divided by ' + P.toLocaleString('en-US') + ' that leaves ' + mod.toLocaleString('en-US') + '.' : '')) + '</p>';
     if (share) {                                  // thickness by share
         const paths = out.querySelectorAll('svg > path');
         let k = 0;
@@ -275,9 +269,9 @@ function mtRun() {
 
 </script>
 <div id="demo">
-  <textarea id="mtedges" rows="3" cols="60">a b, b c, c h, c d, d a, a c, d e, e f, f g, g e</textarea><br/>
+  <textarea id="mtedges" rows="3" cols="40" style="max-width: 100%;" aria-label="the roads">a b, b c, c d, d a, a c</textarea><br/>
   <button onClick="mtRun()">Count</button>
-  <button onClick="mtRandom()">Random graph</button>
+  <button onClick="mtRandom()">Other villages</button>
   <div id="mtout"></div>
 </div>
 <script>
@@ -294,27 +288,25 @@ mtRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Degrees on the diagonal, minus one for every edge. Strike out one row and column, and the determinant counts the trees.</p>
-<details class="recall"><summary>Why must a row and a column be struck out?</summary>
-<p>Every row of the full matrix adds up to zero, so its determinant is always $0$ and says nothing.</p></details>
-<details class="recall"><summary>How many spanning trees does a ring of six vertices have?</summary>
-<p>Six. Leave out any one of the six edges, and the rest still connects everything.</p></details>
-<details class="recall"><summary>Every spanning tree of a graph contains the edge $uv$. What does that say about the edge?</summary>
-<p>It is a bridge. Without it the graph falls apart, so no tree can do without it.</p></details>
+<p class="remember">How many roads each village has, and minus one for every road. Strike one out and calculate.</p>
+<details class="recall"><summary>Six villages lie around a lake and are joined in a ring. How many plans are there?</summary>
+<p>Six. You can leave out any one of the six roads, and everybody still gets everywhere.</p></details>
+<details class="recall"><summary>Why do you have to strike out one village?</summary>
+<p>In the full table every row adds up to 0. Then the result is always 0, whatever the roads look like.</p></details>
+<details class="recall"><summary>A road is in every single plan. What does that tell you?</summary>
+<p>It is a bridge. Without it the villages fall into two parts, and no plan can do without it.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1002/andp.18471481202">Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird</a> - Kirchhoff (1847).</li>
 <li><a rel="external" href="https://doi.org/10.1017/S030500410002449X">The Dissection of Equilateral Triangles into Equilateral Triangles</a> - Tutte (1948), with the directed version.</li>
-<li class="related"><a href="../prufer-code/index.html">Prüfer Codes</a> - Cayley's $n^{n-2}$ by a bijection.</li>
 <li class="related"><a href="../tutte-matrix/index.html">Matching by Random Matrices</a> - another determinant that answers a graph question.</li>
 <li class="related"><a href="../directed-mst/index.html">Minimum Spanning Arborescence by Chu-Liu/Edmonds</a> - the cheapest of the arborescences it counts.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="34.0" y1="20.0" x2="74.0" y2="20.0" stroke="#999999" stroke-width="1.2"/><line x1="84.0" y1="30.0" x2="84.0" y2="70.0" stroke="#999999" stroke-width="1.2"/><line x1="74.0" y1="80.0" x2="34.0" y2="80.0" stroke="#999999" stroke-width="1.2"/><line x1="24.0" y1="70.0" x2="24.0" y2="30.0" stroke="#999999" stroke-width="1.2"/><line x1="31.1" y1="27.1" x2="76.9" y2="72.9" stroke="#999999" stroke-width="1.2"/><circle cx="24.0" cy="20.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(21.35,24.70) scale(0.013)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="84.0" cy="20.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(80.03,24.70) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="84.0" cy="80.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(79.98,84.70) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="24.0" cy="80.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(19.80,84.70) scale(0.013)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="116.0" y="18.0" width="28.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(126.34,33.30) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="144.0" y="18.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(151.59,33.30) scale(0.012)" fill="black" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="172.0" y="18.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(182.21,33.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="116.0" y="40.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(123.59,55.30) scale(0.012)" fill="black" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="144.0" y="40.0" width="28.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(154.29,55.30) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="172.0" y="40.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(179.59,55.30) scale(0.012)" fill="black" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="116.0" y="62.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(126.21,77.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="144.0" y="62.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(151.59,77.30) scale(0.012)" fill="black" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="172.0" y="62.0" width="28.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(182.34,77.30) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(136.73,100.00) scale(0.012)" fill="red" d="M414-544q0-18 0-44t1-37q0-49-11-61t-56-15h-20v-25q0-25 2-25l11-1q11-2 32-3t41-2q18-1 40-2t33-3t12-1h4v334q0 337 1 340q3 22 15 28t50 10h19v51q-2 0-83 6t-87 6h-8v-60l-8 7q-64 53-144 53q-84 0-152-67t-69-182q0-109 70-179t161-70q83 0 146 54v-112zm-4 168q-49-70-124-70q-54 0-96 40q-29 31-37 70t-9 104q0 62 8 100t38 67q33 36 86 36q78 0 134-84v-263zM642-240q0-60 22-110t55-80t72-46t73-17q58 0 100 20t63 55t31 70t10 78q0 8-8 16h-310v16q0 163 110 198q22 7 49 7q46 0 79-35q18-19 30-46l10-27q4-3 18-3h3q19 0 19 11q0 4-3 14q-21 61-69 96t-109 35q-105 0-174-76t-71-176zm336-62q-12-141-105-150h-2q-9 0-17 1t-28 9t-32 23t-25 45t-18 73v7h227v-8zM1130-464q58-5 90-62t35-134v-16h44v202h149v50h-149v159q1 137 1 155t8 35q15 43 54 43q48 0 59-78q1-9 1-51v-38h44v38v14q0 84-46 128q-30 30-77 30q-37 0-65-13t-42-34t-20-39t-8-35q-1-8-1-163v-151h-87v-40h10zM1895-382q0-14 15-22h701q17 9 17 22q0 12-16 21l-350 1h-349q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-701q-15-8-15-22zM3072-459t0-84t59-137t137-53q78 0 138 47t61 120q0 32-12 61t-29 46t-34 31t-29 20t-12 9l16 10q15 11 30 22t18 12q83 65 83 164q0 86-64 150t-165 65q-99 0-163-56t-64-138q0-119 142-199l-20-14q-23-14-29-22q-63-54-63-138zm237 34l7-4q7-4 10-7t11-7t13-11t12-14t12-14t11-17t10-19t6-22t2-24q0-48-32-81t-74-41q-7-2-36-2q-45 0-85 29t-40 72q0 25 14 46t29 32t55 35q7 5 12 8l63 41zm-39 402q64 0 110-38t46-90q0-18-5-35t-14-27t-24-25t-25-19t-32-21t-30-19q-15-10-33-21t-28-19l-9-5q-7 0-32 19t-53 60t-28 90q0 65 47 107t110 43z"/></svg><figcaption>A $4$-cycle with one diagonal: its Laplacian with row and column $1$ struck out has determinant $8$, its number of spanning trees.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="variants"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="41.0" y1="30.0" x2="99.0" y2="30.0" stroke="blue" stroke-width="2"/><path transform="translate(66.34,43.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="104.3" y1="39.4" x2="75.7" y2="86.6" stroke="blue" stroke-width="2"/><path transform="translate(78.59,62.30) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="35.7" y1="39.4" x2="64.3" y2="86.6" stroke="blue" stroke-width="2"/><path transform="translate(55.26,62.30) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="30.0" cy="30.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(27.35,34.70) scale(0.013)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="110.0" cy="30.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(106.03,34.70) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="70.0" cy="96.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(65.98,100.70) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(139.20,40.00) scale(0.012)" fill="gray" d="M120-472q-30 0-47-20t-18-48q0-78 58-135t145-58q101 0 168 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-65 62l84 1q173 0 184-6q7-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t37-41t32-36t31-38t25-33t24-35t16-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20zM880-275q0-26 19-46t47-20q27 0 46 18t21 47q0 27-18 47t-48 20t-47-19t-20-47zM1484-509q-29 0-46-19t-17-48q0-61 52-108t128-48q38 0 48 2q82 13 125 58t44 98q0 57-38 111t-103 78l-3 2q0 1 9 3t32 10t42 24q90 58 90 153q0 87-68 152t-173 65q-88 0-151-47t-64-120q0-31 20-50t49-19q31 0 51 19t20 50q0 12-4 22t-7 18t-13 13t-13 9t-11 4t-9 3l-4 1q56 50 136 50q61 0 92-58q18-37 18-112v-22q0-104-70-139q-16-7-67-8l-46-1l-4-2q-2-4-2-18q0-20 9-20q31 0 64-5q37-6 68-46t31-124v-8q0-63-39-87q-24-16-51-16q-36 0-65 13t-42 25t-12 13h3q3 1 9 2t11 6t13 7t11 13t9 16t3 22q0 24-15 43t-50 20zM2201-261t0-14t15-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM3359-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-64 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t30-38t26-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20zM4120-275q0-26 18-46t48-20q26 0 46 18t21 47q0 27-19 47t-47 20t-48-19t-19-47zM4818-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q3-4 14-4q9 0 18 7v329l1 330q8 8 14 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569z"/><path transform="translate(151.85,58.00) scale(0.012)" fill="gray" d="M62-261t0-14t15-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM1271-509q-30 0-47-19t-17-48q0-61 53-108t127-48q39 0 49 2q81 13 124 58t44 98q0 57-38 111t-103 78l-3 2q0 1 10 3t32 10t41 24q91 58 91 153q0 87-69 152t-172 65q-88 0-152-47t-64-120q0-31 20-50t49-19q31 0 51 19t20 50q0 12-4 22t-7 18t-12 13t-14 9t-11 4t-8 3l-5 1q56 50 137 50q60 0 91-58q19-37 19-112v-22q0-104-71-139q-16-7-67-8l-46-1l-3-2q-3-4-3-18q0-20 9-20q31 0 64-5q37-6 68-46t31-124v-8q0-63-38-87q-25-16-52-16q-35 0-65 13t-42 25t-12 13h3q4 1 9 2t11 6t13 7t11 13t9 16t3 22q0 24-15 43t-49 20zM2011-275q0-26 19-46t47-20q26 0 46 18t21 47q0 27-19 47t-47 20t-47-19t-20-47zM2710-636l-15 6q-15 5-44 11t-63 7h-21v-50h21q51-2 95-17t62-26t31-24q2-4 13-4q10 0 19 7v329l1 330q7 8 13 10t26 4t69 2h28v51h-12q-23-3-175-3q-149 0-173 3h-13v-51h29q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569z"/><path transform="translate(156.43,82.00) scale(0.012)" fill="red" d="M62-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM1396-636l-15 6q-15 5-44 11t-63 7h-21v-50h21q51-2 95-17t62-26t31-24q2-4 13-4q10 0 19 7v329l1 330q7 8 13 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h29q24 0 42 0t27-1t18-3t8-2t7-6t7-4v-569zM1946-636l-15 6q-15 5-44 11t-63 7h-21v-50h21q51-2 95-17t62-26t31-24q2-4 13-4q10 0 19 7v329l1 330q7 8 13 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h29q24 0 42 0t27-1t18-3t8-2t7-6t7-4v-569z"/></svg><figcaption>With weights $2, 3, 1$ on a triangle, the determinant sums the products over its three spanning trees: $6 + 2 + 3 = 11$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="66.0" y1="22.0" x2="66.0" y2="66.0" stroke="black" stroke-width="1.6"/><line x1="66.0" y1="66.0" x2="22.0" y2="66.0" stroke="black" stroke-width="1.6"/><line x1="22.0" y1="66.0" x2="22.0" y2="22.0" stroke="black" stroke-width="1.6"/><line x1="22.0" y1="22.0" x2="66.0" y2="66.0" stroke="black" stroke-width="1.6"/><line x1="22.0" y1="22.0" x2="66.0" y2="22.0" stroke="darkorange" stroke-width="2" stroke-dasharray="4 3"/><circle cx="22.0" cy="22.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(17.52,27.00) scale(0.013)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="66.0" cy="22.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(61.75,27.00) scale(0.013)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="66.0" cy="66.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(61.26,71.00) scale(0.013)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="22.0" cy="66.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(17.31,71.00) scale(0.013)" fill="black" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><line x1="162.0" y1="22.0" x2="146.0" y2="66.0" stroke="black" stroke-width="1.6"/><line x1="146.0" y1="66.0" x2="190.0" y2="66.0" stroke="black" stroke-width="1.6"/><line x1="170.0" y1="22.0" x2="186.0" y2="66.0" stroke="black" stroke-width="1.6"/><line x1="178.0" y1="22.0" x2="196.0" y2="62.0" stroke="black" stroke-width="1.6"/><rect x="150.0" y="10.0" width="36.0" height="24.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6" rx="12"/><path transform="translate(158.59,27.00) scale(0.014)" fill="darkorange" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81zM778 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="190.0" cy="66.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(185.25,71.00) scale(0.013)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="146.0" cy="66.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(141.31,71.00) scale(0.013)" fill="black" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><path transform="translate(19.96,98.00) scale(0.014)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM976 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1676-728l0 728l-88 0l0-728zM1983 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2480-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3169 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(144.14,98.00) scale(0.014)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM951 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1651-728l0 728l-88 0l0-728zM1958 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2455-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3144 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>Without the road from A to B there are three plans, and with it five. Then A and B are like one village.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -12,5 +12,10 @@ module.exports = (C, { R }) => {
     // huge n, small k
     ok(C.josephusFast(1e9, 2) === C.josephusTwo(1e9), 'billion, k = 2');
     for (let t = 0; t < 30; t++) { const n = 1 + R(200000), k = 2 + R(5); ok(C.josephusFast(n, k) === C.josephus(n, k), 'random big ' + n + ' ' + k); }
+    {
+    // the post's games, with children counted from 1
+    ok(C.eliminationOrder(5, 3).map(p => p + 1).join() === '3,1,5,2,4' && [1, 2, 3, 4, 5, 6, 7].map(n => C.josephus(n, 3) + 1).join() === '1,2,2,1,4,1,4', 'every third');
+    ok(C.josephus(41, 3) + 1 === 31 && C.josephusTwo(41) + 1 === 19 && C.josephusTwo(11) + 1 === 7 && C.josephusTwo(100) + 1 === 73, 'the large ones');
+    }
     return 'the recurrence, the closed form for k = 2, the O(k log n) version and the elimination order all match simulation; J(10^9, 2) = ' + C.josephusTwo(1e9) + ' (counting from 0)';
 };

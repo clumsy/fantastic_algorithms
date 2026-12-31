@@ -22,5 +22,11 @@ module.exports = (C, { R }) => {
     const big = C.multiplicativeSieve(1e6); let best = 1; for (let m = 1; m <= 1e6; m++) if (big.d[m] > big.d[best]) best = m;
     ok(best === 720720 && big.d[best] === 240, 'most divisors below 1e6: ' + best + ' with ' + big.d[best]);
     const st = { writes: 0 }; C.eratosthenes(1e6, st);
+    {
+    // the post's examples: 84, the divisors of 15, 30, 6 and 12, and at most 19 steps below a million
+    const L = C.linearSieve(1000), m = C.multiplicativeSieve(1000);
+    ok(C.factorize(84, L.spf).join() === '2,2,3,7' && C.factorize(60, L.spf).join() === '2,2,3,5' && L.spf[245] === 5 && 2 ** 19 < 1e6 && 2 ** 20 > 1e6, 'taking apart');
+    ok([15, 30, 6, 12].map(k => m.d[k]).join() === '4,8,4,6', 'divisors');
+    }
     return 'phi, d and sigma match direct counts up to 6000, and 720720 has the most divisors below 1e6, 240; up to 1e6: Eratosthenes writes ' + st.writes.toLocaleString() + ' times, the linear sieve once per composite (' + (1e6 - 1 - 78498).toLocaleString() + ')';
 };

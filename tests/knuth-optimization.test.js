@@ -15,5 +15,10 @@ module.exports = (C, { R }) => {
     // work: about n^2 tries, against n^3 / 6
     const big = Array.from({ length: 800 }, () => 1 + R(1000)), a = {}, b = {};
     ok(C.mergeCostKnuth(big, a).cost === C.mergeCostNaive(big, b), 'big');
+    {
+    // the post's four piles: cuts after pile 2 for both rows of three, so one try is left for all four
+    const seen = {}; C.mergeCostKnuth([3, 4, 5, 2], {}, c => seen[c.i + 1 + '-' + c.j] = [c.lo, c.hi, c.opt, c.cost].join());
+    ok(seen['1-3'] === '1,2,2,19' && seen['2-4'] === '2,3,2,18' && seen['1-4'] === '2,2,2,28', 'four piles ' + JSON.stringify(seen));
+    }
     return 'merge costs and plans match the O(n^3) DP on 1000 random rows; for 800 piles Knuth tried ' + (a.tries / 800 ** 2).toFixed(2) + ' n^2 splits, the plain DP ' + (b.tries / 800 ** 3).toFixed(3) + ' n^3';
 };

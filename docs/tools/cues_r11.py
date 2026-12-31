@@ -19,29 +19,6 @@ def hp_box():
     return pic(*out, h=122)
 
 
-# ---------------------------------------------------------------- Josephus
-def jos_circle():
-    n = 7; order = []; people = list(range(n)); i = 0
-    while len(people) > 1:
-        i = (i + 1) % len(people); order.append(people.pop(i))
-    cx, cy, r = 110, 62, 38; out = []
-    for k in range(n):
-        t = 2 * math.pi * k / n - math.pi / 2
-        x, y = cx + r * math.cos(t), cy + r * math.sin(t)
-        surv = k == people[0]
-        out.append(node(x, y, str(k), r=11, stroke=B if surv else "black"))
-        if not surv:
-            out.append(lab(cx + (r + 22) * math.cos(t), cy + (r + 20) * math.sin(t) + 4, f"#{order.index(k) + 1}", Rd))
-    return pic(*out, h=126)
-
-
-def jos_halve():
-    w = 22; x0 = rowx(8, w)
-    out = [boxes(x0, 12, [str(i) for i in range(8)], w=w, hi={i: Rd for i in range(1, 8, 2)}, fills={i: LB for i in range(0, 8, 2)})]
-    out.append(lab(110, 56, "J(8) = 2·J(4)", B))
-    return pic(*out, h=62)
-
-
 # ---------------------------------------------------------------- Prüfer code
 def pruf_tree():
     pts = {1: (30, 30), 2: (30, 90), 3: (90, 60), 4: (150, 60), 5: (200, 30), 6: (200, 90)}
@@ -66,97 +43,6 @@ def pruf_decode():
     return pic(*out, h=86)
 
 
-# ---------------------------------------------------------------- Johnson
-def js_gantt():
-    jobs = {"A": (3, 6), "B": (5, 2), "C": (1, 2), "D": (6, 6), "E": (7, 5)}
-    first = sorted([j for j, (a, b) in jobs.items() if a < b], key=lambda j: jobs[j][0])
-    last = sorted([j for j, (a, b) in jobs.items() if a >= b], key=lambda j: -jobs[j][1])
-    order = first + last
-    s = 7.2; x0 = 30; out = []
-    cols = {"A": B, "B": G, "C": O, "D": Pu, "E": Rd}
-    t1 = t2 = 0
-    for j in order:
-        a, b = jobs[j]
-        out.append(R(x0 + t1 * s, 14, a * s, 20, fill=FILL[cols[j]], stroke=cols[j], sw=1)); out.append(T(x0 + (t1 + a / 2) * s, 28, j, size=12, color=cols[j]))
-        t1 += a; t2 = max(t2, t1) + b
-        out.append(R(x0 + (t2 - b) * s, 44, b * s, 20, fill=FILL[cols[j]], stroke=cols[j], sw=1)); out.append(T(x0 + (t2 - b / 2) * s, 58, j, size=12, color=cols[j]))
-    out.append(lab(x0 - 4, 28, "M1", anchor="end")); out.append(lab(x0 - 4, 58, "M2", anchor="end"))
-    out.append(lab(x0 + t2 * s, 80, str(t2), Rd, anchor="end"))
-    return pic(*out, h=86)
-
-
-def js_swap():
-    out = []
-    rows_ = [("i", "4", "1", Rd), ("j", "2", "5", B)]
-    w = 30; x0 = 90
-    out.append(lab(x0 + 0.5 * w, 12, "a")); out.append(lab(x0 + 1.5 * w, 12, "b"))
-    for k, (n, a, b, c) in enumerate(rows_):
-        out.append(lab(x0 - 8, 33 + k * 24, n, c, anchor="end")); out.append(boxes(x0, 18 + k * 24, [a, b], w=w, hi={0: c, 1: c}))
-    out.append(lab(110, 86, "swap: j first", B))
-    return pic(*out, h=92)
-
-
-# ---------------------------------------------------------------- Minkowski sum
-def mk_sum():
-    P1 = [(0, 0), (2, 0), (1, 1.5)]
-    Q = [(0, 0), (1, 0), (1, 1), (0, 1)]
-    def hull(pts):
-        pts = sorted(set(pts))
-        def cr(o, a, b): return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-        lo, up = [], []
-        for p in pts:
-            while len(lo) >= 2 and cr(lo[-2], lo[-1], p) <= 0: lo.pop()
-            lo.append(p)
-        for p in reversed(pts):
-            while len(up) >= 2 and cr(up[-2], up[-1], p) <= 0: up.pop()
-            up.append(p)
-        return lo[:-1] + up[:-1]
-    S = hull([(a[0] + b[0], a[1] + b[1]) for a in P1 for b in Q])
-    s = 26
-    X = lambda p, ox, oy: (ox + p[0] * s, oy - p[1] * s)
-    out = [P([X(p, 10, 100) for p in P1], color=B, w=1.6, close=True, fill=LB), P([X(p, 72, 100) for p in Q], color=G, w=1.6, close=True, fill=LG)]
-    out.append(lab(36, 116, "P", B)); out.append(lab(85, 116, "Q", G))
-    out.append(P([X(p, 120, 100) for p in S], color=Rd, w=1.6, close=True, fill=LR))
-    for k in range(len(S)):
-        a, b = S[k], S[(k + 1) % len(S)]
-        d = (round(b[0] - a[0], 3), round(b[1] - a[1], 3))
-        col = G if d in ((1, 0), (0, 1), (-1, 0), (0, -1)) else B
-        out.append(L(*X(a, 120, 100), *X(b, 120, 100), color=col, w=2.2))
-    out.append(lab(160, 116, "P ⊕ Q", Rd))
-    return pic(*out, h=120)
-
-
-def mk_collide():
-    out = [L(110, 6, 110, 110, color="#dddddd", w=1), L(14, 58, 206, 58, color="#dddddd", w=1)]
-    poly = [(70, 30), (150, 26), (170, 80), (96, 96)]
-    out.append(P(poly, color=Rd, w=1.6, close=True, fill=LR))
-    out.append(C(110, 58, 4, fill="black", stroke="black")); out.append(lab(116, 54, "0", anchor="start"))
-    out.append(lab(170, 104, "P ⊕ (−Q)", Rd))
-    return pic(*out, h=112)
-
-
-# ---------------------------------------------------------------- Knuth optimisation
-def ko_piles():
-    p = [3, 4, 2, 5]
-    w = 36; x0 = rowx(4, w)
-    out = [boxes(x0, 8, [str(v) for v in p], w=w)]
-    out.append(brace(x0, x0 + 2 * w, 34, "7", B)); out.append(brace(x0 + 2 * w, x0 + 4 * w, 34, "7", G))
-    out.append(lab(110, 82, "then 14", Gy))
-    return pic(*out, h=88)
-
-
-def ko_split():
-    w = 22; x0 = 50; out = []
-    rows_ = [(0, 4, 2), (0, 5, 2), (1, 5, 3)]
-    for k, (i, j, s_) in enumerate(rows_):
-        y = 8 + k * 26
-        out.append(lab(x0 - 6, y + 15, f"[{i},{j})", anchor="end"))
-        out.append(boxes(x0 + i * w, y, [""] * (j - i), w=w, h=20))
-        out.append(L(x0 + s_ * w, y - 3, x0 + s_ * w, y + 23, color=Rd, w=2.4))
-    out.append(lab(x0 + 2.5 * w, 98, "split ≥ 2", Rd))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- Ukkonen
 def uk_tree():
     n = {"r": (110, 14), "ab": (60, 52), "b": (160, 52)}
@@ -177,16 +63,6 @@ def uk_leaves():
     out = [boxes(x0, 10, list("abab$"), w=w)]
     out.append(L(x0 + 2 * w, 50, x0 + 5 * w, 50, color=B, w=2.4, arrow=True)); out.append(lab(x0 + 2 * w, 66, "[2, end]", B, anchor="start"))
     return pic(*out, h=72)
-
-
-# ---------------------------------------------------------------- Main-Lorentz
-def ml_square():
-    s = "xabcabcy"
-    w = 24; x0 = rowx(8, w)
-    out = [boxes(x0, 18, list(s), w=w, hi={1: B, 2: B, 3: B, 4: Rd, 5: Rd, 6: Rd})]
-    out.append(L(x0 + 4 * w, 8, x0 + 4 * w, 50, color=Gy, w=1.4, dash=True)); out.append(lab(x0 + 4 * w, 64, "cut", Gy))
-    out.append(brace(x0 + w, x0 + 4 * w, 44, "u", B)); out.append(brace(x0 + 4 * w, x0 + 7 * w, 44, "u", Rd))
-    return pic(*out, h=70)
 
 
 # ---------------------------------------------------------------- stable roommates
@@ -298,7 +174,78 @@ def hp_cut():
     return pic(*out, lab(X(4) - 8, Y(2.7), Plain("no longer needed"), Gy, anchor="end"), h=114)
 
 
+# ---------------------------------------------------------------- Johnson's Rule for Two-Machine Scheduling
+def js_overlap():
+    # two loads: what is washed while the other one dries is saved
+    out = []
+    for k, (a, b, c, d) in enumerate(((60, 20, 30, 60), (30, 60, 60, 20))):
+        y = 8 + k * 52; u = 1.2; x0 = 14; e = max(a + b, a + c) + d; col = "#dde6ff", "#ffe2d9"; f, g = (0, 1) if k == 0 else (1, 0)
+        out += [R(x0, y, a * u, 15, fill=col[f], stroke=Gy), R(x0 + a * u, y, c * u, 15, fill=col[g], stroke=Gy),
+                R(x0 + a * u, y + 18, b * u, 15, fill=col[f], stroke=Gy), R(x0 + (e - d) * u, y + 18, d * u, 15, fill=col[g], stroke=Gy),
+                R(x0 + a * u, y - 2, min(b, c) * u, 37, fill="none", stroke=B, sw=2.2), L(x0 + e * u, y - 4, x0 + e * u, y + 38, color=O, w=2.2, dash=True)]
+    return pic(*out, h=100)
+
+
+# ---------------------------------------------------------------- Josephus Problem
+def jos_steps():
+    # the winner's place moves three on with every further child, and begins again in front
+    out = []
+    for i, (n, w) in enumerate(((3, 2), (4, 1), (5, 4))):
+        y = 10 + i * 32
+        for p in range(1, n + 1): out += [C(34 + p * 30, y + 8, 11, fill=LB if p == w else "white", stroke=B if p == w else "#999999", sw=2 if p == w else 1.2), lab(34 + p * 30, y + 13, str(p), B if p == w else Gy, size=14)]
+        out.append(lab(12, y + 13, Plain(f"{n}:"), "black", anchor="start", size=14))
+    return pic(*out, h=98)
+
+
+# ---------------------------------------------------------------- Knuth's Optimisation
+def ko_between():
+    # the best cuts of the two shorter rows, and the short stretch between them that is left to try
+    out = [R(20 + 2 * 30, 8, 60, 84, fill="#ffe2d9", stroke="none", sw=0)]
+    for y, a, b, cut in ((14, 0, 5, 2), (42, 1, 6, 4)):
+        for i in range(a, b): out.append(R(20 + i * 30, y, 30, 16, fill="white", stroke="#999999"))
+        out.append(L(20 + cut * 30, y - 5, 20 + cut * 30, y + 21, color=B, w=3))
+    for i in range(6): out.append(R(20 + i * 30, 70, 30, 16, fill="white", stroke="black"))
+    for c in (2, 3, 4): out.append(L(20 + c * 30, 65, 20 + c * 30, 91, color=O, w=2.4, dash=True))
+    return pic(*out, h=98)
+
+
+# ---------------------------------------------------------------- Main-Lorentz: Finding All Squares
+def ml_strips():
+    # two strips, moved by two letters: where two in a row agree, there is an echo
+    t = "TOMATO"; t = "BANANA"; out = []
+    for r, dx in ((0, 0), (1, 2)):
+        for i, ch in enumerate(t):
+            if i + dx > 7: continue
+            x = 8 + (i + dx) * 25; on = (r == 0 and i >= 3 and t[i] == t[i - 2]) or (r == 1 and i < 4 and i >= 1 and t[i] == t[i + 2])
+            out += [R(x, 10 + r * 32, 25, 26, fill="#ffe2d9" if on else "white", stroke=O if on else "#999999", sw=1.6 if on else 1), lab(x + 12.5, 29 + r * 32, Plain(ch), "black", size=15)]
+    return pic(*out, lab(120, 92, Plain("AN-AN, NA-NA"), O, size=14), h=100)
+
+
+# ---------------------------------------------------------------- Minkowski Sums of Convex Polygons
+def mk_boxes():
+    # a table of 3 by 1 and a box of 1 by 2: the dot of the box has to stay off a table of 4 by 3
+    u = 26; x0, y0 = 30, 92
+    return pic(R(x0, y0 - 3 * u, 4 * u, 3 * u, fill="white", stroke=Gy, sw=1.6), R(x0, y0 - u, 3 * u, u, fill=LB, stroke=B, sw=2),
+               R(x0 + 4 * u, y0 - 2.4 * u, 0, 0, fill="none", stroke="none", sw=0), R(x0 + 4.7 * u, y0 - 2 * u, u, 2 * u, fill="#ffe2d9", stroke=O, sw=2), C(x0 + 5.7 * u, y0 - 2 * u, 4.5, fill="black"),
+               R(x0 + 2 * u, y0 - 3 * u, u, 2 * u, fill="none", stroke=O, sw=1.6), C(x0 + 3 * u, y0 - 3 * u, 4.5, fill="black"), h=100)
+
+
 CUES = {
+"minkowski-sum": [
+    ("intuition", mk_boxes(), "A table of 3 by 1 and a box of 1 by 2. Its dot has to stay off the large table of 4 by 3."),
+],
+"main-lorentz": [
+    ("intuition", ml_strips(), "BANANA, moved by two. Three letters in a row agree, one more than two. So there are two echoes."),
+],
+"knuth-optimization": [
+    ("intuition", ko_between(), "Two rows with one pile less, and their best cuts in blue. For the long row only the orange ones between them are left."),
+],
+"josephus": [
+    ("intuition", jos_steps(), "Three, four and five children. The place of the winner moves on by three each time, and past the end it begins in front again."),
+],
+"johnson-scheduling": [
+    ("intuition", js_overlap(), "Washing above, drying below. In the frame both machines run at once, and the wider it is, the sooner you are done."),
+],
 "gray-code": [
     ("intuition", gray_mirror(), "Below the line the list $0, 1$ comes once more backwards. In front of it stands the new lamp, first off and then on."),
 ],
@@ -326,32 +273,13 @@ CUES = {
     ("intuition", hp_cut(), "The blue cut takes the orange corner away. So the dashed line is of no use any more."),
     ("what-to-watch-out-for", hp_box(), "Two cuts alone leave an area that is open below. A very large frame closes it.", "The area may be open"),
 ],
-"josephus": [
-    ("intuition", jos_circle(), "$n = 7$, every second person: the order of removal is $1, 3, 5, 0, 4, 2$, and $6$ survives (blue)."),
-    ("every-second-person", jos_halve(), "With $8$ people the first pass removes the odd ones; the even survivors are the $4$-person puzzle doubled.", "the first pass round the circle removes every odd"),
-],
 "prufer-code": [
     ("intuition", pruf_tree(), "Snip the smallest leaf and write its neighbour: $1 \\to 3$, $2 \\to 3$, $3 \\to 4$, $5 \\to 4$; the code is $3, 3, 4, 4$."),
     ("decoding", pruf_decode(), "From $3, 3, 4, 4$: each degree is one more than the count, so $1, 2, 5, 6$ are the leaves, and $1$ went first.", "The code says how many times each vertex appears"),
 ],
-"johnson-scheduling": [
-    ("intuition", js_gantt(), "Jobs with $a < b$ go first by increasing $a$ ($C, A$), the rest last by decreasing $b$ ($D, E, B$): the second machine rarely waits."),
-    ("why-it-is-optimal", js_swap(), "$\\min(a_j, b_i) = 1 < \\min(a_i, b_j) = 4$ breaks the rule; swapping $i$ and $j$ never lengthens the schedule.", "Take any order and two neighbouring jobs"),
-],
-"minkowski-sum": [
-    ("intuition", mk_sum(), "A triangle plus a square: the sum's edges are the triangle's (blue) and the square's (green), merged by angle."),
-    ("collisions", mk_collide(), "$P$ and $Q$ overlap exactly when the origin lies in $P \\oplus (-Q)$: one sum and one point test.", "share a point exactly when"),
-],
-"knuth-optimization": [
-    ("intuition", ko_split(), "The best split of $[0, 4)$ is at most that of $[0, 5)$, which is at most that of $[1, 5)$: each search runs over a short range."),
-    ("merging-piles", ko_piles(), "Piles $3, 4, 2, 5$: merge $3 + 4 = 7$ and $2 + 5 = 7$, then $14$; the cost is $7 + 7 + 14 = 28$.", "A row of"),
-],
 "ukkonen": [
     ("intuition", uk_tree(), "The suffix tree of $abab\\$$: every suffix is a path from the root, and its leaf records where it starts."),
     ("ukkonens-tricks", uk_leaves(), "A leaf edge is stored as $[2, \\text{end}]$, so every leaf grows with each new character for free.", "Adding the character"),
-],
-"main-lorentz": [
-    ("intuition", ml_square(), "The square $abc \\cdot abc$ straddles the cut; it is found by matching across it, from both sides."),
 ],
 "stable-roommates": [
     ("phase-1-proposals", sr_phase1(), "Each proposes to the head of their list; $A$ holds $C$, so $D$'s proposal to $A$ is rejected and $D$ moves on.", "Everyone proposes to the first person"),

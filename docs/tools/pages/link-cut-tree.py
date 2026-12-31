@@ -2,91 +2,88 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Computers are joined by cables into a tree, and all day long someone
-unplugs one cable and plugs in another. In between, people ask: are
-these two machines connected, and what is the slowest cable between
-them? Walking the path for every question could take a hundred thousand
-steps. Link-cut trees need a few dozen.</p>
-<p>They maintain a forest under two updates: <em>link</em> joins two
-trees with an edge and <em>cut</em> removes one. Between updates they answer whether two
-vertices are connected and aggregate a value along the path between
-them, such as a sum or a minimum. Each operation costs $O(\log n)$
-amortised. They bring the blocking-flow step of Dinic's maximum-flow algorithm
-down to $O(m \log n)$ and appear in many dynamic-graph algorithms. I'm fond of
-them because they reduce a hard problem on trees to splay trees on
-paths, plus one pointer.</p>
+<p>Imagine a railway that branches again and again, but nowhere runs in a circle. At every station some people are waiting. A train goes from one station to another. How many people will get on?</p>
+<p>You could go from station to station and count. But on a railway with a hundred thousand stations that may take very long. And the railway keeps changing. Today a track is taken out, tomorrow another one is laid.</p>
+<p>So we want three things, and all of them quickly. <b>Take a track out. Lay a new one. Say how many people are waiting along the way.</b></p>
+<p>In truth it is mostly about computers joined by cables, or about how much water can still flow through a net of pipes. There such questions come up all the time.</p>
+<p>I like it because the switches do the work. They simply stay as the last train left them.</p>
 
-<h3 id="preferred-paths">Preferred Paths</h3>
-<p>Root each tree and let every vertex choose at most one
-<em>preferred</em> child: the one through which it was last accessed.
-Following preferred children splits the tree into vertex-disjoint
-paths. Here the last access was to $8$, so the path from the root to
-$8$ (red) is preferred all the way down:</p>
-<img src="img/paths.svg" alt="a tree of 10 vertices split into preferred paths" style="display: block; width: 30%; margin: 2em auto;"/>
-<p>The other preferred paths are $3, 6, 10$ (blue), $5, 9$ (green) and
-$7$ on its own. Each path is stored as a splay tree keyed by depth, so
-the top of the path is its leftmost node. The splay tree of each path
-except the root's keeps a <em>path-parent</em> pointer to the vertex
-above the path's top (the dashed edges): $3$'s path points to $1$,
-$5$'s to $2$ and $7$'s to $3$.</p>
-
-<h3 id="access">Access</h3>
-<p>Every operation starts with <em>access(v)</em>, which makes the
-path from the root to $v$ preferred and puts $v$ at the root of that
-path's splay tree. Picture a railway in which every vertex is a junction
-and its switch points to one child. Access sets the switches so that a
-single line runs from the root to $v$.</p>
-<p>It works from the bottom up. Splay $v$ within its path and drop everything below
-$v$ (its right subtree) into a separate path. Then follow the
-path-parent pointer to $w$, splay $w$, and replace $w$'s right subtree
-with $v$'s path. Repeat until reaching the root's path. An amortised
-argument like the splay tree's own bounds the total number of path
-switches by $O(\log n)$ per access.</p>
-<p>After access, the splay tree rooted at $v$ holds exactly the path
-from the root to $v$, so a subtree sum stored in each splay node gives
-the path sum directly.</p>
-
-<h3 id="link-cut-evert">Link, Cut and Evert</h3>
-<p>To answer about an arbitrary path $u$ to $v$, first make $u$ the
-root of its tree (<em>evert</em>): access $u$ and reverse its splay
-tree, so the path from the old root to $u$ now reads from $u$ down.
-The reversal is a lazy flag pushed down during later splays. Then
-access $v$; the splay tree of $v$ is the path $u$ to $v$.</p>
+<h3 id="preferred-paths">Ten Stations</h3>
+<p>On our railway there are ten stations, and to keep it simple, as many people wait at each as its number says. Where the track branches there is a switch. It points to one of the branches. The last train went from 1 to 8, so all the switches on this way point to 8.</p>
+<p>If you follow the switches, the railway falls into lines. In the left picture they are thick:</p>
 <ul>
-<li><b>link(u, v)</b>: evert $u$ and set its path-parent to $v$.</li>
-<li><b>cut(u, v)</b>: evert $u$, access $v$; if $u$ is $v$'s left child
-with nothing to its right, $uv$ is an edge, so detach it.</li>
-<li><b>connected(u, v)</b>: access each and walk to the leftmost node
-of its splay tree, the root of the tree; compare.</li>
+<li>1, 2, 4, 8 with 15 people</li>
+<li>3, 6, 10 with 19 people</li>
+<li>5, 9 with 14 people</li>
+<li>7 alone</li>
 </ul>
-<p>On a path of $100{,}000$ vertices, the demo's code does $100{,}000$
-path-sum queries between random endpoints plus $50{,}000$ cut-and-relink
-pairs in $0.4$ seconds in Node, about $1.3$ µs per operation, where
-walking the path would cost up to $10^5$ steps per query.</p>
+<p><b>For each line we know the sum.</b> Now a train goes from 1 to 10. How many people get on?</p>
+<table class="steps words">
+<thead><tr><th>line</th><th>which part of it</th><th>people</th></tr></thead>
+<tbody>
+<tr><td>3, 6, 10</td><td>all of it</td><td>19</td></tr>
+<tr><td>1, 2, 4, 8</td><td>only the beginning, up to 1</td><td>1</td></tr>
+<tr><td></td><td>together</td><td class="result">20</td></tr>
+</tbody>
+</table>
+<p>That was two lines in place of four stations. On a large railway it is perhaps ten lines in place of fifty thousand stations.</p>
+
+<h3 id="access">The Train Sets the Switches</h3>
+<p>While the train goes, it sets the switches. At station 1 the switch now points to 3. So the line to 8 is cut off there, and the line 3, 6, 10 is joined on:</p>
+<img src="img/paths.svg" alt="the railway twice; on the left, after a train to 8, the lines 1 2 4 8 in orange, 3 6 10 in blue and 5 9 in purple are thick; on the right, after a train to 10, the orange line is 1 3 6 10, and 2 4 8 has become a line of its own"/>
+<p>The next train to 10 or to 6 then has just a single line to look at. But isn't it possible that every train has to turn a great many switches? Once, yes. But a switch only has to be turned if somebody goes a different way than last time. You can show that on average it is only a few, no matter where the trains go. With a hundred thousand stations it is seldom more than twenty.</p>
+
+<h3 id="link-cut-evert">Take Out, Lay, Turn Round</h3>
+<p>With the switches the rest is easy:</p>
+<ul>
+<li><b>Take out the track between 2 and 4.</b> Send a train to 4. Then 2 and 4 are neighbours on one line. Cut the line there.</li>
+<li><b>Lay a track from 7 to 4.</b> Hang the piece with 4 below 7. No line changes, because no switch points there yet.</li>
+<li><b>Are two stations connected?</b> Go from each of them up to the first station. If it is the same one, they are.</li>
+<li><b>From 9 to 10.</b> Until now every train began at station 1. So take hold of the railway at 9 and lift it up. Now 9 is at the top and everything else hangs below it. For that you only have to turn round one line, from 1 to 9. Then send a train to 10.</li>
+</ul>
+
+<h3 id="lines-as-trees">How Is a Line Stored?</h3>
+<p>A line has to be cut and joined quickly, and you must be able to ask for the sum of its beginning. A plain list can't do that. A <a href="../splay-tree/index.html">splay tree</a> can. There each line is a small tree of its own, in which whatever was used last is at the top.</p>
+<p>Turning a line round is done with a note. It says "read this backwards", and it lies at the top until somebody looks underneath. Even for a line with fifty thousand stations it is only this one note.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what changes:</p>
+<ul>
+<li><b>Tracks come and go, and you ask about ways.</b> Take this.</li>
+<li><b>The tracks stay, only the numbers of people change.</b> Then take <a href="../heavy-light/index.html">main roads and side roads</a>. That is easier to write and quicker.</li>
+<li><b>Tracks are only laid, and you only ask whether two stations are connected.</b> <a href="../union-find/index.html">Union-find</a> is enough.</li>
+<li><b>All changes are known beforehand.</b> Then you can <a href="../offline-dynamic-connectivity/index.html">sort them by time</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>No circles.</b> Before you lay a track, look whether the two stations are connected already. If they are, there would be a circle, and then it doesn't work any more.</p>
+<p><b>Only ask about ways.</b> "How many people wait at all the stations below 3?" is a different question. For that you have to remember more.</p>
+<p><b>Read the notes first.</b> Whenever you go into a line, look whether there is a "read backwards" at the top, and pass it on. This is where most mistakes are made.</p>
+<p><b>Bring the sums up to date.</b> After each cut and each join the top of the line has to be added up anew.</p>
+<p>Daniel Sleator and Robert Tarjan found this in the early 1980s, and the splay tree along with it. In books, sending a train is called "access", and lifting the railway "evert".</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>access(v) {
-  let last = none
-  for (w = v; w is not none; w = path_parent_or_parent(w)) {
-    splay(w)                # within w's path
-    w.right <- last         # w's lower part becomes its own path
-    update(w)
-    last <- w
+<pre><code>send_train(v) {                # from the top to v
+  below <- nothing
+  w <- v
+  while w exists {
+    bring w to the top of its line
+    cut off what comes after w, and join below there
+    below <- this line
+    w <- the station this line hangs on
   }
-  splay(v)
 }
 
-evert(v)      { access(v); v.reversed ^= 1 }
-link(u, v)    { evert(u); parent(u) <- v }
-path_sum(u, v) { evert(u); access(v); return v.sum }
+lift(u)       { send_train(u); turn its line round }
+people(u, v)  { lift(u); send_train(v)
+                return the sum of the line }
+lay(u, v)     { lift(u); hang u below v }
+take_out(u, v) { lift(u); send_train(v)
+                cut the line between u and v }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below is the forest from the figure. Link and cut edges, or ask for
-a path sum (every vertex holds its own number as its value). Colored
-edges belong to the same preferred path, that is the same splay tree,
-in the structure's current state; dashed edges are path-parent
-pointers.</p>
+<p>This is the railway from above. Thick tracks of one colour belong to one line, and the dashed ones are where no switch points. Send a train from 1 to 10 and see which lines have changed. Then from 9 to 10. Take out a track and lay it somewhere else.</p>
 '''
 demo_js = ESC + r'''
 
@@ -96,16 +93,16 @@ const lcKey = (u, v) => Math.min(u, v) + '-' + Math.max(u, v);
 function lcReset() {
     lc = new LinkCut(LC_N + 1, Array.from({ length: LC_N + 1 }, (_, i) => i)); lcEdges.clear();
     [[1, 2], [2, 4], [4, 8], [1, 3], [3, 6], [3, 7], [2, 5], [5, 9], [6, 10]].forEach(([u, v]) => { lc.link(v, u); lcEdges.add(lcKey(u, v)); });
-    lc.evert(1); lc.access(8); lcMsg = 'accessed 8 with the tree rooted at 1'; lcRender();
+    lc.evert(1); lc.access(8); lcMsg = 'The last train went from 1 to 8'; lcRender();
 }
 function lcRead() { const u = parseInt(document.getElementById('lcu').value, 10), v = parseInt(document.getElementById('lcv').value, 10); return (u >= 1 && u <= LC_N && v >= 1 && v <= LC_N) ? [u, v] : null; }
 function lcAct(op) {
-    const uv = lcRead(); if (!uv) { lcMsg = 'vertices are 1 to ' + LC_N; lcRender(); return; }
+    const uv = lcRead(); if (!uv) { lcMsg = 'The stations are 1 to ' + LC_N; lcRender(); return; }
     const [u, v] = uv;
-    if (op === 'link') { if (lc.link(u, v)) { lcEdges.add(lcKey(u, v)); lcMsg = 'linked ' + u + ' and ' + v; } else lcMsg = u + ' and ' + v + ' are already connected'; }
-    else if (op === 'cut') { if (lc.cut(u, v)) { lcEdges.delete(lcKey(u, v)); lcMsg = 'cut ' + u + '-' + v; } else lcMsg = u + '-' + v + ' is not an edge'; }
+    if (op === 'link') { if (lc.link(u, v)) { lcEdges.add(lcKey(u, v)); lcMsg = 'There is now a track between ' + u + ' and ' + v; } else lcMsg = u + ' and ' + v + ' are connected already, so it would become a circle'; }
+    else if (op === 'cut') { if (lc.cut(u, v)) { lcEdges.delete(lcKey(u, v)); lcMsg = 'The track between ' + u + ' and ' + v + ' is gone'; } else lcMsg = 'There is no track between ' + u + ' and ' + v; }
     else if (op === 'conn') lcMsg = u + ' and ' + v + (lc.connected(u, v) ? ' are' : ' are not') + ' connected';
-    else lcMsg = lc.connected(u, v) ? 'sum of values on the path ' + u + ' to ' + v + ': ' + lc.pathSum(u, v) : u + ' and ' + v + ' are not connected';
+    else lcMsg = lc.connected(u, v) ? 'From ' + u + ' to ' + v + ' ' + lc.pathSum(u, v) + ' people get on' : 'There is no way from ' + u + ' to ' + v;
     lcRender();
 }
 function lcRender() {
@@ -123,7 +120,7 @@ function lcRender() {
         Object.entries(byDepth).forEach(([d, vs]) => vs.forEach((v, i) => pos[v] = [col + (i + 0.5) * width / vs.length, +d]));
         col += width + 0.5;
     }
-    const palette = ['red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'olive', 'navy'], colors = {};
+    const palette = ['darkorange', 'blue', 'purple', 'teal', 'brown', 'magenta', 'olive', 'navy', 'gray', 'black'], colors = {};
     let nc = 0;
     const W = 660, dx = Math.min(60, (W - 20) / Math.max(1, col)), dy = 56, px = v => 10 + pos[v][0] * dx, py = v => 22 + pos[v][1] * dy;
     const H = Math.max(...Object.values(pos).map(p => p[1]));
@@ -139,13 +136,13 @@ function lcRender() {
 '''
 demo_html = r'''
 <div id="demo">
-  <label>u <input type="number" id="lcu" value="9" min="1" max="10" style="width: 4em;" /></label>
-  <label>v <input type="number" id="lcv" value="10" min="1" max="10" style="width: 4em;" /></label>
-  <button onClick="lcAct('sum')">Path sum</button>
+  <label>from <input type="number" id="lcu" value="1" min="1" max="10" style="width: 4em;" /></label>
+  <label>to <input type="number" id="lcv" value="10" min="1" max="10" style="width: 4em;" /></label>
+  <button onClick="lcAct('sum')">Send a train</button>
   <button onClick="lcAct('conn')">Connected?</button>
-  <button onClick="lcAct('cut')">Cut</button>
-  <button onClick="lcAct('link')">Link</button>
-  <button onClick="lcReset()">Reset</button>
+  <button onClick="lcAct('cut')">Take out the track</button>
+  <button onClick="lcAct('link')">Lay a track</button>
+  <button onClick="lcReset()">Start again</button>
   <div id="lc"></div>
 </div>'''
 further = [

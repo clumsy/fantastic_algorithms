@@ -9,22 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- particle filter
-def pf_cycle():
-    rnd = random.Random(7)
-    xs = [rnd.gauss(0, 1) for _ in range(30)]
-    X = lambda v: 110 + v * 34
-    out = [L(10, 30, 210, 30, color="#dddddd", w=1), L(10, 80, 210, 80, color="#dddddd", w=1)]
-    z = 0.8
-    for v in xs:
-        out.append(C(X(v), 30, 2.4, fill=Gy, stroke=Gy))
-        wgt = math.exp(-(v - z) ** 2 / 0.3)
-        out.append(C(X(v), 80, 1 + 5 * wgt, fill=LB, stroke=B, sw=0.8))
-    out.append(L(X(z), 44, X(z), 96, color=Rd, w=1.4, dash=True)); out.append(lab(X(z) + 4, 108, "measured", Rd, anchor="start"))
-    out.append(lab(14, 20, "predict", Gy, anchor="start")); out.append(lab(14, 70, "weight", B, anchor="start"))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- coupling from the past
 def cftp_ising():
     rnd = random.Random(2); n = 8; s = 13; out = []
@@ -123,9 +107,6 @@ def dc_angle():
 
 
 CUES = {
-"particle-filter": [
-    ("intuition", pf_cycle(), "Predicted particles (gray) are weighted by how well they explain the measurement (red): the circles' sizes; resampling then copies the heavy ones."),
-],
 "coupling-from-the-past": [
     ("the-ising-model", cftp_ising(), "When it is cold, neighbours want to be alike. Large patches come about, blue for up and light for down.", "In a piece of iron"),
 ],

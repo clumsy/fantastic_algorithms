@@ -1,45 +1,34 @@
-"""One run of the growth model of Gordon, Salmond and Smith with 300 particles: the hidden state (black), the
-particles after each move (gray dots, darker when heavier) and the weighted mean (blue). The observation is
-x^2/20 plus noise, so the sign of x is often unclear and the particles split between +x and -x."""
+"""run: a map with three lighthouses and three hundred toy ships, at the start, after one measurement and after eight."""
 import math, random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-random.seed(7)
-T, N = 40, 300
-g = lambda: random.gauss(0, 1)
-move = lambda x, t: x / 2 + 25 * x / (1 + x * x) + 8 * math.cos(1.2 * t) + math.sqrt(10) * g()
-x, xs, ys = math.sqrt(10) * g(), [], []
-for t in range(1, T + 1):
-    x = move(x, t); xs.append(x); ys.append(x * x / 20 + g())
-parts = [math.sqrt(10) * g() for _ in range(N)]
-clouds, means = [], []
-for t in range(1, T + 1):
-    parts = [move(p, t) for p in parts]
-    lw = [-0.5 * (ys[t - 1] - p * p / 20) ** 2 for p in parts]
-    top = max(lw); w = [math.exp(l - top) for l in lw]; S = sum(w); w = [v / S for v in w]
-    clouds.append(list(zip(parts, w))); means.append(sum(p * v for p, v in zip(parts, w)))
-    u0, c, i, new = random.random() / N, w[0], 0, []
+random.seed(3)
+A, N, OFF = 170, 300, 9
+HOUSES = [(20, 24), (150, 30), (84, 150)]
+ship = lambda t: (52 + 7.5 * t, 104 - 5 * t)
+toys = [(random.uniform(0, A), random.uniform(0, A)) for _ in range(N)]
+maps = [(toys, ship(0), "at the start")]
+for t in range(1, 9):
+    x, y = ship(t)
+    far = [math.hypot(x - a, y - b) + random.gauss(0, OFF) for a, b in HOUSES]
+    toys = [(a + 7.5 + random.gauss(0, 4), b - 5 + random.gauss(0, 4)) for a, b in toys]
+    fit = [math.exp(-sum(((math.hypot(a - p, b - q) - d) / OFF) ** 2 for (p, q), d in zip(HOUSES, far)) / 2) for a, b in toys]
+    total, u, c, i, new = sum(fit), random.random() / N, fit[0], 0, []
     for k in range(N):
-        u = u0 + k / N
-        while u > c and i < N - 1: i += 1; c += w[i]
-        new.append(parts[i])
-    parts = new
-s = SVG(520, 250)
-X = lambda t: 40 + (t - 1) * 11.6
-Y = lambda v: 120 - v * 4.2
-for v in (-20, -10, 0, 10, 20):
-    s.line(X(1) - 6, Y(v), X(T) + 4, Y(v), color="#eeeeee", arrow=False)
-    s.text(X(1) - 10, Y(v) + 4, v, size=10, color="gray", anchor="end")
-for t, cl in enumerate(clouds, start=1):
-    for p, v in cl[::2]:
-        if abs(p) < 27:
-            op = min(1, 0.15 + v * 40)
-            s.parts.append(f'<circle cx="{X(t):.1f}" cy="{Y(p):.1f}" r="1.3" fill="#888888" fill-opacity="{op:.2f}"/>')
-d = " ".join(("M" if t == 1 else "L") + f"{X(t):.1f},{Y(v):.1f}" for t, v in enumerate(xs, start=1))
-s.path(d, color="black", arrow=False, sw=1.6)
-d = " ".join(("M" if t == 1 else "L") + f"{X(t):.1f},{Y(v):.1f}" for t, v in enumerate(means, start=1))
-s.path(d, color="blue", arrow=False, sw=1.6, dash=True)
-s.text(X(T / 2), 244, "time step", size=11, color="gray")
-s.text(X(1), 14, "black: hidden state; blue, dashed: filter mean; gray: particles", size=11, color="gray", anchor="start")
+        while (u + k / N) * total > c and i < N - 1: i += 1; c += fit[i]
+        new.append(toys[i])
+    toys = new
+    if t in (1, 8): maps.append((toys, ship(t), "after one" if t == 1 else "after eight"))
+mean = [sum(p[k] for p in toys) / N for k in (0, 1)]
+assert math.hypot(mean[0] - ship(8)[0], mean[1] - ship(8)[1]) < 10
+s = SVG(556, 210)
+for k, (pts, (x, y), title) in enumerate(maps):
+    x0 = 6 + k * 187
+    s.rect(x0, 6, A, A, stroke="#999999")
+    for a, b in pts:
+        if 2 < a < A - 2 and 2 < b < A - 2: s.circle(x0 + a, 6 + b, 1.6, stroke="none", fill="#8899dd")
+    for a, b in HOUSES: s.rect(x0 + a - 6, b, 12, 12, stroke="darkorange", fill="#ffe2d9", sw=2)
+    s.circle(x0 + x, 6 + y, 6, stroke="black", fill="black")
+    s.text(x0 + A / 2, 200, Plain(title), size=18, color="gray")
 s.save("img/run.svg")

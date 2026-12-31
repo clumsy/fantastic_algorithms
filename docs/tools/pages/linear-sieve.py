@@ -2,84 +2,100 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Cross out the multiples of $2$, then of $3$, then of $5$, and what is
-left are the primes. But $30$ is crossed out three times on the way, and
-once would have been enough. The linear sieve of Gries and Misra crosses
-out every composite exactly once, and notes which prime did it.</p>
-<p>It finds all primes up to $n$ and, for every number, its smallest
-prime factor, in $O(n)$ time, against $O(n \log \log n)$ for the sieve of
-Eratosthenes. The table of smallest factors
-is the real prize: with it, any number up to $n$ factors in $O(\log n)$
-steps, which is what number-theory contest problems need. I'm fond of it
-because one comparison decides who is responsible for each
-composite.</p>
+<p>Which numbers are prime? Write them all down, cross out every second one, then every third one, then every fifth. What is left are the primes. People have been doing it like that for more than two thousand years.</p>
+<p>But look at $30$. You cross it out with the twos, with the threes and with the fives, so three times. Once would have been enough.</p>
+<p>Can it be done so that every number is crossed out only once? It can. And you also get something for it that is worth much more. Next to every number there is then its smallest divisor. With that you can take any of these numbers apart in no time.</p>
+<p>That is useful wherever you have to take apart many numbers, for example in puzzles and contests with whole numbers.</p>
+<p>I like it because a single question, "whose job is this?", saves all the double work.</p>
 
-<h3 id="one-owner-per-composite">One Owner per Composite</h3>
-<p>Every composite $m$ can be written in exactly one way as $m = p
-\cdot i$ with $p$ its smallest prime factor, and then $p \leq$ the
-smallest prime factor of $i$. So loop over $i$ from $2$ to $n$; for
-each prime $p$ found so far, cross out $p \cdot i$ and record $p$ as its
-smallest factor, but stop as soon as $p$ exceeds $i$'s own smallest
-factor. Each composite is reached once, by its owner:</p>
-<img src="img/sieve.svg" alt="numbers 2 to 71: primes outlined, composites shaded by their smallest prime factor" style="display: block; width: 75%; margin: 2em auto;"/>
-<p>For example $i = 15$, whose smallest factor is $3$, crosses out
-$2 \cdot 15 = 30$ and $3 \cdot 15 = 45$, but not $5 \cdot 15 = 75$,
-which belongs to $3 \cdot 25$.</p>
-<p>Factoring with the table is a matter of looking things up. For $84$ it
-says $2$, which leaves $42$. For $42$ it says $2$, which leaves $21$. Then
-$3$, which leaves $7$, a prime. So $84 = 2 \cdot 2 \cdot 3 \cdot 7$.</p>
-<p>Up to $10^6$, Eratosthenes writes to its table $2{,}122{,}048$ times;
-the linear sieve writes $921{,}501$ times, once per composite. In
-practice the classic sieve's simple inner loop is just as fast for
-finding primes: both took about $45$ milliseconds up to $10^7$ in
-Node. The linear sieve wins when you also want the factor table, or
-values of multiplicative functions, which it fills in the same loop.</p>
+<h3 id="one-owner-per-composite">Once Each</h3>
+<p>The rule is that <b>a number is crossed out by its smallest divisor</b>. So $30$ belongs to the $2$, because $30 = 2 \cdot 15$. The $3$ and the $5$ have to leave it alone.</p>
+<p>How do you manage that? Go through the numbers from $2$ on. For each one take the primes you already have, multiply, and cross out the result. But stop as soon as one of the primes divides your number:</p>
+<table class="steps words">
+<thead><tr><th>number</th><th>cross out</th><th>and stop, because</th></tr></thead>
+<tbody>
+<tr><td>2, prime</td><td>2 · 2 = 4</td><td>2 divides 2</td></tr>
+<tr><td>3, prime</td><td>2 · 3 = 6, 3 · 3 = 9</td><td>3 divides 3</td></tr>
+<tr><td>4</td><td>2 · 4 = 8</td><td>2 divides 4</td></tr>
+<tr><td>5, prime</td><td>2 · 5 = 10, 3 · 5 = 15, 5 · 5 = 25</td><td>5 divides 5</td></tr>
+<tr><td>6</td><td>2 · 6 = 12</td><td>2 divides 6</td></tr>
+<tr><td>7, prime</td><td>14, 21, 35, 49</td><td>7 divides 7</td></tr>
+<tr><td>8</td><td>2 · 8 = 16</td><td>2 divides 8</td></tr>
+<tr><td>9</td><td>2 · 9 = 18, 3 · 9 = 27</td><td>3 divides 9</td></tr>
+</tbody>
+</table>
+<p>No number turns up twice. And if you come to a number that hasn't been crossed out, it is prime.</p>
+<p>Why do you stop at the $4$? Next would come $3 \cdot 4 = 12$. But the $4$ has a $2$ in it, so $12$ has one as well, and it belongs to the $2$. A little later it comes, as $2 \cdot 6$.</p>
+<img src="img/sieve.svg" alt="the numbers 2 to 49 in rows of eight; primes have a thick frame, and all others are coloured by their smallest divisor, blue for 2, orange for 3, green for 5 and purple for 7"/>
 
-<h3 id="multiplicative-functions">Multiplicative Functions</h3>
-<p>A function is multiplicative when $f(mn) = f(m) f(n)$ for coprime $m$ and $n$. Euler's $\varphi(n)$, the
-count of numbers up to $n$ coprime to it, is one, and so are the number of divisors $d(n)$ and their sum
-$\sigma(n)$. The sieve meets each composite once, as $m = p \cdot i$ with $p$ its smallest prime. If $p$ does
-not divide $i$, the two are coprime and
-$$f(p\, i) = f(p)\, f(i), \tag{1}$$
-with $\varphi(p) = p - 1$, $d(p) = 2$ and $\sigma(p) = p + 1$. If $p$ divides $i$, write $i = p^e r$ with $p$
-not dividing $r$. Then $m = p^{e+1} r$, only the power of $p$ grows, and from the formulas for a prime power,
-$\varphi(p^e) = p^e - p^{e-1}$, $d(p^e) = e + 1$ and $\sigma(p^e) = 1 + p + \dots + p^e$,
-$$\begin{gathered} \varphi(p\, i) = p\, \varphi(i), \\ d(p\, i) = d(i) \frac{e + 2}{e + 1}, \\
-\sigma(p\, i) = \sigma(i) \frac{1 + p + \dots + p^{e+1}}{1 + p + \dots + p^e}. \end{gathered} \tag{2}$$
-So the sieve also keeps, for every number, the exponent $e$ of its smallest prime and the sum
-$1 + p + \dots + p^e$. For $12 = 2 \cdot 6$, $p = 2$ divides $6$ with $e = 1$, and (2) gives
-$\varphi(12) = 2 \cdot 2 = 4$, $d(12) = 4 \cdot \frac32 = 6$ and $\sigma(12) = 12 \cdot \frac73 = 28$. The
-demo's code checked all three against direct counts up to $6{,}000$. Below $10^6$, the number with the most
-divisors is $720{,}720$, with $240$.</p>
+<h3 id="taking-numbers-apart">Take Any Number Apart</h3>
+<p>Whenever you cross out a number, write down who did it. This small list is the real treasure. How is $84$ made up?</p>
+<table class="steps">
+<thead><tr><th>number</th><th>crossed out by</th><th>what is left</th></tr></thead>
+<tbody>
+<tr><td>84</td><td class="result">2</td><td>42</td></tr>
+<tr><td>42</td><td class="result">2</td><td>21</td></tr>
+<tr><td>21</td><td class="result">3</td><td>7</td></tr>
+<tr><td>7</td><td class="result">7, itself</td><td>1</td></tr>
+</tbody>
+</table>
+<p>So $84 = 2 \cdot 2 \cdot 3 \cdot 7$. You only looked it up four times and never had to try anything. Even for a number near a million it is never more than nineteen times.</p>
+
+<h3 id="multiplicative-functions">How Many Divisors?</h3>
+<p>While you are crossing out, you can note down more. For example, by how many numbers is each one divisible? $15$ has the divisors $1, 3, 5$ and $15$, so four.</p>
+<p>Now comes $2 \cdot 15 = 30$. There is no $2$ in $15$ yet. So every divisor can be taken with a $2$ or without it, and that makes twice as many, eight. For $2 \cdot 6 = 12$ it is a little different, because there is a $2$ in $6$ already. The $6$ can have no $2$ or one, and the $12$ can have none, one or two. So in place of two choices there are three, and $4$ divisors become $6$.</p>
+<p>In the same way you can note down the sum of the divisors, or how many smaller numbers have no divisor in common with it. Each time it takes one short sum, because you already know the result for the smaller number. Up to a million, $720{,}720$ has the most divisors. It has $240$ of them.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you need the numbers for:</p>
+<ul>
+<li><b>You want to take many numbers apart, or need all their divisors.</b> Take this.</li>
+<li><b>You only want the primes.</b> Then take the old way. It crosses out more often, but it goes through memory in equal steps, and computers love that. Up to ten million both take about the same time.</li>
+<li><b>Only a single large number.</b> Then a list is no use. Whether it is prime, a <a href="../miller-rabin/index.html">quick test</a> tells you, and <a href="../pollard-rho/index.html">another trick</a> finds its divisors.</li>
+<li><b>A thousand million numbers or more.</b> Then the list doesn't fit into memory any more. The old way can be done piece by piece.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Stop after crossing out, not before.</b> With the $4$ you still cross out $2 \cdot 4 = 8$, and only then you stop. Otherwise $8$ is never crossed out and looks like a prime.</p>
+<p><b>The list needs room.</b> For each number you store one divisor. For a hundred million numbers that is 400 megabytes. The old way gets by with one bit for each.</p>
+<p><b>Mind the end of the list.</b> If the product is larger than the last number, stop too.</p>
+<p><b>Begin with 2.</b> The $1$ is no prime. If you let it in, everything gets crossed out by it.</p>
+<p>David Gries and Jayadev Misra published the method in 1978. The old way is called the sieve of Eratosthenes.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>linear_sieve(n) {
-  spf[2..n] <- 0; primes <- []
+<pre><code>sieve(n) {
+  smallest[2 .. n] <- 0
+  primes <- empty list
   for i in 2 .. n {
-    if spf[i] = 0 { spf[i] <- i; append i to primes }
-    for p in primes while p <= spf[i] and p * i <= n:
-      spf[p * i] <- p
+    if smallest[i] = 0 {   # nobody has crossed it out
+      smallest[i] <- i
+      add i to primes
+    }
+    for each p in primes, as long as p * i &lt;= n {
+      smallest[p * i] <- p    # cross it out
+      if p divides i: stop   # the rest isn't your job
+    }
   }
 }
 
-factor(m) = while m > 1: output spf[m]; m <- m / spf[m]
-
-# in the same loop, for m = p * i:
-#   p < spf[i]: f(m) <- f(p) * f(i);  e[m] <- 1;  s[m] <- 1 + p
-#   p = spf[i]: phi[m] <- p * phi[i];  e[m] <- e[i] + 1;  s[m] <- s[i] * p + 1
-#               d[m] <- d[i] / (e[i] + 1) * (e[i] + 2);  sigma[m] <- sigma[i] / s[i] * s[m]
+take_apart(m) {
+  while m > 1 {
+    say smallest[m]
+    m <- m / smallest[m]
+  }
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can sieve up to $n$ and factor any number up to it.</p>
+<p>Cross out all numbers up to a million and see how often each way has to do it. Then type in a number below. It is taken apart by looking it up in the list. Which number do you know that needs the most steps?</p>
 '''
 demo_js = ESC + r'''
 
 function lsGrowth() {
     growthChart(document.getElementById('lsgrowth'), { sizes: [100000, 1000000, 10000000],
         make: n => n,
-        methods: [{ name: 'linear sieve', run: n => linearSieve(n).primes.length, order: n => n },
-                  { name: 'Eratosthenes', run: n => eratosthenes(n).length, order: n => n * Math.log(Math.log(n)) }],
+        methods: [{ name: 'once each', run: n => linearSieve(n).primes.length, order: n => n },
+                  { name: 'the old way', run: n => eratosthenes(n).length, order: n => n * Math.log(Math.log(n)) }],
         same: (a, b) => a === b });
 }
 
@@ -88,25 +104,25 @@ function lsSieve() {
     const n = Math.max(2, Math.min(5e7, parseInt(document.getElementById('lsn').value, 10) || 1e6));
     let t = performance.now(); lsT = linearSieve(n); lsT.n = n; const tl = performance.now() - t;
     const st = { writes: 0 }; t = performance.now(); eratosthenes(n, st); const te = performance.now() - t;
-    document.getElementById('lsinfo').innerHTML = '<p>' + lsT.primes.length.toLocaleString() + ' primes up to ' + n.toLocaleString() + ', the largest ' + lsT.primes[lsT.primes.length - 1].toLocaleString() + '. Linear sieve ' + tl.toFixed(0) + ' ms, ' + (n - 1 - lsT.primes.length).toLocaleString() + ' writes; Eratosthenes ' + te.toFixed(0) + ' ms, ' + st.writes.toLocaleString() + ' writes.</p>';
+    document.getElementById('lsinfo').innerHTML = '<p>' + lsT.primes.length.toLocaleString() + ' primes up to ' + n.toLocaleString() + '. The largest is ' + lsT.primes[lsT.primes.length - 1].toLocaleString() + '.</p><table class="trace"><tr><th></th><th>crossed out</th><th>time</th></tr><tr><td>once each</td><td>' + (n - 1 - lsT.primes.length).toLocaleString() + ' times</td><td>' + tl.toFixed(0) + ' ms</td></tr><tr><td>the old way</td><td>' + st.writes.toLocaleString() + ' times</td><td>' + te.toFixed(0) + ' ms</td></tr></table>';
     lsFactor();
 }
 function lsFactor() {
     const m = parseInt(document.getElementById('lsm').value, 10), out = document.getElementById('lsout');
-    if (!lsT || !(m >= 2 && m <= lsT.n)) { out.innerHTML = '<p>enter a number from 2 to ' + (lsT ? lsT.n.toLocaleString() : 'n') + '</p>'; return; }
+    if (!lsT || !(m >= 2 && m <= lsT.n)) { out.innerHTML = '<p>Type in a number from 2 to ' + (lsT ? lsT.n.toLocaleString() : 'the last one') + '.</p>'; return; }
     const f = factorize(m, lsT.spf), g = []; f.forEach(p => { const l = g[g.length - 1]; if (l && l[0] === p) l[1]++; else g.push([p, 1]); });
-    out.innerHTML = '<p>' + m.toLocaleString() + ' = ' + g.map(([p, e]) => p + (e > 1 ? '<sup>' + e + '</sup>' : '')).join(' × ') + (f.length === 1 ? ' (prime)' : '') + ', in ' + f.length + (f.length === 1 ? ' lookup' : ' lookups') + '.</p>';
+    out.innerHTML = '<p>' + m.toLocaleString() + ' = ' + g.map(([p, e]) => p + (e > 1 ? '<sup>' + e + '</sup>' : '')).join(' × ') + (f.length === 1 ? '. It is prime.' : '. For that we looked it up ' + f.length + ' times.') + '</p>';
 }
 '''
 demo_html = r'''
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>n <input type="number" id="lsn" value="1000000" min="2" max="50000000" style="width: 9em;" /></label>
-  <button onClick="lsSieve()">Sieve</button>
+  <label>up to <input type="number" id="lsn" value="1000000" min="2" max="50000000" style="width: 9em;" /></label>
+  <button onClick="lsSieve()">Cross out</button>
   <div id="lsinfo"></div>
-  <label>factor <input type="number" id="lsm" value="720720" style="width: 9em;" oninput="lsFactor()" /></label>
+  <label>take apart <input type="number" id="lsm" value="84" style="width: 9em;" oninput="lsFactor()" /></label>
   <div id="lsout"></div>
-  <p>The growth chart times both methods on all primes up to n; the linear sieve also records every number's smallest prime factor, and $\\log \\log n$ grows so slowly that the two lines stay almost parallel.</p>
+  <p>Here both find all primes up to $n$. The new way crosses out less often, and yet the old one is about as quick. But only the new one leaves the list behind.</p>
   <div id="lsgrowth"></div>
 </div>'''
 further = [

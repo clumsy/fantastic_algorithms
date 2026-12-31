@@ -53,5 +53,10 @@ module.exports = (C, { R }) => {
     ok(C.edgeShares(6, K(6)).every(x => Math.abs(x - 2 / 6) < 1e-5), 'K6 shares');
     const sh = C.edgeShares(4, [[0, 1], [1, 2], [2, 0], [2, 3]]);
     ok(Math.abs(sh[3] - 1) < 1e-9 && sh.slice(0, 3).every(x => Math.abs(x - 2 / 3) < 1e-5), 'bridge share');
+    {
+    // the post's four villages: 8 plans, 3 without the road a-b and 5 with it, whichever village is struck out
+    const E4 = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]], T4 = C.laplacian(4, E4, false);
+    ok(C.countSpanningTrees(4, E4) === 8n && [0, 1, 2, 3].every(r => C.detBareiss(C.minor(T4, r)) === 8n) && C.countSpanningTrees(4, E4.slice(1)) === 3n && Math.abs(C.edgeShares(4, E4)[0] - 5 / 8) < 1e-12, 'four villages');
+    }
     return 'spanning trees (weighted and multigraphs), counts mod P and arborescences equal to brute force over edge subsets on ' + count + ' random graphs (' + nonzero + ' with 3 or more vertices and some tree, ' + arbs + ' with some arborescence); Cayley n^(n-2) up to 30, cycles, K(4,5); edge shares 2/n in K_n and 1 for a bridge';
 };

@@ -12,5 +12,11 @@ module.exports = (C, { R }) => {
     const a = [1, 2, 3]; ok(C.nextPermutation(a) && a.join() === '1,3,2', 'next');
     const b = [3, 2, 1]; ok(!C.nextPermutation(b) && b.join() === '1,2,3', 'wraps');
     let count = 0; for (const p of C.permutations('mississippi'.split(''))) count++;
+    {
+    // the post's numbers, and how long the falling tail is on average
+    const step = s => { const a = [...s]; C.nextPermutation(a); return a.join(''); };
+    ok(step('13542') === '14235' && step('213') === '231' && step('321') === '123' && [...C.permutations([...'123'])].map(p => p.join('')).join() === '123,132,213,231,312,321', 'next numbers');
+    let tail = 0, all = 0; for (const p of C.permutations([...'1234567'])) { let k = 1; while (k < 7 && p[6 - k] > p[7 - k]) k++; tail += k; all++; } ok(all === 5040 && tail / all < 1.8, 'tail ' + tail / all);
+    }
     return 'distinct arrangements of "mississippi": ' + count;
 };

@@ -31,5 +31,10 @@ module.exports = (C, { R }) => {
     const T2 = new C.LiChaoTree(0, 1e9); for (let i = 0; i < 5000; i++) T2.add(R(2001) - 1000, R(2e9) - 1e9);
     ok(T2.line.length <= 5000, 'n lines make at most n nodes: ' + T2.line.length);
     let qv = 0; T.query(12345, () => qv++); ok(qv <= 17, 'query visits');
+    {
+    // the post's four offers: C in the first place, B and A below it, D thrown out
+    const T = new C.LiChaoTree(0, 7); [[0, 7], [2, 0], [0.5, 4], [1.5, 2]].forEach(([m, c]) => T.add(m, c));
+    ok(T.line.filter(Boolean).map(l => l.join('/')).join(' ') === '0.5/4 0/7 2/0' && T.query(7) === 7 && T.query(2) === 4, 'bikes: ' + JSON.stringify(T.line));
+    }
     return 'lines and segments match brute force on 600 random sets; over 2^16 values of x a line insertion compared lines at most ' + worst + ' times (17 levels), a segment ' + worstSeg + ' times';
 };

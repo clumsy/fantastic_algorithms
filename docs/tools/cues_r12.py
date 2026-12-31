@@ -24,19 +24,6 @@ def bip(left, right, edges, h=None, dy=28, x1=40, x2=180, r=10, lsub=None):
     return out, (h or 14 + max(len(left), len(right)) * dy - 6)
 
 
-# ---------------------------------------------------------------- online matching
-def om_greedy():
-    out, h = bip(["1", "2"], ["a", "b"], [(0, 0, Rd, 2.4), (0, 1, "#bbbbbb"), (1, 0, "#bbbbbb", 1.2, True)])
-    out.append(lab(110, h + 14, "2 finds a taken", Rd))
-    return pic(*out, h=h + 18)
-
-
-def om_half():
-    out, h = bip(["1", "2", "3"], ["a", "b", "c"], [(0, 1, Rd, 2.4), (1, 2, Rd, 2.4), (0, 0, B, 1.6, True), (1, 1, B, 1.6, True), (2, 2, B, 1.6, True)])
-    out.append(lab(110, h + 14, "greedy 2, best 3", Gy))
-    return pic(*out, h=h + 18)
-
-
 # ---------------------------------------------------------------- Micali-Vazirani
 def mv_bridge():
     p = {"f1": (30, 104), "a": (60, 66), "s": (90, 28), "t": (130, 28), "b": (160, 66), "f2": (190, 104)}
@@ -48,24 +35,6 @@ def mv_bridge():
     return pic(*out, h=128)
 
 
-def mv_flip():
-    w = 30; x0 = rowx(6, w)
-    out = []
-    for k, (y, matched) in enumerate(((20, {1, 3}), (70, {0, 2, 4}))):
-        for i in range(6):
-            out.append(C(x0 + i * w + w / 2, y, 5, fill="white", stroke="black", sw=1.2))
-        for i in range(5):
-            m = i in matched
-            out.append(L(x0 + i * w + w / 2 + 5, y, x0 + (i + 1) * w + w / 2 - 5, y, color=B if m else "#999999", w=2.6 if m else 1, dash=not m))
-    out.append(lab(110, 44, "2 matched"))
-    out.append(lab(110, 94, "3 matched", B))
-    return pic(*out, h=100)
-
-
-def mv_ddfs():
-    return mv_bridge().replace(">bridge<", ">(s, t)<")
-
-
 # ---------------------------------------------------------------- subset convolution / SOS
 def sc_sizes():
     out = [lab(110, 14, "S = {0, 1, 2}")]
@@ -73,21 +42,6 @@ def sc_sizes():
     for k, (a, b, c) in enumerate(rows_):
         out.append(lab(108, 40 + k * 22, a, c, anchor="end")); out.append(lab(116, 40 + k * 22, b, c, anchor="start"))
     return pic(*out, h=74)
-
-
-# ---------------------------------------------------------------- matrix-tree
-def mt_lap():
-    p = {1: (24, 20), 2: (84, 20), 3: (84, 80), 4: (24, 80)}
-    e = [(1, 2), (2, 3), (3, 4), (4, 1), (1, 3)]
-    out = [edge(*p[a], *p[b], r=10, color="#999999") for a, b in e]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, str(k), r=10))
-    Lm = [["2", "−1", "0"], ["−1", "3", "−1"], ["0", "−1", "2"]]
-    w = 28; x0 = 116
-    for i, r_ in enumerate(Lm):
-        out.append(boxes(x0, 18 + i * 22, r_, w=w, h=22, size=12, mono=False, hi={i: B}))
-    out.append(lab(x0 + 1.5 * w, 100, "det = 8", Rd))
-    return pic(*out, h=106)
 
 
 # ---------------------------------------------------------------- Lucas
@@ -166,41 +120,6 @@ def ky_vn():
         out.append(lab(100, y + 15, t, c, anchor="start"))
     out.append(lab(206, 56, "q(1−q)", B, anchor="end"))
     return pic(*out, h=8 + 4 * 24 + 2)
-
-
-# ---------------------------------------------------------------- particle filter
-def pf_degeneracy():
-    rnd = random.Random(2)
-    w = [rnd.random() ** 8 for _ in range(12)]
-    s = sum(w); w = [v / s for v in w]
-    ess = 1 / sum(v * v for v in w)
-    top = max(range(12), key=lambda i: w[i])
-    return pic(inner(vbars([round(v, 2) for v in w], hi={top: Rd}, h=96, show=False)), lab(212, 14, f"ESS ≈ {ess:.1f}", Rd, anchor="end"), h=96)
-
-
-# ---------------------------------------------------------------- Moser-Tardos
-def mt_resample():
-    out = []
-    clauses = [("x₁ ∨ x₂ ∨ ¬x₃", Gy), ("¬x₂ ∨ x₄ ∨ x₅", Rd), ("x₃ ∨ ¬x₅ ∨ x₆", Gy)]
-    for k, (c, col) in enumerate(clauses):
-        y = 10 + k * 24
-        out.append(R(20, y, 130, 20, fill=LR if col == Rd else "white", stroke=col, sw=1.2))
-        out.append(T(85, y + 14, c, size=12, color=col if col == Rd else None))
-    out.append(lab(160, 39, "false", Rd, anchor="start"))
-    out.append(lab(110, 96, "redraw x₂ x₄ x₅", B))
-    return pic(*out, h=102)
-
-
-def mt_lll():
-    p = {"C": (110, 56)}
-    out = []
-    nb = [(40, 24), (180, 24), (40, 90), (180, 90)]
-    for x, y in nb:
-        out.append(edge(110, 56, x, y, r=14, r2=10, color="#999999"))
-        out.append(node(x, y, "", r=10))
-    out.append(node(110, 56, "C", r=14, stroke=B))
-    out.append(lab(110, 112, "d = 4, p = 2⁻ᵏ", Gy))
-    return pic(*out, h=116)
 
 
 # ---------------------------------------------------------------- Exact Sampling from Random Bits (Knuth-Yao)
@@ -291,7 +210,86 @@ def db_over():
     return pic(*out, brace(30, 158, 34, None, B, up=True), brace(62, 190, 76, None, O), lab(94, 20, Plain("one code"), B), lab(126, 102, Plain("the next one"), O), h=110)
 
 
+# ---------------------------------------------------------------- Matrix-Tree Theorem
+def mt_two_piles():
+    # the road between A and B: left out, or A and B become one village
+    def net(x0, ab, merged):
+        P = {"A": (x0, 22), "B": (x0 + 44, 22), "C": (x0 + 44, 66), "D": (x0, 66)}
+        if merged: P["A"] = P["B"] = (x0 + 22, 22)
+        out = [L(*P[a], *P[b], color="black", w=1.6) for a, b in ("BC", "CD", "DA", "AC")] if not merged else [L(x0 + 16, 22, x0, 66, w=1.6), L(x0, 66, x0 + 44, 66, w=1.6), P_(x0)]
+        if ab: out.append(L(*P["A"], *P["B"], color=O, w=2, dash=True))
+        for k, (x, y) in P.items():
+            if merged and k == "B": continue
+            out += [R(x - 18, y - 12, 36, 24, fill="#ffe2d9", stroke=O, sw=1.6, rx=12), lab(x, y + 5, Plain("AB"), O, size=14)] if merged and k == "A" else [C(x, y, 11, fill="white", stroke="black"), lab(x, y + 5, Plain(k), "black", size=13)]
+        return out
+    def P_(x0): return L(x0 + 24, 22, x0 + 40, 66, w=1.6) + L(x0 + 32, 22, x0 + 50, 62, w=1.6)
+    return pic(*net(22, True, False), *net(146, False, True), lab(44, 98, "3 plans", Gy, size=14), lab(168, 98, "5 plans", Gy, size=14), h=106)
+
+
+# ---------------------------------------------------------------- Micali-Vazirani Matching
+def mv_down():
+    # two walkers on a mountain: two separate ways, or one place both have to pass
+    out = []
+    for x0, meet in ((56, False), (164, True)):
+        a = [(x0, 12), (x0 - 24, 36), (x0 if meet else x0 - 30, 62), (x0 - 24 if not meet else x0, 92)]
+        b = [(x0, 12), (x0 + 24, 36), (x0 if meet else x0 + 30, 62), (x0 + 24 if not meet else x0, 92)]
+        out += [P(a[:3] if meet else a, color=B, w=2.6), P(b[:3] if meet else b, color=O, w=2.6)]
+        if meet: out += [L(x0, 62, x0, 92, color="#999999", w=1.6, dash=True), C(x0, 62, 8, fill=FILL.get(Pu, "white"), stroke=Pu, sw=2)]
+        else: out += [C(*a[3], 5, fill=B, stroke=B), C(*b[3], 5, fill=O, stroke=O)]
+        out.append(C(x0, 12, 4, fill="black"))
+    return pic(*out, h=102)
+
+
+# ---------------------------------------------------------------- Moser-Tardos and the Local Lemma
+def mot_dies_out():
+    # complaints after each round: every one that is settled brings less than one new one
+    out = [L(16, 90, 206, 90, w=1.4)]
+    for i, n in enumerate((5, 4, 4, 2, 1, 0)):
+        for j in range(n): out.append(C(32 + i * 30, 80 - j * 15, 5.5, fill=O if j == n - 1 else "#ffe2d9", stroke=O))
+    return pic(*out, h=98)
+
+
+# ---------------------------------------------------------------- Online Bipartite Matching by Ranking
+def om_two_doors():
+    # the first guest likes both rooms, the second only one: the wrong key for the first leaves nothing
+    out = []
+    for x0, ok in ((14, False), (124, True)):
+        a, b = (0, 1) if ok else (1, None)
+        for g in (0, 1):
+            for r in (0, 1):
+                if g == 1 and r == 0: continue
+                got = (g == 0 and r == a) or (g == 1 and r == b); out.append(L(x0 + 12, 24 + g * 44, x0 + 62, 24 + r * 44, color=(B if ok else O) if got else "#bbbbbb", w=3 if got else 1.2, dash=not got))
+        for g in (0, 1): out += [C(x0 + 10, 24 + g * 44, 11, fill="white", stroke="black"), lab(x0 + 10, 29 + g * 44, str(g + 1), "black", size=14)]
+        for r in (0, 1): out.append(R(x0 + 62, 13 + r * 44, 20, 22, fill="#ffe2d9" if r == 0 else LB, stroke="black"))
+    return pic(*out, h=92)
+
+
+# ---------------------------------------------------------------- Particle Filter
+def pf_copies():
+    # how well four toys fit, and how many copies each of them gets
+    out = [L(14, 58, 206, 58, w=1.4)]
+    for x, h, n in ((38, 3, 0), (84, 26, 2), (132, 38, 2), (184, 3, 0)):
+        out.append(R(x - 13, 58 - h, 26, h, fill=LB if n else "#dddddd", stroke=B if n else "#999999", sw=1.4))
+        for k in range(n): out += [L(x, 62, x - 9 + k * 18, 76, color=B, w=1.4), C(x - 9 + k * 18, 82, 6, fill=B, stroke=B)]
+    return pic(*out, h=94)
+
+
 CUES = {
+"particle-filter": [
+    ("intuition", pf_copies(), "How well four toys fit, and below it their copies. The two at the edge have none."),
+],
+"online-matching": [
+    ("intuition", om_two_doors(), "On the left the first guest got the only room that the second one likes. On the right both have one."),
+],
+"moser-tardos": [
+    ("intuition", mot_dies_out(), "Each column is a round, and each dot a complaint. One is settled each time, and less than one new one comes."),
+],
+"micali-vazirani": [
+    ("intuition", mv_down(), "On the left both get down separately. On the right there is a place that both have to pass."),
+],
+"matrix-tree": [
+    ("intuition", mt_two_piles(), "Without the road from A to B there are three plans, and with it five. Then A and B are like one village."),
+],
 "de-bruijn": [
     ("intuition", db_over(), "Five keys try two codes, because the end of the first is the beginning of the second."),
 ],
@@ -314,21 +312,9 @@ CUES = {
     ("intuition", wm_prices(), "The prices of neighbours add up to the mark of their game. The two red games are worth as much as all prices together."),
     ("three-friends", wm_three(), "The three name a price of $1$ together, and each of them alone asks for nothing.", "So the rule needs an addition."),
 ],
-"online-matching": [
-    ("intuition", om_greedy(), "Vertex $1$ arrives and takes $a$; then $2$, whose only neighbour is $a$, finds it gone. Shuffling the seats first limits that loss."),
-    ("greedy-gets-half", om_half(), "Greedy's edges (red) touch every edge of the best matching (blue dashed); each red edge touches at most two, so greedy gets at least half.", "Greedy never leaves an arriving vertex"),
-],
-"micali-vazirani": [
-    ("intuition", mv_bridge(), "Two searches climb from the free vertices and meet at the bridge $s$-$t$; the path through it is a shortest augmenting path."),
-    ("phases", mv_flip(), "Flipping an augmenting path swaps matched and unmatched edges: $2$ matched edges become $3$.", "An augmenting path runs between two unmatched"),
-    ("double-depth-first-search", mv_ddfs(), "From the bridge $(s, t)$, a green search from $s$ and a red one from $t$ step down towards two different free vertices.", "For a bridge"),
-],
 "subset-convolution": [
     ("intuition", sos_kitchen(), "How many recipes each basket allows. First the blue arrows for the eggs, then the red ones for the flour."),
     ("fast-subset-convolution", sc_sizes(), "If the sizes add up to the size of the basket, nothing is in both parts.", "The trick is the size."),
-],
-"matrix-tree": [
-    ("intuition", mt_lap(), "A $4$-cycle with one diagonal: its Laplacian with row and column $1$ struck out has determinant $8$, its number of spanning trees."),
 ],
 "lucas-theorem": [
     ("intuition", lu_tables(), "Thirteen people, six tickets. Only choices with whole tables are left: $2 \\cdot 3 = 6$ ways."),
@@ -343,12 +329,5 @@ CUES = {
 "knuth-yao": [
     ("intuition", ky_five(), "One of five. The three results that are left over are doubled with one more toss, and five of the six are answers."),
     ("a-fair-bit-from-a-biased-coin", ky_vn(), "The two blue rows are equally likely, however bent the coin is."),
-],
-"particle-filter": [
-    ("resampling-and-degeneracy", pf_degeneracy(), "Twelve particles after a few steps without resampling: two carry almost all the weight, and the effective sample size $1/\\sum w_i^2$ is about $3$ of $12$."),
-],
-"moser-tardos": [
-    ("intuition", mt_resample(), "The middle clause is false, so its three variables $x_2, x_4, x_5$ are drawn again at random."),
-    ("the-local-lemma", mt_lll(), "Each clause fails with chance $p = 2^{-k}$ and shares variables with at most $d$ others; if $ep(d + 1) \\le 1$, resampling ends quickly.", "Take a formula in conjunctive normal form"),
 ],
 }

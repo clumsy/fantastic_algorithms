@@ -23,5 +23,10 @@ module.exports = (C, { R }) => {
         ok(!neg, 'optimal: no negative residual cycle');
     }
     const n = 60, c = Array.from({ length: n }, () => Array.from({ length: n }, () => R(1000))), r = C.assignmentByFlow(c);
+    {
+    // the post's two lorries: 3 for the first, 9 for the second, and nobody on the road from A to B
+    const F2 = new C.MinCostFlow(4), id2 = [[0, 1, 1, 1], [0, 2, 1, 5], [1, 2, 1, 1], [1, 3, 1, 5], [2, 3, 1, 1]].map(e => F2.addEdge(...e)), cost2 = []; F2.run(0, 3, 2, p => cost2.push(p.unitCost));
+    ok(cost2.join() === '3,9' && id2.map(e => F2.flowOn(e)).join('') === '11011', 'two lorries');
+    }
     return '60 x 60 assignment by flow: cost ' + r.cost + ' in 60 shortest paths';
 };

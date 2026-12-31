@@ -19,5 +19,11 @@ module.exports = (C, { R }) => {
     // a square plus itself is the square scaled by 2: 4 times the area
     const sq = [[0, 0], [1, 0], [1, 1], [0, 1]];
     ok(area(C.minkowski(sq, sq)) === 4, 'square + square');
+    {
+    // the post's examples: two boxes, and a triangle with a square
+    const box = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]], tidy = P => C.convexHull(P);
+    ok(JSON.stringify(tidy(C.minkowski(box(3, 1), box(1, 2)))) === JSON.stringify(tidy(box(4, 3))), 'boxes');
+    ok(JSON.stringify(C.minkowski([[0, 0], [4, 1], [1, 3]], box(2, 2))) === '[[0,0],[2,0],[6,1],[6,3],[3,5],[1,5],[0,2]]', 'triangle and square');
+    }
     return 'Minkowski sums of 2000 random convex pairs equal the hull of all pairwise sums, with at most n + m vertices; collision tests match brute force';
 };

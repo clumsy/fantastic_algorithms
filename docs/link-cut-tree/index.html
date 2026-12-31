@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Link-Cut Trees</title>
     <!-- preview -->
-    <meta name="description" content="Link, cut and path queries on a changing forest, by splay trees over preferred paths."/>
+    <meta name="description" content="A railway branches again and again, and tracks come and go. How many people wait along the way from one station to another? The switches stay as the last train left them. So you look at a few long…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/link-cut-tree/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Link-Cut Trees"/>
-    <meta property="og:description" content="Link, cut and path queries on a changing forest, by splay trees over preferred paths."/>
+    <meta property="og:description" content="A railway branches again and again, and tracks come and go. How many people wait along the way from one station to another? The switches stay as the last train left them. So you look at a few long…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/link-cut-tree/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,100 +37,97 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Computers are joined by cables into a tree, and all day long someone
-unplugs one cable and plugs in another. In between, people ask: are
-these two machines connected, and what is the slowest cable between
-them? Walking the path for every question could take a hundred thousand
-steps. Link-cut trees need a few dozen.</p>
-<p>They maintain a forest under two updates: <em>link</em> joins two
-trees with an edge and <em>cut</em> removes one. Between updates they answer whether two
-vertices are connected and aggregate a value along the path between
-them, such as a sum or a minimum. Each operation costs $O(\log n)$
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span>. They bring the blocking-flow step of Dinic's maximum-flow algorithm
-down to $O(m \log n)$ and appear in many dynamic-graph algorithms. I'm fond of
-them because they reduce a hard problem on trees to splay trees on
-paths, plus one pointer.</p>
+<p>Imagine a railway that branches again and again, but nowhere runs in a circle. At every station some people are waiting. A train goes from one station to another. How many people will get on?</p>
+<p>You could go from station to station and count. But on a railway with a hundred thousand stations that may take very long. And the railway keeps changing. Today a track is taken out, tomorrow another one is laid.</p>
+<p>So we want three things, and all of them quickly. <b>Take a track out. Lay a new one. Say how many people are waiting along the way.</b></p>
+<p>In truth it is mostly about computers joined by cables, or about how much water can still flow through a net of pipes. There such questions come up all the time.</p>
+<p>I like it because the switches do the work. They simply stay as the last train left them.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="2">Split the tree into vertical paths and keep each path in a splay tree. A question about the path from the root to a node becomes a question about a single path, once the right pieces are spliced together. Splicing touches few pieces on average, so linking, cutting and path queries all stay fast as the forest changes.</p>
+<p data-cue="0">Every switch stays as the last train left it. So the railway falls into lines, and for each line you know how many people are waiting. A new train runs over only a few lines, takes a piece of each and joins them into one. That way it looks at a few sums instead of thousands of stations. And a track can be taken out by simply cutting a line in two.</p>
 
-<h3 id="preferred-paths">Preferred Paths</h3>
-<p data-cue="0">Root each tree and let every vertex choose at most one
-<em>preferred</em> child: the one through which it was last accessed.
-Following preferred children splits the tree into vertex-disjoint
-paths. Here the last access was to $8$, so the path from the root to
-$8$ (red) is preferred all the way down:</p>
-<div class="cue-moved" data-section="preferred-paths"><img src="img/paths.svg" alt="a tree of 10 vertices split into preferred paths" style="display: block; width: 30%; margin: 2em auto;"/></div><!-- /cue-moved -->
-<p>The other preferred paths are $3, 6, 10$ (blue), $5, 9$ (green) and
-$7$ on its own. Each path is stored as a splay tree keyed by depth, so
-the top of the path is its leftmost node. The splay tree of each path
-except the root's keeps a <em>path-parent</em> pointer to the vertex
-above the path's top (the dashed edges): $3$'s path points to $1$,
-$5$'s to $2$ and $7$'s to $3$.</p>
-
-<h3 id="access">Access</h3>
-<p data-cue="3">Every operation starts with <em>access(v)</em>, which makes the
-path from the root to $v$ preferred and puts $v$ at the root of that
-path's splay tree. Picture a railway in which every vertex is a junction
-and its switch points to one child. Access sets the switches so that a
-single line runs from the root to $v$.</p>
-<p>It works from the bottom up. Splay $v$ within its path and drop everything below
-$v$ (its right subtree) into a separate path. Then follow the
-path-parent pointer to $w$, splay $w$, and replace $w$'s right subtree
-with $v$'s path. Repeat until reaching the root's path. An amortised
-argument like the splay tree's own bounds the total number of path
-switches by $O(\log n)$ per access.</p>
-<p>After access, the splay tree rooted at $v$ holds exactly the path
-from the root to $v$, so a subtree sum stored in each splay node gives
-the path sum directly.</p>
-
-<h3 id="link-cut-evert">Link, Cut and Evert</h3>
-<p data-cue="1">To answer about an arbitrary path $u$ to $v$, first make $u$ the
-root of its tree (<em>evert</em>): access $u$ and reverse its splay
-tree, so the path from the old root to $u$ now reads from $u$ down.
-The reversal is a lazy flag pushed down during later splays. Then
-access $v$; the splay tree of $v$ is the path $u$ to $v$.</p>
+<h3 id="preferred-paths">Ten Stations</h3>
+<p>On our railway there are ten stations, and to keep it simple, as many people wait at each as its number says. Where the track branches there is a switch. It points to one of the branches. The last train went from 1 to 8, so all the switches on this way point to 8.</p>
+<p>If you follow the switches, the railway falls into lines. In the left picture they are thick:</p>
 <ul>
-<li><b>link(u, v)</b>: evert $u$ and set its path-parent to $v$.</li>
-<li><b>cut(u, v)</b>: evert $u$, access $v$; if $u$ is $v$'s left child
-with nothing to its right, $uv$ is an edge, so detach it.</li>
-<li><b>connected(u, v)</b>: access each and walk to the leftmost node
-of its splay tree, the root of the tree; compare.</li>
+<li>1, 2, 4, 8 with 15 people</li>
+<li>3, 6, 10 with 19 people</li>
+<li>5, 9 with 14 people</li>
+<li>7 alone</li>
 </ul>
-<p>On a path of $100{,}000$ vertices, the demo's code does $100{,}000$
-path-sum queries between random endpoints plus $50{,}000$ cut-and-relink
-pairs in $0.4$ seconds in Node, about $1.3$ µs per operation, where
-walking the path would cost up to $10^5$ steps per query.</p>
+<p><b>For each line we know the sum.</b> Now a train goes from 1 to 10. How many people get on?</p>
+<table class="steps words">
+<thead><tr><th>line</th><th>which part of it</th><th>people</th></tr></thead>
+<tbody>
+<tr><td>3, 6, 10</td><td>all of it</td><td>19</td></tr>
+<tr><td>1, 2, 4, 8</td><td>only the beginning, up to 1</td><td>1</td></tr>
+<tr><td></td><td>together</td><td class="result">20</td></tr>
+</tbody>
+</table>
+<p>That was two lines in place of four stations. On a large railway it is perhaps ten lines in place of fifty thousand stations.</p>
+
+<h3 id="access">The Train Sets the Switches</h3>
+<p>While the train goes, it sets the switches. At station 1 the switch now points to 3. So the line to 8 is cut off there, and the line 3, 6, 10 is joined on:</p>
+<img src="img/paths.svg" alt="the railway twice; on the left, after a train to 8, the lines 1 2 4 8 in orange, 3 6 10 in blue and 5 9 in purple are thick; on the right, after a train to 10, the orange line is 1 3 6 10, and 2 4 8 has become a line of its own"/>
+<p>The next train to 10 or to 6 then has just a single line to look at. But isn't it possible that every train has to turn a great many switches? Once, yes. But a switch only has to be turned if somebody goes a different way than last time. You can show that on average it is only a few, no matter where the trains go. With a hundred thousand stations it is seldom more than twenty.</p>
+
+<h3 id="link-cut-evert">Take Out, Lay, Turn Round</h3>
+<p>With the switches the rest is easy:</p>
+<ul>
+<li><b>Take out the track between 2 and 4.</b> Send a train to 4. Then 2 and 4 are neighbours on one line. Cut the line there.</li>
+<li><b>Lay a track from 7 to 4.</b> Hang the piece with 4 below 7. No line changes, because no switch points there yet.</li>
+<li><b>Are two stations connected?</b> Go from each of them up to the first station. If it is the same one, they are.</li>
+<li><b>From 9 to 10.</b> Until now every train began at station 1. So take hold of the railway at 9 and lift it up. Now 9 is at the top and everything else hangs below it. For that you only have to turn round one line, from 1 to 9. Then send a train to 10.</li>
+</ul>
+
+<h3 id="lines-as-trees">How Is a Line Stored?</h3>
+<p>A line has to be cut and joined quickly, and you must be able to ask for the sum of its beginning. A plain list can't do that. A <a href="../splay-tree/index.html">splay tree</a> can. There each line is a small tree of its own, in which whatever was used last is at the top.</p>
+<p>Turning a line round is done with a note. It says "read this backwards", and it lies at the top until somebody looks underneath. Even for a line with fifty thousand stations it is only this one note.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what changes:</p>
+<ul>
+<li><b>Tracks come and go, and you ask about ways.</b> Take this.</li>
+<li><b>The tracks stay, only the numbers of people change.</b> Then take <a href="../heavy-light/index.html">main roads and side roads</a>. That is easier to write and quicker.</li>
+<li><b>Tracks are only laid, and you only ask whether two stations are connected.</b> <a href="../union-find/index.html">Union-find</a> is enough.</li>
+<li><b>All changes are known beforehand.</b> Then you can <a href="../offline-dynamic-connectivity/index.html">sort them by time</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>No circles.</b> Before you lay a track, look whether the two stations are connected already. If they are, there would be a circle, and then it doesn't work any more.</p>
+<p><b>Only ask about ways.</b> "How many people wait at all the stations below 3?" is a different question. For that you have to remember more.</p>
+<p><b>Read the notes first.</b> Whenever you go into a line, look whether there is a "read backwards" at the top, and pass it on. This is where most mistakes are made.</p>
+<p><b>Bring the sums up to date.</b> After each cut and each join the top of the line has to be added up anew.</p>
+<p>Daniel Sleator and Robert Tarjan found this in the early 1980s, and the splay tree along with it. In books, sending a train is called "access", and lifting the railway "evert".</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">access</span>(v) {
-  <span class="tk-kw">let</span> last = none
-  <span class="tk-kw">for</span> (w = v; w is <span class="tk-kw">not</span> none; w = <span class="tk-fn">path_parent_or_parent</span>(w)) {
-    <span class="tk-fn">splay</span>(w)                <span class="tk-com"># within w's path</span>
-    w.right <span class="tk-op">&lt;-</span> last         <span class="tk-com"># w's lower part becomes its own path</span>
-    <span class="tk-fn">update</span>(w)
-    last <span class="tk-op">&lt;-</span> w
+<pre><code><span class="tk-fn">send_train</span>(v) {                <span class="tk-com"># from the top to v</span>
+  below <span class="tk-op">&lt;-</span> nothing
+  w <span class="tk-op">&lt;-</span> v
+  <span class="tk-kw">while</span> w exists {
+    bring w to the top of its line
+    cut off what comes after w, <span class="tk-kw">and</span> join below there
+    below <span class="tk-op">&lt;-</span> this line
+    w <span class="tk-op">&lt;-</span> the station this line hangs on
   }
-  <span class="tk-fn">splay</span>(v)
 }
 
-<span class="tk-fn">evert</span>(v)      { <span class="tk-fn">access</span>(v); v.reversed ^= <span class="tk-num">1</span> }
-<span class="tk-fn">link</span>(u, v)    { <span class="tk-fn">evert</span>(u); <span class="tk-fn">parent</span>(u) <span class="tk-op">&lt;-</span> v }
-<span class="tk-fn">path_sum</span>(u, v) { <span class="tk-fn">evert</span>(u); <span class="tk-fn">access</span>(v); <span class="tk-kw">return</span> v.sum }
+<span class="tk-fn">lift</span>(u)       { <span class="tk-fn">send_train</span>(u); turn its line round }
+<span class="tk-fn">people</span>(u, v)  { <span class="tk-fn">lift</span>(u); <span class="tk-fn">send_train</span>(v)
+                <span class="tk-kw">return</span> the sum of the line }
+<span class="tk-fn">lay</span>(u, v)     { <span class="tk-fn">lift</span>(u); hang u below v }
+<span class="tk-fn">take_out</span>(u, v) { <span class="tk-fn">lift</span>(u); <span class="tk-fn">send_train</span>(v)
+                cut the line between u <span class="tk-kw">and</span> v }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log n)$ amortised per operation" data-memory="$O(n)$">
-<li><strong>Time:</strong> $O(\log n)$ amortised for link, cut, evert, connectivity and path sums.</li>
+<li><strong>Time:</strong> $O(\log n)$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> for link, cut, evert, connectivity and path sums.</li>
 <li><strong>Memory:</strong> $O(n)$: per vertex, a parent, two children, a reversal flag, a value and a path sum.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below is the forest from the figure. Link and cut edges, or ask for
-a path sum (every vertex holds its own number as its value). Colored
-edges belong to the same preferred path, that is the same splay tree,
-in the structure's current state; dashed edges are path-parent
-pointers.</p>
+<p>This is the railway from above. Thick tracks of one colour belong to one line, and the dashed ones are where no switch points. Send a train from 1 to 10 and see which lines have changed. Then from 9 to 10. Take out a track and lay it somewhere else.</p>
 
 <script>
 
@@ -209,16 +206,16 @@ const lcKey = (u, v) => Math.min(u, v) + '-' + Math.max(u, v);
 function lcReset() {
     lc = new LinkCut(LC_N + 1, Array.from({ length: LC_N + 1 }, (_, i) => i)); lcEdges.clear();
     [[1, 2], [2, 4], [4, 8], [1, 3], [3, 6], [3, 7], [2, 5], [5, 9], [6, 10]].forEach(([u, v]) => { lc.link(v, u); lcEdges.add(lcKey(u, v)); });
-    lc.evert(1); lc.access(8); lcMsg = 'accessed 8 with the tree rooted at 1'; lcRender();
+    lc.evert(1); lc.access(8); lcMsg = 'The last train went from 1 to 8'; lcRender();
 }
 function lcRead() { const u = parseInt(document.getElementById('lcu').value, 10), v = parseInt(document.getElementById('lcv').value, 10); return (u >= 1 && u <= LC_N && v >= 1 && v <= LC_N) ? [u, v] : null; }
 function lcAct(op) {
-    const uv = lcRead(); if (!uv) { lcMsg = 'vertices are 1 to ' + LC_N; lcRender(); return; }
+    const uv = lcRead(); if (!uv) { lcMsg = 'The stations are 1 to ' + LC_N; lcRender(); return; }
     const [u, v] = uv;
-    if (op === 'link') { if (lc.link(u, v)) { lcEdges.add(lcKey(u, v)); lcMsg = 'linked ' + u + ' and ' + v; } else lcMsg = u + ' and ' + v + ' are already connected'; }
-    else if (op === 'cut') { if (lc.cut(u, v)) { lcEdges.delete(lcKey(u, v)); lcMsg = 'cut ' + u + '-' + v; } else lcMsg = u + '-' + v + ' is not an edge'; }
+    if (op === 'link') { if (lc.link(u, v)) { lcEdges.add(lcKey(u, v)); lcMsg = 'There is now a track between ' + u + ' and ' + v; } else lcMsg = u + ' and ' + v + ' are connected already, so it would become a circle'; }
+    else if (op === 'cut') { if (lc.cut(u, v)) { lcEdges.delete(lcKey(u, v)); lcMsg = 'The track between ' + u + ' and ' + v + ' is gone'; } else lcMsg = 'There is no track between ' + u + ' and ' + v; }
     else if (op === 'conn') lcMsg = u + ' and ' + v + (lc.connected(u, v) ? ' are' : ' are not') + ' connected';
-    else lcMsg = lc.connected(u, v) ? 'sum of values on the path ' + u + ' to ' + v + ': ' + lc.pathSum(u, v) : u + ' and ' + v + ' are not connected';
+    else lcMsg = lc.connected(u, v) ? 'From ' + u + ' to ' + v + ' ' + lc.pathSum(u, v) + ' people get on' : 'There is no way from ' + u + ' to ' + v;
     lcRender();
 }
 function lcRender() {
@@ -236,7 +233,7 @@ function lcRender() {
         Object.entries(byDepth).forEach(([d, vs]) => vs.forEach((v, i) => pos[v] = [col + (i + 0.5) * width / vs.length, +d]));
         col += width + 0.5;
     }
-    const palette = ['red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'olive', 'navy'], colors = {};
+    const palette = ['darkorange', 'blue', 'purple', 'teal', 'brown', 'magenta', 'olive', 'navy', 'gray', 'black'], colors = {};
     let nc = 0;
     const W = 660, dx = Math.min(60, (W - 20) / Math.max(1, col)), dy = 56, px = v => 10 + pos[v][0] * dx, py = v => 22 + pos[v][1] * dy;
     const H = Math.max(...Object.values(pos).map(p => p[1]));
@@ -252,13 +249,13 @@ function lcRender() {
 
 </script>
 <div id="demo">
-  <label>u <input type="number" id="lcu" value="9" min="1" max="10" style="width: 4em;" /></label>
-  <label>v <input type="number" id="lcv" value="10" min="1" max="10" style="width: 4em;" /></label>
-  <button onClick="lcAct('sum')">Path sum</button>
+  <label>from <input type="number" id="lcu" value="1" min="1" max="10" style="width: 4em;" /></label>
+  <label>to <input type="number" id="lcv" value="10" min="1" max="10" style="width: 4em;" /></label>
+  <button onClick="lcAct('sum')">Send a train</button>
   <button onClick="lcAct('conn')">Connected?</button>
-  <button onClick="lcAct('cut')">Cut</button>
-  <button onClick="lcAct('link')">Link</button>
-  <button onClick="lcReset()">Reset</button>
+  <button onClick="lcAct('cut')">Take out the track</button>
+  <button onClick="lcAct('link')">Lay a track</button>
+  <button onClick="lcReset()">Start again</button>
   <div id="lc"></div>
 </div>
 <script>
@@ -275,31 +272,25 @@ lcReset();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Set the switches so that one line runs from the root to $v$, then ask that line.</p>
-<details class="recall"><summary>Neither $u$ nor $v$ is the root. How do you get the sum along the path between them?</summary>
-<p>Make $u$ the root by reversing the path from the old root to $u$. Then access $v$: the path from $u$ to $v$ is now a single splay tree, with the sum stored at its top.</p></details>
-<details class="recall"><summary>Why are the vertices of a path ordered by depth in its splay tree?</summary>
-<p>Everything above a vertex then lies to its left and everything below it to its right. So a path is cut or joined in one place.</p></details>
-<details class="recall"><summary>Reversing a path of $100{,}000$ vertices costs almost nothing. How?</summary>
-<p>Only a flag is set at the top of its splay tree. It is handed down to the children later, when an operation actually has to look at them.</p></details>
+<p class="remember">Send a train there. Then the whole way is one line, and you ask that line.</p>
+<details class="recall"><summary>A train went to 8, and now one goes to 9. Which switches have to be turned?</summary>
+<p>Only the one at station 2. It pointed to 4 and now points to 5. At 1 it already pointed to 2.</p></details>
+<details class="recall"><summary>How do you find out how many people wait between 9 and 10, if every train begins at the top?</summary>
+<p>Lift the railway up at 9, so that 9 is at the top. Then send a train to 10. The line you get is just the way you want.</p></details>
+<details class="recall"><summary>Turning a line with fifty thousand stations round costs hardly anything. How is that possible?</summary>
+<p>Only a note is put at the top that says “read this backwards”. It is passed on later, when somebody really looks underneath.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1016/0022-0000(83)90006-5">A Data Structure for Dynamic Trees</a> - Sleator and Tarjan (1983), the original paper, with the application to maximum flow.</li>
 <li><a rel="external" href="https://doi.org/10.1145/3828.3835">Self-Adjusting Binary Search Trees</a> - Sleator and Tarjan (1985), which also shows how splaying simplifies dynamic trees, the version used here.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Link/cut_tree">Link/cut tree</a> - Wikipedia.</li>
-<li class="related"><a href="../splay-tree/index.html">Splay Trees</a> - the splay trees it is made of.</li>
 <li class="related"><a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a> - lowest common ancestors in a static tree.</li>
-<li class="related"><a href="../heavy-light/index.html">Heavy-Light Decomposition</a> - the static decomposition behind its preferred paths.</li>
-<li class="related"><a href="../offline-dynamic-connectivity/index.html">Offline Dynamic Connectivity: Union-Find with Rollback</a> - connectivity in a changing graph, offline.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="2" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="101.8" y1="17.7" x2="78.2" y2="34.3" stroke="red" stroke-width="2.4"/><line x1="118.2" y1="17.7" x2="141.8" y2="34.3" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4 3"/><line x1="64.5" y1="48.3" x2="55.5" y2="61.7" stroke="red" stroke-width="2.4"/><line x1="75.5" y1="48.3" x2="84.5" y2="61.7" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4 3"/><line x1="150.0" y1="50.0" x2="150.0" y2="60.0" stroke="blue" stroke-width="2.4"/><line x1="50.0" y1="80.0" x2="50.0" y2="90.0" stroke="red" stroke-width="2.4"/><circle cx="110.0" cy="12.0" r="10.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(107.56,16.30) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="70.0" cy="40.0" r="10.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(66.34,44.30) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="150.0" cy="40.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(146.29,44.30) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="50.0" cy="70.0" r="10.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(46.12,74.30) scale(0.012)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="90.0" cy="70.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(86.44,74.30) scale(0.012)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="150.0" cy="70.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(146.28,74.30) scale(0.012)" fill="black" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="50.0" cy="100.0" r="10.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(46.29,104.30) scale(0.012)" fill="red" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(163.65,100.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM976 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1751 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2375-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2575-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3264 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>The tree split into vertical paths: the red one from the root to $8$, and two more; each is kept in its own splay tree.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="preferred-paths" data-moved="1"><img src="img/paths.svg" alt="a tree of 10 vertices split into preferred paths" style="display: block; width: 100%;"/><figcaption>The tree splits into preferred paths, each kept in a splay tree.</figcaption></figure>
-<figure class="cue" data-anchor="3" data-section="access"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="30.0" y="8.0" width="160.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(90.17,22.30) scale(0.012)" fill="blue" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM605 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1305-728l0 728l-88 0l0-728zM1612 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1997 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM2962-418q0-28-21-28q-26 0-55 32t-47 98q-1 1-2 4t-1 3t-2 2t-4 1t-4 0t-9 0h-15q-7-6-7-10q0-7 9-32t26-57t49-56t69-24q46 0 72 26t26 62q0 19-3 28q0 7-17 49t-34 98t-20 98q0 29 6 48q14 47 69 47q41 0 76-37t55-87t32-91t12-61q0-25-9-44t-20-28t-19-20t-9-24q0-25 21-45t45-21q21 0 37 19t18 64q0 30-14 92t-40 137t-78 131t-117 56q-70 0-112-36q-41-35-41-105q0-34 9-70t45-129q24-70 24-90z"/><rect x="30.0" y="32.0" width="160.0" height="20.0" fill="#eeeeee" stroke="gray" stroke-width="1.8" rx="0"/><path transform="translate(77.47,46.30) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM833 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1454-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2101 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2689 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3130-728l0 728l-88 0l0-728zM3506 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3989 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM5078-418q0-28-21-28q-26 0-55 32t-47 98q-1 1-2 4t-1 3t-2 2t-4 1t-4 0t-9 0h-15q-7-6-7-10q0-7 9-32t26-57t49-56t69-24q46 0 72 26t26 62q0 19-3 28q0 7-17 49t-34 98t-20 98q0 29 6 48q14 47 69 47q41 0 76-37t55-87t32-91t12-61q0-25-9-44t-20-28t-19-20t-9-24q0-25 21-45t45-21q21 0 37 19t18 64q0 30-14 92t-40 137t-78 131t-117 56q-70 0-112-36q-41-35-41-105q0-34 9-70t45-129q24-70 24-90z"/><rect x="30.0" y="56.0" width="160.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(75.18,70.30) scale(0.012)" fill="blue" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM605 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1305-728l0 728l-88 0l0-728zM1612 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1997 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM3410-424q0-23 21-42t46-21q20 0 36 19t18 63q0 32-21 127q-16 61-30 101t-38 89t-61 75t-79 25q-48 0-86-18t-54-47q-1 1-3 5q-45 60-110 60q-28 0-55-6t-52-21t-40-43t-16-70q0-59 38-160t38-129q0-1 0-2q0-10 0-13t-4-8t-12-4h-5q-25 0-46 20t-33 46t-18 46t-9 24q-3 2-18 2h-15q-7-6-7-10q0-6 9-30t25-57t49-57t71-25q47 0 73 27t25 64q0 20-36 119t-37 153q0 50 24 71t58 22q47 0 83-67l6-10v-25q0-3 0-10t1-9t1-7t1-10t4-15t3-18t6-27t9-35t12-47q32-126 37-135q14-30 47-30q21 0 28 11t9 21q0 14-32 141t-35 145q-2 12-2 38v8q0 16 3 32t21 32t50 17q78 0 124-134q10-25 22-71t13-66q0-37-14-58t-29-35t-14-31zM3622 175l43-277l101 0l-76 277zM4206-546l88 0l0 585q1 52-18 89q-18 37-53 57q-36 19-89 19l-18 0l0-81l16 0q39 0 56-22q18-21 18-62zm44-89q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 44 16q18 17 18 42q0 24-18 41q-19 17-44 17zM4670 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM5048 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM5378-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><rect x="30.0" y="80.0" width="160.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(75.62,94.30) scale(0.012)" fill="red" d="M144 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm288 0q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm288 0q-27 0-46-19q-20-19-20-47q0-27 20-46q19-19 46-19q28 0 47 19q19 19 19 46q0 28-19 47q-19 19-47 19zM1156-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1480 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2354-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2554-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3287 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3921 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM4502 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM5102 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM5695-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>access$(v)$: splay $v$, cut off what is below it, then splice its path into the parent path, up to the root.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="link-cut-evert"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="38.8" y1="26.6" x2="61.2" y2="43.4" stroke="gray" stroke-width="1.2"/><line x1="78.8" y1="56.6" x2="101.2" y2="73.4" stroke="red" stroke-width="2"/><line x1="81.0" y1="50.0" x2="139.0" y2="50.0" stroke="red" stroke-width="2"/><line x1="158.8" y1="43.4" x2="181.2" y2="26.6" stroke="red" stroke-width="2"/><circle cx="30.0" cy="20.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(26.78,24.70) scale(0.013)" fill="blue" d="M23-316q1-3 2-8t6-25t11-34t16-36t22-33t29-24t36-10q32 0 56 13t34 24t13 22q2 7 3 7t9-8q52-57 122-57h3q53 0 79 45q9 21 9 41q0 33-14 53t-29 25t-27 4q-22 0-36-12t-13-32q0-53 62-70q-24-15-40-15q-61 0-113 82q-11 18-17 36t-37 146q-37 154-43 164q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 44-189t44-195q0-43-28-43q-23 0-40 31t-26 67t-12 40q-2 2-18 2h-15q-7-6-7-10z"/><circle cx="70.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(66.22,54.70) scale(0.013)" fill="black" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><circle cx="110.0" cy="80.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(105.91,84.70) scale(0.013)" fill="red" d="M23-316q0-8 10-34t28-57t48-55t65-24q50 0 76 27t25 65q0 20-37 123t-38 155q0 48 16 66t46 20t58-18t41-38l12-19q2-4 42-167q33-132 39-154t16-32q18-16 39-16q19 0 28 11t9 21l-84 350q-1 5-1 17q0 28 8 37t23 9q24-3 38-34t33-97q2-8 22-8q21 0 21 10q-1 5-2 15t-10 35t-19 47t-27 42t-40 28q-9 2-26 2q-73 0-100-62q-2 1-12 11t-20 17t-24 16t-32 14t-38 5q-48 0-86-20q-57-34-57-116q0-63 39-164t38-129q0-1 0-2q0-10 0-13t-4-8t-12-4h-5q-25 0-46 20t-33 46t-18 46t-9 24q-2 2-18 2h-15q-7-6-7-10z"/><circle cx="150.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(146.93,54.70) scale(0.013)" fill="black" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><circle cx="190.0" cy="20.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(186.53,24.70) scale(0.013)" fill="red" d="M190-418q0-28-21-28q-26 0-55 32t-47 98q-1 1-2 4t-1 3t-2 2t-4 1t-4 0t-9 0h-15q-7-6-7-10q0-7 9-32t26-57t49-56t69-24q46 0 72 26t26 62q0 19-3 28q0 7-17 49t-34 98t-20 98q0 29 6 48q14 47 69 47q41 0 76-37t55-87t32-91t12-61q0-25-9-44t-20-28t-19-20t-9-24q0-25 21-45t45-21q21 0 37 19t18 64q0 30-13 92t-41 137t-78 131t-117 56q-70 0-112-36q-41-35-41-105q0-34 9-70t45-129q24-70 24-90z"/><path transform="translate(8.27,48.00) scale(0.012)" fill="blue" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM765-728l0 728l-88 0l0-728zM1124 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM1812 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2393 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2993 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3586-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(86.59,108.00) scale(0.012)" fill="red" d="M31-240q0-60 22-110t55-80t71-46t73-17q58 0 100 20t64 55t31 70t10 78q0 8-8 16h-310v16q0 163 110 198q22 7 48 7q46 0 79-35q19-19 30-46l11-27q3-3 18-3h3q19 0 19 11q0 4-4 14q-21 61-69 96t-109 35q-105 0-174-76t-70-176zm335-62q-12-141-104-150h-2q-9 0-18 1t-27 9t-32 23t-26 45t-17 73v7h226v-8zM860-474q7 2 93 2q62 0 89-2h5v50h-12q-64 5-81 44q-2 5-74 191t-75 191q-5 10-27 10q-21 0-27-10q-154-397-155-402q-5-16-17-19t-43-5h-27v-50h7l9 1q9 0 22 0t28 0t28 1t20 1q104 0 121-3h8v50h-15q-43 2-46 17q0 4 56 150l56 145l100-263v-9q0-15-11-25t-20-12t-15-3h-5v-50h8zM1100-240q0-60 22-110t55-80t71-46t73-17q58 0 100 20t64 55t31 70t10 78q0 8-8 16h-310v16q0 163 110 198q22 7 48 7q46 0 79-35q19-19 30-46l11-27q3-3 18-3h3q19 0 19 11q0 4-4 14q-20 61-69 96t-109 35q-104 0-174-76t-70-176zm336-62q-13-141-105-150h-2q-9 0-18 1t-27 9t-32 23t-26 45t-17 73v7h227v-8zM1597-51h16q43 0 51-15v-9q0-10 0-25t1-34t0-43t0-46q0-34 0-73t0-65l-1-25q-3-21-15-28t-50-10h-19v-25q0-25 2-25l11-1q11-1 31-2t39-3q18-1 39-2t32-3t12-1h3v76q43-75 107-75h6q50 0 73 24t23 51q0 23-14 39t-42 17q-28 0-41-18t-14-37q0-10 2-18t6-13t3-6q-2-2-25 5q-18 9-27 16q-51 50-51 197v59q0 14 0 29t0 29t1 22t0 16v6q1 2 3 4t5 4t6 3t8 2t7 1t10 1t10 0t11 1t11 0h34v51h-10q-19-3-139-3q-114 0-124 3h-8v-51h17zM2019-464q58-5 90-62t35-134v-16h44v202h148v50h-148v159q1 137 1 155t8 35q15 43 54 43q48 0 59-78q1-9 1-51v-38h44v38v14q0 84-46 128q-30 30-77 30q-38 0-65-13t-42-34t-21-39t-7-35q-1-8-1-163v-151h-87v-40h10zM2520-275q0-76 11-144t25-118t41-97t42-73t46-58t36-37t28-23h14h5q15 0 15 10q0 3-19 23t-45 58t-54 95t-46 152t-19 212t19 211t45 153t54 95t46 58t19 23q0 10-16 10h-4h-14l-31-26q-103-94-151-234t-47-290zM2868-316q0-8 10-34t27-57t49-55t64-24q51 0 76 27t26 65q0 20-38 123t-37 155q0 48 15 66t46 20t59-18t40-38l13-19q2-4 41-167q33-132 40-154t15-32q19-16 40-16q19 0 27 11t9 21l-83 350q-1 5-1 17q0 28 7 37t23 9q25-3 39-34t33-97q2-8 22-8q21 0 21 10q-1 5-2 15t-10 35t-19 47t-28 42t-39 28q-9 2-27 2q-72 0-100-62q-2 1-12 11t-20 17t-24 16t-32 14t-37 5q-48 0-86-20q-57-34-57-116q0-63 38-164t39-129q0-1 0-2q0-10 0-13t-4-8t-13-4h-4q-25 0-46 20t-33 46t-19 46t-9 24q-2 2-17 2h-16q-6-6-6-10zM3540-824l4-1q6 0 11 0h13l31 26q104 94 151 234t47 290q0 75-11 144t-25 118t-41 97t-42 73t-45 56t-35 37t-25 21q-3 3-5 4h-13q-9 0-12 0t-5-3t-4-10q1-1 12-14q171-178 171-523t-171-523q-11-13-12-14q0-9 6-12z"/></svg><figcaption>Evert $u$: with $u$ as the root, the path $u$ to $v$ (red) is a root path, which one access exposes.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="56.0" y1="22.0" x2="30.0" y2="66.0" stroke="darkorange" stroke-width="5"/><line x1="56.0" y1="22.0" x2="82.0" y2="66.0" stroke="#aaaaaa" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="56.0" cy="20.0" r="12.0" fill="white" stroke="darkorange" stroke-width="1.8"/><path transform="translate(53.15,25.00) scale(0.014)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="30.0" cy="72.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(25.73,77.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="82.0" cy="72.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(77.67,77.00) scale(0.014)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="164.0" y1="22.0" x2="138.0" y2="66.0" stroke="#aaaaaa" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="164.0" y1="22.0" x2="190.0" y2="66.0" stroke="darkorange" stroke-width="5"/><circle cx="164.0" cy="20.0" r="12.0" fill="white" stroke="darkorange" stroke-width="1.8"/><path transform="translate(161.15,25.00) scale(0.014)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="138.0" cy="72.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(133.73,77.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="190.0" cy="72.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(185.67,77.00) scale(0.014)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="98.0" y1="44.0" x2="122.0" y2="44.0" stroke="gray" stroke-width="1.8" marker-end="url(#cue-ar-gray)"/></svg><figcaption>The train goes to the other side and turns the switch. Nothing else changes at this station.</figcaption></figure>
 </aside>
 </article>
       </div>

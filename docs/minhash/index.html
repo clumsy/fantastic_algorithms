@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>MinHash and LSH</title>
     <!-- preview -->
-    <meta name="description" content="Estimating set similarity from short signatures, and finding near-duplicates without comparing every pair."/>
+    <meta name="description" content="Which of a thousand million web pages are nearly the same? You can’t compare each with every other. So give every page a short signature. The more alike two pages are, the more of its numbers agree.…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/minhash/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="MinHash and LSH"/>
-    <meta property="og:description" content="Estimating set similarity from short signatures, and finding near-duplicates without comparing every pair."/>
+    <meta property="og:description" content="Which of a thousand million web pages are nearly the same? You can’t compare each with every other. So give every page a short signature. The more alike two pages are, the more of its numbers agree.…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/minhash/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,105 +37,100 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You have a billion web pages, and many are near-copies of each
-other. Comparing every pair, at a million pairs a second, would take
-about $16{,}000$ years. The way out is to shrink each page to a few
-numbers, and to compare only the pages whose numbers collide.</p>
-<p>MinHash does the shrinking. It turns a set into a short signature
-such that the fraction of matching positions between two signatures
-estimates how similar the sets are. Combined with
-locality-sensitive hashing (LSH), it finds near-duplicate documents in
-a large collection without comparing every pair. It was developed at
-AltaVista to find near-duplicate web pages. I'm fond of it because the
-key fact, that two sets share a minimum hash with probability equal to
-their similarity, takes two lines to prove.</p>
+<p>There are thousands of millions of pages on the web, and many of them are nearly the same. Somebody has copied a text and changed three words. How do you find such pages?</p>
+<p>You can compare two texts. But you can't compare each with every other. For a thousand million pages that would be so many pairs that a computer with a million comparisons a second would need sixteen thousand years.</p>
+<p>So each text gets a short signature, a hundred numbers, no matter how long it is. <b>The more alike two texts are, the more of these numbers are the same.</b> And you only compare two texts if some of their numbers agree.</p>
+<p>Search engines do that so that you don't see the same page ten times. Schools use it to find homework that has been copied, and shops to find people with a similar taste.</p>
+<p>I like it because the proof fits into two sentences, and everybody understands it.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Shuffle all possible elements and see which element of each set comes first. Two sets share that first element exactly as often as the fraction of elements they have in common. Many independent shuffles turn this into a short signature per set, and comparing parts of the signatures lets similar sets find each other without comparing every pair.</p>
+<p data-cue="0">Shuffle all the words like cards and see which comes first for each of two lists. It is the same one exactly if the top card is on both lists. That happens the more often, the more they share. So a hundred games are enough to know how alike they are. For each list you only write down its hundred first cards, however long the list is.</p>
 
-<h3 id="jaccard-similarity">Jaccard Similarity</h3>
-<p data-cue="1">Turn each document into a set of <em>shingles</em>: overlapping runs
-of $w$ consecutive words. The similarity of two sets is their Jaccard
-index, the size of the intersection over the size of the union:</p>
-<p>$$
-J(A, B) = \frac{|A \cap B|}{|A \cup B|}
-$$</p>
-<p>"the quick brown fox jumps over the lazy dog" and "the quick brown
-fox leaps over the lazy dog" have $7$ three-word shingles each and share
-$4$ of them, out of $10$ distinct in total: $J = 0.4$. One changed word
-breaks every shingle that contains it, which is why $J$ is lower than
-the texts look.</p>
-<p>Computing $J$ exactly for every pair of $N$ documents takes $N^2 /
-2$ set comparisons. For a billion web pages that's out of the
-question.</p>
+<h3 id="the-minimum">Two Shopping Lists</h3>
+<p>Ann wants to buy apples, bananas, cherries and dates. Bob wants to buy bananas, cherries, dates and figs. How alike are their lists?</p>
+<p>There are five kinds of fruit in all, and three of them are on both lists. So we say they are three fifths alike, $0.6$.</p>
+<p>Now a game. Write each of the five kinds on a card, shuffle the cards and turn them over one after the other. Which is the <b>first card that is on Ann's list</b>? And which is the first on Bob's? I have shuffled five times:</p>
+<table class="steps words">
+<thead><tr><th>cards</th><th>Ann</th><th>Bob</th><th></th></tr></thead>
+<tbody>
+<tr><td>cherry, banana, date, fig, apple</td><td>cherry</td><td>cherry</td><td class="result">same</td></tr>
+<tr><td>date, apple, fig, cherry, banana</td><td>date</td><td>date</td><td class="result">same</td></tr>
+<tr><td>banana, date, cherry, apple, fig</td><td>banana</td><td>banana</td><td class="result">same</td></tr>
+<tr><td>apple, banana, cherry, fig, date</td><td>apple</td><td>banana</td><td></td></tr>
+<tr><td>apple, banana, cherry, date, fig</td><td>apple</td><td>banana</td><td></td></tr>
+</tbody>
+</table>
+<p>Three times out of five it was the same. And that is just how alike the lists are.</p>
+<p>Is that a coincidence? Not quite. Look only at the very first card. If it is on both lists, it is the first one for both, so they are the same. If it is on only one list, they are different. And three of the five cards are on both lists.</p>
+<p>So the chance of "same" is exactly as large as the lists are alike. That it came out exactly with only five games was luck. With more games it gets closer and closer.</p>
 
-<h3 id="the-minimum">The Minimum</h3>
-<p>Apply a random hash function $h$ to every element of a set and keep
-only the smallest value, $\min h(A)$. Then</p>
-<p>$$
-\Pr\big[\min h(A) = \min h(B)\big] = J(A, B)
-$$</p>
-<p><b>Why.</b> Look at the element of $A \cup B$ with the smallest hash.
-Every element of the union is equally likely to be it. The two minimums
-are equal exactly when that element is in both sets, which happens
-with probability $|A \cap B| / |A \cup B|$.</p>
-<p>One hash gives a yes-or-no answer, which is too noisy. A
-<em>signature</em> of $k$ independent hash functions gives $k$ such
-answers, and the fraction that agree is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span> estimate of $J$
-with <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> $\sqrt{J(1-J)/k}$:</p>
-<img src="img/signatures.svg" alt="two ten-position signatures agreeing in four places" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Here $4$ of $10$ positions agree, matching $J = 0.4$. That exact
-match is luck: with $k = 10$ the standard deviation is about $0.15$.
-With $k = 128$ it is about $0.04$, and in the demo's tests the root
-mean square error at $k = 128$ was $0.043$. The signature is a fixed
-size, $k$ numbers, however large the document is.</p>
+<h3 id="signatures">A Computer Doesn't Shuffle</h3>
+<p>Shuffling all the words of the world would take too long. Instead give each word a number that looks like chance. Then the "first card" is simply the word with the <b>smallest number</b>.</p>
+<p>For the next game, calculate the numbers in a different way. If you do that a hundred times, you have a hundred smallest numbers for each list. That is the signature. You needn't keep the list any more. To compare two lists, count how many of their hundred numbers are the same.</p>
+<p>With a hundred numbers you are usually off by at most $0.05$. If you want half of that, you need four times as many.</p>
 
-<h3 id="lsh-bands">LSH Bands</h3>
-<p>Signatures make each comparison cheap, but there are still $N^2/2$
-pairs. Locality-sensitive hashing avoids looking at most of them.
-Split each signature into $b$ <em>bands</em> of $r$ rows, and hash each
-band to a bucket. Two documents become <em>candidates</em> if they
-collide in at least one band, which means all $r$ values of that band
-agree. For a pair with similarity $s$:</p>
-<p>$$
-\Pr[\text{candidate}] = 1 - (1 - s^r)^b
-$$</p>
-<p>That's an S-shaped curve, which is the point. It's close to $0$ below
-a threshold of about $(1/b)^{1/r}$ and close to $1$ above it:</p>
-<img src="img/scurve.svg" alt="probability of becoming a candidate against similarity, for different band settings" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>Take $20$ bands of $5$ rows ($100$ hashes). One band is a strict
-test: all five values must agree, so a pair at similarity $0.8$ passes
-with probability $0.8^5 \approx 0.33$ and a pair at $0.3$ with
-$0.3^5 \approx 0.0024$. But each pair gets twenty tries. The similar
-pair is then caught with probability $0.9996$ and the other with only
-$0.047$. Only candidate pairs get an exact comparison, so
-the cost scales with the number of near-duplicates, not with $N^2$.
-Choosing $b$ and $r$ trades false negatives against false positives
-and sets where the threshold falls.</p>
+<h3 id="jaccard-similarity">What About Texts?</h3>
+<p>For a text the single words aren't enough. "Dog bites man" and "man bites dog" would be the same. So take always three words in a row:</p>
+<ul>
+<li>the quick brown, quick brown fox, brown fox <b>jumps</b>, fox <b>jumps</b> over, <b>jumps</b> over the, over the lazy, the lazy dog</li>
+<li>the quick brown, quick brown fox, brown fox <b>leaps</b>, fox <b>leaps</b> over, <b>leaps</b> over the, over the lazy, the lazy dog</li>
+</ul>
+<p>There are ten different pieces, and four of them are in both. So the two sentences are $0.4$ alike. That sounds like little for only one word that is different. But each word is in three pieces. With long texts one word hardly matters.</p>
+
+<h3 id="lsh-bands">Don't Compare Each with Every Other</h3>
+<p>Now the signatures are short, but there are still far too many pairs. So put the texts into drawers. Cut the hundred numbers into $20$ pieces of $5$. For each piece there is a cabinet, and on each drawer five numbers are written. Two texts end up in the same drawer if all five are the same.</p>
+<p>Then only compare what lies together in a drawer. How often does that happen?</p>
+<table class="steps">
+<thead><tr><th>alike</th><th>one drawer</th><th>at least one of 20</th></tr></thead>
+<tbody>
+<tr><td>0.3</td><td>0.002</td><td>5 %</td></tr>
+<tr><td>0.5</td><td>0.03</td><td>47 %</td></tr>
+<tr><td>0.8</td><td>0.33</td><td class="result">99.96 %</td></tr>
+</tbody>
+</table>
+<p>For a single drawer all five have to agree, and that is hard. For two texts that are $0.8$ alike it is $0.8^5 = 0.33$. But they have twenty tries, and one of them nearly always works. Texts that are different hardly ever meet.</p>
+<img src="img/scurve.svg" alt="how often two texts meet in a drawer, against how alike they are; the blue curve for 20 pieces of 5 stays low, rises steeply around one half and then stays at the top; the orange one for 10 pieces of 10 rises later"/>
+<p>If you take longer pieces, only texts that are more alike meet. So you can choose where the curve rises.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many there are and what "alike" means:</p>
+<ul>
+<li><b>Many lists or texts, and you look for those that share a lot.</b> Take this.</li>
+<li><b>Only a few thousand.</b> Then compare each with every other. That is exact and simple.</li>
+<li><b>Only exact copies.</b> One number for the whole text is enough, such as <a href="../sha-256/index.html">SHA-256</a>.</li>
+<li><b>Where is the difference between two texts?</b> See <a href="../hirschberg/index.html">what has changed</a>.</li>
+<li><b>How many different words are there?</b> For that there is <a href="../hyperloglog/index.html">a note with a few lines</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Tidy up first.</b> Make capitals small and leave out commas. Otherwise "Dog," and "dog" are different words.</p>
+<p><b>It counts how much is shared of everything.</b> If a short text is completely contained in a long one, they are still hardly alike.</p>
+<p><b>How often a word occurs doesn't count.</b> It is on the list or it isn't.</p>
+<p><b>Always calculate the numbers in the same way.</b> Signatures from two programs only fit together if both number the words alike.</p>
+<p>Andrei Broder invented it in 1997 for the search engine AltaVista. How much two lists share of everything is called the Jaccard index.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">signature</span>(set, k) {
-  <span class="tk-kw">return</span> [min over x <span class="tk-kw">in</span> set of <span class="tk-fn">h_i</span>(x) <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. k]
+<pre><code><span class="tk-fn">signature</span>(list, k) {
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. k
+    sig[i] <span class="tk-op">&lt;-</span> the smallest <span class="tk-fn">number</span>(i, x)
+              of all x <span class="tk-kw">in</span> the list
+  <span class="tk-kw">return</span> sig
 }
 
-<span class="tk-fn">similarity</span>(sigA, sigB) = (number of i with sigA[i] <span class="tk-op">==</span> sigB[i]) / k
+<span class="tk-fn">how_alike</span>(sig1, sig2) {
+  <span class="tk-kw">return</span> how many places are the same / k
+}
 
-<span class="tk-fn">near_duplicates</span>(docs, b, r) {                  <span class="tk-com"># k = b * r</span>
-  <span class="tk-kw">let</span> buckets = empty map
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> doc d {
-    <span class="tk-kw">let</span> sig = <span class="tk-fn">signature</span>(<span class="tk-fn">shingles</span>(d), b * r)
-    <span class="tk-kw">for</span> band <span class="tk-kw">in</span> <span class="tk-num">0</span> .. b-<span class="tk-num">1</span>
-      add d to buckets[(band, sig[band*r .. band*r + r))]
+<span class="tk-fn">find_pairs</span>(lists, b, r) {      <span class="tk-com"># k = b * r</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> list {
+    cut its signature into b pieces of r numbers
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> piece
+      put the list into the drawer with
+          the number of the piece <span class="tk-kw">and</span> its r numbers
   }
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> bucket, <span class="tk-kw">for</span> <span class="tk-kw">each</span> pair <span class="tk-kw">in</span> it:
-    report the pair <span class="tk-kw">if</span> <span class="tk-fn">similarity</span>(...) <span class="tk-op">&gt;=</span> threshold
+  compare only lists that share a drawer
 }
 </code></pre>
-<p>A related sketch, SimHash (Charikar), estimates cosine similarity
-instead: it sums random $\pm 1$ vectors over a document's features and
-keeps the sign of each coordinate, so similar documents get
-fingerprints differing in few bits. Google used it to detect
-near-duplicate pages in its crawler.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(ks)$ per signature, $O(k)$ per comparison" data-memory="$k$ numbers per set">
@@ -144,10 +139,7 @@ near-duplicate pages in its crawler.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can compare two texts: the exact Jaccard similarity of
-their three-word shingles, the MinHash estimate for a chosen
-signature length, and the probability that LSH with $20 \times 5$ bands
-would flag them.</p>
+<p>Here are two texts that differ in two words. Compare them, and then change something. How many numbers do you need before the guess is close to the truth? And how alike do the texts have to be to meet in a drawer?</p>
 <script>
 
 // BEGIN core
@@ -195,17 +187,17 @@ function run() {
     const a = shingles(document.getElementById('a').value), b = shingles(document.getElementById('b').value);
     const k = parseInt(document.getElementById('k').value, 10);
     const j = jaccard(a, b), e = estimate(minhash(a, k), minhash(b, k));
-    document.getElementById('out').innerHTML = '<ul><li>Shingles: ' + a.size + ' and ' + b.size + '.</li>' +
-        '<li>Exact Jaccard similarity: <b>' + j.toFixed(3) + '</b>.</li>' +
-        '<li>MinHash estimate with k = ' + k + ': <b>' + e.toFixed(3) + '</b> (expected error about ±' + Math.sqrt(j * (1 - j) / k).toFixed(3) + ').</li>' +
-        '<li>Chance that LSH with 20 bands of 5 rows makes them candidates: ' + candidateProbability(j, 20, 5).toFixed(3) + '.</li></ul>';
+    document.getElementById('out').innerHTML = '<ul><li>They have ' + a.size + ' and ' + b.size + ' pieces with three words.</li>' +
+        '<li>In truth they are <b>' + j.toFixed(3) + '</b> alike.</li>' +
+        '<li>The signatures with ' + k + ' numbers say <b>' + e.toFixed(3) + '</b>. Usually they are off by ' + Math.sqrt(j * (1 - j) / k).toFixed(3) + '.</li>' +
+        '<li>With 20 pieces of 5 numbers they meet in a drawer with a chance of ' + (100 * candidateProbability(j, 20, 5)).toFixed(1) + '%.</li></ul>';
 }
 
 </script>
 <div id="demo">
-  <textarea id="a" rows="3" style="width: 100%;">The quick brown fox jumps over the lazy dog, then runs back across the field and hides behind the old barn near the river.</textarea>
-  <textarea id="b" rows="3" style="width: 100%;">The quick brown fox leaps over the lazy dog, then runs back across the field and hides behind the red barn near the river.</textarea>
-  <label>k <select id="k"><option>16</option><option>64</option><option selected>128</option><option>512</option></select></label>
+  <textarea id="a" aria-label="first text" rows="3" style="width: 100%;">The quick brown fox jumps over the lazy dog, then runs back across the field and hides behind the old barn near the river.</textarea>
+  <textarea id="b" aria-label="second text" rows="3" style="width: 100%;">The quick brown fox leaps over the lazy dog, then runs back across the field and hides behind the red barn near the river.</textarea>
+  <label>numbers in a signature <select id="k"><option>16</option><option>64</option><option selected>128</option><option>512</option></select></label>
   <button onClick="run()">Compare</button>
   <div id="out"></div>
 </div>
@@ -223,28 +215,26 @@ run();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Two sets share their smallest hash as often as they share elements.</p>
-<details class="recall"><summary>Two sets have $30$ elements in common out of $40$ in total. How often do their smallest hashes agree?</summary>
-<p>With probability $30/40 = 0.75$. Each of the $40$ elements is equally likely to have the smallest hash, and the two minimums agree when it is one of the $30$.</p></details>
-<details class="recall"><summary>Why is one hash function not enough?</summary>
-<p>It only answers yes or no. The share of agreeing answers over $k$ functions estimates the similarity: $100$ functions are typically off by at most $0.05$, and $400$ by half of that.</p></details>
-<details class="recall"><summary>What happens if you use more rows per band and keep the number of bands?</summary>
-<p>Each band becomes a stricter test, so the threshold moves up. Fewer unlike pairs get through, and more similar ones are missed.</p></details>
+<p class="remember">Whose word comes first? The more two lists share, the more often it is the same one.</p>
+<details class="recall"><summary>Two lists have 40 words together, and 30 of them are on both. How often is the first card the same?</summary>
+<p>In 30 of 40 cases, so three times out of four. Each of the 40 cards is on top equally often.</p></details>
+<details class="recall"><summary>Why isn’t a single game enough?</summary>
+<p>It only says “same” or “different”. Only from many games do you see how often it is the same.</p></details>
+<details class="recall"><summary>You make each piece longer, ten numbers in place of five, and keep as many pieces. What happens?</summary>
+<p>All ten have to agree before two texts meet in a drawer. So only texts that are very much alike meet, and some that you wanted are missed.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1109/SEQUEN.1997.666900">On the Resemblance and Containment of Documents</a> - Broder (1997), MinHash.</li>
 <li><a rel="external" href="http://www.mmds.org/">Mining of Massive Datasets</a> - Leskovec, Rajaraman and Ullman, chapter 3, on shingling, MinHash and banding.</li>
 <li><a rel="external" href="https://doi.org/10.1145/509907.509965">Similarity Estimation Techniques from Rounding Algorithms</a> - Charikar (2002), SimHash.</li>
-<li class="related"><a href="../hyperloglog/index.html">HyperLogLog</a> - the sizes of sets from their hashes.</li>
 <li class="related"><a href="../johnson-lindenstrauss/index.html">Johnson-Lindenstrauss Random Projections</a> - random projections for Euclidean distances.</li>
 <li class="related"><a href="../bk-tree/index.html">BK-Trees: Searching by Edit Distance</a> - similarity search in any metric with a tree.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(18.48,23.00) scale(0.012)" fill="gray" d="M145 12q-37 0-37-36v-12l14-31q83-174 120-300l9-27h-35q-42 0-60 3t-43 21q-12 8-24 20t-21 23t-10 13q-2 2-16 2q-21 0-21-11q0-7 21-39t60-68t78-42q8-2 248-2q176 0 180 1q22 8 22 31q0 34-35 46q-7 2-76 2h-70l-3 19q-14 79-14 131q0 57 10 102t21 70t11 31q0 19-15 35t-40 17q-12 0-20-3t-17-27t-18-66q-1-10-1-48q0-54 10-116t20-101t11-44h-108l-1 5q0 3-21 87t-47 177t-34 106q-13 31-48 31z"/><rect x="30.0" y="8.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(40.09,23.70) scale(0.013)" fill="black" d="M543-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119z"/><rect x="58.0" y="8.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(68.09,23.70) scale(0.013)" fill="black" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="86.0" y="8.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(96.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="114.0" y="8.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(124.09,23.70) scale(0.013)" fill="black" d="M419-477l0-283l90 0l0 760l-90 0l0-69q-23 41-60 62q-37 21-86 21q-99 0-156-77q-57-77-57-212q0-133 57-209q57-76 156-76q49 0 87 21q37 21 59 62zm-264 204q0 105 33 158q33 53 98 53q65 0 99-54q34-53 34-157q0-104-34-157q-34-54-99-54q-65 0-98 53q-33 54-33 158z"/><rect x="142.0" y="8.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(152.09,23.70) scale(0.013)" fill="black" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="170.0" y="8.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(180.09,23.70) scale(0.013)" fill="black" d="M519-760l0 75l-102 0q-48 0-67 20q-19 19-19 70l0 48l188 0l0 70l-188 0l0 477l-90 0l0-477l-146 0l0-70l146 0l0-38q0-90 41-132q42-43 129-43z"/><path transform="translate(16.10,55.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1z"/><rect x="30.0" y="40.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="58.0" y="40.0" width="28.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(68.09,55.70) scale(0.013)" fill="red" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="86.0" y="40.0" width="28.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(96.09,55.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="114.0" y="40.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="142.0" y="40.0" width="28.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(152.09,55.70) scale(0.013)" fill="black" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="170.0" y="40.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(15.98,83.00) scale(0.012)" fill="darkgreen" d="M254-701q-30 0-35-1t-6-12q0-30 13-36q1-1 143-1q284 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-12 3q71 10 116 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-5-4-5-9q0-8 3-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-17-62t-53-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-21 11q-2 5-35 132q0 4-1 7l-34 139h89q89 0 102-3q66-11 118-63t53-121zm-60 346q0-48-25-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t57-136z"/><rect x="30.0" y="68.0" width="28.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(40.09,83.70) scale(0.013)" fill="red" d="M543-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119z"/><rect x="58.0" y="68.0" width="28.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(68.09,83.70) scale(0.013)" fill="black" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="86.0" y="68.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="114.0" y="68.0" width="28.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(124.09,83.70) scale(0.013)" fill="black" d="M419-477l0-283l90 0l0 760l-90 0l0-69q-23 41-60 62q-37 21-86 21q-99 0-156-77q-57-77-57-212q0-133 57-209q57-76 156-76q49 0 87 21q37 21 59 62zm-264 204q0 105 33 158q33 53 98 53q65 0 99-54q34-53 34-157q0-104-34-157q-34-54-99-54q-65 0-98 53q-33 54-33 158z"/><rect x="142.0" y="68.0" width="28.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(152.09,83.70) scale(0.013)" fill="black" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="170.0" y="68.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/></svg><figcaption>One shuffle $\pi$: the first member of $A = \{a, b, c\}$ is $b$, and of $B$ it is $e$; they agree with chance $J = 2/5$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="jaccard-similarity"><svg class="fig" viewBox="0 0 220 88" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(8.00,18.00) scale(0.013)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM492-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1225 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(42.80,18.00) scale(0.013)" fill="black" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM811 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1435-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(77.60,18.00) scale(0.013)" fill="black" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM758 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1382-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(112.40,18.00) scale(0.013)" fill="black" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM765-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(139.60,18.00) scale(0.013)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM492-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1225 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(174.40,18.00) scale(0.013)" fill="black" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1106 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1730-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><line x1="6.0" y1="28.0" x2="102.4" y2="28.0" stroke="blue" stroke-width="2"/><line x1="40.8" y1="38.0" x2="129.6" y2="38.0" stroke="darkgreen" stroke-width="2"/><line x1="75.6" y1="48.0" x2="164.4" y2="48.0" stroke="darkorange" stroke-width="2"/><line x1="110.4" y1="58.0" x2="199.2" y2="58.0" stroke="purple" stroke-width="2"/><path transform="translate(80.93,82.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1190 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1620-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2123 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2453-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3177 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM3657-728l0 728l-88 0l0-728zM4041 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4580 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>The shingles of $w = 3$ words: $the\ cat\ sat$, $cat\ sat\ on$, and so on.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="14.0" width="34.0" height="46.0" fill="white" stroke="#999999" stroke-width="1.6" rx="4"/><path transform="translate(23.66,44.00) scale(0.019)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><rect x="52.0" y="14.0" width="34.0" height="46.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="4"/><path transform="translate(63.19,44.00) scale(0.019)" fill="blue" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><rect x="92.0" y="14.0" width="34.0" height="46.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="4"/><path transform="translate(103.58,44.00) scale(0.019)" fill="blue" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><rect x="132.0" y="14.0" width="34.0" height="46.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="4"/><path transform="translate(143.19,44.00) scale(0.019)" fill="blue" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><rect x="172.0" y="14.0" width="34.0" height="46.0" fill="white" stroke="#999999" stroke-width="1.6" rx="4"/><path transform="translate(185.49,44.00) scale(0.019)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599z"/><polyline points="54.0,68.0 54.0,76.0 164.0,76.0 164.0,68.0" fill="none" stroke="blue" stroke-width="1.6"/><path transform="translate(68.82,94.00) scale(0.014)" fill="blue" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM765-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1803 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2383 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2976-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3176-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM4048-728l0 728l-88 0l0-728zM4202 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM4630 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5187-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM5475 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>Any of the five cards may lie on top. For three of them the two lists agree.</figcaption></figure>
 </aside>
 </article>
       </div>

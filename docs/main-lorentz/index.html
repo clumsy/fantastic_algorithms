@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Main-Lorentz: Finding All Squares</title>
     <!-- preview -->
-    <meta name="description" content="Every tandem repeat uu of a string in O(n log n) groups: split in half, recurse, and find the squares straddling the cut with four Z-functions."/>
+    <meta name="description" content="In MISSISSIPPI there is an echo, ISS-ISS, and it isn’t the only one. How do you find all of them in a text with a million letters? Hold the text against itself, cut it in the middle, and look only at…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/main-lorentz/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Main-Lorentz: Finding All Squares"/>
-    <meta property="og:description" content="Every tandem repeat uu of a string in O(n log n) groups: split in half, recurse, and find the squares straddling the cut with four Z-functions."/>
+    <meta property="og:description" content="In MISSISSIPPI there is an echo, ISS-ISS, and it isn’t the only one. How do you find all of them in a text with a million letters? Hold the text against itself, cut it in the middle, and look only at…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/main-lorentz/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,68 +37,81 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>In "banana", "an" is followed at once by another "an", and "na" by
-another "na". How do you find all such echoes in a long text, without
-trying every piece of it?</p>
-<p>The Main-Lorentz algorithm finds all the
-<em>squares</em> of a string, substrings of the form $uu$ like
-<code>abab</code> or <code>aa</code>, also called tandem repeats.
-Checking every start and length is $O(n^3)$ with direct comparison, or
-$O(n^2)$ with a little care. Main and Lorentz showed in 1984 that divide
-and conquer with <a href="../z-algorithm/index.html">Z-Algorithm</a>
-finds them all in $O(n \log n)$ time, reporting squares in groups so that
-the output, which can itself be quadratic for strings like
-<code>aaaa…</code>, does not dominate. Tandem repeats matter in DNA, where
-repeated segments are markers for genetic fingerprinting and for disease,
-in compression, and in combinatorics on words, where a square-free word
-over three letters exists in any length (Thue, 1906). I like it because
-splitting a string in half leaves only one kind of square to find
-cleverly: the kind that straddles the cut.</p>
+<p>Say MISSISSIPPI out loud. There is an echo in it. ISS comes twice in a row, ISS-ISS. And that isn't the only one. SSI-SSI is in there too, and three small ones, S-S, S-S and P-P.</p>
+<p>So an echo is a piece of text that is followed at once by exactly the same piece. How do you find all of them, and how do you do it if the text has millions of letters?</p>
+<p>That is a question from real life. In our genes there are places where a short piece is repeated again and again, and in each person it is a different number of times. That is how a trace can be matched to a person, and some illnesses come from too many repeats.</p>
+<p>If you try each beginning and each length, a text with a million letters has 250 thousand million pieces to look at. With a good idea it takes a computer about a second.</p>
+<p>I like it because you only have to hold the text against itself.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Cut the string in half. Any repeated block either sits wholly in one half, which is the same problem twice over, or straddles the cut. For a straddling one, pick how far apart its two copies are: at that distance the text must agree with itself on both sides of the cut, and how far the agreement reaches on each side can be read off precomputed match lengths. If the two reaches together cover the block, a repeat is there.</p>
+<p data-cue="0">An echo is a piece that comes twice in a row. If you hold the text against itself, moved by the length of the piece, all its letters agree. Now cut the text in the middle. Echoes in one half are found by doing the same there. For those across the cut, look for each distance only at the place where you have cut, how far it agrees to the left and to the right. If that is enough together, there is an echo.</p>
 
-<h3 id="squares-across-the-middle">Squares Across the Middle</h3>
-<p>Split $s$ into a left half $u$ and a right half $v$. Every square lies
-inside $u$, inside $v$, or crosses the boundary; the first two kinds are
-found by recursion, so the work is in the third. Take a crossing square
-whose first copy of the repeated half ends at or before the boundary, a
-"left" square (the right ones are symmetric).</p>
-<p>The first letter of $v$ then belongs to the second copy, and the same
-letter stands in the first copy, one half-length earlier. Fix that earlier
-position, at distance $l$ before the boundary, and the half has length
-exactly $l$. Now compare the text around the two places. Going left, the
-letters before the earlier position must agree with the letters before the
-boundary. Going right, the letters from the earlier position on must agree
-with $v$. The longest such matches, $k_1$ and
-$k_2$, come straight from Z-functions of $u$ reversed and of $v$ joined
-with $u$: if $k_1 + k_2 \ge l$, every split $l_1$ of the half with
-$l - k_2 \le l_1 \le k_1$ gives a square.</p>
-<p>Cut abcabcab into abca and bcab. The right half begins with b, and the
-b before it stands $l = 3$ letters earlier. To the left of both places
-stands an a, and then the text begins, so $k_1 = 1$. To the right, all
-three letters agree. So there are two squares, abcabc and bcabca.</p>
-<img src="img/split.svg" alt="the string abcababcabab split into halves u and v; four squares cross the boundary and are drawn as red pairs of equal bars, one square lies entirely inside v and is drawn in grey" style="display: block; width: 75%; margin: 2em auto;"/>
-<p>Each level of the recursion computes four Z-functions over strings of
-total length $O(n)$, then one constant-time check per position, so the
-level is $O(n)$ apart from the output, and there are $\log_2 n$ levels.
-The squares found for one position form a contiguous range of offsets,
-so they can be reported as $O(n \log n)$ groups even when there are
-$\Theta(n^2)$ individual squares, as in <code>aaaa…</code>. The tests
-compare every square against brute force on $2000$ random strings, and
-check a $200$-letter square-free ternary word derived from the
-Thue-Morse sequence.</p>
+<h3 id="shifted">Hold the Text Against Itself</h3>
+<p>Write the word on two strips of paper and move the lower one three letters to the right. Where are the same letters above each other?</p>
+<table class="steps">
+<tbody>
+<tr><td>M</td><td>I</td><td>S</td><td>S</td><td>I</td><td>S</td><td>S</td><td>I</td><td>P</td><td>P</td><td>I</td></tr>
+<tr><td></td><td></td><td></td><td>M</td><td>I</td><td>S</td><td>S</td><td>I</td><td>S</td><td>S</td><td>I</td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="result">=</td><td class="result">=</td><td class="result">=</td><td class="result">=</td><td></td><td></td><td class="result">=</td></tr>
+</tbody>
+</table>
+<p>Four letters in a row agree, I, S, S and I. For an echo of three letters you need <b>three in a row that agree</b>. In four there are two ways to choose them, the first three or the last three. So there are two echoes, ISS-ISS and SSI-SSI. The single letter at the end is too little.</p>
+<p>If you move the strip by one letter, you find S-S, S-S and P-P. You would have to do that for every distance. With a million letters that is still far too much.</p>
+
+<h3 id="squares-across-the-middle">Cut in the Middle</h3>
+<p>So cut the word in two, MISSI and SSIPPI. Now there are three kinds of echoes. Some lie in the left part, some in the right part, and some lie across the cut. For the two parts you do the same again. Only those across the cut are left.</p>
+<img src="img/split.svg" alt="MISSISSIPPI with a dashed cut after the fifth letter; below it the five echoes as pairs of bars; the two orange ones, ISS ISS and SSI SSI, lie across the cut, and the three grey ones lie in one of the parts"/>
+<p>And for these you needn't hold the whole strips against each other. It is enough to look <b>right at the cut</b>. For each distance ask two questions. How many letters agree to the right of the cut, and how many to the left?</p>
+<table class="steps">
+<thead><tr><th>distance</th><th>agree on the left</th><th>on the right</th><th>together</th><th>echoes</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>none</td></tr>
+<tr><td>2</td><td>0</td><td>1</td><td>1</td><td>none</td></tr>
+<tr><td>3</td><td>1</td><td>3</td><td>4</td><td class="result">2</td></tr>
+<tr><td>4</td><td>0</td><td>0</td><td>0</td><td>none</td></tr>
+<tr><td>5</td><td>0</td><td>0</td><td>0</td><td>none</td></tr>
+</tbody>
+</table>
+<p>If the two together make at least the distance, there is an echo. If it is one more, there are two, and so on. If the strip is moved the other way, you find the echoes that lie mostly in the right part. That is the same once more.</p>
+
+<h3 id="how-far-it-agrees">How Do You Know How Far It Agrees?</h3>
+<p>You would have to compare letter by letter, and that would again take long. But there is a tool that says for every place in a text how far it agrees with the beginning. It is the <a href="../z-algorithm/index.html">Z-algorithm</a>, and it walks through the text only once.</p>
+<p>So you run it over the two parts, forwards and backwards. After that each of the two questions is answered by looking it up.</p>
+<p>That makes one walk for each cut. Then there are two halves, four quarters, eight eighths. Each time all pieces together are as long as the text. For a million letters you halve twenty times. So it is about twenty walks and not a million.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what kind of repeat you are looking for:</p>
+<ul>
+<li><b>Every piece that comes twice in a row.</b> Take this.</li>
+<li><b>A text up to a few thousand letters.</b> Then simply move the strip by every distance. That is easier to write, and quick enough.</li>
+<li><b>Does the whole text consist of repeats, as in ABABAB?</b> For that <a href="../kmp/index.html">one look at the borders</a> will do.</li>
+<li><b>Pieces that come again anywhere, not right behind.</b> Take a <a href="../suffix-array/index.html">sorted list of all endings</a>.</li>
+<li><b>Pieces that read the same backwards.</b> See <a href="../manacher/index.html">palindromes</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>There can be terribly many.</b> A text of a thousand A has a quarter of a million echoes. So don't write them down one by one. Say "from here to there, all with length 5".</p>
+<p><b>Count none twice.</b> An echo that ends exactly at the cut belongs to the left part. Decide that once and for all.</p>
+<p><b>Upper and lower case, spaces.</b> For a computer "Iss" and "iss" are different. Make everything the same first.</p>
+<p><b>Real texts have mistakes.</b> In genes the second piece is often slightly different. Then this isn't enough, and you need a way that allows a few errors.</p>
+<p>Michael Main and Richard Lorentz published it in 1984. In books an echo is called a square, because it is a word times itself. By the way, with three letters you can write a text of any length without a single echo.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">squares</span>(s) {
-  <span class="tk-kw">if</span> |s| &lt; <span class="tk-num">2</span>: <span class="tk-kw">return</span>
-  u, v <span class="tk-op">&lt;-</span> the two halves of s; <span class="tk-fn">squares</span>(u); <span class="tk-fn">squares</span>(v)
-  z1 <span class="tk-op">&lt;-</span> <span class="tk-fn">Z</span>(reverse u); z2 <span class="tk-op">&lt;-</span> <span class="tk-fn">Z</span>(v <span class="tk-com"># u); z3 &lt;- Z(reverse u # reverse v); z4 &lt;- Z(v)</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> position c {                  <span class="tk-com"># the twin of the letter at the boundary</span>
-    l <span class="tk-op">&lt;-</span> its distance from the boundary (the half-length)
-    k1, k2 <span class="tk-op">&lt;-</span> the two matches around it, from the Z-arrays
-    <span class="tk-kw">if</span> k1 + k2 <span class="tk-op">&gt;=</span> l: report the squares <span class="tk-kw">for</span> every split l1 <span class="tk-kw">in</span> [l - k2, k1]
+<pre><code><span class="tk-fn">echoes</span>(text) {
+  <span class="tk-kw">if</span> it has fewer than two letters: done
+  cut it <span class="tk-kw">in</span> the middle into L <span class="tk-kw">and</span> R
+  <span class="tk-fn">echoes</span>(L)
+  <span class="tk-fn">echoes</span>(R)
+  prepare with the Z-algorithm how far things agree
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> distance d up to the length of L {
+    left <span class="tk-op">&lt;-</span> how far the <span class="tk-kw">end</span> of L agrees with
+            what stands d letters before
+    right <span class="tk-op">&lt;-</span> how far R agrees with
+             what stands d letters before
+    <span class="tk-kw">if</span> left + right <span class="tk-op">&gt;=</span> d: report them
+        <span class="tk-com"># at most d - 1 of them on the left</span>
   }
+  the same with the strip moved the other way
 }
 </code></pre>
 
@@ -109,8 +122,7 @@ Thue-Morse sequence.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type a string to list its squares, drawn as pairs of equal bars under
-it. Try a run of one letter, the Fibonacci word or Thue-Morse.</p>
+<p>Type in a word. Below it each echo is drawn as two bars side by side. Try your own name, or BONBON and COUSCOUS. Then press the last button. In this long text there isn't a single echo. Can you add a letter without making one?</p>
 
 <script>
 
@@ -175,13 +187,13 @@ function mlRun() {
     const s = document.getElementById('mls').value.slice(0, 40), out = document.getElementById('mlfig');
     const sq = squares(s), n = s.length, C = Math.min(26, Math.floor(440 / Math.max(1, n)));
     const shown = sq.slice(0, 40), H = 46 + shown.length * 12;
-    let svg = '<svg viewBox="0 0 480 ' + H + '" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the squares of the string">';
+    let svg = '<svg viewBox="0 0 480 ' + H + '" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the word with its echoes">';
     s.split('').forEach((ch, k) => svg += '<rect x="' + (20 + k * C) + '" y="6" width="' + C + '" height="24" fill="none" stroke="#999999"/><text x="' + (20 + k * C + C / 2) + '" y="23" text-anchor="middle" font-size="' + Math.min(14, C) + '">' + escapeHtml(ch) + '</text>');
-    const COL = ['blue', 'red', 'green', 'darkorange', 'purple', 'teal'];
+    const COL = ['blue', 'darkorange', 'purple', 'teal', 'brown', 'deeppink'];
     shown.forEach(([i, l], k) => { const y = 38 + k * 12, c = COL[l % 6]; svg += '<rect x="' + (21 + i * C) + '" y="' + y + '" width="' + (l * C - 2) + '" height="8" fill="' + c + '" fill-opacity="0.35" stroke="' + c + '"/><rect x="' + (21 + (i + l) * C) + '" y="' + y + '" width="' + (l * C - 2) + '" height="8" fill="' + c + '" fill-opacity="0.35" stroke="' + c + '"/>'; });
     out.innerHTML = svg + '</svg>';
     const naive = squaresNaive(s).length;
-    document.getElementById('mlnote').textContent = sq.length + ' square' + (sq.length === 1 ? '' : 's') + (sq.length > 40 ? ' (the first 40 drawn)' : '') + '; brute force finds ' + naive + '.' + (sq.length ? ' The longest is "' + s.slice(sq.reduce((b, x) => x[1] > b[1] ? x : b)[0], sq.reduce((b, x) => x[1] > b[1] ? x : b)[0] + 2 * sq.reduce((b, x) => x[1] > b[1] ? x : b)[1]) + '".' : ' The string is square-free.');
+    document.getElementById('mlnote').textContent = (sq.length === 0 ? 'There is no echo in it.' : sq.length === 1 ? 'There is one echo.' : 'There are ' + sq.length + ' echoes' + (sq.length > 40 ? ', and the first 40 are drawn' : '') + '.') + (naive === sq.length ? '' : ' BUT TRYING EVERYTHING FINDS ' + naive + '.') + (sq.length ? ' The longest is "' + s.slice(sq.reduce((b, x) => x[1] > b[1] ? x : b)[0], sq.reduce((b, x) => x[1] > b[1] ? x : b)[0] + 2 * sq.reduce((b, x) => x[1] > b[1] ? x : b)[1]) + '".' : '');
 }
 function mlSet(kind) {
     let w = '';
@@ -194,8 +206,8 @@ function mlSet(kind) {
 
 </script>
 <div id="demo">
-  <p><label>string <input id="mls" value="abcababcabab" maxlength="40" size="34" oninput="mlRun()" /></label></p>
-  <p><button onClick="mlSet('run')">a run of a</button> <button onClick="mlSet('fib')">Fibonacci word</button> <button onClick="mlSet('tm')">Thue-Morse</button> <button onClick="mlSet('sf')">square-free</button></p>
+  <p><label>word <input id="mls" value="mississippi" maxlength="40" size="34" oninput="mlRun()" /></label></p>
+  <p><button onClick="mlSet('run')">only a</button> <button onClick="mlSet('fib')">many echoes</button> <button onClick="mlSet('tm')">never three times</button> <button onClick="mlSet('sf')">no echo at all</button></p>
   <div id="mlfig"></div>
   <p id="mlnote"></p>
 </div>
@@ -213,24 +225,23 @@ mlRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Cut in half. An echo across the cut agrees with itself on both sides of it.</p>
-<details class="recall"><summary>How many squares are there in aaaa?</summary>
-<p>Four: aa in three places, and aaaa once.</p></details>
-<details class="recall"><summary>The copies are $l = 4$ letters apart, and the text agrees for $k_1 = 2$ letters to the left and $k_2 = 3$ to the right. How many squares is that?</summary>
-<p>Two. The part of the copy to the left of the fixed letter can have $1$ or $2$ letters.</p></details>
-<details class="recall"><summary>Why do only the squares across the cut need a clever idea?</summary>
-<p>All the others lie entirely in one half. That is the same problem again with a shorter text.</p></details>
+<p class="remember">Hold the text against itself, right at the cut. Does it agree for long enough?</p>
+<details class="recall"><summary>How many echoes are there in AAAA?</summary>
+<p>Four. A-A in three places, and AA-AA once.</p></details>
+<details class="recall"><summary>At distance 4 the letters agree for 2 to the left of the cut and for 3 to the right. How many echoes is that?</summary>
+<p>Together they are 5, so one more than 4. That makes two echoes.</p></details>
+<details class="recall"><summary>Why do you only need a clever idea for the echoes across the cut?</summary>
+<p>All the others lie in one of the halves. There it is the same question again, only with a shorter text.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1016/0196-6774(84)90021-X">An O(n log n) Algorithm for Finding All Repetitions in a String</a> - Main and Lorentz (1984).</li>
 <li class="related"><a href="../lyndon-factorization/index.html">Lyndon Factorization</a> - other structure in repetitive strings.</li>
-<li class="related"><a href="../manacher/index.html">Manacher's Algorithm</a> - palindromes, the mirrored kind of repetition.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="18.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(22.09,33.70) scale(0.013)" fill="black" d="M546-547l-196 262l215 285l-104 0l-160-219l-160 219l-104 0l215-285l-196-262l100 0l145 198l144-198z"/><rect x="38.0" y="18.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(46.09,33.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="62.0" y="18.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(70.09,33.70) scale(0.013)" fill="blue" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="86.0" y="18.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(94.09,33.70) scale(0.013)" fill="blue" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="110.0" y="18.0" width="24.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(118.09,33.70) scale(0.013)" fill="red" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="134.0" y="18.0" width="24.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(142.09,33.70) scale(0.013)" fill="red" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="158.0" y="18.0" width="24.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(166.09,33.70) scale(0.013)" fill="red" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="182.0" y="18.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(190.09,33.70) scale(0.013)" fill="black" d="M419-176q-23 57-57 151q-49 129-65 157q-23 38-56 57q-34 19-79 19l-72 0l0-75l53 0q40 0 62-23q23-23 57-119l-211-538l95 0l162 428l160-428l95 0z"/><line x1="110.0" y1="8.0" x2="110.0" y2="50.0" stroke="gray" stroke-width="1.4" stroke-dasharray="4 3"/><path transform="translate(101.07,64.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM833 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1454-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><polyline points="38.0,44.0 38.0,48.0 110.0,48.0 110.0,44.0" fill="none" stroke="blue" stroke-width="1.2"/><path transform="translate(70.45,60.00) scale(0.012)" fill="blue" d="M262 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31z"/><polyline points="110.0,44.0 110.0,48.0 182.0,48.0 182.0,44.0" fill="none" stroke="red" stroke-width="1.2"/><path transform="translate(142.45,60.00) scale(0.012)" fill="red" d="M262 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31z"/></svg><figcaption>The square $abc \cdot abc$ straddles the cut; it is found by matching across it, from both sides.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="8.0" y="10.0" width="25.0" height="26.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(15.59,29.00) scale(0.015)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><rect x="33.0" y="10.0" width="25.0" height="26.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(40.33,29.00) scale(0.015)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="58.0" y="10.0" width="25.0" height="26.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(64.85,29.00) scale(0.015)" fill="black" d="M88 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415z"/><rect x="83.0" y="10.0" width="25.0" height="26.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6" rx="0"/><path transform="translate(90.33,29.00) scale(0.015)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="108.0" y="10.0" width="25.0" height="26.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6" rx="0"/><path transform="translate(114.85,29.00) scale(0.015)" fill="black" d="M88 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415z"/><rect x="133.0" y="10.0" width="25.0" height="26.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6" rx="0"/><path transform="translate(140.32,29.00) scale(0.015)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="58.0" y="42.0" width="25.0" height="26.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(65.59,61.00) scale(0.015)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><rect x="83.0" y="42.0" width="25.0" height="26.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6" rx="0"/><path transform="translate(90.33,61.00) scale(0.015)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="108.0" y="42.0" width="25.0" height="26.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6" rx="0"/><path transform="translate(114.85,61.00) scale(0.015)" fill="black" d="M88 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415z"/><rect x="133.0" y="42.0" width="25.0" height="26.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6" rx="0"/><path transform="translate(140.32,61.00) scale(0.015)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="158.0" y="42.0" width="25.0" height="26.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(164.85,61.00) scale(0.015)" fill="black" d="M88 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415z"/><rect x="183.0" y="42.0" width="25.0" height="26.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(190.32,61.00) scale(0.015)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><path transform="translate(69.65,92.00) scale(0.014)" fill="darkorange" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81zM778 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415zM1833-351l0 81l-320 0l0-81zM1894 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81zM2647 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415zM3374 175l43-277l101 0l-76 277zM3969 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415zM4659 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81zM5680-351l0 81l-320 0l0-81zM5838 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415zM6528 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/></svg><figcaption>BANANA, moved by two. Three letters in a row agree, one more than two. So there are two echoes.</figcaption></figure>
 </aside>
 </article>
       </div>

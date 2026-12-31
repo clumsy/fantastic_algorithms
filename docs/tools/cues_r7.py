@@ -44,42 +44,6 @@ def lr_grid():
     return pic(*out, h=110)
 
 
-# ---------------------------------------------------------------- Karatsuba
-def kara_three():
-    out = [lab(110, 14, "12 × 34")]
-    rows_ = [("a·c", "1·3 = 3", B), ("b·d", "2·4 = 8", G), ("(a+b)(c+d)", "3·7 = 21", O)]
-    for k, (n, v, c) in enumerate(rows_):
-        y = 26 + k * 22
-        out.append(lab(90, y + 14, n, c, anchor="end")); out.append(lab(100, y + 14, v, c, anchor="start"))
-    out.append(lab(110, 108, "21 − 3 − 8 = 10", O))
-    out.append(lab(110, 126, "300 + 100 + 8", Gy))
-    return pic(*out, h=132)
-
-
-# ---------------------------------------------------------------- linear sieve
-def ls_owner():
-    n = 30; spf = [0] * (n + 1); primes = []
-    for i in range(2, n + 1):
-        if spf[i] == 0:
-            spf[i] = i; primes.append(i)
-        for p in primes:
-            if p > spf[i] or i * p > n:
-                break
-            spf[i * p] = p
-    cols = {2: B, 3: G, 5: O}
-    w = 20; out = []
-    for k, v in enumerate(range(2, 30)):
-        r, c = divmod(k, 10)
-        x, y = 10 + c * w, 8 + r * 24
-        prime = spf[v] == v
-        col = Rd if prime else cols.get(spf[v], Pu)
-        out.append(R(x, y, w, 22, fill="white" if prime else FILL.get(col, "white"), stroke=Rd if prime else "#cccccc", sw=1.2 if prime else 0.6))
-        out.append(T(x + w / 2, y + 15, str(v), size=12, color=Rd if prime else col))
-    out.append(lab(10, 94, "2", B, anchor="start")); out.append(lab(30, 94, "3", G, anchor="start")); out.append(lab(50, 94, "5", O, anchor="start"))
-    out.append(lab(212, 94, "primes", Rd, anchor="end"))
-    return pic(*out, h=100)
-
-
 # ---------------------------------------------------------------- Gauss-Jordan
 def gj_pivot():
     m = [["1", "2", "1"], ["2", "1", "3"], ["−3", "1", "2"]]
@@ -89,42 +53,6 @@ def gj_pivot():
         out.append(boxes(x0, 8 + i * 24, r, w=w, h=22, size=12, hi={0: Rd} if i == 2 else {}, mono=False))
     out.append(lab(x0 + 3 * w + 6, 74, "largest", Rd, anchor="start"))
     return pic(*out, h=84)
-
-
-# ---------------------------------------------------------------- next permutation
-def nextperm():
-    a = [1, 3, 5, 4, 2]
-    w = 30; x0 = rowx(5, w)
-    out = [boxes(x0, 10, [str(v) for v in a], w=w, hi={1: Rd, 3: B}, fills={2: LG, 3: LB, 4: LG})]
-    out.append(brace(x0 + 2 * w, x0 + 5 * w, 36, "falling", G))
-    out.append(arc(x0 + 1.5 * w, x0 + 3.5 * w, 10, h=14, color=Rd, arrow=False))
-    b = [1, 4, 2, 3, 5]
-    out.append(boxes(x0, 70, [str(v) for v in b], w=w, hi={1: B}, fills={2: LG, 3: LG, 4: LG}))
-    out.append(lab(x0 + 3.5 * w, 108, "reversed", G))
-    return pic(*out, h=112)
-
-
-# ---------------------------------------------------------------- meet in the middle
-def mitm_halves():
-    A = [3, 5]; Bv = [7, 2]
-    sa = sorted({sum(c) for k in range(3) for c in itertools.combinations(A, k)})
-    sb = sorted({sum(c) for k in range(3) for c in itertools.combinations(Bv, k)})
-    t = 12
-    w = 26; out = []
-    out.append(lab(8, 23, "{3,5}", anchor="start")); out.append(boxes(60, 8, [str(v) for v in sa], w=w, hi={sa.index(3): B}))
-    out.append(lab(8, 61, "{7,2}", anchor="start")); out.append(boxes(60, 46, [str(v) for v in sb], w=w, hi={sb.index(9): B}))
-    out.append(lab(110, 96, "3 + 9 = 12", B))
-    return pic(*out, h=102)
-
-
-def mitm_pointers():
-    A = [0, 3, 5, 8]; Bv = [9, 7, 2, 0]
-    w = 28; x0 = 50
-    out = [lab(x0 - 6, 31, "A ↑", anchor="end"), boxes(x0, 16, [str(v) for v in A], w=w, hi={1: B}),
-           lab(x0 - 6, 69, "B ↓", anchor="end"), boxes(x0, 54, [str(v) for v in Bv], w=w, hi={1: B})]
-    out.append(arrow(x0 + 1.5 * w, 8, x0 + 2.5 * w, 8, B)); out.append(arrow(x0 + 1.5 * w, 88, x0 + 2.5 * w, 88, B))
-    out.append(lab(x0 + 4 * w + 6, 50, "≤ 11", Rd, anchor="start"))
-    return pic(*out, h=96)
 
 
 # ---------------------------------------------------------------- three partition
@@ -210,7 +138,60 @@ def lca_far():
     return pic(*out, lab(126, 63, "nearer", B, anchor="start"), lab(134, 14, "too far", Rd, anchor="start"), h=122)
 
 
+# ---------------------------------------------------------------- Karatsuba Multiplication
+def kara_cross():
+    # every digit meets every other: the two ends one by one, the two that cross only together
+    P1, P2 = {"1": (66, 22), "2": (154, 22)}, {"3": (66, 84), "4": (154, 84)}
+    out = [L(66, 34, 66, 70, color=B, w=2.4), L(154, 34, 154, 70, color=B, w=2.4), L(76, 32, 144, 74, color=O, w=2.4), L(144, 32, 76, 74, color=O, w=2.4)]
+    for k, (x, y) in {**P1, **P2}.items(): out += [C(x, y, 13, fill="white", stroke="black"), lab(x, y + 6, k, "black", size=16)]
+    return pic(*out, h=102)
+
+
+# ---------------------------------------------------------------- Linear Sieve
+def ls_job():
+    # 2, 3 and 5 all divide 30; only the smallest may cross it out
+    out = [C(168, 54, 20, fill=LB, stroke=B, sw=1.6), lab(168, 60, "30", "black", size=17), L(150, 72, 186, 36, color=B, w=2.6)]
+    for y, p in ((18, "2"), (54, "3"), (90, "5")):
+        on = p == "2"; out += [C(34, y, 13, fill=LB if on else "white", stroke=B if on else Gy, sw=1.6), lab(34, y + 6, p, B if on else Gy, size=16), L(50, y, 142 if on else 116, 48 if on else 54 + (y - 54) * 0.4, color=B if on else "#aaaaaa", w=2 if on else 1.2, dash=not on, arrow=on)]
+    return pic(*out, h=108)
+
+
+# ---------------------------------------------------------------- Meet in the Middle
+def mitm_tree():
+    # one deep tree of choices against two that are half as deep
+    out = []
+    def tree(x, y, w, d, col):
+        if d == 0: return [C(x, y, 1.8, fill=col, stroke=col, sw=0.5)]
+        r = []
+        for s in (-1, 1): r += [L(x, y, x + s * w, y + 18, color=col, w=1)] + tree(x + s * w, y + 18, w / 2, d - 1, col)
+        return r
+    out += tree(62, 10, 26, 4, "#999999") + tree(144, 10, 8, 2, B) + tree(188, 10, 8, 2, B)
+    return pic(*out, lab(62, 102, Plain("16 ends"), Gy, size=14), lab(166, 102, Plain("4 and 4"), B, size=14), h=110)
+
+
+# ---------------------------------------------------------------- Next Permutation
+def np_tail():
+    # the digits as bars: from the back they rise, until the 3 breaks the row
+    out = [L(16, 92, 204, 92, w=1.4)]
+    for i, v in enumerate((1, 3, 5, 4, 2)):
+        x = 26 + i * 36; tail = i > 1; hot = i == 1
+        out += [R(x, 92 - v * 14, 26, v * 14, fill="#ffe2d9" if hot else LB if tail else "white", stroke=O if hot else B if tail else "#999999", sw=1.8), lab(x + 13, 87 - v * 14, str(v), O if hot else B if tail else Gy, size=15)]
+    return pic(*out, h=98)
+
+
 CUES = {
+"next-permutation": [
+    ("intuition", np_tail(), "The blue tail only falls, so it can't get any larger. The orange 3 in front of it has to go up."),
+],
+"meet-in-the-middle": [
+    ("intuition", mitm_tree(), "With each receipt the ways double. Two short trees have far fewer ends than one long one."),
+],
+"linear-sieve": [
+    ("intuition", ls_job(), "All three divide the $30$. But crossing it out is the job of the $2$, because it is the smallest."),
+],
+"karatsuba": [
+    ("intuition", kara_cross(), "Four lines for four products. You need the blue ones one by one, but the two orange ones only together."),
+],
 "lowest-common-ancestor": [
     ("intuition", lca_far(), "Both would land on the same one, but there is a nearer one below her. So the jump is too large."),
 ],
@@ -233,22 +214,9 @@ CUES = {
 "largest-rectangle": [
     ("grids", lr_grid(), "Seen from the third row, $0, 2, 3$ and $3$ free tiles lie one behind the other. The largest carpet that ends here has $2 \\times 3 = 6$."),
 ],
-"karatsuba": [
-    ("intuition", kara_three(), "$12 \\times 34$ with $a, b = 1, 2$ and $c, d = 3, 4$: three products, and the middle term $ad + bc = 21 - 3 - 8 = 10$."),
-],
-"linear-sieve": [
-    ("intuition", ls_owner(), "Each composite in $2..29$ is coloured by its smallest prime factor, the one product that crosses it out; primes in red."),
-],
 "gauss-jordan": [
     ("intuition", gj_cafe(), "Take the smaller bill away from the larger one. What is left is one coffee, and it costs $3$."),
     ("small-numbers", gj_pivot(), "In the first column the last line has the largest number. Begin with that one.", "So always begin with the line"),
-],
-"next-permutation": [
-    ("intuition", nextperm(), "$1, 3, 5, 4, 2$: the tail $5, 4, 2$ falls; swap the $3$ with $4$, the next larger in the tail, and reverse the tail: $1, 4, 2, 3, 5$."),
-],
-"meet-in-the-middle": [
-    ("intuition", mitm_halves(), "Target $12$ from $3, 5, 7, 2$: the halves' subset sums are $0, 3, 5, 8$ and $0, 2, 7, 9$, and $3 + 9 = 12$."),
-    ("variants", mitm_pointers(), "Closest to $11$ without going over: one pointer climbs $A$, the other descends $B$.", "Sorting both lists turns"),
 ],
 "three-partition": [
     ("intuition", tp_sums(), "$3, 1, 1, 2, 2, 3$ into three groups of $4$: the table tracks only the pair $(s_1, s_2)$, and the third group is whatever is left."),

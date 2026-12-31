@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Johnson's Rule for Two-Machine Scheduling</title>
     <!-- preview -->
-    <meta name="description" content="Order jobs through two machines in sequence to finish soonest: short-on-the-first-machine jobs first, short-on-the-second last. Optimal by an exchange argument."/>
+    <meta name="description" content="Five loads of laundry, one washing machine and one dryer. In which order are you done soonest? Look for the smallest number. If it is for washing, that load goes to the front, and if it is for…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/johnson-scheduling/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Johnson&#x27;s Rule for Two-Machine Scheduling"/>
-    <meta property="og:description" content="Order jobs through two machines in sequence to finish soonest: short-on-the-first-machine jobs first, short-on-the-second last. Optimal by an exchange argument."/>
+    <meta property="og:description" content="Five loads of laundry, one washing machine and one dryer. In which order are you done soonest? Look for the smallest number. If it is for washing, that load goes to the front, and if it is for…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/johnson-scheduling/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,72 +37,93 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You have five loads of laundry, one washing machine and one dryer.
-Whatever the order, the washing machine runs without a break. But the
-dryer stands idle whenever nothing has been washed for it yet. In which
-order are you done first?</p>
-<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{jobs with } a_i \le b_i \text{ first, by increasing } a_i; \text{ then the rest, by decreasing } b_i" data-where="job $i$ takes $a_i$ on the first machine, then $b_i$ on the second; this order finishes soonest">Johnson's rule</span> answers this for any jobs on two machines
-in sequence. Every job goes first through machine $A$, taking $a_i$, then
-through machine $B$, taking $b_i$, and both machines process the jobs in
-the same order. Which order finishes everything soonest? Trying all
-orders is $n!$; Johnson showed in 1954 that sorting is enough. Jobs with
-$a_i \le b_i$ go first, by increasing $a_i$; the others go last, by
-decreasing $b_i$. It is one of the oldest results in scheduling theory,
-it applies to any two-stage pipeline (cut then paint, print then bind,
-compile then test), and it is a standard example of an exchange argument.
-With three machines the problem is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="At least as hard as every problem in NP: a fast algorithm for it would give fast algorithms for all of them. None is known.">NP-hard</span>. I like it because the rule
-is just "get the second machine busy early, and leave it something short
-to finish with".</p>
+<p>It is laundry day. You have five loads, one washing machine and one dryer. Each load has to be washed first and then dried. In which order are you done soonest?</p>
+<p>At first it seems to make no difference. The washing machine runs without a break anyway. But the dryer has to wait until something is washed, and sometimes it waits much too long.</p>
+<p>You could try all orders. With five loads there are $120$, and with ten there are already more than three million. You don't have to. A simple rule tells you the best order at once.</p>
+<p>It fits everything that goes through two stations, one after the other. Cut and then paint, print and then bind, download and then unpack.</p>
+<p>I like it because you can work through the rule with a pencil in a minute, and nobody can do better.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The first machine never waits, but the second one does, until work reaches it. So start with jobs that are quick on the first machine and long on the second, which feeds the second machine early and gives it a backlog. End with jobs that are long on the first machine and quick on the second, so that once the first machine is done, little is left. Sorting the jobs this way can be shown to beat every other order.</p>
+<p data-cue="0">The washing machine never waits, only the dryer does. So begin with something that is quickly washed and takes long to dry. Then the dryer is busy while the next loads are being washed. Keep what dries quickly for the end, so that hardly anything is left when the washing is over. Whatever happens in both machines at the same time is saved.</p>
 
-<h3 id="the-rule">The Rule</h3>
-<p>Machine $A$ never waits: it runs the jobs back to back and is done
-after $\sum a_i$. Machine $B$ waits at the start, until the first job
-leaves $A$, and whenever it catches up with $A$. The order decides those
-waits.</p>
-<p>Take two jobs, one with $4$ hours on $A$ and $1$ on $B$, the other with
-$1$ on $A$ and $4$ on $B$. In that order, $B$ waits until hour $4$ and is
-done at hour $9$. The other way round it starts at hour $1$ and is done at
-hour $6$.</p>
-<p>A job that is quick on $A$ and long on $B$ is good to start with:
-$B$ gets work soon and has a backlog. A job that is long on $A$ and quick
-on $B$ is good to end with: once $A$ is done, $B$ has little left. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{jobs with } a_i \le b_i \text{ first, by increasing } a_i; \text{ then the rest, by decreasing } b_i" data-where="job $i$ takes $a_i$ on the first machine, then $b_i$ on the second; this order finishes soonest">Johnson's
-rule</span> makes this precise: among all jobs, find the smallest time on either
-machine. If it is an $a_i$, schedule that job as early as possible; if it
-is a $b_i$, as late as possible. Remove the job and repeat. Sorting the
-two groups as above gives the same order in $O(n \log n)$.</p>
-<img src="img/gantt.svg" alt="Gantt charts of five jobs on machines A and B: in the given order 1 to 5 machine B is idle for 4 units at the start and everything ends at 22; in Johnson's order 2, 5, 3, 1, 4 machine B starts after 1 unit and everything ends at 19" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="two-loads">Shirts or Towels First?</h3>
+<p>Let us begin with only two loads. The shirts take 60 minutes to wash and 20 to dry. The towels take 30 minutes to wash and 60 to dry.</p>
+<table class="steps words">
+<thead><tr><th>order</th><th>washing</th><th>drying</th><th>done after</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">shirts first</td><td>shirts 0 to 60</td><td>60 to 80</td><td></td></tr>
+<tr><td>towels 60 to 90</td><td>90 to 150</td><td>150 minutes</td></tr>
+<tr><td rowspan="2">towels first</td><td>towels 0 to 30</td><td>30 to 90</td><td></td></tr>
+<tr><td>shirts 30 to 90</td><td>90 to 110</td><td class="result">110 minutes</td></tr>
+</tbody>
+</table>
+<p>The same work, and 40 minutes less. Why? While the second load is being washed, the first one is being dried. <b>What happens at the same time is saved.</b> With the shirts first that is only 20 minutes, because then they are dry. With the towels first it is a whole hour.</p>
+<p>So a good beginning is a load that is quickly washed and takes long to dry. The dryer soon has something to do, and it stays busy. And a good end is a load that dries quickly. When the washing is over, there is hardly anything left.</p>
 
-<h3 id="why-it-is-optimal">Why It Is Optimal</h3>
-<p data-cue="1">Take any order and two neighbouring jobs $i$ then $j$ with
-$\min(a_j, b_i) < \min(a_i, b_j)$, which breaks the rule. The time
-between when $A$ starts $i$ and when $B$ finishes the pair depends only
-on the pair and on when $B$ became free, and swapping them never makes it
-later: the pair ends at the later of $a_i + a_j + b_j$, $a_i + b_i + b_j$
-and the time $B$ was free plus $b_i + b_j$, and the swap replaces the first
-two by $a_j + a_i + b_i$ and $a_j + b_j + b_i$.</p>
-<p>Compare the two maxima. Each is the sum of all four times with one of
-them left out, and the maximum leaves out the smaller. Before the swap that
-is $\min(a_j, b_i)$, afterwards $\min(a_i, b_j)$. The second is larger, so
-more is left out and the pair ends no later. Swapping such pairs one by one, like
-bubble sort, reaches Johnson's order without ever getting worse, so it is
-optimal. The tests compare it with every order for up to $7$ jobs; on
-random instances the order the jobs were given in was up to $60\%$
-longer.</p>
+<h3 id="the-rule">All Five Loads</h3>
+<p>Here are all five, with the minutes for washing and drying:</p>
+<table class="steps">
+<thead><tr><th></th><th>washing</th><th>drying</th></tr></thead>
+<tbody>
+<tr><td>shirts</td><td>60</td><td>20</td></tr>
+<tr><td>towels</td><td>30</td><td>60</td></tr>
+<tr><td>jeans</td><td>40</td><td>50</td></tr>
+<tr><td>wool</td><td>50</td><td>10</td></tr>
+<tr><td>bedding</td><td>50</td><td>40</td></tr>
+</tbody>
+</table>
+<p>Look for the smallest number in the whole table. If it is under washing, this load goes <b>as far to the front</b> as possible. If it is under drying, it goes <b>as far to the back</b> as possible. Cross it out and look for the next one.</p>
+<table class="steps words">
+<thead><tr><th>smallest</th><th>so</th><th>order</th></tr></thead>
+<tbody>
+<tr><td>10, drying</td><td>wool goes last</td><td>· · · · wool</td></tr>
+<tr><td>20, drying</td><td>shirts before it</td><td>· · · shirts, wool</td></tr>
+<tr><td>30, washing</td><td>towels go first</td><td>towels · · shirts, wool</td></tr>
+<tr><td>40, washing</td><td>jeans go next</td><td>towels, jeans · shirts, wool</td></tr>
+<tr><td>40, drying</td><td>bedding, the last gap</td><td class="result">towels, jeans, bedding, shirts, wool</td></tr>
+</tbody>
+</table>
+<p>In the order of the list it would have taken 270 minutes. Now it takes 240:</p>
+<img src="img/gantt.svg" alt="two charts with washing above and drying below; in the order of the list the dryer waits 60 minutes at the start and again in between, and everything ends after 270 minutes; in the new order the dryer starts after 30 minutes and everything ends after 240"/>
+<p>Can it be done even faster? No. Washing alone takes 230 minutes, and after that the last load still has to be dried. The quickest one needs 10.</p>
+
+<h3 id="why-it-is-optimal">Why Nobody Can Do Better</h3>
+<p>Take any order and look at two loads that follow each other. While the second one is washed, the first one is dried. So what can be saved is the smaller of these two times.</p>
+<p>Swap the two, and it is the smaller of the two other times. If that is more, the swap helps, or at least it does no harm. For the loads before them nothing changes, and those after them can only begin earlier.</p>
+<p>Now do that again and again, wherever two neighbours are the wrong way round. In the end there is nothing left to swap, and that is the order of our rule. So from any order you get to this one, and on the way it never gets worse. This kind of thinking is worth knowing. There is <a href="../greedy-exchange/index.html">a post of its own</a> about it.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many stations there are:</p>
+<ul>
+<li><b>Two stations, one after the other.</b> Take this rule.</li>
+<li><b>Only one station.</b> Then you are always done at the same time. If you want as little waiting as possible, do the short jobs first.</li>
+<li><b>Three stations or more.</b> Then no quick way is known that is always the best. For three, people often pretend that the first two are one and the last two are one, and use this rule. That gives a good order.</li>
+<li><b>Two washing machines side by side.</b> That is a different question. Now you have to share out the loads so that both are busy for about the same time.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>There has to be room for the wet laundry.</b> Between the machines loads may pile up. If there is no basket, the washing machine has to wait too, and then the rule isn't right any more.</p>
+<p><b>Nobody may be in a hurry.</b> The rule only asks when everything is done. If the shirts are needed at noon, you have to plan in a different way.</p>
+<p><b>Equal numbers.</b> If a load takes the same time in both machines, you may count it as either kind. It makes no difference to the end.</p>
+<p><b>Short in both machines.</b> A load that takes 5 minutes each goes to the front or to the back. Both are right, but in the middle it may cost time.</p>
+<p>Selmer Johnson published the rule in 1954. It is one of the first results about planning work with mathematics.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">johnson</span>(jobs) {
-  first <span class="tk-op">&lt;-</span> jobs with a <span class="tk-op">&lt;=</span> b, sorted by a increasing
-  last  <span class="tk-op">&lt;-</span> jobs with a &gt; b,  sorted by b decreasing
-  <span class="tk-kw">return</span> first followed by last
+<pre><code><span class="tk-fn">best_order</span>(loads) {     <span class="tk-com"># with washing and drying time</span>
+  front <span class="tk-op">&lt;-</span> loads with washing <span class="tk-op">&lt;=</span> drying,
+           shortest washing first
+  back <span class="tk-op">&lt;-</span> all the others, longest drying first
+  <span class="tk-kw">return</span> front, <span class="tk-kw">then</span> back
 }
 
-<span class="tk-fn">makespan</span>(order) {
-  tA <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; tB <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
-  <span class="tk-kw">for</span> job <span class="tk-kw">in</span> order { tA <span class="tk-op">&lt;-</span> tA + a; tB <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(tB, tA) + b }
-  <span class="tk-kw">return</span> tB
+<span class="tk-fn">done_after</span>(order) {
+  washer <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  dryer <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> load <span class="tk-kw">in</span> order {
+    washer <span class="tk-op">&lt;-</span> washer + its washing time
+    dryer <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(dryer, washer) + its drying time
+  }
+  <span class="tk-kw">return</span> dryer
 }
 </code></pre>
 
@@ -113,9 +134,7 @@ longer.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Edit the jobs as pairs of times, or draw random ones. The demo shows
-the schedule in the order given and in Johnson's order, with the time
-each finishes.</p>
+<p>These are the five loads from above, each with its time for washing and for drying. Change the numbers or draw some new ones. Above you see the order of the list and below the best one. How much is saved at most?</p>
 
 <script>
 
@@ -149,36 +168,36 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const JS_COL = ['blue', 'darkorange', 'green', 'purple', 'gray', 'red', 'teal', 'brown'];   // drawn faint, so labels stay readable in every theme
+const JS_COL = ['blue', 'darkorange', 'teal', 'purple', 'gray', 'brown', 'deeppink', 'navy'];   // drawn faint, so labels stay readable in every theme
 function jsChart(jobs, order, label, y0, U) {
     const S = schedule(jobs, order), end = S.length ? S[S.length - 1].b[1] : 0;
-    let svg = '<text x="10" y="' + (y0 - 6) + '" font-size="12">' + label + ': ' + order.map(i => i + 1).join(', ') + ' - finishes at ' + end + '</text>';
-    ['A', 'B'].forEach((m, k) => {
+    let svg = '<text x="10" y="' + (y0 - 6) + '" font-size="12">' + label + ': ' + order.map(i => i + 1).join(', ') + ', done after ' + end + '</text>';
+    ['wash', 'dry'].forEach((m, k) => {
         const y = y0 + k * 30;
-        svg += '<text x="20" y="' + (y + 16) + '" font-size="11" fill="gray">' + m + '</text>';
+        svg += '<text x="4" y="' + (y + 16) + '" font-size="12" fill="gray">' + m + '</text>';
         S.forEach(s => { const [st, en] = k ? s.b : s.a; svg += '<rect x="' + (35 + st * U) + '" y="' + y + '" width="' + Math.max(0.5, (en - st) * U) + '" height="22" fill="' + JS_COL[s.job % 8] + '" fill-opacity="0.22" stroke="' + JS_COL[s.job % 8] + '" stroke-width="1"/>' + ((en - st) * U > 12 ? '<text x="' + (35 + (st + en) / 2 * U) + '" y="' + (y + 15) + '" text-anchor="middle" font-size="10">' + (s.job + 1) + '</text>' : ''); });
     });
-    svg += '<line x1="' + (35 + end * U) + '" y1="' + (y0 - 2) + '" x2="' + (35 + end * U) + '" y2="' + (y0 + 54) + '" stroke="red" stroke-dasharray="4,3"/>';
+    svg += '<line x1="' + (35 + end * U) + '" y1="' + (y0 - 2) + '" x2="' + (35 + end * U) + '" y2="' + (y0 + 54) + '" stroke="darkorange" stroke-width="2" stroke-dasharray="4,3"/>';
     return { svg, end };
 }
 function jsRun() {
     const out = document.getElementById('jsnote');
     try {
         const jobs = document.getElementById('jsj').value.split(/[;\n]+/).map(s => s.trim()).filter(Boolean).map(s => s.split(/[\s,]+/).map(Number));
-        if (!jobs.length || jobs.some(j => j.length !== 2 || j.some(x => !Number.isFinite(x) || x < 0))) throw new Error('write jobs as "a, b" pairs separated by semicolons');
+        if (!jobs.length || jobs.some(j => j.length !== 2 || j.some(x => !Number.isFinite(x) || x < 0))) throw new Error('Write two numbers for each load, such as 60, 20, and a semicolon between the loads.');
         const given = jobs.map((_, i) => i), J = johnson(jobs);
         const total = Math.max(makespan(jobs, given), makespan(jobs, J)), U = 420 / total;
-        const g = jsChart(jobs, given, 'given order', 22, U), j = jsChart(jobs, J, "Johnson's order", 120, U);
+        const g = jsChart(jobs, given, 'order of the list', 22, U), j = jsChart(jobs, J, "best order", 120, U);
         document.getElementById('jsfig').innerHTML = '<svg viewBox="0 0 480 190" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the two schedules">' + g.svg + j.svg + '</svg>';
-        out.textContent = jobs.length + ' jobs: Johnson finishes at ' + j.end + ', the given order at ' + g.end + '. Machine A alone needs ' + jobs.reduce((s, x) => s + x[0], 0) + ' and machine B ' + jobs.reduce((s, x) => s + x[1], 0) + '.';
+        out.textContent = 'In the order of the list it takes ' + g.end + ' minutes, and in the best order ' + j.end + '. The washing alone takes ' + jobs.reduce((s, x) => s + x[0], 0) + ' and the drying ' + jobs.reduce((s, x) => s + x[1], 0) + '.';
     } catch (e) { out.textContent = String(e.message || e); }
 }
-function jsRandom() { document.getElementById('jsj').value = Array.from({ length: 8 }, () => (1 + Math.floor(Math.random() * 9)) + ', ' + (1 + Math.floor(Math.random() * 9))).join('; '); jsRun(); }
+function jsRandom() { document.getElementById('jsj').value = Array.from({ length: 8 }, () => 10 * (1 + Math.floor(Math.random() * 9)) + ', ' + 10 * (1 + Math.floor(Math.random() * 9))).join('; '); jsRun(); }
 
 </script>
 <div id="demo">
-  <p><label>jobs (time on A, time on B) <input id="jsj" value="4, 2; 1, 5; 6, 6; 3, 1; 2, 4" size="40" onchange="jsRun()" /></label>
-  <button onClick="jsRun()">Schedule</button> <button onClick="jsRandom()">Random jobs</button></p>
+  <p><label>loads (washing, drying) <input id="jsj" value="60, 20; 30, 60; 40, 50; 50, 10; 50, 40" size="40" onchange="jsRun()" /></label>
+  <button onClick="jsRun()">Plan</button> <button onClick="jsRandom()">Other loads</button></p>
   <div id="jsfig"></div>
   <p id="jsnote"></p>
 </div>
@@ -196,13 +215,13 @@ jsRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Quick on the first machine: go early. Quick on the second: go late.</p>
-<details class="recall"><summary>The jobs take $(3, 6)$, $(7, 2)$ and $(4, 4)$. In which order do you do them?</summary>
-<p>$(3, 6)$, $(4, 4)$, $(7, 2)$. The first two are no longer on $A$ than on $B$ and go by increasing time on $A$. The last one is quick on $B$.</p></details>
-<details class="recall"><summary>When is the first machine finished?</summary>
-<p>After the sum of all its times, in any order. Only the waiting of the second machine can be saved.</p></details>
-<details class="recall"><summary>A job needs nothing done on the first machine. Where does it go?</summary>
-<p>To the very front. The second machine can then start at once, and the first gets ahead in the meantime.</p></details>
+<p class="remember">Quickly washed goes first. Quickly dried goes last.</p>
+<details class="recall"><summary>Three loads take 30 and 60, 70 and 20, and 40 and 40 minutes for washing and drying. In which order do you do them?</summary>
+<p>30 and 60 first, then 40 and 40, and 70 and 20 last. The smallest number is 20, and it belongs to drying, so this load goes to the back.</p></details>
+<details class="recall"><summary>When is the washing machine done?</summary>
+<p>Always at the same time, whatever the order, after the sum of all washing times. Only the waiting of the dryer can be saved.</p></details>
+<details class="recall"><summary>A load only has to be dried, because it was washed by hand. Where does it go?</summary>
+<p>Right to the front. Its washing time is 0, the smallest number there is, and the dryer can begin at once.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -213,8 +232,7 @@ jsRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="30.0" y="14.0" width="7.2" height="20.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1" rx="0"/><path transform="translate(28.58,28.00) scale(0.012)" fill="darkorange" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219z"/><rect x="37.2" y="44.0" width="14.4" height="20.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1" rx="0"/><path transform="translate(39.38,58.00) scale(0.012)" fill="darkorange" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219z"/><rect x="37.2" y="14.0" width="21.6" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(43.05,28.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1z"/><rect x="58.8" y="44.0" width="43.2" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(75.45,58.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1z"/><rect x="58.8" y="14.0" width="43.2" height="20.0" fill="#f3e0ff" stroke="purple" stroke-width="1" rx="0"/><path transform="translate(74.94,28.00) scale(0.012)" fill="purple" d="M316-691q0-7-63-10q-25 0-33-1t-8-10q0-9 5-22t7-16q3-1 219-1q184 1 206 1t44 6q79 19 134 87t56 183q0 172-117 308t-278 163l-15 2l-213 1h-122h-59q-26 0-34-2t-9-10q0-2 4-16q4-17 8-19t26-4q29 0 66-3q15-3 21-13q3-5 79-306t76-318zm457 175q0-42-12-75t-28-51t-41-32t-43-18t-39-8q-2 0-15 0t-32 0t-36-1h-47q-49 0-55 11q-3 5-81 317t-78 316q0 4 12 4t85 1q6 0 21 0t26 1q139 0 229-90q40-39 65-92t47-140t22-143z"/><rect x="102.0" y="44.0" width="43.2" height="20.0" fill="#f3e0ff" stroke="purple" stroke-width="1" rx="0"/><path transform="translate(118.14,58.00) scale(0.012)" fill="purple" d="M316-691q0-7-63-10q-25 0-33-1t-8-10q0-9 5-22t7-16q3-1 219-1q184 1 206 1t44 6q79 19 134 87t56 183q0 172-117 308t-278 163l-15 2l-213 1h-122h-59q-26 0-34-2t-9-10q0-2 4-16q4-17 8-19t26-4q29 0 66-3q15-3 21-13q3-5 79-306t76-318zm457 175q0-42-12-75t-28-51t-41-32t-43-18t-39-8q-2 0-15 0t-32 0t-36-1h-47q-49 0-55 11q-3 5-81 317t-78 316q0 4 12 4t85 1q6 0 21 0t26 1q139 0 229-90q40-39 65-92t47-140t22-143z"/><rect x="102.0" y="14.0" width="50.4" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="0"/><path transform="translate(122.16,28.00) scale(0.012)" fill="red" d="M541-234q-22 0-22-15q0-4 6-26t5-39q0-34-23-41t-107-8h-57q-1 2-38 152t-38 154q0 4 12 4t88 2q104 0 137-2t66-14q54-18 89-62t78-144q11-24 14-26q8-2 17-2q22 0 22 14q-116 279-121 285q-3 2-315 2h-208q-112 0-112-12q0-2 3-16q5-17 9-19t26-4q29 0 66-3q15-3 20-13q3-6 79-309t77-308q0-8-5-8q-9-3-58-5h-34q-7-7-7-9t2-19q5-19 11-23h610q7 4 7 12q0 6-14 123t-15 121q-2 8-22 8h-13q-8-6-8-14l3-26q3-26 3-57q0-33-7-55t-21-34t-39-18t-51-7t-71-2h-51q-97 1-103 3q-4 2-6 10q-1 3-34 135t-35 134q26 1 53 1h29q72 0 100-16t49-89q5-18 7-20t19-3q5 0 9 0t5 1t2 1t2 4t4 5l-37 145q-36 146-39 148q-3 4-18 4z"/><rect x="152.4" y="44.0" width="36.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="0"/><path transform="translate(165.36,58.00) scale(0.012)" fill="red" d="M541-234q-22 0-22-15q0-4 6-26t5-39q0-34-23-41t-107-8h-57q-1 2-38 152t-38 154q0 4 12 4t88 2q104 0 137-2t66-14q54-18 89-62t78-144q11-24 14-26q8-2 17-2q22 0 22 14q-116 279-121 285q-3 2-315 2h-208q-112 0-112-12q0-2 3-16q5-17 9-19t26-4q29 0 66-3q15-3 20-13q3-6 79-309t77-308q0-8-5-8q-9-3-58-5h-34q-7-7-7-9t2-19q5-19 11-23h610q7 4 7 12q0 6-14 123t-15 121q-2 8-22 8h-13q-8-6-8-14l3-26q3-26 3-57q0-33-7-55t-21-34t-39-18t-51-7t-71-2h-51q-97 1-103 3q-4 2-6 10q-1 3-34 135t-35 134q26 1 53 1h29q72 0 100-16t49-89q5-18 7-20t19-3q5 0 9 0t5 1t2 1t2 4t4 5l-37 145q-36 146-39 148q-3 4-18 4z"/><rect x="152.4" y="14.0" width="36.0" height="20.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1" rx="0"/><path transform="translate(165.39,28.00) scale(0.012)" fill="darkgreen" d="M254-701q-30 0-35-1t-6-12q0-30 13-36q1-1 143-1q284 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-12 3q71 10 116 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-5-4-5-9q0-8 3-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-17-62t-53-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-21 11q-2 5-35 132q0 4-1 7l-34 139h89q89 0 102-3q66-11 118-63t53-121zm-60 346q0-48-25-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t57-136z"/><rect x="188.4" y="44.0" width="14.4" height="20.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1" rx="0"/><path transform="translate(190.59,58.00) scale(0.012)" fill="darkgreen" d="M254-701q-30 0-35-1t-6-12q0-30 13-36q1-1 143-1q284 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-12 3q71 10 116 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-5-4-5-9q0-8 3-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-17-62t-53-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-21 11q-2 5-35 132q0 4-1 7l-34 139h89q89 0 102-3q66-11 118-63t53-121zm-60 346q0-48-25-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t57-136z"/><path transform="translate(7.43,28.00) scale(0.012)" fill="gray" d="M318-692q0-6-63-9q-26 0-34-1t-8-11q0-1 3-12q1-3 2-8t1-5t2-6t2-3t5-2t5-2t9 0t13-1q7 0 33 0t50 1q87 0 100 0t17 5q2 5 41 310l40 307l25-40q26-40 70-110t97-154q193-307 195-310q1-1 3-3t5-3l6-2h106q19 0 44 0t32-1q37 0 37 12q0 5-3 18t-3 15q-5 6-41 6q-44 1-56 4t-20 12q-3 5-79 311t-77 309q0 4 1 6t8 4t18 2t37 2h34q6 10 6 13q0 17-7 32q-6 6-18 6q-6 0-45-1t-101-1q-67 0-102 0t-38 1q-19 0-19-11q0-2 2-16q5-17 9-19t26-4q29 0 66-3q15-3 20-13q3-5 42-161t78-311t39-155l-214 340q-215 343-221 348q-2 2-4 3q-6 3-18 3q-16 0-19-8q-3-4-46-341l-42-337l-75 297q-74 292-74 302q7 36 79 36h11q7 6 8 10t-3 20q-5 18-9 20q-5 1-12 1q-2 0-14 0t-37-1t-70-1q-33 0-68 1t-41 1q-17 0-21-2t-5-10q0-2 4-16t5-16q3-7 25-7q76 0 97-44q5-6 76-294t73-303zM1269-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-9v-36h20q17 0 30 0t19-1t12-2t7-1t4-4t5-3v-403z"/><path transform="translate(7.43,58.00) scale(0.012)" fill="gray" d="M318-692q0-6-63-9q-26 0-34-1t-8-11q0-1 3-12q1-3 2-8t1-5t2-6t2-3t5-2t5-2t9 0t13-1q7 0 33 0t50 1q87 0 100 0t17 5q2 5 41 310l40 307l25-40q26-40 70-110t97-154q193-307 195-310q1-1 3-3t5-3l6-2h106q19 0 44 0t32-1q37 0 37 12q0 5-3 18t-3 15q-5 6-41 6q-44 1-56 4t-20 12q-3 5-79 311t-77 309q0 4 1 6t8 4t18 2t37 2h34q6 10 6 13q0 17-7 32q-6 6-18 6q-6 0-45-1t-101-1q-67 0-102 0t-38 1q-19 0-19-11q0-2 2-16q5-17 9-19t26-4q29 0 66-3q15-3 20-13q3-5 42-161t78-311t39-155l-214 340q-215 343-221 348q-2 2-4 3q-6 3-18 3q-16 0-19-8q-3-4-46-341l-42-337l-75 297q-74 292-74 302q7 36 79 36h11q7 6 8 10t-3 20q-5 18-9 20q-5 1-12 1q-2 0-14 0t-37-1t-70-1q-33 0-68 1t-41 1q-17 0-21-2t-5-10q0-2 4-16t5-16q3-7 25-7q76 0 97-44q5-6 76-294t73-303zM1188-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 27-28t26-29t23-26t21-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-25 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14z"/><path transform="translate(187.92,80.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM653-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Jobs with $a &lt; b$ go first by increasing $a$ ($C, A$), the rest last by decreasing $b$ ($D, E, B$): the second machine rarely waits.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-it-is-optimal"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(101.51,12.00) scale(0.012)" fill="gray" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><path transform="translate(132.17,12.00) scale(0.012)" fill="gray" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><path transform="translate(77.45,33.00) scale(0.012)" fill="red" d="M202-660q0-26 21-46t49-21q20 0 33 13t14 33q0 25-22 46t-48 22q-17 0-31-11t-16-36zm-179 344q0-8 10-34t26-56t49-56t66-24q43 0 71 25t30 68q0 19-15 62t-44 115t-47 125q-5 24-5 35q0 27 19 27q10 0 21-3t25-15t29-39t28-65q3-13 6-15t18-2q22 0 22 11q0 9-10 34t-27 56t-50 55t-68 24q-35 0-65-23t-31-70q0-19 6-36t47-125q42-111 49-133t7-43q0-26-18-26h-3q-33 0-60 36t-42 92q-1 1-2 4t-1 3t-2 2t-4 1t-4 0t-9 0h-15q-7-6-7-10z"/><rect x="90.0" y="18.0" width="30.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(101.09,33.70) scale(0.013)" fill="red" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="120.0" y="18.0" width="30.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(131.09,33.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(76.56,57.00) scale(0.012)" fill="blue" d="M327-656q0-34 23-52t47-19q19 0 31 11t15 31q0 31-21 51t-48 21q-20 0-33-11t-14-32zm-10 242q0-32-29-32q-24 0-46 14t-38 34t-27 40t-19 36l-7 15q-3 1-18 1h-15q-7-6-7-9t5-14q23-54 64-101t97-55q1 0 9 0t13-1q27 1 49 11q27 15 41 34t15 58v18l-54 219q-56 220-60 228q-19 56-77 98t-131 44q-54 0-74-23t-21-50q0-30 21-51t50-22q19 0 32 11t15 34q0 40-36 61q7 1 16 1q37 0 68-31t47-73l12-46q12-47 29-114t35-138t30-122t12-63q0-7-1-12z"/><rect x="90.0" y="42.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(101.09,57.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="120.0" y="42.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(131.09,57.70) scale(0.013)" fill="blue" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><path transform="translate(76.00,86.00) scale(0.012)" fill="blue" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM728 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1576 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1985 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2664 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM3416-656q0-34 23-52t47-19q19 0 31 11t15 31q0 31-21 51t-48 21q-20 0-33-11t-14-32zm-10 242q0-32-29-32q-24 0-46 14t-39 34t-26 40t-19 36l-7 15q-2 1-18 1h-15q-7-6-7-9t4-14q24-54 65-101t97-55q1 0 9 0t13-1q27 1 49 11q27 15 41 34t15 58v18l-54 219q-56 220-60 228q-19 56-77 98t-130 44q-56 0-75-23t-21-50q0-30 21-51t50-22q19 0 32 11t15 34q0 40-36 61q7 1 16 1q37 0 68-31t47-73l12-46q12-47 29-114t35-138t30-122t12-63q0-7-1-12zM4154-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM4270 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM4512 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM5074 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5631-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>$\min(a_j, b_i) = 1 &lt; \min(a_i, b_j) = 4$ breaks the rule; swapping $i$ and $j$ never lengthens the schedule.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="8.0" width="72.0" height="15.0" fill="#dde6ff" stroke="gray" stroke-width="1" rx="0"/><rect x="86.0" y="8.0" width="36.0" height="15.0" fill="#ffe2d9" stroke="gray" stroke-width="1" rx="0"/><rect x="86.0" y="26.0" width="24.0" height="15.0" fill="#dde6ff" stroke="gray" stroke-width="1" rx="0"/><rect x="122.0" y="26.0" width="72.0" height="15.0" fill="#ffe2d9" stroke="gray" stroke-width="1" rx="0"/><rect x="86.0" y="6.0" width="24.0" height="37.0" fill="none" stroke="blue" stroke-width="2.2" rx="0"/><line x1="194.0" y1="4.0" x2="194.0" y2="46.0" stroke="darkorange" stroke-width="2.2" stroke-dasharray="4 3"/><rect x="14.0" y="60.0" width="36.0" height="15.0" fill="#ffe2d9" stroke="gray" stroke-width="1" rx="0"/><rect x="50.0" y="60.0" width="72.0" height="15.0" fill="#dde6ff" stroke="gray" stroke-width="1" rx="0"/><rect x="50.0" y="78.0" width="72.0" height="15.0" fill="#ffe2d9" stroke="gray" stroke-width="1" rx="0"/><rect x="122.0" y="78.0" width="24.0" height="15.0" fill="#dde6ff" stroke="gray" stroke-width="1" rx="0"/><rect x="50.0" y="58.0" width="72.0" height="37.0" fill="none" stroke="blue" stroke-width="2.2" rx="0"/><line x1="146.0" y1="56.0" x2="146.0" y2="98.0" stroke="darkorange" stroke-width="2.2" stroke-dasharray="4 3"/></svg><figcaption>Washing above, drying below. In the frame both machines run at once, and the wider it is, the sooner you are done.</figcaption></figure>
 </aside>
 </article>
       </div>

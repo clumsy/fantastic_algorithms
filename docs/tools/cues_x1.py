@@ -107,26 +107,6 @@ def veb_space():
     return pic(*out, h=82)
 
 
-# ---------------------------------------------------------------- Myers
-def my_diffs():
-    col = [4, 4, 3, 2, 1, 2, 3]
-    d = [col[i + 1] - col[i] for i in range(6)]
-    w = 26; x0 = 30
-    out = [lab(x0 + w / 2, 12, "D"), lab(x0 + 2 * w, 12, "Δ"), lab(x0 + 3.5 * w + 10, 12, "Pv", B), lab(x0 + 4.5 * w + 16, 12, "Mv", Rd)]
-    for i, v in enumerate(col):
-        out.append(boxes(x0, 18 + i * 14, [str(v)], w=w, h=14, size=12))
-    for i, v in enumerate(d):
-        y = 18 + i * 14 + 21
-        out.append(lab(x0 + 2 * w, y, f"{v:+d}" if v else "0", B if v > 0 else Rd if v < 0 else Gy))
-        out.append(lab(x0 + 3.5 * w + 10, y, "1" if v > 0 else "0", B)); out.append(lab(x0 + 4.5 * w + 16, y, "1" if v < 0 else "0", Rd))
-    return pic(*out, h=18 + 7 * 14 + 4)
-
-
-def my_search():
-    s = [3, 2, 1, 2, 1, 0, 1, 2]
-    return pic(inner(vbars(s, hi={5: Rd, 2: O, 4: O}, labels=list("abcabdab"), h=96, line=1, linecol=Rd)), h=96)
-
-
 # ---------------------------------------------------------------- Lyndon (Duval on mississippi)
 def ly_duval():
     s = "mississippi"
@@ -214,28 +194,6 @@ def td_merge():
     return hbars([("centroids", 60, B), ("points", 100000, Gy)], fmt=lambda v: f"{v:,}", unit=0.0009)
 
 
-# ---------------------------------------------------------------- link-cut tree
-def lc_paths():
-    pts = {1: (110, 12), 2: (70, 40), 3: (150, 40), 4: (50, 70), 5: (90, 70), 6: (150, 70), 8: (50, 100)}
-    par = {2: 1, 3: 1, 4: 2, 5: 2, 6: 3, 8: 4}
-    pref = {2, 4, 8, 6}
-    out = []
-    for c, p_ in par.items():
-        out.append(edge(*pts[p_], *pts[c], r=10, color=Rd if c in pref and c != 6 else B if c == 6 else "#bbbbbb", w=2.4 if c in pref else 1, dash=c not in pref))
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, str(k), r=10, size=12, stroke=Rd if k in (1, 2, 4, 8) else "black"))
-    out.append(lab(206, 100, "3 paths", Gy, anchor="end"))
-    return pic(*out, h=116)
-
-
-def lc_access():
-    out = []
-    steps = [("splay v", B), ("cut below v", Gy), ("splay w, join", B), ("…to the root", Rd)]
-    for k, (t, c) in enumerate(steps):
-        out.append(boxes(30, 8 + k * 24, [t], w=160, h=20, size=12, mono=False, hi={0: c}))
-    return pic(*out, h=8 + 4 * 24)
-
-
 CUES = {
 "floyd-sampling": [
     ("the-obvious-approaches", fs_obvious(), "Memory or draws for $k = 10$ of $n = 1000$: shuffling stores all $1000$, retrying draws about $14$ times at random, Floyd exactly $10$."),
@@ -250,10 +208,6 @@ CUES = {
     ("successor", veb_succ(), "$\\text{succ}(5)$: its cluster $1$ has nothing larger, so ask the summary for the next non-empty cluster, $3$, and take its minimum $14$.", "If $x$ is less than the minimum"),
     ("the-min-trick", veb_min(), "The minimum $2$ lives only in the root's min field, not in cluster $0$, so an empty cluster takes a key in $O(1)$.", "The fix is that a node's minimum"),
     ("space-and-practice", veb_space(), "A full table for $32$-bit keys has $2^{32}$ cells; clusters made on demand cut it to $O(n \\log\\log U)$."),
-],
-"myers-bit-parallel": [
-    ("differences-not-values", my_diffs(), "The column $4, 4, 3, 2, 1, 2, 3$ as differences; $P_v$ marks the $+1$s and $M_v$ the $-1$s.", "The blue column above"),
-    ("approximate-search", my_search(), "With a free top row, the last-row score drops to $k = 1$ or below (dashed) wherever a near match ends."),
 ],
 "lyndon-factorization": [
     ("duval", ly_duval(), "Duval on $mississippi$: $m \\cdot iss \\cdot iss \\cdot ipp \\cdot i$, non-increasing Lyndon words.", "On mississippi"),
@@ -274,9 +228,5 @@ CUES = {
 "t-digest": [
     ("intuition", td_clusters(), "Cluster sizes across the quantiles: tiny at both tails, where accuracy matters, large in the middle."),
     ("merging", td_merge(), "$100{,}000$ points summarised by about $60$ centroids, with rank error $0.002$.", "On $100{,}000$ points"),
-],
-"link-cut-tree": [
-    ("intuition", lc_paths(), "The tree split into vertical paths: the red one from the root to $8$, and two more; each is kept in its own splay tree."),
-    ("access", lc_access(), "access$(v)$: splay $v$, cut off what is below it, then splice its path into the parent path, up to the root.", "Every operation starts with"),
 ],
 }

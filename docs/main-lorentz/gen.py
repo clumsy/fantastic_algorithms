@@ -1,32 +1,20 @@
-"""Main-Lorentz on 'abcababcabab': the split into halves u and v, and the squares that cross
-the middle (found at this level, red) against those inside one half (found by the recursion)."""
+"""split: MISSISSIPPI, cut after the fifth letter, and its five echoes. The two across the cut are orange."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-s = "abcababcabab"
+s = "MISSISSIPPI"
 n, m = len(s), len(s) // 2
-sq = [(i, l) for i in range(n) for l in range(1, (n - i) // 2 + 1) if s[i:i + l] == s[i + l:i + 2 * l]]
-cross = [(i, l) for i, l in sq if i < m < i + 2 * l]
-inside = [(i, l) for i, l in sq if not (i < m < i + 2 * l)]
-C, X0 = 34, 30
-sv = SVG(480, 178)
+echoes = [(i, l) for i in range(n) for l in range(1, (n - i) // 2 + 1) if s[i:i + l] == s[i + l:i + 2 * l]]
+across = [(i, l) for i, l in echoes if i < m < i + 2 * l]
+assert across == [(1, 3), (2, 3)] and len(echoes) == 5
+C, X0 = 48, 8
+v = SVG(2 * X0 + n * C, 158)
 for k, ch in enumerate(s):
-    sv.rect(X0 + k * C, 20, C, 30, stroke="black", fill="#dde6ff" if k < m else "#eeeeee")
-    sv.text(X0 + k * C + C / 2, 41, ch, size=15)
-    sv.text(X0 + k * C + C / 2, 64, k, size=9, color="gray")
-sv.line(X0 + m * C, 10, X0 + m * C, 158, color="black", dash=True, arrow=False, sw=1.5)
-sv.text(X0 + m * C / 2, 14, "u", size=13, color="blue", italic=True)
-sv.text(X0 + m * C + (n - m) * C / 2, 14, "v", size=13, color="gray", italic=True)
-y = 80
-for i, l in sorted(cross, key=lambda t: (t[1], t[0])) + sorted(inside, key=lambda t: (t[1], t[0])):
-    red = (i, l) in cross
-    col = "red" if red else "#999999"
-    sv.rect(X0 + i * C + 2, y, l * C - 4, 12, stroke=col, fill=col if red else "none")
-    sv.rect(X0 + (i + l) * C + 2, y, l * C - 4, 12, stroke=col, fill=col if red else "none")
-    y += 17
-    if y > 262:
-        break
-sv.text(14, 174, f"{len(sq)} squares: {len(cross)} cross the middle (red, found by this level), {len(inside)} lie inside u or v (grey, found by recursion)", size=10, color="gray", anchor="start")
-sv.save("img/split.svg")
-print(len(sq), len(cross), len(inside))
+    v.rect(X0 + k * C, 14, C, 44, stroke="#999999", fill="#dde6ff" if k < m else "none")
+    v.text(X0 + k * C + C / 2, 45, Plain(ch), size=24)
+for i, l in echoes:
+    on = (i, l) in across; y = 70 + (30 * across.index((i, l)) if on else 60)
+    for a in (i, i + l): v.rect(X0 + a * C + 4, y, l * C - 8, 18, stroke="darkorange" if on else "#999999", fill="#ffe2d9" if on else "#eeeeee", sw=2 if on else 1.4)
+v.line(X0 + m * C, 4, X0 + m * C, 154, color="blue", dash=True, arrow=False, sw=2.4)
+v.save("img/split.svg")

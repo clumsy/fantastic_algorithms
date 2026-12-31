@@ -13,5 +13,11 @@ module.exports = (C, { R }) => {
     const xs = Array.from({ length: 40 }, () => 1 + R(1e9)), pick = [...Array(40).keys()].filter(() => R(2)), target = pick.reduce((s, i) => s + xs[i], 0), st = { listed: 0 };
     const r = C.subsetSumMITM(xs, target, st);
     ok(r && r.reduce((s, i) => s + xs[i], 0) === target, '40 numbers');
+    {
+    // the post's receipts: 59 euros can be made in exactly one way
+    const rec = [14, 9, 21, 6, 17, 30], st6 = { listed: 0 }; let ways = 0;
+    for (let m = 0; m < 64; m++) if (rec.reduce((s, x, i) => s + (m >> i & 1 ? x : 0), 0) === 59) ways++;
+    ok(ways === 1 && C.subsetSumMITM(rec, 59, st6).map(i => rec[i]).join() === '14,9,6,30' && st6.listed === 16, 'receipts ' + ways + ' ' + st6.listed);
+    }
     return '40 numbers up to 1e9: ' + st.listed.toLocaleString() + ' sums listed instead of 2^40 = ' + (2 ** 40).toLocaleString();
 };

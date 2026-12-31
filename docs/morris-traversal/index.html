@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Morris Tree Traversal</title>
     <!-- preview -->
-    <meta name="description" content="Walking a binary tree in order with no stack, by borrowing empty links as signposts back up and removing them after."/>
+    <meta name="description" content="In a cave there are only slides that go down, and you want to see every chamber in order. How do you get back up without a list? Before each slide to the left you tie a rope in the last chamber over…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/morris-traversal/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Morris Tree Traversal"/>
-    <meta property="og:description" content="Walking a binary tree in order with no stack, by borrowing empty links as signposts back up and removing them after."/>
+    <meta property="og:description" content="In a cave there are only slides that go down, and you want to see every chamber in order. How do you get back up without a list? Before each slide to the left you tie a rope in the last chamber over…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/morris-traversal/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,68 +36,74 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A node of a binary tree knows its children but not its parent. So how
-do you get back up when the left side is done? Usually you remember the
-whole way, on a stack. Morris found out how to remember nothing.</p>
-<p>His traversal visits the nodes of a
-binary tree in order using $O(1)$ extra memory: no recursion and no
-stack. The usual traversal remembers the path back to the root, which
-takes memory proportional to the height, and on a tree that has
-degenerated into a path that is $n$ nodes, enough to overflow a call
-stack. Joseph Morris published the method in 1979. It borrows the right
-links that the leaves and other nodes leave empty, uses them as signposts
-back up, and removes every one of them before it finishes. I'm fond of it
-because the tree itself becomes the stack, and is handed back unchanged.</p>
+<p>You are in a cave with many chambers. From each chamber at most two slides go down, one on the left and one on the right. You can only slide down, never up again. And you want to see all the chambers.</p>
+<p>How do you get back up when you have seen the left side? Usually you would take a list with you, of all the chambers where the right side is still to come. In a deep cave this list gets long.</p>
+<p>Now imagine that you may not take anything with you. No list, no pencil, only a few ropes lying around in the cave. <b>It works all the same.</b> And when you leave, everything is as it was before.</p>
+<p>In a computer such a cave is called a tree, and it is one of the most common ways to keep things in order. If there is hardly any memory left, or if the tree is a million steps deep, this trick helps.</p>
+<p>I like it because the way back is hidden in the cave itself.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">After finishing the left side of a node, a walk has to find its way back to that node. The last node of the left side has an empty right link, so point it at the node before going down, like leaving a rope on the way into a cave. Reaching the end of the rope brings you back, and you take the rope with you, so the tree ends exactly as it began.</p>
+<p data-cue="0">Before you slide down on the left, think of the last chamber you will come to over there. From it nothing leads on to the right, so there is an empty hook. Tie a rope to it that leads back to you. When you are done on the left, you stand in front of the rope, climb up and untie it. So the way back is always hanging there when you need it, and in the end the cave is as it was.</p>
 
-<h3 id="the-way-back-up">The Way Back Up</h3>
-<p>In order means: the left subtree, then the node, then the right
-subtree. After the left subtree of a node $v$ is done, the walk must
-return to $v$, and the last node visited in that subtree is $v$'s
-<em>in-order predecessor</em>, the rightmost node of the left subtree.
-Its right link is always empty, since a right child would come after it.
-So before going left from $v$, Morris points that empty link at $v$. The
-borrowed link is called a <em>thread</em>:</p>
-<img src="img/threads.svg" alt="a search tree of nine keys; on the way down to 1, nodes 5 and 1 got dashed red links back up to 6 and 3" style="display: block; width: 65%; margin: 2em auto;"/>
-<p>The walk then needs only one pointer, <code>cur</code>. If
-<code>cur</code> has no left child, visit it and follow its right link,
-which is either a real child or a thread back up. Otherwise find the
-rightmost node of its left subtree. If that node's right link is empty,
-this is the first arrival at <code>cur</code>: make the thread and go
-left. If it already points at <code>cur</code>, the left subtree is
-done: remove the thread, visit <code>cur</code> and go right.</p>
-<p>Take the smallest interesting tree, $2$ at the top with $1$ on its left
-and $3$ on its right. At $2$, the last node of the left side is $1$, and
-its right link is empty: tie it to $2$ and go left. At $1$ there is
-nothing on the left, so visit it and follow the right link, which leads
-back to $2$. This time the link from $1$ already points here. Remove it,
-visit $2$, and go right to $3$. The order was $1, 2, 3$, and the tree is
-as it was.</p>
+<h3 id="the-way-back-up">Five Chambers</h3>
+<p>At the top is chamber 4. From there you slide left to 2 and right to 5. From 2 you slide left to 1 and right to 3. We want to visit them in order, so 1, 2, 3, 4, 5. That means for every chamber first everything on the left, then the chamber itself, then everything on the right.</p>
+<p>Before you slide down on the left, think about where you will be at the very end over there. In the last chamber on the left side, and that is the one <b>furthest to the right</b>. There is no slide going on to the right there, only an empty hook. <b>Tie a rope to it that leads back up to you.</b></p>
+<table class="steps words">
+<thead><tr><th>you are at</th><th>what you do</th><th>visited</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>last on the left is 3. Tie a rope from 3 to 4, slide left</td><td></td></tr>
+<tr><td>2</td><td>last on the left is 1. Tie a rope from 1 to 2, slide left</td><td></td></tr>
+<tr><td>1</td><td>nothing on the left. Go right, that is up the rope</td><td class="result">1</td></tr>
+<tr><td>2</td><td>the rope from 1 is there already. Untie it, slide right</td><td class="result">2</td></tr>
+<tr><td>3</td><td>nothing on the left. Go right, that is up the rope</td><td class="result">3</td></tr>
+<tr><td>4</td><td>the rope from 3 is there already. Untie it, slide right</td><td class="result">4</td></tr>
+<tr><td>5</td><td>nothing on the left and nothing on the right. Done</td><td class="result">5</td></tr>
+</tbody>
+</table>
+<p>How do you know in chamber 2 whether you have come for the first or for the second time? Look for the rope. If there is none, everything on the left is still to come. If it is there, you have just climbed up it, and the left side is done.</p>
+<img src="img/threads.svg" alt="five chambers as a tree with 4 at the top; you are at 1, which is blue; dashed orange ropes lead from 1 up to 2 and from 3 up to 4"/>
+<p>In the picture you have just arrived at 1. Both ropes are hanging. In the end none of them is left.</p>
 
-<h3 id="why-its-linear">Why It's Linear</h3>
-<p data-cue="1">The search for the predecessor looks expensive, since it walks down
-a chain of right links from every node with a left child. But each such
-chain belongs to one node and is walked exactly twice, once to make the
-thread and once to find it again, and different nodes' chains don't
-share edges. So all the searches together walk each edge at most twice,
-and the whole traversal is $O(n)$. On random trees, the demo's code's
-predecessor searches never took more than $2n$ steps in total.</p>
-<p>Moving the visit to the moment the thread is made gives a preorder
-traversal, also with $O(1)$ memory. The cost of the method is that the
-tree is modified while it is walked, so another thread reading the same
-tree at the same time would see a graph with cycles.</p>
+<h3 id="why-its-linear">Isn't Looking for the Last One Slow?</h3>
+<p>For every chamber you look twice for the last one on the left side, once to tie the rope and once to untie it. For that you go one step to the left and then always to the right.</p>
+<p>That looks like much more work. But every slide to the right belongs to only one such search, because only one chamber lies above it at the left turn. So each slide is used at most twice for searching. With a million chambers it is at most two million steps more, wherever they are.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how much memory you have, and whether you may change the tree for a moment:</p>
+<ul>
+<li><b>An ordinary tree and enough memory.</b> Take a list, or let the program call itself. That is shorter and easier to read.</li>
+<li><b>Hardly any memory, or a tree that may be extremely deep.</b> Take this.</li>
+<li><b>Each chamber knows the one above it.</b> Then you need neither a list nor ropes. You simply go up.</li>
+<li><b>You only want one certain chamber.</b> Then don't go through all of them. In an ordered tree you find it on the way down.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't stop halfway.</b> If you have found what you were looking for and simply leave, ropes are still hanging there. Then the next one who comes goes round in circles for ever. Go on to the end, or untie them first.</p>
+<p><b>Nobody else may be in the cave at the same time.</b> For another program the tree looks broken in between.</p>
+<p><b>If you want to throw the tree away as you go,</b> be careful. Read where the slide goes before you delete the chamber.</p>
+<p><b>Another order.</b> If you want to see each chamber before its left side, visit it when you tie the rope, and not when you untie it. For "last of all" it is more difficult.</p>
+<p>Joseph Morris published it in 1979. In books the rope is called a thread.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">morris_inorder</span>(root) {
-  cur <span class="tk-op">&lt;-</span> root
-  <span class="tk-kw">while</span> cur is <span class="tk-kw">not</span> empty {
-    <span class="tk-kw">if</span> cur.left is empty <span class="tk-kw">then</span> { visit cur; cur <span class="tk-op">&lt;-</span> cur.right; <span class="tk-kw">continue</span> }
-    pred <span class="tk-op">&lt;-</span> cur.left
-    <span class="tk-kw">while</span> pred.right is <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> pred.right <span class="tk-op">!=</span> cur: pred <span class="tk-op">&lt;-</span> pred.right
-    <span class="tk-kw">if</span> pred.right is empty <span class="tk-kw">then</span> { pred.right <span class="tk-op">&lt;-</span> cur; cur <span class="tk-op">&lt;-</span> cur.left }     <span class="tk-com"># thread</span>
-    <span class="tk-kw">else</span> { pred.right <span class="tk-op">&lt;-</span> empty; visit cur; cur <span class="tk-op">&lt;-</span> cur.right }              <span class="tk-com"># remove it</span>
+<pre><code><span class="tk-fn">visit_all</span>(top) {
+  here <span class="tk-op">&lt;-</span> top
+  <span class="tk-kw">while</span> here is a chamber {
+    <span class="tk-kw">if</span> here has nothing on the left {
+      visit here
+      here <span class="tk-op">&lt;-</span> here.right         <span class="tk-com"># a slide or a rope</span>
+    } <span class="tk-kw">else</span> {
+      last <span class="tk-op">&lt;-</span> here.left
+      <span class="tk-kw">while</span> last.right leads on, but <span class="tk-kw">not</span> to here
+        last <span class="tk-op">&lt;-</span> last.right
+      <span class="tk-kw">if</span> last.right is empty {   <span class="tk-com"># the first time</span>
+        last.right <span class="tk-op">&lt;-</span> here       <span class="tk-com"># tie the rope</span>
+        here <span class="tk-op">&lt;-</span> here.left
+      } <span class="tk-kw">else</span> {                   <span class="tk-com"># back again</span>
+        last.right <span class="tk-op">&lt;-</span> empty      <span class="tk-com"># untie it</span>
+        visit here
+        here <span class="tk-op">&lt;-</span> here.right
+      }
+    }
   }
 }
 </code></pre>
@@ -109,9 +115,7 @@ tree at the same time would see a graph with cycles.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the traversal of a random search tree. The current node
-is blue, the node being visited red, the threads are dashed red, and the
-output grows underneath.</p>
+<p>These are the five chambers. Step through them. You are at the blue one, and the ropes are dashed. Then take a larger cave. How many ropes hang at the same time at most?</p>
 
 <script>
 
@@ -160,12 +164,12 @@ function morrisSteps(root) {
     const frames = [], out = [], threads = [];
     let cur = root;
     const snap = (line, extra, note) => frames.push({ line, cur: cur && cur.key, out: out.slice(), threads: threads.map(([a, b]) => [a.key, b.key]), ...extra, note });
-    snap(0, {}, 'start at the root, with no stack');
+    snap(0, {}, 'You are at the top and have nothing with you.');
     while (cur) {
         if (!cur.left) {
             out.push(cur.key);
             const next = cur.right, viaThread = threads.some(([a, b]) => a === cur && b === next);
-            snap(1, { visit: cur.key }, cur.key + ' has no left child: visit it, then go right' + (viaThread ? ', along a thread, back to ' + next.key : next ? ' to ' + next.key : ', and the walk is over'));
+            snap(1, { visit: cur.key }, 'There is nothing on the left of ' + cur.key + ', so visit it. ' + (viaThread ? 'Then go up the rope to ' + next.key + '.' : next ? 'Then slide right to ' + next.key + '.' : 'There is nothing on the right either.'));
             cur = next;
             continue;
         }
@@ -173,17 +177,17 @@ function morrisSteps(root) {
         while (pred.right && pred.right !== cur) pred = pred.right;
         if (!pred.right) {
             pred.right = cur; threads.push([pred, cur]);
-            snap(3, { pred: pred.key }, 'the predecessor of ' + cur.key + ' is ' + pred.key + ': point its empty right link back to ' + cur.key + ' and go left');
+            snap(3, { pred: pred.key }, 'The last one on the left of ' + cur.key + ' is ' + pred.key + '. Tie a rope from there back to ' + cur.key + ' and slide left.');
             cur = cur.left;
         } else {
             pred.right = null;
             threads.splice(threads.findIndex(([a, b]) => a === pred && b === cur), 1);
             out.push(cur.key);
-            snap(4, { pred: pred.key, visit: cur.key }, 'back at ' + cur.key + ' by the thread from ' + pred.key + ': remove the thread, visit ' + cur.key + ', go right');
+            snap(4, { pred: pred.key, visit: cur.key }, 'The rope from ' + pred.key + ' is here already, so the left side is done. Untie it, visit ' + cur.key + ' and slide right.');
             cur = cur.right;
         }
     }
-    frames.push({ line: 5, cur: null, out: out.slice(), threads: [], note: 'done: every node visited in order, and every thread removed' });
+    frames.push({ line: 5, cur: null, out: out.slice(), threads: [], note: 'All chambers have been visited in order, and no rope is left.' });
     return frames;
 }
 // END core
@@ -192,47 +196,48 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const MO_CODE = ['cur <- root', 'while cur: no left child? visit cur, go right', '  else pred <- rightmost of cur.left', '    pred.right empty: thread it to cur, go left', '    thread found: remove it, visit cur, go right', 'done, and the tree is unchanged'];
+const MO_CODE = ['begin at the top', 'nothing on the left: visit it, go right or up the rope', '  otherwise look for the last one on the left side', '    its hook is empty: tie a rope and slide left', '    the rope is there: untie it, visit, slide right', 'all visited, and no rope is left'];
 let moPlayer = null, moRoot = null;
 function moDraw(f) {
     const pos = new Map(); let col = 0, maxD = 0;
     const place = (t, d) => { if (!t) return; place(t.left, d + 1); pos.set(t.key, [col++, d]); maxD = Math.max(maxD, d); place(t.right, d + 1); };
     place(moRoot, 0);
-    const DX = Math.min(44, 640 / Math.max(1, col)), DY = 54, X0 = 22, Y0 = 20, X = k => X0 + pos.get(k)[0] * DX, Y = k => Y0 + pos.get(k)[1] * DY;
+    const DX = Math.min(col < 7 ? 64 : 44, 640 / Math.max(1, col)), DY = 54, X0 = 22, Y0 = 20, X = k => X0 + pos.get(k)[0] * DX, Y = k => Y0 + pos.get(k)[1] * DY;
     const W = X0 * 2 + (col - 1) * DX, H = Y0 + maxD * DY + 56;
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the tree, its threads and the output">';
-    svg += '<defs><marker id="moarrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker></defs>';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the cave, its ropes and the chambers visited">';
+    svg += '<defs><marker id="moarrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker></defs>';
     const edges = t => { if (!t) return; for (const k of [t.left, t.right]) if (k) svg += '<line x1="' + X(t.key) + '" y1="' + Y(t.key) + '" x2="' + X(k.key) + '" y2="' + Y(k.key) + '" stroke="#999999"/>'; edges(t.left); edges(t.right); };
     edges(moRoot);
-    f.threads.forEach(([a, b]) => { const x1 = X(a) + 12, y1 = Y(a) - 4, x2 = X(b) + 9, y2 = Y(b) + 11; svg += '<path d="M' + x1 + ',' + y1 + ' C' + (x1 + 30) + ',' + (y1 - 16) + ' ' + (x2 + 24) + ',' + (y2 + 24) + ' ' + x2 + ',' + y2 + '" fill="none" stroke="red" stroke-dasharray="4,3" stroke-width="1.5" marker-end="url(#moarrow)"/>'; });
+    f.threads.forEach(([a, b]) => { const x1 = X(a) + 12, y1 = Y(a) - 4, x2 = X(b) + 9, y2 = Y(b) + 11; svg += '<path d="M' + x1 + ',' + y1 + ' C' + (x1 + 30) + ',' + (y1 - 16) + ' ' + (x2 + 24) + ',' + (y2 + 24) + ' ' + x2 + ',' + y2 + '" fill="none" stroke="darkorange" stroke-dasharray="4,3" stroke-width="2" marker-end="url(#moarrow)"/>'; });
     pos.forEach((_, k) => {
-        const col = k === f.visit ? 'red' : k === f.cur ? 'blue' : k === f.pred ? 'darkorange' : 'black';
-        svg += '<circle cx="' + X(k) + '" cy="' + Y(k) + '" r="13" fill="white" stroke="' + col + '" stroke-width="' + (col === 'black' ? 1 : 2.5) + '"/><text x="' + X(k) + '" y="' + (Y(k) + 5) + '" text-anchor="middle" font-size="13">' + k + '</text>';
+        const col = k === f.visit || k === f.cur ? 'blue' : k === f.pred ? 'darkorange' : 'black';
+        svg += '<circle cx="' + X(k) + '" cy="' + Y(k) + '" r="13" fill="' + (f.out.includes(k) ? '#dde6ff' : 'white') + '" stroke="' + col + '" stroke-width="' + (col === 'black' ? 1 : 2.5) + '"/><text x="' + X(k) + '" y="' + (Y(k) + 5) + '" text-anchor="middle" font-size="13">' + k + '</text>';
     });
     svg += '<text x="4" y="' + (H - 12) + '" font-size="13" fill="gray">visited: </text><text x="64" y="' + (H - 12) + '" font-size="14">' + f.out.join(' ') + '</text>';
     return svg + '</svg>';
 }
 function moRandom(n) {
-    const keys = [];
+    const keys = n === 5 ? [4, 2, 5, 1, 3] : [];
     while (keys.length < n) { const k = 1 + Math.floor(Math.random() * 99); if (!keys.includes(k)) keys.push(k); }
     moRoot = bstFromKeys(keys);
     if (!moPlayer) moPlayer = new Player(document.getElementById('moplayer'), { code: MO_CODE, frames: [], draw: moDraw });
     moPlayer.load(morrisSteps(moRoot));
     const st = { steps: 0 }; let h = 0; const height = (t, d) => { if (t) { h = Math.max(h, d); height(t.left, d + 1); height(t.right, d + 1); } }; height(moRoot, 1);
     morrisInorder(moRoot, () => {}, st);
-    document.getElementById('monote').textContent = n + ' nodes, height ' + h + ': a stack-based traversal would hold up to ' + h + ' nodes; Morris keeps one pointer and made ' + st.steps + ' predecessor steps in all (at most 2n = ' + 2 * n + ').';
+    document.getElementById('monote').textContent = 'There are ' + n + ' chambers, up to ' + h + ' below each other. A list would hold up to ' + h + ' of them. Here you only have to know where you are. Looking for the last one on the left took ' + st.steps + ' steps in all.';
 }
 
 </script>
 <script src="../player.js"></script>
 <div id="demo">
-  <button onClick="moRandom(9)">Small tree</button>
-  <button onClick="moRandom(15)">Bigger tree</button>
+  <button onClick="moRandom(5)">The five chambers</button>
+  <button onClick="moRandom(9)">Nine others</button>
+  <button onClick="moRandom(15)">Fifteen</button>
   <div id="moplayer"></div>
   <p id="monote"></p>
 </div>
 <script>
-moRandom(9);
+moRandom(5);
 </script>
 <br />
 
@@ -245,13 +250,13 @@ moRandom(9);
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Before you go down on the left, tie a rope from the last node there back to yourself.</p>
-<details class="recall"><summary>How does the walk know whether it is at a node for the first or the second time?</summary>
-<p>It looks at the last node of the left side. If its right link is empty, this is the first time. If the link points back here, the left side is done.</p></details>
-<details class="recall"><summary>Why is the right link of that last node always free?</summary>
-<p>It is the rightmost node of the left side. If it had a right child, that child would lie further to the right.</p></details>
-<details class="recall"><summary>You find what you were looking for and stop halfway. What is wrong?</summary>
-<p>Some threads are still tied, so the tree contains cycles, and the next one to walk through it may never come out. Let the walk finish, or remove the threads first.</p></details>
+<p class="remember">Before you slide left, tie a rope from the last chamber there back to yourself.</p>
+<details class="recall"><summary>How do you know whether you have come to a chamber for the first or the second time?</summary>
+<p>Look at the last chamber on its left side. If its hook is empty, it is the first time. If a rope leads from it to you, the left side is done.</p></details>
+<details class="recall"><summary>Why is the hook in that last chamber always free?</summary>
+<p>It is the one furthest to the right on this side. If another slide went on to the right from there, it wouldn’t be the last.</p></details>
+<details class="recall"><summary>You find what you were looking for and leave at once. What is wrong with that?</summary>
+<p>Some ropes are still hanging. Whoever comes next goes up a rope and down again for ever. So go on to the end or untie them first.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -262,8 +267,7 @@ moRandom(9);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="100.9" y1="22.2" x2="69.1" y2="43.8" stroke="#999999" stroke-width="1.2"/><line x1="119.1" y1="22.2" x2="150.9" y2="43.8" stroke="#999999" stroke-width="1.2"/><line x1="53.6" y1="58.9" x2="40.4" y2="77.1" stroke="#999999" stroke-width="1.2"/><line x1="66.4" y1="58.9" x2="79.6" y2="77.1" stroke="#999999" stroke-width="1.2"/><path d="M96,80 C120,80 125,40 112,28" fill="none" stroke="red" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/><circle cx="110.0" cy="16.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(105.80,20.70) scale(0.013)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="60.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(56.03,54.70) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="160.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(155.97,54.70) scale(0.013)" fill="black" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="34.0" cy="86.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(31.35,90.70) scale(0.013)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="86.0" cy="86.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(81.98,90.70) scale(0.013)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(132.00,92.00) scale(0.012)" fill="red" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM492-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM995 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1584 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2100 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2714 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/></svg><figcaption>Before going left from $4$, its predecessor $3$ gets a thread back to $4$ in its empty right link.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-its-linear"><svg class="fig" viewBox="0 0 220 142" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="141.1" y1="18.5" x2="98.9" y2="39.5" stroke="#999999" stroke-width="1.2"/><line x1="97.1" y1="51.1" x2="110.9" y2="64.9" stroke="blue" stroke-width="2"/><line x1="124.2" y1="79.9" x2="133.8" y2="92.1" stroke="blue" stroke-width="2"/><line x1="146.2" y1="107.9" x2="155.8" y2="120.1" stroke="blue" stroke-width="2"/><circle cx="150.0" cy="14.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(145.98,18.70) scale(0.013)" fill="black" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><circle cx="90.0" cy="44.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(85.80,48.70) scale(0.013)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="118.0" cy="72.0" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(114.15,76.70) scale(0.013)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="140.0" cy="100.0" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(135.97,104.70) scale(0.013)" fill="blue" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="162.0" cy="128.0" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(158.32,132.70) scale(0.013)" fill="blue" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(30.00,80.00) scale(0.012)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1048 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1545-728l0 728l-88 0l0-728zM1782-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM2456 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3014 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM3700 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM4740-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58z"/></svg><figcaption>The chain of right links from $4$ to its predecessor $7$ belongs to $4$ alone and is walked twice: once to thread, once to unthread.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="120.0" y1="20.0" x2="60.0" y2="56.0" stroke="gray" stroke-width="1.8"/><line x1="60.0" y1="56.0" x2="104.0" y2="90.0" stroke="gray" stroke-width="1.8"/><polyline points="116.0,82.0 138.0,62.0 134.0,44.0 124.0,33.0" fill="none" stroke="darkorange" stroke-width="2.2" stroke-dasharray="4 3"/><circle cx="120.0" cy="20.0" r="13.0" fill="white" stroke="blue" stroke-width="2"/><path transform="translate(115.16,25.00) scale(0.015)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="60.0" cy="56.0" r="13.0" fill="white" stroke="black" stroke-width="1.4"/><path transform="translate(55.42,61.00) scale(0.015)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="104.0" cy="90.0" r="13.0" fill="white" stroke="black" stroke-width="1.4"/><path transform="translate(99.36,95.00) scale(0.015)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(150.00,66.00) scale(0.014)" fill="darkorange" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM920 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1501 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1879 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2721 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>You are at 4. The last one on the left is 3, so the rope goes from there back up to you.</figcaption></figure>
 </aside>
 </article>
       </div>

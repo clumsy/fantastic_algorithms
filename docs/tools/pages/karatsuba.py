@@ -2,73 +2,98 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Multiply two thousand-digit numbers the way you learned at school, and
-every digit meets every other: a million small products. In 1960
-Kolmogorov conjectured, at a seminar in Moscow, that nothing essentially
-better was possible. Within a week Karatsuba, a 23-year-old student
-there, refuted it.</p>
-<p>His algorithm multiplies two $n$-digit numbers with about $n^{1.585}$
-digit multiplications instead of $n^2$. Big-number libraries such as GMP and Python's
-integers switch to it beyond a few dozen machine words. I'm fond of it
-because one subtraction saves a quarter of the work, and recursion
-compounds the saving.</p>
+<p>How many small multiplications do you need for $12 \cdot 34$? At school you learned four. $1 \cdot 3$, $1 \cdot 4$, $2 \cdot 3$ and $2 \cdot 4$, and then you add up. Every digit meets every other.</p>
+<p>For two numbers with a thousand digits that makes a million. Computers have to do such things all the time, for example for secret keys or for the digits of $\pi$.</p>
+<p>In 1960 a famous mathematician in Moscow said in front of his students that it couldn't be done any better. A week later one of them, Anatoly Karatsuba, 23 years old, came back with a better way. <b>Three small multiplications are enough.</b></p>
+<p>Three in place of four doesn't sound like much. But with a thousand digits it saves nine out of ten.</p>
+<p>I like it because people have been multiplying for thousands of years, and nobody had noticed.</p>
 
-<h3 id="three-products">Three Products</h3>
-<p>Split both numbers in half: $x = a \cdot B + b$ and $y = c \cdot B +
-d$, where $B$ is a power of the base. The product is
-$$ x y = ac \cdot B^2 + (ad + bc) \cdot B + bd, \tag{1}$$
-which looks like four half-size products. But multiplying out $(a + b)(c + d) = ac + ad + bc + bd$ and taking
-away the two outer products leaves the middle term of (1):
-$$ ad + bc = (a + b)(c + d) - ac - bd, $$
-and $ac$ and $bd$ are needed anyway, so three products suffice:</p>
-<img src="img/steps.svg" alt="1234 times 5678 with three two-digit products" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>Double the length, and the school method has four times the work, this
-one three times. After ten doublings that is $4^{10} \approx 1{,}050{,}000$
-against $3^{10} \approx 59{,}000$.</p>
-<p>Applied recursively, $T(n) = 3T(n/2) + O(n)$ gives $O(n^{\log_2 3})
-= O(n^{1.585})$. Squaring two $4{,}096$-digit numbers, recursing all
-the way down to single digits, took $1{,}032{,}027$ digit products, against
-$16{,}777{,}216$ for the school method; the count exceeds $3^{12} =
-531{,}441$ because $a + b$ can have one more digit than $a$.</p>
-<p>The extra additions make recursion to single digits wasteful, so
-real implementations stop at a cutoff and multiply small numbers the
-school way. The demo's code uses $32$ decimal digits; it multiplied two
-$16{,}000$-digit numbers in $128$ milliseconds against $385$ for the
-school method. Toom-Cook splits into more parts, and the FFT goes
-further for very large numbers.</p>
+<h3 id="three-products">12 · 34 with Three</h3>
+<p>Multiply the two front digits, and multiply the two back digits. For the third one add up the digits of each number first:</p>
+<table class="steps words">
+<thead><tr><th>what</th><th></th><th>result</th></tr></thead>
+<tbody>
+<tr><td>front times front</td><td>1 · 3</td><td>3</td></tr>
+<tr><td>back times back</td><td>2 · 4</td><td>8</td></tr>
+<tr><td>sum times sum</td><td>(1 + 2) · (3 + 4) = 3 · 7</td><td>21</td></tr>
+<tr><td>the middle</td><td>21 − 3 − 8</td><td class="result">10</td></tr>
+</tbody>
+</table>
+<p>So there are 3 hundreds, 10 tens and 8 ones. That makes $300 + 100 + 8 = 408$, and that is right.</p>
+<p>Why is the middle $10$? At school you calculate $1 \cdot 4 = 4$ and $2 \cdot 3 = 6$ for it. But you never need them one by one. Both are tens, and you add them up anyway. You only need their sum.</p>
 
-<h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>Draw the product as a rectangle. Splitting $x$ into $a$ and $b$ and $y$ into $c$
-and $d$ cuts it into four tiles, $ac$, $ad$, $bc$ and $bd$, and the
-schoolbook method computes all four. The answer needs only the corner tiles
-on their own. The middle two are added together anyway. One multiplication,
-$(a + b)(c + d)$, gives the area of the whole rectangle, and taking away the
-two corners leaves exactly the two middle tiles together. So three
-multiplications give everything:</p>
-<img src="img/tiles.svg" alt="a rectangle with sides a = 12, b = 34 across and c = 56, d = 78 down, cut into tiles ac = 672 and bd = 2652 in blue and bc = 1904 and ad = 936 in gray; the whole is 46 times 134 = 6164, and 6164 minus 672 minus 2652 = 2840 is the gray pair" style="display: block; width: 80%; margin: 2em auto;"/>
+<h3 id="alternative-intuition">Look at It as a Floor</h3>
+<p>Draw a floor that is $1 + 2$ wide and $3 + 4$ long. It falls into four pieces, and those are just the four small products:</p>
+<img src="img/tiles.svg" alt="a floor 3 wide and 7 long, cut into four pieces; the corner pieces 1 times 3 = 3 and 2 times 4 = 8 are blue; the other two, 2 times 3 = 6 and 1 times 4 = 4, are orange and together make 10"/>
+<p>You know the two blue ones. You get the whole floor with a single multiplication, $3 \cdot 7 = 21$. Take the blue ones away, and what is left is the two orange ones together. You never have to know how large each of them is.</p>
+
+<h3 id="longer-numbers">Longer Numbers</h3>
+<p>For $1234 \cdot 5678$ do exactly the same with two digits at a time. The front of the first number is now $12$ and its back is $34$:</p>
+<table class="steps words">
+<thead><tr><th>what</th><th></th><th>result</th></tr></thead>
+<tbody>
+<tr><td>front times front</td><td>12 · 56</td><td>672</td></tr>
+<tr><td>back times back</td><td>34 · 78</td><td>2652</td></tr>
+<tr><td>sum times sum</td><td>46 · 134</td><td>6164</td></tr>
+<tr><td>the middle</td><td>6164 − 672 − 2652</td><td>2840</td></tr>
+</tbody>
+</table>
+<p>Now $672$ counts ten thousands, $2840$ counts hundreds, and $2652$ counts ones. In all it is $7{,}006{,}652$.</p>
+<p>And how do you calculate $12 \cdot 56$? In the same way again, with three smaller ones. So you save a quarter at <em>every</em> step. At first hardly anything comes of it, because the sums get longer. $134$ already has three digits. But the longer the numbers, the better it gets. Here I let the program count:</p>
+<table class="steps">
+<thead><tr><th>digits</th><th>as at school</th><th>with three</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>16</td><td>16</td></tr>
+<tr><td>8</td><td>64</td><td>50</td></tr>
+<tr><td>64</td><td>4,096</td><td>1,400</td></tr>
+<tr><td>1,024</td><td>1,048,576</td><td class="result">115,000</td></tr>
+</tbody>
+</table>
+<p>If the length doubles, the work at school is four times as much. Here it is only about three times.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how long the numbers are:</p>
+<ul>
+<li><b>Short numbers, up to a few dozen digits.</b> As at school. Karatsuba saves a multiplication, but it needs more additions, and here they cost more than they save.</li>
+<li><b>Hundreds or thousands of digits.</b> Take this. Python does it by itself, and so do the libraries for long numbers.</li>
+<li><b>Even longer.</b> You can also cut into three pieces instead of two. That is called Toom-Cook.</li>
+<li><b>Hundreds of thousands of digits.</b> Then the <a href="../fft/index.html">Fourier transform</a> wins, or its <a href="../number-theoretic-transform/index.html">sister with whole numbers</a>.</li>
+<li><b>Large tables.</b> The same trick also exists for matrices. There seven multiplications do the work of eight.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Stop in time.</b> If you go on cutting down to single digits, it takes longer than at school. The program below changes over at 32 digits.</p>
+<p><b>Cut both numbers at the same place.</b> For $1234 \cdot 56$ the front of the second number is $0$. Otherwise hundreds and tens get mixed up.</p>
+<p><b>The sums may be longer.</b> $99 + 99$ has three digits. Leave room for that.</p>
+<p><b>For secret keys, time must not tell anything.</b> If the program is quicker with some numbers than with others, somebody can listen. Cryptographic libraries take care of that.</p>
+<p>The famous mathematician was Andrey Kolmogorov. He wrote the first paper about it himself, and put his student's name on it.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>karatsuba(x, y) {
-  if x and y are short then return schoolbook(x, y)
-  let h = half the number of digits; split x = a * B + b, y = c * B + d with B = base^h
-  let ac = karatsuba(a, c)
-  let bd = karatsuba(b, d)
-  let mid = karatsuba(a + b, c + d) - ac - bd
-  return ac * B^2 + mid * B + bd
+<pre><code>multiply(x, y) {
+  if both are short: multiply as at school
+  h <- half the number of digits
+  cut x into front a and back b, h digits from the end
+  cut y into front c and back d at the same place
+  front <- multiply(a, c)
+  back <- multiply(b, d)
+  whole <- multiply(a + b, c + d)
+  middle <- whole - front - back
+  return front, then 2h zeros
+       + middle, then h zeros
+       + back
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can multiply two numbers and compare with JavaScript's
-BigInt, or race the two methods on random numbers.</p>
+<p>Type in two numbers and see the first three products. Below them it says how many small ones it takes in all, down to single digits. Then let both ways race with long numbers. With how many digits does it begin to pay?</p>
 '''
 demo_js = ESC + r'''
 
 function kaGrowth() {
     growthChart(document.getElementById('kagrowth'), { sizes: [1000, 10000, 100000],
         make: n => [0, 1].map(() => Array.from({ length: n }, (_, i) => i === n - 1 ? 1 + Math.floor(Math.random() * 9) : Math.floor(Math.random() * 10))),
-        methods: [{ name: 'Karatsuba', run: ([a, b]) => karatsuba(a, b), order: n => Math.pow(n, Math.log2(3)) },
-                  { name: 'schoolbook', run: ([a, b]) => schoolbook(a, b), order: n => n * n }],
+        methods: [{ name: 'with three', run: ([a, b]) => karatsuba(a, b), order: n => Math.pow(n, Math.log2(3)) },
+                  { name: 'as at school', run: ([a, b]) => schoolbook(a, b), order: n => n * n }],
         same: (a, b) => a.join('') === b.join(''), budget: 6000 });
 }
 
@@ -76,25 +101,26 @@ function kaRun() {
     const x = document.getElementById('kax').value.replace(/\D/g, '') || '0', y = document.getElementById('kay').value.replace(/\D/g, '') || '0';
     const st = { mults: 0 }, s2 = { mults: 0 }, p = fromDigits(karatsuba(toDigits(x), toDigits(y), st, 1)); schoolbook(toDigits(x), toDigits(y), s2);
     const ok = p === (BigInt(x) * BigInt(y)).toString();
-    document.getElementById('kaout').innerHTML = '<p style="font-family: monospace; word-break: break-all;">' + escapeHtml(p) + '</p><p>' + (ok ? 'Agrees with BigInt.' : '<b>Differs from BigInt!</b>') + ' Digit products: ' + st.mults + ' with Karatsuba down to single digits, ' + s2.mults + ' with the school method.</p>';
+    const len = Math.max(BigInt(x).toString().length, BigInt(y).toString().length), B = 10n ** BigInt(len >> 1), [a, b, c, e] = [BigInt(x) / B, BigInt(x) % B, BigInt(y) / B, BigInt(y) % B], row = (what, how, v) => '<tr><td>' + what + '</td><td>' + how + '</td><td>' + v + '</td></tr>';
+    document.getElementById('kaout').innerHTML = (len > 1 && len <= 12 ? '<table class="trace">' + row('front times front', a + ' · ' + c, a * c) + row('back times back', b + ' · ' + e, b * e) + row('sum times sum', (a + b) + ' · ' + (c + e), (a + b) * (c + e)) + row('the middle', (a + b) * (c + e) + ' − ' + a * c + ' − ' + b * e, a * e + b * c) + '</table>' : '') + '<p style="word-break: break-all;">The result is ' + escapeHtml(p) + '.' + (ok ? '' : ' <b>That is wrong!</b>') + '</p><p>Down to single digits it takes ' + st.mults.toLocaleString() + ' small multiplications. As at school it would be ' + s2.mults.toLocaleString() + '.</p>';
 }
 function kaRace() {
     const d = parseInt(document.getElementById('kad').value, 10) || 4000, num = () => { let s = '9'; for (let i = 1; i < d; i++) s += Math.floor(Math.random() * 10); return toDigits(s); };
     const a = num(), b = num();
     let t = performance.now(); const p1 = karatsuba(a, b); const tk = performance.now() - t;
     t = performance.now(); const p2 = schoolbook(a, b); const ts = performance.now() - t;
-    document.getElementById('kaout').innerHTML = '<p>' + d.toLocaleString() + ' digits: Karatsuba ' + tk.toFixed(0) + ' ms, school method ' + ts.toFixed(0) + ' ms; same result: ' + (fromDigits(p1) === fromDigits(p2)) + '.</p>';
+    document.getElementById('kaout').innerHTML = '<p>' + d.toLocaleString() + ' digits took ' + tk.toFixed(0) + ' ms with three and ' + ts.toFixed(0) + ' ms as at school. ' + (fromDigits(p1) === fromDigits(p2) ? 'Both give the same result.' : 'The results differ!') + '</p>';
 }
 '''
 demo_html = r'''
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>x <input type="text" id="kax" value="1234" size="24" oninput="kaRun()" /></label>
-  <label>y <input type="text" id="kay" value="5678" size="24" oninput="kaRun()" /></label><br/>
+  <label>first number <input type="text" id="kax" value="12" size="24" oninput="kaRun()" /></label>
+  <label>second number <input type="text" id="kay" value="34" size="24" oninput="kaRun()" /></label><br/>
   <label>race with <select id="kad"><option>1000</option><option selected>4000</option><option>16000</option></select> digits</label>
   <button onClick="kaRace()">Race</button>
   <div id="kaout"></div>
-  <p>The growth chart times both methods on two random numbers of n digits each, at three sizes, in this browser.</p>
+  <p>Here both multiply two numbers with $n$ digits each.</p>
   <div id="kagrowth"></div>
 </div>'''
 further = [

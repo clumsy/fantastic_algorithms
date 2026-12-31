@@ -13,17 +13,6 @@ def graph_(nodes, edges, h, r=12, extra=()):
     return pic(inner(net(nodes, edges, h, r=r)), *extra, h=h)
 
 
-# ---------------------------------------------------------------- min mean cycle
-def mmc_shift():
-    w1 = [3, 1, 5]; mu = 3
-    out = []
-    for k, (ws, col, y, title) in enumerate(((w1, Gy, 10, "weights"), ([v - mu for v in w1], B, 60, "minus μ = 3"))):
-        out.append(lab(8, y + 12, title, col, anchor="start"))
-        out.append(boxes(120, y, [str(v) if v <= 0 or k == 0 else f"+{v}" for v in ws], w=28, h=22, size=12, hi={i: col for i in range(3)} if k else {}))
-    out.append(lab(162, 100, "sum 0", B))
-    return pic(*out, h=106)
-
-
 # ---------------------------------------------------------------- 2-SAT
 def twosat_impl():
     p = {"¬a": (30, 24), "b": (110, 24), "¬b": (110, 92), "a": (190, 92)}
@@ -47,18 +36,6 @@ def twosat_order():
     out.append(lab(110, 76, "topo order →", Gy))
     out.append(lab(110, 96, "x true", B))
     return pic(*out, h=102)
-
-
-# ---------------------------------------------------------------- Horn-SAT
-def horn_fire():
-    rules = [("→ a", 0, B), ("a → b", 0, B), ("a ∧ b → c", 0, B), ("c ∧ d → e", 1, Gy)]
-    out = []
-    for k, (t, cnt, col) in enumerate(rules):
-        y = 8 + k * 24
-        out.append(R(14, y, 120, 20, fill=FILL.get(col, "white") if col == B else "white", stroke=col, sw=1.2))
-        out.append(T(74, y + 15, t, size=12, color=col if col == B else None))
-        out.append(lab(150, y + 15, f"left {cnt}", col, anchor="start"))
-    return pic(*out, h=8 + 4 * 24 + 4)
 
 
 # ---------------------------------------------------------------- partition refinement
@@ -231,7 +208,36 @@ def dil_save():
     return pic(*out, arrow(62, 58, 100, 58), lab(28, 120, Plain("3 lorries"), Gy), lab(160, 120, Plain("2 lorries"), B), h=126)
 
 
+# ---------------------------------------------------------------- Horn-SAT
+def horn_wait():
+    # rules with their conditions as lamps: a rule applies when all its lamps are on
+    out = []
+    for i, (lamps, head, on) in enumerate((((1,), "wet road", True), ((1, 1), "ice", True), ((1, 0), "walk", False))):
+        y = 20 + i * 34
+        for j, k in enumerate(lamps): out.append(C(22 + j * 26, y, 9, fill=B if k else "white", stroke=B if k else Gy, sw=1.6))
+        out += [L(74, y, 104, y, color=B if on else Gy, w=1.6, arrow=True, dash=not on), R(112, y - 13, 84, 26, fill=LB if on else "white", stroke=B if on else Gy, sw=1.4, rx=5), lab(154, y + 5, head, B if on else Gy, size=14)]
+    return pic(*out, h=108)
+
+
+# ---------------------------------------------------------------- Karp's Minimum Mean Cycle
+def mmc_twice():
+    # three stops in a row of four places: one of them must come twice
+    out = []
+    for i, n in enumerate("BCBC"):
+        x = 26 + i * 56; on = i in (1, 3)
+        if i: out.append(L(x - 43, 40, x - 14, 40, color=O if i > 1 else "black", w=2.4 if i > 1 else 1.6, arrow=True))
+        out += [C(x, 40, 13, fill="#ffe2d9" if on else "white", stroke=O if on else "black", sw=1.8), lab(x, 46, n, O if on else "black", size=16)]
+    out += [P([(82, 62), (82, 76), (194, 76), (194, 62)], color=O, w=1.6), lab(138, 94, "round trip", O, size=14)]
+    return pic(*out, h=102)
+
+
 CUES = {
+"min-mean-cycle": [
+    ("intuition", mmc_twice(), "Three stretches, four stops, but only three different ones. So one comes up twice, and there is a round trip."),
+],
+"horn-sat": [
+    ("intuition", horn_wait(), "Each rule has a lamp for every condition. When all its lamps are on, it applies. The last one still waits."),
+],
 "dilworth": [
     ("intuition", dil_save(), "If D can follow A, one lorry does both. Each such pair saves a lorry."),
 ],
@@ -251,16 +257,9 @@ CUES = {
     ("intuition", dinic_back(), "First red, then blue. $B$ gets its water from $s$ now, so $A$ keeps what went across and sends it on itself."),
     ("the-narrowest-place", dinic_line(), "Two pipes lead out of $s$ and $B$, and both are full. So more than $19$ is impossible.", "Now draw a line round these two."),
 ],
-"min-mean-cycle": [
-    ("walks-of-exactly-k-edges", "move:img/graph.svg", "$D_k(v)$: the lightest walk of exactly $k$ edges ending at $v$."),
-    ("why-it-works", mmc_shift(), "A cycle with weights $3, 1, 5$ has mean $3$; minus $3$ from every edge, its weights sum to $0$.", "Subtracting the same constant"),
-],
 "two-sat": [
     ("intuition", twosat_impl(), "The clause $a \\lor b$ is two arrows: $\\lnot a \\to b$ and $\\lnot b \\to a$."),
     ("choosing-values", twosat_order(), "Components $\\{\\lnot x, y\\}$ then $\\{x, \\lnot y\\}$ in topological order: the later one is made true, so $x$ is true and $y$ false.", "Otherwise, an assignment comes from"),
-],
-"horn-sat": [
-    ("intuition", horn_fire(), "Start with the fact $a$: rules whose premises are all true fire in turn, $a \\to b$, then $a \\land b \\to c$; the last still waits on $d$."),
 ],
 "partition-refinement": [
     ("classes-as-slices", pr_slices(), "Two classes $\\{a, b, c\\}$, $\\{d, e, f, g\\}$ refined by $S = \\{c, e, g\\}$: swaps move $S$ to the front of each slice, giving four classes.", "Keep all elements in one array"),

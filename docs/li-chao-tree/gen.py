@@ -1,65 +1,42 @@
-"""Four lines over x = 0..7 (top) and the Li Chao tree after inserting them in order A, B, C,
-D (bottom): each node shows its range and the line it keeps, the winner at its midpoint
-among the lines that reached it. A query at x = 6 takes the lowest of the lines on its path."""
+"""tree: the prices of the four offers for 0 to 7 hours, and below them who has which place."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Plain
 
-LINES = {"A": (0.0, 5.0), "B": (-1.0, 8.0), "C": (1.2, 0.5), "D": (-0.4, 5.2)}
-COL = {"A": "black", "B": "blue", "C": "red", "D": "#999999"}
-at = lambda l, x: l[0] * x + l[1]
-nodes = {}                                      # (lo, hi) -> name
-
-
-def insert(lo, hi, name):
-    mid = (lo + hi) // 2
-    cur = nodes.get((lo, hi))
-    if cur is None:
-        nodes[(lo, hi)] = name; return
-    win, lose = (name, cur) if at(LINES[name], mid) < at(LINES[cur], mid) else (cur, name)
-    nodes[(lo, hi)] = win
-    if lo == hi:
-        return
-    if at(LINES[lose], lo) < at(LINES[win], lo):
-        insert(lo, mid, lose)
-    elif at(LINES[lose], hi) < at(LINES[win], hi):
-        insert(mid + 1, hi, lose)
+OFFERS = {"A": (0, 7), "B": (2, 0), "C": (0.5, 4), "D": (1.5, 2)}
+COL = {"A": "purple", "B": "blue", "C": "darkorange", "D": "#999999"}
+price = lambda n, x: OFFERS[n][0] * x + OFFERS[n][1]
+place = {}
 
 
-for n in "ABCD":
-    insert(0, 7, n)
-s = SVG(480, 262)
-L, R, T, B = 60, 420, 15, 125
+def comes(lo, hi, f):
+    if (lo, hi) not in place: place[lo, hi] = f; return
+    mid = (lo + hi) // 2; g = place[lo, hi]
+    if price(f, mid) < price(g, mid): f, g = g, f
+    place[lo, hi] = g
+    if lo == hi: return
+    if price(f, lo) < price(g, lo): comes(lo, mid, f)
+    elif price(f, hi) < price(g, hi): comes(mid + 1, hi, f)
+
+
+for n in "ABCD": comes(0, 7, n)
+assert place == {(0, 7): "C", (0, 3): "B", (4, 7): "A"}
+for x in range(8): assert min(price(n, x) for (a, b), n in place.items() if a <= x <= b) == min(price(n, x) for n in OFFERS)
+L, R, T, B = 46, 486, 12, 212
+s = SVG(530, 362)
 px = lambda x: L + x / 7 * (R - L)
-py = lambda y: B - (y - 0) / 10 * (B - T)
+py = lambda y: B - y / 14 * (B - T)
 s.line(L, B, R, B, color="gray", arrow=False)
-for x in range(8):
-    s.text(px(x), B + 13, x, size=10, color="gray")
-for n, l in LINES.items():
-    y0, y1 = at(l, 0), at(l, 7)
-    s.line(px(0), py(y0), px(7), py(y1), color=COL[n], arrow=False, sw=1.8)
-    s.text(px(7) + 8, py(y1) + 4, n, size=13, color=COL[n], anchor="start")
-env = [min(at(l, x / 10) for l in LINES.values()) for x in range(71)]
-s.path("M" + " L".join(f"{px(x / 10):.1f},{py(e):.1f}" for x, e in enumerate(env)), color="black", arrow=False, sw=0.8, dash=True)
-qx = 6
-s.line(px(qx), T, px(qx), B, color="red", dash=True, arrow=False)
-# the tree
-levels = {}
-for (lo, hi) in nodes:
-    levels.setdefault({8: 0, 4: 1, 2: 2, 1: 3}[hi - lo + 1], []).append((lo, hi))
-path = [(0, 7), (4, 7), (6, 7), (6, 6)]
-for (lo, hi), n in nodes.items():
-    d = {8: 0, 4: 1, 2: 2, 1: 3}[hi - lo + 1]
-    cx, cy = px((lo + hi) / 2), 165 + d * 42
-    if (lo, hi) != (0, 7):
-        plo, phi = [(a, b) for (a, b) in nodes if a <= lo and hi <= b and (b - a + 1) == 2 * (hi - lo + 1)][0]
-        s.line(px((plo + phi) / 2), 165 + (d - 1) * 42 + 13, cx, cy - 13, color="#999999", arrow=False)
-    on = (lo, hi) in path
-    s.rect(cx - 30, cy - 13, 60, 26, stroke="red" if on else "black", sw=2 if on else 1, fill="none")
-    s.text(cx, cy - 1, f"[{lo}, {hi}]", size=10, color="gray")
-    s.text(cx, cy + 10, n, size=12, color=COL[n])
-best = min(at(LINES[nodes[p]], qx) for p in path if p in nodes)
-s.text(14, 238, f"inserted A, B, C, D in that order: A lost at the root, was pushed down to [4, 7], lost again and was dropped", size=11, color="gray", anchor="start")
-s.text(14, 254, Tex(f"a query at $x = {qx}$ (red) checks {', '.join(nodes[p] for p in path if p in nodes)} on its path and returns {best:g}; dashed: the lower envelope"), size=11, color="gray", anchor="start")
+for x in range(8): s.text(px(x), B + 22, Plain(str(x)), size=17, color="gray")
+for y in (0, 5, 10): s.text(L - 12, py(y) + 6, Plain(str(y)), size=17, color="gray", anchor="end")
+low = [min(price(n, x / 20) for n in OFFERS) for x in range(141)]
+s.path("M" + " L".join(f"{px(x / 20):.1f},{py(v):.1f}" for x, v in enumerate(low)), color="#cccccc", arrow=False, sw=11)
+for n in OFFERS:
+    s.line(px(0), py(price(n, 0)), px(7), py(price(n, 7)), color=COL[n], arrow=False, sw=2.4, dash=n == "D")
+    s.text(R + 10, py(price(n, 7)) + {"A": 16, "C": -2}.get(n, 6), Plain(n), size=20, color=COL[n], anchor="start")
+for (lo, hi), n in place.items():
+    y = 252 if hi - lo == 7 else 312
+    if y > 252: s.line((px(0) + px(7)) / 2, 288, (px(lo) + px(hi)) / 2, y, color="#999999", arrow=False, sw=1.4)
+    s.rect(px(lo), y, px(hi) - px(lo), 36, stroke=COL[n], fill="none", sw=2)
+    s.text((px(lo) + px(hi)) / 2, y + 25, Plain(f"{n}, {lo} to {hi} hours"), size=18, color=COL[n])
 s.save("img/tree.svg")
-print(nodes, best)

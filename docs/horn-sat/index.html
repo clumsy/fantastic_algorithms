@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Horn-SAT</title>
     <!-- preview -->
-    <meta name="description" content="Forward chaining in linear time, and why its answer is the least model."/>
+    <meta name="description" content="It rained and now it is freezing. Will there be a bus? From a few facts and rules you work out everything that is certain, one after the other. You never have to guess, so it works even with millions…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/horn-sat/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Horn-SAT"/>
-    <meta property="og:description" content="Forward chaining in linear time, and why its answer is the least model."/>
+    <meta property="og:description" content="It rained and now it is freezing. Will there be a bus? From a few facts and rules you work out everything that is certain, one after the other. You never have to guess, so it works even with millions…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/horn-sat/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,68 +36,86 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A detective has a few facts and a list of rules: if it rained and
-nobody mopped, the floor is wet. She applies every rule that fits, adds
-what follows to her facts, and goes on until nothing new comes out.
-Whatever she has then is certain, and nothing else is.</p>
-<p>That is Horn-SAT, satisfiability for formulas whose
-clauses each contain at most one positive literal. Such a clause reads
-as a rule, "if $a$ and $b$ and $c$, then $h$", or as a constraint "not
-all of $a$, $b$, $c$". General satisfiability is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="In NP (a proposed answer can be checked quickly) and at least as hard as every problem in NP; no polynomial-time algorithm is known for any of them.">NP-complete</span>, but Horn
-formulas are decided in linear time by forward chaining, the same
-inference that Prolog, Datalog and type checkers run. I'm fond of it
-because the answer is not just any model but the smallest one: exactly
-the facts that must hold.</p>
+<p>It rained in the night, and now it is freezing. Can you catch your bus? Nobody has told you. But you know a few rules about roads and buses, and from them you can work it out.</p>
+<p>That is a special kind of thinking. You begin with what you know for certain. Then you look which rule applies, and learn something new. With that perhaps the next rule applies. When nothing new comes, you are done.</p>
+<p>You never have to guess, and never take anything back. So a computer can do it even with millions of rules. That is how a program finds out which other programs have to be installed too, who is allowed to open a file, or what follows from the facts in a database.</p>
+<p>I like it because everything that comes out is certain. What isn't certain is simply left out.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Read each clause as a rule: if all of these are true, then that one is. Start with everything false and keep firing rules whose conditions hold. Everything that becomes true was forced, so it is true in every possible solution; if a rule concluding 'false' fires, there is no solution at all.</p>
+<p data-cue="0">Begin with what you know for certain. For each rule remember how many of its conditions are still missing. Whenever you learn something, count down the rules that have waited for it. If a rule has nothing missing any more, you learn what follows from it, and that may set off the next one. In the end you know everything that is certain, without a single guess.</p>
 
-<h3 id="rules-and-facts">Rules and Facts</h3>
-<p>A clause $\lnot a \lor \lnot b \lor h$ is the rule $a \land b \to
-h$; a single positive literal $h$ is a fact; a clause with no positive
-literal, $\lnot a \lor \lnot b$, is the rule $a \land b \to
-\text{false}$. Start with every variable false, then repeatedly fire a
-rule whose body is all true, making its head true. Here are seven
-rules about a winter road; the steps show the order in which variables
-became true:</p>
-<img src="img/chain.svg" alt="facts rain and cold lead to wet, slippery, ice and closed, and closed with slippery leads to false" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>rain is a fact, so wet follows, then slippery; cold is a fact, and
-with wet it gives ice, which gives closed. The last rule, "closed and
-slippery imply false", then fires, so the formula is unsatisfiable:
-the facts force a contradiction. Drop that rule and the same run
-returns the model {rain, wet, slippery, cold, ice, closed}.</p>
+<h3 id="rules-and-facts">Will There Be a Bus?</h3>
+<p>We know two facts:</p>
+<ul>
+<li>It rained.</li>
+<li>It is freezing.</li>
+</ul>
+<p>And there are four rules:</p>
+<ul>
+<li>If it rained, the road is wet.</li>
+<li>If the road is wet and it is freezing, there is ice.</li>
+<li>If there is ice, no bus runs.</li>
+<li>If no bus runs and the car is broken, I walk.</li>
+</ul>
+<p>Take what you know one after the other. Each time look at the rules in which it is a condition, and <b>count how many conditions are still missing</b>:</p>
+<table class="steps words">
+<thead><tr><th>we know</th><th>which rule has waited for it?</th><th>so</th></tr></thead>
+<tbody>
+<tr><td>it rained</td><td>wet road: nothing missing now</td><td>the road is wet</td></tr>
+<tr><td>it is freezing</td><td>ice: one still missing</td><td></td></tr>
+<tr><td>the road is wet</td><td>ice: nothing missing now</td><td>there is ice</td></tr>
+<tr><td>there is ice</td><td>no bus: nothing missing now</td><td class="result">no bus runs</td></tr>
+<tr><td>no bus runs</td><td>walk: one still missing</td><td></td></tr>
+</tbody>
+</table>
+<p>That's all. No bus runs, and this is certain. Do I have to walk? We don't know. Nobody has said that the car is broken. So we don't claim it either.</p>
+<img src="img/chain.svg" alt="it rained leads to wet road; wet road and freezing together lead to ice; ice leads to no bus; no bus and car broken would lead to walk, but these two boxes are grey because car broken isn't known"/>
 
-<h3 id="the-least-model">The Least Model</h3>
-<p>Every variable made true was forced: by induction on the firing
-order, it is true in <em>every</em> model of the formula. So if the
-process ends without reaching false, its result is a model, and it is
-contained in every other model, the least model. If it reaches false,
-no model exists. In $1{,}000$ random Horn formulas, the demo's code
-agreed with brute force on satisfiability every time, and its answer
-was always the intersection of all models.</p>
-<p>The process is linear with one counter per rule: the number of body
-variables not yet true. When a variable becomes true, decrement the
-counters of the rules that mention it, and fire the rules whose counter
-reaches zero. Every rule is fired at most once and every body literal
-is counted down once.</p>
+<h3 id="the-least-model">Why You Never Have to Guess</h3>
+<p>Everything we wrote down was forced. If the facts and the rules are true, then these things are true as well, whatever else happens in the world. So the list is as short as possible. Nothing in it can be left out.</p>
+<p>And is it enough? Can it be that the car works, and I don't walk? Yes. Go through the rules. For each of them either everything is fulfilled, or a condition is missing, and then it asks for nothing. So all rules are happy with our list.</p>
+
+<h3 id="contradictions">What if Something Can't Be?</h3>
+<p>Now a neighbour comes and says: "There is no ice!" You write that down as a rule too: <b>if there is ice, something is wrong.</b> This time you come to ice as before, and the rule applies.</p>
+<p>So the facts, the rules and the neighbour don't fit together. One of them must be wrong. Which one you don't know, but you can go back from the ice and find everything that has led to it.</p>
+<p>With such rules you can also say that two things don't go together. "If the bus runs and no bus runs, something is wrong."</p>
+
+<h3 id="one-counter-for-each-rule">One Number for Each Rule</h3>
+<p>You don't have to read all the rules again after each new fact. For each rule you remember one number, how many of its conditions are missing. And for each fact you remember in which rules it occurs.</p>
+<p>When a fact comes, you subtract one from these rules. If a number falls to 0, the rule applies. So each condition is looked at only once. A million rules with three conditions each are three million small steps, and that takes less than a second.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what your rules look like:</p>
+<ul>
+<li><b>If this and this, then that.</b> Take this. The conclusion is a single thing.</li>
+<li><b>Either this or that, always with two things.</b> That can be solved quickly as well, but in <a href="../two-sat/index.html">a different way</a>.</li>
+<li><b>If this, then that or that.</b> Now you have to guess, and perhaps take it back. For that there are programs called SAT solvers. They are often quick, but nobody can promise it.</li>
+<li><b>Each thing exactly once, as in a puzzle.</b> See <a href="../dancing-links/index.html">dancing links</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Not known doesn't mean false.</b> The result says "no bus runs" is certain. It doesn't say that the car works.</p>
+<p><b>The same condition twice.</b> If a rule names it twice, count it only once. Otherwise one stays missing for ever.</p>
+<p><b>Rules in a circle.</b> "If Ann comes, Bob comes. If Bob comes, Ann comes." Neither of them is forced, so neither is in the list. That is right.</p>
+<p><b>"If it did not rain."</b> Such a condition isn't allowed. You would have to know that something will never come out, and you know that only at the end.</p>
+<p>In books a rule of this kind is called a Horn clause, after the logician Alfred Horn, who wrote about them in 1951. The question whether everything fits together is Horn-SAT, and the way we went is forward chaining.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">horn_sat</span>(rules) {
-  <span class="tk-fn">missing</span>(r) <span class="tk-op">&lt;-</span> number of distinct variables <span class="tk-kw">in</span> <span class="tk-fn">body</span>(r)
-  all variables false; queue <span class="tk-op">&lt;-</span> []
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> rule r with <span class="tk-fn">missing</span>(r) = <span class="tk-num">0</span>: <span class="tk-fn">fire</span>(r)
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> variable v <span class="tk-kw">in</span> queue {
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> rule r whose body contains v {
-      <span class="tk-fn">missing</span>(r) <span class="tk-op">&lt;-</span> <span class="tk-fn">missing</span>(r) - <span class="tk-num">1</span>
-      <span class="tk-kw">if</span> <span class="tk-fn">missing</span>(r) = <span class="tk-num">0</span>: <span class="tk-fn">fire</span>(r)
+<pre><code><span class="tk-fn">what_is_certain</span>(facts, rules) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> rule r
+    missing[r] <span class="tk-op">&lt;-</span> how many different conditions it has
+  known <span class="tk-op">&lt;-</span> the facts
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> x <span class="tk-kw">in</span> known, also those that come later {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> rule r with x as a condition {
+      missing[r] <span class="tk-op">&lt;-</span> missing[r] - <span class="tk-num">1</span>
+      <span class="tk-kw">if</span> missing[r] = <span class="tk-num">0</span> {
+        <span class="tk-kw">if</span> r says <span class="tk-str">"something is wrong"</span>: stop
+        add what follows from r to known,
+            unless it is there already
+      }
     }
   }
-  <span class="tk-kw">return</span> the true variables               <span class="tk-com"># the least model</span>
-}
-
-<span class="tk-fn">fire</span>(r) {
-  <span class="tk-kw">if</span> <span class="tk-fn">head</span>(r) is false <span class="tk-kw">then</span> stop: unsatisfiable
-  <span class="tk-kw">if</span> <span class="tk-fn">head</span>(r) is <span class="tk-kw">not</span> yet true { make it true; enqueue it }
+  <span class="tk-kw">return</span> known
 }
 </code></pre>
 
@@ -108,9 +126,7 @@ is counted down once.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter rules, one per line, as "body -> head": the body
-is a space-separated list of variables (empty for a fact), the head a
-variable or "false".</p>
+<p>Here are the facts and the rules from above. In front of the arrow stand the conditions, and behind it what follows. A fact has no condition. Now add a line with <code>-> car-broken</code>. Do I have to walk? Then add <code>ice -> false</code>, which is what the neighbour says.</p>
 
 <script>
 
@@ -147,20 +163,19 @@ function hsRun() {
         rules.push([body, head]);
     });
     const v = hornSat(vars.length, rules);
-    document.getElementById('hsout').innerHTML = '<p>' + rules.length + ' rules over ' + vars.length + ' variables. ' +
-        (v ? '<b>Satisfiable</b>. Least model, the variables that must be true: {' + vars.filter((_, i) => v[i]).map(escapeHtml).join(', ') + '}; everything else can be false.'
-           : '<b>Unsatisfiable</b>: the facts force a rule whose head is false.') + (bad.length ? '<br/>Skipped: ' + bad.map(escapeHtml).join('; ') : '') + '</p>';
+    document.getElementById('hsout').innerHTML = '<p>' +
+        (v ? '<b>Certain:</b> ' + (vars.filter((_, i) => v[i]).map(escapeHtml).join(', ') || 'nothing') + '.<br/><b>Not known:</b> ' + (vars.filter((_, i) => !v[i]).map(escapeHtml).join(', ') || 'nothing') + '.'
+           : '<b>That can’t be.</b> The facts lead to something that one of the rules forbids.') + (bad.length ? '<br/>No arrow in these lines: ' + bad.map(escapeHtml).join('; ') : '') + '</p>';
 }
 
 </script>
 <div id="demo">
-  <textarea id="hsin" rows="7" cols="50" oninput="hsRun()">-> rain
-rain -> wet
-wet cold -> ice
-wet -> slippery
-ice -> closed
--> cold
-closed slippery -> false</textarea>
+  <textarea id="hsin" rows="8" cols="40" style="max-width: 100%;" aria-label="the facts and rules" oninput="hsRun()">-> rained
+-> freezing
+rained -> wet-road
+wet-road freezing -> ice
+ice -> no-bus
+no-bus car-broken -> walk</textarea>
   <div id="hsout"></div>
 </div>
 <script>
@@ -177,13 +192,13 @@ hsRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Start with nothing, and believe only what a rule forces on you.</p>
-<details class="recall"><summary>Why start with every variable false?</summary>
-<p>A variable then becomes true only when a rule forces it, so it is true in every solution. That makes the result the smallest solution there is.</p></details>
-<details class="recall"><summary>The run ends without reaching false. How do you know that all the rules hold?</summary>
-<p>A rule whose conditions are all true has fired, so its conclusion is true. A rule with a condition that is still false asks for nothing.</p></details>
-<details class="recall"><summary>What would go wrong with a rule that ends in “then $h$ or $k$”?</summary>
-<p>Neither of the two is forced, so you would have to guess, and perhaps take the guess back later. With at most one conclusion per rule there is never anything to guess.</p></details>
+<p class="remember">Believe only what a rule forces on you. How many of its conditions are missing?</p>
+<details class="recall"><summary>Why do you never have to take anything back?</summary>
+<p>You write something down only if a rule forces it. New facts can add more, but what was forced stays forced.</p></details>
+<details class="recall"><summary>“If no bus runs and the car is broken, I walk.” Nobody has said anything about the car. What do you conclude?</summary>
+<p>Nothing. One condition is missing, so the rule doesn’t ask for anything. Not known isn’t the same as false, though.</p></details>
+<details class="recall"><summary>What would go wrong with a rule such as “if there is ice, I walk or stay at home”?</summary>
+<p>It doesn’t force either of the two. You would have to guess one, and take it back if it leads to trouble. With only one conclusion there is nothing to guess.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -193,7 +208,7 @@ hsRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="8.0" width="120.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(63.22,23.00) scale(0.012)" fill="blue" d="M537 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319zM1465 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(150.00,23.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1156-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1453-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2084 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="14.0" y="32.0" width="120.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(57.41,47.00) scale(0.012)" fill="blue" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122zM949-261t0-14t15-22h842q-128-96-157-245q0-1 0-4t-1-3q0-13 18-13h4q9 0 13 1t6 4t4 10t3 18t9 27q24 74 80 132t131 83q10 3 10 12q0 7-6 10t-26 11t-42 21q-45 28-78 66t-49 73t-24 56t-8 34q-3 11-6 13t-17 3q-22 0-22-12q0-8 5-28q35-138 153-225h-842q-15-8-15-22zM2373-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-67-82q-19 0-39 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><path transform="translate(150.00,47.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1156-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1453-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2084 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="14.0" y="56.0" width="120.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(47.22,71.00) scale(0.012)" fill="blue" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122zM1176-650q8-8 17-8q12 0 16 8q1 1 73 160t144 324t72 170q-2 20-22 20q-3 0-5-1t-6-1t-4-3t-2-5t-3-4t-3-6l-260-585l-261 585q-10 18-18 19q-2 1-5 1q-20 0-22-20q0-6 71-169t144-323t74-162zM1885-712q0-11 4-25t13-14q1 0 80-6t80-6q13 0 13 9t-37 158q-9 37-19 77t-17 59l-4 21q0 3 7-3q54-44 111-44q68 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-47-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-5 0-8 0h-6q-11 0-14 0t-8-3t-3-8zm289 354v-6q0-82-67-82q-19 0-39 9t-36 23t-28 27t-20 24l-7 9l-23 94q-24 95-24 135q0 52 26 79q18 17 44 17q37 0 74-35q27-25 44-61t36-116q20-79 20-117zM2644-261t0-14t15-22h841q-127-96-157-245q0-1 0-4t-1-3q0-13 19-13h3q10 0 13 1t7 4t3 10t3 18t9 27q24 74 81 132t130 83q10 3 10 12q0 7-5 10t-27 11t-41 21q-45 28-78 66t-50 73t-23 56t-9 34q-2 11-5 13t-18 3q-22 0-22-12q0-8 6-28q35-138 152-225h-841q-15-8-15-22zM4025-175q0-120 95-216t204-95q62 0 97 26t36 69q0 32-21 54t-52 23q-21 0-33-10t-13-34t13-37t24-23t15-7h1q0-2-6-6t-23-9t-38-4q-33 0-63 15q-23 10-47 34q-48 49-70 137t-23 127q0 51 28 76q24 26 64 26h4q124 0 204-93q10-11 13-11q5 0 14 10t11 15t-9 17t-32 30t-50 33t-70 28t-88 12q-83 0-133-53t-52-134z"/><path transform="translate(150.00,71.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1156-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1453-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2084 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="14.0" y="80.0" width="120.0" height="20.0" fill="white" stroke="gray" stroke-width="1.2" rx="0"/><path transform="translate(47.03,95.00) scale(0.012)" fill="black" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134zM1071-650q7-8 16-8q12 0 17 8q1 1 72 160t144 324t73 170q-2 20-22 20q-3 0-6-1t-5-1t-5-3t-2-5t-3-4t-2-6l-261-585l-261 585q-10 18-17 19q-2 1-6 1q-20 0-22-20q0-6 72-169t144-323t74-162zM2101-751q2 0 80-6t80-6q13 0 13 8q0 8-80 333t-83 331t-1 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q16 0 16 8q0 6-3 18q-14 55-33 89t-31 44t-30 18q-9 2-27 2q-37 0-63-17t-33-34l-6-16q-1-1-5 1q-2 2-4 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 103-87t94-24q61 0 92 46q6 7 6 4q1-4 29-120t31-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 14-21zm-15 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 19 69t48 19q59 0 122-79l9-12l59-239zM2638-261t0-14t15-22h842q-128-96-157-245q0-1 0-4t-1-3q0-13 18-13h4q9 0 13 1t6 4t4 10t3 18t9 27q24 74 80 132t131 83q10 3 10 12q0 7-6 10t-26 11t-42 21q-45 28-78 66t-49 73t-24 56t-8 34q-3 11-6 13t-17 3q-22 0-22-12q0-8 5-28q35-138 153-225h-842q-15-8-15-22zM4025-185q0-63 21-114t54-86t73-57t77-34t70-10h3q50 0 86 24t36 71q0 99-122 130q-54 15-147 16q-41 0-42 2q0 2-7 38t-7 64q0 52 23 82t69 30t102-21t101-72q10-11 14-11q4 0 14 10t11 15t-10 18t-33 29t-51 35t-69 27t-83 11q-87 0-135-58t-48-139zm367-203q-6-58-74-58q-37 0-68 16t-49 37t-32 45t-18 40t-5 21q0 1 22 1q124 0 174-26t50-76z"/><path transform="translate(150.00,95.00) scale(0.012)" fill="gray" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1156-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1453-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2088-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>Start with the fact $a$: rules whose premises are all true fire in turn, $a \to b$, then $a \land b \to c$; the last still waits on $d$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="22.0" cy="20.0" r="9.0" fill="blue" stroke="blue" stroke-width="1.6"/><line x1="74.0" y1="20.0" x2="104.0" y2="20.0" stroke="blue" stroke-width="1.6" marker-end="url(#cue-ar-blue)"/><rect x="112.0" y="7.0" width="84.0" height="26.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="5"/><path transform="translate(125.06,25.00) scale(0.014)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1107 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1675-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2068 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2649 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3190 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3804 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><circle cx="22.0" cy="54.0" r="9.0" fill="blue" stroke="blue" stroke-width="1.6"/><circle cx="48.0" cy="54.0" r="9.0" fill="blue" stroke="blue" stroke-width="1.6"/><line x1="74.0" y1="54.0" x2="104.0" y2="54.0" stroke="blue" stroke-width="1.6" marker-end="url(#cue-ar-blue)"/><rect x="112.0" y="41.0" width="84.0" height="26.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="5"/><path transform="translate(144.23,59.00) scale(0.014)" fill="blue" d="M77 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1120 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><circle cx="22.0" cy="88.0" r="9.0" fill="blue" stroke="blue" stroke-width="1.6"/><circle cx="48.0" cy="88.0" r="9.0" fill="white" stroke="gray" stroke-width="1.6"/><line x1="74.0" y1="88.0" x2="104.0" y2="88.0" stroke="gray" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#cue-ar-gray)"/><rect x="112.0" y="75.0" width="84.0" height="26.0" fill="white" stroke="gray" stroke-width="1.4" rx="5"/><path transform="translate(138.80,93.00) scale(0.014)" fill="gray" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1048 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1545-728l0 728l-88 0l0-728zM1782-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/></svg><figcaption>Each rule has a lamp for every condition. When all its lamps are on, it applies. The last one still waits.</figcaption></figure>
 </aside>
 </article>
       </div>

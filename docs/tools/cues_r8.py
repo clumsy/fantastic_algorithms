@@ -45,48 +45,6 @@ def pf_points(note=True):
     return out, front, X
 
 
-def pf_intuition():
-    out, front, X = pf_points()
-    out.append(lab(210, 122, "speed →", anchor="end")); out.append(lab(26, 14, "battery", anchor="start"))
-    return pic(*out, h=126)
-
-
-def pf_sweep():
-    out, front, X = pf_points()
-    p = (0.55, 0.65); x, y = X(p)
-    out.append(L(x, y, 210, y, color=B, w=1.2, dash=True)); out.append(lab(206, y - 4, "best y", B, anchor="end"))
-    out.append(arrow(200, 120, 40, 120, Gy)); out.append(lab(110, 116, "", Gy))
-    return pic(*out, h=124)
-
-
-def pf_size():
-    return hbars([("2D", 11.5, B), ("H(n)", 12.1, Gy)], fmt=lambda v: f"{v:g}")
-
-
-# ---------------------------------------------------------------- Morris traversal
-def morris_thread():
-    pts = {"4": (110, 16), "2": (60, 50), "6": (160, 50), "1": (34, 86), "3": (86, 86)}
-    out = []
-    for a, b in (("4", "2"), ("4", "6"), ("2", "1"), ("2", "3")):
-        out.append(edge(*pts[a], *pts[b], r=11, color="#999999"))
-    out.append(f'<path d="M{pts["3"][0] + 10:.0f},{pts["3"][1] - 6:.0f} C120,80 125,40 {pts["4"][0] + 2:.0f},{pts["4"][1] + 12:.0f}" fill="none" stroke="red" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/>')
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=11, stroke=Rd if k in "34" else "black"))
-    out.append(lab(132, 92, "thread", Rd, anchor="start"))
-    return pic(*out, h=104)
-
-
-def morris_twice():
-    pts = {"8": (150, 14), "4": (90, 44), "5": (118, 72), "6": (140, 100), "7": (162, 128)}
-    out = []
-    for a, b in (("8", "4"), ("4", "5"), ("5", "6"), ("6", "7")):
-        out.append(edge(*pts[a], *pts[b], r=10, color=B if a != "8" else "#999999"))
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=10, stroke=B if k in "567" else "black"))
-    out.append(lab(30, 80, "walked 2×", B, anchor="start"))
-    return pic(*out, h=142)
-
-
 # ---------------------------------------------------------------- optimal BST
 def obst_knuth():
     w = 22; x0 = 40; out = []
@@ -99,29 +57,6 @@ def obst_knuth():
     return pic(*out, h=92)
 
 
-# ---------------------------------------------------------------- interval tree
-def it_stab():
-    ivs = [(1, 6), (2, 9), (4, 7), (5, 12), (8, 11)]
-    X = lambda v: 12 + v * 15
-    q = 5
-    out = [L(X(6.5), 4, X(6.5), 96, color=Gy, w=1, dash=True), lab(X(6.5) + 4, 12, "centre", Gy, anchor="start")]
-    for k, (a, b) in enumerate(ivs):
-        y = 22 + k * 15
-        hit = a <= q <= b
-        out.append(L(X(a), y, X(b), y, color=Rd if hit else "#999999", w=3 if hit else 2))
-    out.append(L(X(q), 16, X(q), 96, color=B, w=1.6)); out.append(lab(X(q), 110, "x = 5", B))
-    return pic(*out, h=114)
-
-
-def it_scan():
-    starts = ["1", "2", "4", "7", "8"]
-    w = 32; x0 = rowx(5, w)
-    out = [lab(110, 12, "by left end"), boxes(x0, 18, starts, w=w, hi={0: B, 1: B, 2: B, 3: Rd}, fills={4: "#eeeeee"})]
-    out.append(L(x0 + 3 * w, 12, x0 + 3 * w, 46, color=Rd, w=2))
-    out.append(lab(x0 + 1.5 * w, 64, "≤ x = 5", B)); out.append(lab(x0 + 3.5 * w, 64, "stop", Rd))
-    return pic(*out, h=70)
-
-
 # ---------------------------------------------------------------- sliding window
 def sw_window():
     x = list("aabcbbad")
@@ -131,32 +66,6 @@ def sw_window():
     out.append(arrow(x0 + 6 * w, 8, x0 + 6 * w, 22, Rd)); out.append(lab(x0 + 6 * w + 4, 12, "right", Rd, anchor="start"))
     out.append(lab(110, 80, "k = 2: {b, c}", B))
     return pic(*out, h=86)
-
-
-# ---------------------------------------------------------------- HyperLogLog
-def hll_zeros():
-    out = [lab(10, 18, "h(x)", anchor="start"), boxes(48, 6, list("0000011010"), w=16, h=20, size=12, hi={i: Rd for i in range(5)})]
-    out.append(lab(48 + 2.5 * 16, 44, "5 zeros", Rd))
-    out.append(lab(110, 72, "seen 1 in 2⁶", Gy))
-    out.append(lab(110, 90, "≈ 64 distinct", B))
-    return pic(*out, h=96)
-
-
-def hll_registers():
-    regs = [2, 1, 4, 2, 1, 4, 1, 6]
-    return vbars(regs, hi={7: Rd}, labels=[str(i) for i in range(8)], h=100, top=6)
-
-
-def hll_error():
-    return hbars([("m = 64", 13.0, Gy), ("m = 256", 6.5, B), ("m = 1024", 3.25, G)], fmt=lambda v: f"{v:g}%")
-
-
-def hll_small():
-    w = 22; x0 = rowx(8, w)
-    regs = ["0", "1", "0", "0", "2", "0", "1", "0"]
-    out = [boxes(x0, 10, regs, w=w, hi={i: Rd for i, r in enumerate(regs) if r == "0"})]
-    out.append(lab(110, 54, "V = 5 empty", Rd)); out.append(lab(110, 72, "8 ln(8/5) ≈ 3.8", B))
-    return pic(*out, h=78)
 
 
 # ---------------------------------------------------------------- skip list
@@ -286,7 +195,56 @@ def cd_join():
     return pic(*out, h=114)
 
 
+# ---------------------------------------------------------------- HyperLogLog
+def hll_flips():
+    # of eight guests about four are done after one flip, two after two, one after three
+    out = []
+    for i, (n, k) in enumerate(((4, 1), (2, 2), (1, 3))):
+        y = 18 + i * 32
+        for j in range(k): out += [C(20 + j * 25, y, 10, fill="#ffe2d9" if j == k - 1 else "white", stroke=O if j == k - 1 else "#999999", sw=1.4), lab(20 + j * 25, y + 5, Plain("1" if j == k - 1 else "0"), O if j == k - 1 else Gy, size=14)]
+        for j in range(n): out += [C(118 + j * 24, y - 6, 5, fill=B, stroke=B), R(118 + j * 24 - 6, y + 1, 12, 11, fill=B, stroke=B, rx=4)]
+    return pic(*out, h=102)
+
+
+# ---------------------------------------------------------------- Interval Trees
+def it_reach():
+    # bars that all reach the dashed line: for an earlier time only their beginnings matter
+    out = [L(172, 6, 172, 98, color=B, w=1.8, dash=True), L(84, 6, 84, 98, color=O, w=2.2)]
+    for i, (a, b) in enumerate(((22, 190), (56, 206), (112, 184), (140, 212))):
+        on = a < 84; out.append(R(a, 12 + i * 22, b - a, 13, fill="#ffe2d9" if on else "#eeeeee", stroke=O if on else "#999999", sw=1.4))
+    return pic(*out, h=104)
+
+
+# ---------------------------------------------------------------- Morris Tree Traversal
+def mo_hook():
+    # the rope is tied before you go: from the last chamber on the left back up to you
+    out = [L(120, 20, 60, 56, color=Gy, w=1.8), L(60, 56, 104, 90, color=Gy, w=1.8), P([(116, 82), (138, 62), (134, 44), (124, 33)], color=O, w=2.2, dash=True)]
+    for x, y, n, c in ((120, 20, "4", B), (60, 56, "2", "black"), (104, 90, "3", "black")): out += [C(x, y, 13, fill="white", stroke=c, sw=2 if c == B else 1.4), lab(x, y + 5, n, c, size=15)]
+    return pic(*out, lab(150, 66, "a rope", O, anchor="start", size=14), h=108)
+
+
+# ---------------------------------------------------------------- Pareto Fronts
+def pf_beaten():
+    # one laptop beats everything in the rectangle below and to the left of it
+    out = [L(20, 92, 208, 92, color=Gy, w=1.4), L(20, 92, 20, 6, color=Gy, w=1.4), R(20, 34, 112, 58, fill=LB, stroke="none", sw=0)]
+    for x, y in ((60, 58), (98, 76), (112, 48)): out.append(C(x, y, 6, fill="white", stroke="#999999"))
+    for x, y in ((52, 16), (178, 66)): out.append(C(x, y, 6, fill=B, stroke=B))
+    return pic(*out, C(132, 34, 7, fill=B, stroke=B), h=100)
+
+
 CUES = {
+"pareto-front": [
+    ("intuition", pf_beaten(), "Whatever lies in the rectangle is slower and lasts less long. The other two blue ones each have something better."),
+],
+"morris-traversal": [
+    ("intuition", mo_hook(), "You are at 4. The last one on the left is 3, so the rope goes from there back up to you."),
+],
+"interval-tree": [
+    ("intuition", it_reach(), "All four reach the dashed line. So for an earlier time you only look at where they begin, and stop at the third."),
+],
+"hyperloglog": [
+    ("intuition", hll_flips(), "Of eight people about four are done after one flip, two after two and one after three. A long row means a large crowd."),
+],
 "countdown": [
     ("intuition", cd_join(), "From $2$ and $5$ you can make $7$. It doesn’t matter how. With the $3$ that gives $21$."),
 ],
@@ -307,31 +265,12 @@ CUES = {
 "counting-inversions": [
     ("counting-while-merging", ci_kinds(), "The eight wrong pairs: one inside the front half, two inside the back half, five across the middle.", "Cut the queue in the middle"),
 ],
-"pareto-front": [
-    ("intuition", pf_intuition(), "Ten laptops by speed and battery: the red ones are beaten by no other in both, the Pareto front."),
-    ("one-sweep", pf_sweep(), "Sweeping from the fastest down, a point joins the front when its $y$ beats the best $y$ so far (blue).", "Sort the points by decreasing"),
-    ("how-big-is-the-front", pf_size(), "Fronts of $100{,}000$ random points: $11.5$ on average in 2D, against $H_n = 12.1$.", "the expected size of the front"),
-],
-"morris-traversal": [
-    ("intuition", morris_thread(), "Before going left from $4$, its predecessor $3$ gets a thread back to $4$ in its empty right link."),
-    ("why-its-linear", morris_twice(), "The chain of right links from $4$ to its predecessor $7$ belongs to $4$ alone and is walked twice: once to thread, once to unthread.", "The search for the predecessor looks expensive"),
-],
 "optimal-bst": [
     ("intuition", obst_two(), "$a$ is wanted ten times as often as the others. On the right it is at the top."),
     ("knuths-speed-up", obst_knuth(), "The best root of the longer row lies between those of the two shorter ones.", "The best root moves only one way."),
 ],
-"interval-tree": [
-    ("intuition", it_stab(), "The point $x = 5$ stabs the four red intervals; the three that cross the centre $6.5$ are the ones stored at the root."),
-    ("stabbing", it_scan(), "Left of the centre, scan the crossing intervals by left end: $1, 2, 4$ start at or before $5$, and the scan stops at $7$.", "To find the intervals that contain"),
-],
 "sliding-window": [
     ("intuition", sw_window(), "With $k = 2$ the window $[2, 6)$ holds $b, c$; adding $a$ would make three values, so the left end moves on."),
-],
-"hyperloglog": [
-    ("intuition", hll_zeros(), "A hash starting with five zeros turns up about once in $2^6$ distinct items."),
-    ("the-estimate", hll_registers(), "The post's $8$ registers: the harmonic mean of $2^{M_j}$ is ruled by the small values, so the lucky $6$ barely moves $E \\approx 19.0$.", "corrects a systematic bias"),
-    ("the-estimate", hll_error(), "Standard error $1.04/\\sqrt m$: four times the registers, half the error.", "The standard error is"),
-    ("small-counts", hll_small(), "With $V = 5$ of $m = 8$ registers still empty, linear counting gives $8 \\ln(8/5) \\approx 3.8$.", "When the count is small compared"),
 ],
 "skip-list": [
     ("intuition", sl_lanes(), "Searching for $21$: along the top lane to $9$, down a level to $17$, then down to the bottom lane and one step to $21$."),

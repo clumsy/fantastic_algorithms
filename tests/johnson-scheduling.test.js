@@ -17,5 +17,10 @@ module.exports = (C, { R }) => {
         const sa = jobs.reduce((s, j) => s + j[0], 0), sb = jobs.reduce((s, j) => s + j[1], 0);
         ok(M >= sa + Math.min(...jobs.map(j => j[1])) && M >= sb + Math.min(...jobs.map(j => j[0])), 'lower bounds');
     }
+    {
+    // the post's five loads, and the two it begins with
+    const loads = [[60, 20], [30, 60], [40, 50], [50, 10], [50, 40]], best = C.johnson(loads);
+    ok(best.join() === '1,2,4,0,3' && C.makespan(loads, best) === 240 && C.makespan(loads, [0, 1, 2, 3, 4]) === 270 && C.makespan(loads, [0, 1]) === 150 && C.makespan(loads, [1, 0]) === 110, 'laundry');
+    }
     return 'Johnson\'s order is optimal on 600 random sets of up to 7 jobs, checked against all orders; the given order was up to ' + ((worstRatio - 1) * 100).toFixed(0) + '% longer';
 };

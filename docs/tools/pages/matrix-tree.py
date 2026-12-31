@@ -3,97 +3,91 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Four towns are joined by five roads. Three roads are enough to keep them
-all connected, if you choose the right three. There are ten ways to choose,
-and eight of them work. With forty towns you could never go through the
-choices, and yet you can count the ones that work.</p>
-<p>Kirchhoff's matrix-tree theorem does it: the number of
-spanning trees of a graph is a determinant, computable in $O(n^3)$ even
-though the count itself can be exponential. Kirchhoff found it in 1847
-while working out the currents in electrical networks. In programming it
-counts spanning trees, possibly modulo a prime, for graphs far too large
-to enumerate; with weights it sums the products of weights over all
-spanning trees, which gives network reliability and partition functions
-of spanning-tree models; and Tutte's directed version counts
-arborescences (Tutte, 1948). I like it because a question about trees, which have no
-obvious algebra, is answered by Gaussian elimination.</p>
+<p>It has snowed. Four villages are joined by five roads, and the snow plough hasn't got much time. It should clear only as many roads as are needed so that everybody can get everywhere. For four villages that is three roads. How many ways are there to choose them?</p>
+<p>With five roads you can write them all down. With forty villages there are more ways than anybody could ever write. And yet you can find out how many there are, with a small table and a little arithmetic.</p>
+<p>What is it good for? For example, to know how many ways a net of cables can fail and still hold together. Or how important a single road is. Is it in every one of these plans, or only in a few?</p>
+<p>I like it because you count something without looking at a single one.</p>
 
-<h3 id="the-theorem">The Theorem</h3>
-<p>The <em>Laplacian</em> of a graph with $n$ vertices is the
-$n \times n$ matrix $L = D - A$: each vertex's degree on the diagonal,
-and minus the number of edges between $i$ and $j$ off it. Every row sums
-to zero, so $L$ is singular. The theorem says that deleting any one row
-and the same column leaves a matrix whose determinant is the number of
-spanning trees:</p>
-<img src="img/diamond.svg" alt="the diamond graph a, b, c, d with the chord ac; its Laplacian with row and column a struck out has determinant 8; below, its 8 spanning trees in red" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Here the determinant is $2 \cdot (3 \cdot 2 - 1) - 1 \cdot 2 = 8$. Of
-the ten ways to choose three of the five edges, only the two triangles
-fail.</p>
-<p>A short proof goes through the Cauchy-Binet formula. Write $L = B B^T$
-where $B$ is the vertex-by-edge incidence matrix with the edges given any
-orientation ($+1$ at one end, $-1$ at the other). Deleting a row of $B$
-gives $B_0$, and Cauchy-Binet expands $\det(B_0 B_0^T)$ as the sum of
-$\det(B_0[\cdot, F])^2$ over all sets $F$ of $n - 1$ edges. That square
-is $1$ when $F$ is a spanning tree and $0$ otherwise. A set with a cycle
-gives dependent columns, so its determinant is $0$. A tree has a leaf other
-than the deleted vertex, and the leaf's row has a single entry, $\pm 1$.
-Expand along that row, take the leaf away and repeat: the determinant is a
-product of such entries, $\pm 1$, and its square is $1$.</p>
+<h3 id="four-villages">Four Villages</h3>
+<p>They are called A, B, C and D. The roads go once around, and one more goes across from A to C. There are ten ways to choose three of five roads. Two of them don't work, because the three roads form a triangle and leave one village out. So there are <b>eight</b> plans:</p>
+<img src="img/diamond.svg" alt="four villages A, B, C and D in a square with a road across from A to C, and below it the eight plans with three blue roads each"/>
+<p>Now the same with a table. In each row stands a village. Where it meets itself, write how many roads it has. Where two villages have a road between them, write $-1$. Everywhere else is a $0$:</p>
+<table class="steps">
+<thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>3</td><td>−1</td><td>−1</td><td>−1</td></tr>
+<tr><td>B</td><td>−1</td><td>2</td><td>−1</td><td>0</td></tr>
+<tr><td>C</td><td>−1</td><td>−1</td><td>3</td><td>−1</td></tr>
+<tr><td>D</td><td>−1</td><td>0</td><td>−1</td><td>2</td></tr>
+</tbody>
+</table>
+<p>Then strike out one village, say A, with its row and its column. What is left is a table with three rows.</p>
 
-<h3 id="variants">Variants</h3>
+<h3 id="calculate">Work It Out by Hand</h3>
+<p>Bring the table into the shape of stairs, as when you <a href="../gauss-jordan/index.html">solve equations</a>. Take the row of B and add half of it to the row of C. Then the $-1$ at the front of C disappears, and the $3$ becomes $2.5$. With C and D you do the same:</p>
+<table class="steps">
+<thead><tr><th></th><th>B</th><th>C</th><th>D</th></tr></thead>
+<tbody>
+<tr><td>B</td><td class="result">2</td><td>−1</td><td>0</td></tr>
+<tr><td>C</td><td>0</td><td class="result">2.5</td><td>−1</td></tr>
+<tr><td>D</td><td>0</td><td>0</td><td class="result">1.6</td></tr>
+</tbody>
+</table>
+<p>For D it was $2 - \frac{1}{2.5} = 1.6$. Now multiply the numbers on the stairs:</p>
+<p>$$2 \cdot 2.5 \cdot 1.6 = 8.$$</p>
+<p>That is the right number. It also comes out if you strike out B, C or D. For forty villages it is about twenty thousand small sums, and a computer does them at once.</p>
+
+<h3 id="the-theorem">Why Does It Work?</h3>
+<p>Take the road from A to B. In every plan it is either cleared or not. So the plans fall into two piles.</p>
 <ul>
-<li><strong>Weights.</strong> Put the edge weights in $L$ (weighted
-degrees on the diagonal, minus the weights off it), and the determinant
-is the sum over spanning trees of the products of their weights. With
-weights $x$ on some edges it is a polynomial counting trees by how many
-of those edges they use.</li>
-<li><strong>Directed graphs.</strong> With in-degrees on the diagonal,
-deleting row and column $r$ counts the spanning arborescences rooted at
-$r$: trees with every edge directed away from $r$, so every other vertex
-has exactly one edge coming in. This is Tutte's matrix-tree theorem; the
-BEST theorem multiplies it by factorials of degrees to count Eulerian
-circuits.</li>
-<li><strong>Edge shares.</strong> The fraction of spanning trees that
-contain an edge $uv$ is $1 - \tau(G - uv) / \tau(G)$, where $\tau$
-counts spanning trees. Kirchhoff's other result says it equals the
-effective resistance between $u$ and $v$ when every edge is a
-$1$-ohm resistor. It is also the probability that a uniformly random
-spanning tree, as drawn by <a href="../wilson/index.html">Wilson's Algorithm</a>, uses $uv$.</li>
+<li><b>It isn't cleared.</b> Then act as if it weren't there. In the table B now has one road less, $1$ in place of $2$. That gives $3$ plans.</li>
+<li><b>It is cleared.</b> Then A and B belong together, like a single village. So B is struck out as well. What is left is $3 \cdot 2 - 1 = 5$ plans.</li>
+</ul>
+<p>And $3 + 5 = 8$. So the number of plans falls into two parts. The number from the table does just the same. If you make the $2$ in it out of $1$ and $1$, the result falls into the same two parts. And in both of them there is one road or one village less.</p>
+<p>So you can go on like this until there is hardly anything left, and there it is easy to see. That is why the table and the counting always agree.</p>
+
+<h3 id="variants">What Else It Can Tell You</h3>
+<p>With small changes you learn more:</p>
+<ul>
+<li><b>How important is a road?</b> Of the eight plans five use the road from A to B. If a road is in all of them, it is a bridge, and without it the net falls apart.</li>
+<li><b>Two roads between the same villages.</b> Then write $-2$, and count both of them. It still works.</li>
+<li><b>One-way streets.</b> Count only the roads that arrive at a village, and strike out the one where the plough begins.</li>
+</ul>
+<p>There is also a surprise. If each road is a wire with the same resistance, the whole net has a resistance of $\frac58$ between A and B. That is exactly the share of the plans that use this road.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to know about the plans:</p>
+<ul>
+<li><b>How many are there?</b> Take this.</li>
+<li><b>Which is the shortest or the cheapest?</b> Then you don't have to count. See <a href="../minimum-spanning-tree/index.html">the cheapest net</a>.</li>
+<li><b>Give me one of them at random, each with the same chance.</b> For that there is a <a href="../wilson/index.html">walk without a goal</a>.</li>
+<li><b>Everybody is joined with everybody.</b> Then you don't need a table. With $n$ villages there are $n^{n-2}$, and a <a href="../prufer-code/index.html">short code</a> shows why.</li>
 </ul>
 
-<h3 id="implementation">Implementation</h3>
-<p>Counts grow fast ($K_{30}$ has $30^{28}$ spanning trees), so the demo
-counts exactly with BigInt and Bareiss' fraction-free elimination, in
-which every division is exact. It also counts modulo the prime
-$998{,}244{,}353$ by ordinary elimination, as contest problems ask. The
-exact counts, the counts modulo the prime and the arborescence counts
-matched a brute-force check of every set of $n - 1$ edges on $400$
-random graphs, multigraphs and weighted graphs among them. They gave
-Cayley's $n^{n-2}$ for complete graphs up to $n = 30$ and
-$m^{n-1} n^{m-1}$ for $K_{4,5}$.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't forget to strike one out.</b> In the full table each row adds up to $0$. Then $0$ always comes out, and that tells you nothing.</p>
+<p><b>The numbers get huge.</b> With thirty villages that are all joined, there are $30^{28}$ plans. Decimal numbers can't hold that exactly. Calculate with fractions, with very long whole numbers or with remainders.</p>
+<p><b>A road from a village to itself</b> is never needed. Leave it out.</p>
+<p><b>If the result is 0,</b> the villages don't hang together at all.</p>
+<p>Gustav Kirchhoff found it in 1847, when he was working out how electric current spreads in a net of wires. In books such a plan is called a spanning tree, and the number from the table is a determinant.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>spanning_trees(G) {
-  L <- n x n zero matrix
-  for each edge uv, weight w (u != v) {
-    L[u][u] += w; L[v][v] += w
-    L[u][v] -= w; L[v][u] -= w
+<pre><code>how_many_plans(villages, roads) {
+  T <- table full of zeros
+  for each road between u and v {
+    T[u][u] <- T[u][u] + 1
+    T[v][v] <- T[v][v] + 1
+    T[u][v] <- T[u][v] - 1
+    T[v][u] <- T[v][u] - 1
   }
-  delete row 0 and column 0 of L
-  return <a href="../gauss-jordan/index.html">det</a>(L)          # Gaussian elimination
+  strike out one village, row and column
+  bring T into the shape of stairs
+  return the numbers on the stairs, multiplied
 }
-
-arborescences(G, r):     # directed: u -> v
-  L[v][v] += w; L[u][v] -= w
-  delete row r and column r; return det(L)
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges (one "u v" or "u v w" per line or
-comma-separated, up to $40$ vertices) and count the spanning trees, also
-modulo $998{,}244{,}353$. Each edge is labelled with the share of spanning
-trees that use it, in thicker red the larger it is; a bridge is in all of
-them.</p>
+<p>Each pair of letters is a road. The number on a road says in what share of the plans it is, and the thicker it is drawn, the more there are. Take out the road <code>a c</code>. How many plans are left? Then hang a village on with a single road. Why does it say 1.00 there?</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
@@ -106,14 +100,14 @@ function mtRandom() {
 }
 function mtRun() {
     const { names, E } = gdParse(document.getElementById('mtedges').value, true), out = document.getElementById('mtout'), n = names.length;
-    if (n > 40) { out.textContent = 'At most 40 vertices for the demo.'; return; }
-    if (E.some(e => !Number.isInteger(e[2]) || e[2] < 0)) { out.textContent = 'Weights must be whole numbers, 0 or more.'; return; }
+    if (n > 40) { out.textContent = 'At most 40 villages, please.'; return; }
+    if (E.some(e => !Number.isInteger(e[2]) || e[2] < 0)) { out.textContent = 'The third number says how many roads there are, so it must be a whole number, 0 or more.'; return; }
     const total = countSpanningTrees(n, E), mod = countSpanningTreesMod(n, E), share = E.length <= 60 ? edgeShares(n, E) : null;
     out.innerHTML = gdDraw(names, E, {
-        edgeColor: i => share && share[i] > 0 ? 'red' : 'gray',
+        edgeColor: i => share && share[i] > 0 ? 'blue' : 'gray',
         edgeLabel: i => share ? (E[i][0] === E[i][1] ? '' : share[i].toFixed(2)) : (E[i][2] !== 1 ? E[i][2] : ''),
     }) +
-        '<p>' + (total === 0n ? 'Not connected: no spanning tree.' : total.toLocaleString('en-US') + ' spanning tree' + (total === 1n ? '' : 's') + (E.some(e => e[2] !== 1) ? ', counted with the products of their weights' : '') + '; modulo ' + P + ': ' + mod + '.') + '</p>';
+        '<p>' + (total === 0n ? 'The villages don’t hang together, so there is no plan.' : (total === 1n ? 'There is only one plan.' : 'There are ' + total.toLocaleString('en-US') + ' plans.') + (total > 1000000n ? ' Divided by ' + P.toLocaleString('en-US') + ' that leaves ' + mod.toLocaleString('en-US') + '.' : '')) + '</p>';
     if (share) {                                  // thickness by share
         const paths = out.querySelectorAll('svg > path');
         let k = 0;
@@ -124,9 +118,9 @@ function mtRun() {
 '''
 demo_html = r'''
 <div id="demo">
-  <textarea id="mtedges" rows="3" cols="60">a b, b c, c h, c d, d a, a c, d e, e f, f g, g e</textarea><br/>
+  <textarea id="mtedges" rows="3" cols="40" style="max-width: 100%;" aria-label="the roads">a b, b c, c d, d a, a c</textarea><br/>
   <button onClick="mtRun()">Count</button>
-  <button onClick="mtRandom()">Random graph</button>
+  <button onClick="mtRandom()">Other villages</button>
   <div id="mtout"></div>
 </div>'''
 further = [

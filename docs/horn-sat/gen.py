@@ -1,25 +1,17 @@
-"""Forward chaining on a small Horn formula: facts, rules, and the order in which variables become true."""
-RULES = [([], "rain"), (["rain"], "wet"), (["wet", "cold"], "ice"), (["wet"], "slippery"), (["ice"], "closed"), ([], "cold"), (["closed", "slippery"], None)]
-true, order, fired = set(), {}, []
-changed = True
-while changed:
-    changed = False
-    for i, (body, head) in enumerate(RULES):
-        if i in fired or not all(b in true for b in body): continue
-        fired.append(i); changed = True
-        if head is None: order["⊥"] = len(order) + 1; break
-        if head not in true: true.add(head); order[head] = len(order) + 1
-    if "⊥" in order: break
+"""chain: the facts and rules about the bus. What is certain is blue, and the rule that still waits is grey."""
+RULES = [(["it rained"], "wet road"), (["wet road", "freezing"], "ice"), (["ice"], "no bus"), (["no bus", "car broken"], "walk")]
+known = ["it rained", "freezing"]
+for x in known:                                                                   # grows while we go through it
+    known += [h for b, h in RULES if x in b and set(b) <= set(known) and h not in known]
+assert known == ["it rained", "freezing", "wet road", "ice", "no bus"]
 with open("dot/chain.dot", "w") as f:
-    f.write('digraph g {\n  rankdir=LR; nodesep=0.25; ranksep=0.45;\n  node [fontname="Times", fontsize=12];\n  edge [arrowsize=0.6];\n')
-    vs = sorted({b for body, _ in RULES for b in body} | {h for _, h in RULES if h})
-    for v in vs:
-        f.write(f'  "{v}" [shape=box, style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue, label=<{v}<br/><font point-size="9" color="gray">step {order[v]}</font>>];\n' if v in order else f'  "{v}" [shape=box, style=rounded];\n')
-    f.write('  bot [label="false", shape=box, style="rounded,filled", fillcolor="#ffe5e5", color=red, fontcolor=red];\n')
+    f.write('digraph g {\n  rankdir=LR; nodesep=0.3; ranksep=0.35;\n  node [fontname="Times", fontsize=15, shape=box, height=0.45, margin="0.12,0.05"];\n  edge [arrowsize=0.7, penwidth=1.3];\n')
+    for v in dict.fromkeys(x for b, h in RULES for x in b + [h]):
+        f.write(f'  "{v}" [style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue];\n' if v in known else f'  "{v}" [style="rounded,dashed", color=gray, fontcolor=gray];\n')
     for i, (body, head) in enumerate(RULES):
-        r = f"r{i}"
-        f.write(f'  {r} [shape=point, width=0.08, color={"blue" if i in fired else "gray"}];\n')
-        for b in body: f.write(f'  "{b}" -> {r} [arrowhead=none, color={"blue" if i in fired else "gray"}];\n')
-        f.write(f'  {r} -> {"bot" if head is None else chr(34) + head + chr(34)} [color={"blue" if i in fired else "gray"}];\n')
+        col = "blue" if head in known else "gray"
+        if len(body) == 1: f.write(f'  "{body[0]}" -> "{head}" [color={col}];\n'); continue
+        f.write(f'  r{i} [shape=point, width=0.09, height=0.09, color={col}];\n')
+        for b in body: f.write(f'  "{b}" -> r{i} [arrowhead=none, color={"blue" if b in known else "gray"}];\n')
+        f.write(f'  r{i} -> "{head}" [color={col}];\n')
     f.write("}\n")
-print("order", order, "fired", fired)

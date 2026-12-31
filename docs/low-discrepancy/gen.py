@@ -1,31 +1,23 @@
-"""256 points in the unit square three ways: uniform random, the Halton sequence (bases 2 and 3)
-and Roberts' R2 sequence."""
+"""points: 256 places in a square, at random and with numbers read backwards, in twos across and in threes up."""
 import random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
 random.seed(2)
 
 
-def radical_inverse(i, b):
-    x, f = 0.0, 1.0 / b
-    while i:
-        x += (i % b) * f; i //= b; f /= b
-    return x
+def backwards(i, b):
+    place, step = 0.0, 1.0 / b
+    while i: place += (i % b) * step; i //= b; step /= b
+    return place
 
 
-PL = 1.324717957244746
-N = 256
-sets = [("random", [(random.random(), random.random()) for _ in range(N)]),
-        ("Halton (2, 3)", [(radical_inverse(i, 2), radical_inverse(i, 3)) for i in range(1, N + 1)]),
-        ("R2", [((0.5 + i / PL) % 1, (0.5 + i / PL ** 2) % 1) for i in range(N)])]
-S, G = 140, 16
-s = SVG(480, 200)
-for k, (name, P) in enumerate(sets):
-    x0 = 12 + k * (S + G)
-    s.rect(x0, 24, S, S, stroke="#999999")
-    for x, y in P:
-        s.circle(x0 + x * S, 24 + (1 - y) * S, 1.8, stroke="black", fill="black")
-    s.text(x0 + S / 2, 16, name, size=13)
-s.text(14, 190, f"{N} points each: random points clump and leave gaps; the sequences fill the square evenly", size=11, color="gray", anchor="start")
+assert [backwards(i, 2) for i in range(1, 8)] == [1 / 2, 1 / 4, 3 / 4, 1 / 8, 5 / 8, 3 / 8, 7 / 8]
+assert [round(9 * backwards(i, 3)) for i in range(1, 6)] == [3, 6, 1, 4, 7]
+N, A = 256, 258
+s = SVG(560, 304)
+for x0, name, P in ((6, "at random", [(random.random(), random.random()) for _ in range(N)]), (296, "read backwards", [(backwards(i, 2), backwards(i, 3)) for i in range(1, N + 1)])):
+    s.rect(x0, 6, A, A, stroke="#999999")
+    for x, y in P: s.circle(x0 + x * A, 6 + (1 - y) * A, 2.6, stroke="blue", fill="blue")
+    s.text(x0 + A / 2, 292, Plain(name), size=19)
 s.save("img/points.svg")

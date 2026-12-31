@@ -9,28 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- Kahan
-def kahan_crumbs():
-    w = 16; out = []
-    out.append(lab(46, 21, "sum", anchor="end")); out.append(boxes(52, 8, list("1.0000000"), w=w, h=20, size=12))
-    out.append(lab(46, 49, "+ x", anchor="end")); out.append(boxes(52, 36, list("0.0000000"), w=w, h=20, size=12))
-    out.append(boxes(52 + 9 * w + 4, 36, ["1"], w=w, h=20, size=12, hi={0: Rd}))
-    out.append(L(52, 62, 52 + 9 * w, 62, color=Gy, w=1))
-    out.append(lab(46, 83, "new", anchor="end")); out.append(boxes(52, 70, list("1.0000000"), w=w, h=20, size=12))
-    out.append(boxes(52 + 9 * w + 4, 70, ["1"], w=w, h=20, size=12, hi={0: Rd}))
-    out.append(lab(52 + 9.5 * w + 4, 106, "c", Rd))
-    return pic(*out, h=110)
-
-
-def kahan_neumaier():
-    out = [boxes(rowx(4, 44), 2, ["1", "10¹⁰⁰", "1", "−10¹⁰⁰"], w=44, h=22, size=12, mono=False)]
-    rows_ = [("naive", "0", Gy), ("Kahan", "0", Rd), ("Neumaier", "2", B)]
-    for k, (n, v, c) in enumerate(rows_):
-        y = 30 + k * 24
-        out.append(lab(84, y + 15, n, c, anchor="end")); out.append(boxes(92, y, [v], w=30, h=20, hi={0: c}))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- Bresenham
 def bres_circle():
     r = 6; x, y, d = r, 0, 1 - r; pts = []
@@ -138,17 +116,6 @@ def skew_swap():
     return pic(*out, h=110)
 
 
-# ---------------------------------------------------------------- link-cut
-def lc_evert():
-    pts = {"r": (30, 20), "a": (70, 50), "u": (110, 80), "b": (150, 50), "v": (190, 20)}
-    out = [edge(*pts["r"], *pts["a"], r=11, color=Gy), edge(*pts["a"], *pts["u"], r=11, color=Rd),
-           edge(*pts["a"], *pts["b"], r=11, color=Rd), edge(*pts["b"], *pts["v"], r=11, color=Rd)]
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, stroke=Rd if k in "uv" else B if k == "r" else "black", r=11))
-    out.append(lab(30, 48, "old root", B)); out.append(lab(110, 108, "evert(u)", Rd))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- Hopcroft-Karp Matching
 def hk_chain():
     # Bob takes the bar, Ann moves to the grill, Cleo to the dishes
@@ -226,7 +193,32 @@ def fisr_twos():
     return pic(*out, h=100)
 
 
+# ---------------------------------------------------------------- Kahan Summation
+def kahan_paper():
+    # the display with room for four digits; what doesn't fit goes on the paper
+    out = []
+    for i, ch in enumerate("1001"): out += [R(14 + i * 26, 14, 26, 34, fill=LB, stroke=B, sw=1.4), lab(27 + i * 26, 38, ch, B, size=19)]
+    return pic(*out, lab(124, 40, Plain(".4"), O, anchor="start", size=19), L(134, 48, 134, 66, color=O, w=1.8, arrow=True), R(104, 70, 78, 26, fill="#ffe2d9", stroke=O, sw=1.2), lab(143, 88, Plain("missing 0.4"), O, size=13), h=102)
+
+
+# ---------------------------------------------------------------- Link-Cut Trees
+def lct_switch():
+    # the switch at station 1 is turned: the line to 8 is cut off, the line to 10 joined on
+    out = []
+    for x0, left in ((56, True), (164, False)):
+        for dx, on in ((-26, left), (26, not left)): out.append(L(x0, 22, x0 + dx, 66, color=O if on else "#aaaaaa", w=5 if on else 1.6, dash=not on))
+        out += [C(x0, 20, 12, fill="white", stroke=O, sw=1.8), lab(x0, 25, "1", "black", size=14)]
+        for dx, k in ((-26, "2"), (26, "3")): out += [C(x0 + dx, 72, 12, fill="white", stroke="black"), lab(x0 + dx, 77, k, "black", size=14)]
+    return pic(*out, L(98, 44, 122, 44, color=Gy, w=1.8, arrow=True), h=92)
+
+
 CUES = {
+"link-cut-tree": [
+    ("intuition", lct_switch(), "The train goes to the other side and turns the switch. Nothing else changes at this station."),
+],
+"kahan-summation": [
+    ("intuition", kahan_paper(), "The display has room for four digits only. What doesn't fit goes on the paper, and the next number takes it along."),
+],
 "fast-inverse-sqrt": [
     ("intuition", fisr_twos(), "$16$ is four twos. For the root take half of them, and for one over it turn them round. That makes a quarter."),
 ],
@@ -246,10 +238,6 @@ CUES = {
     ("intuition", hk_chain(), "Dashed is what they had before, blue is what they have now. Everybody moved over one place, and Bob has a job."),
     ("konig", hk_proof(), "Every line touches the bar or Cleo. So there can't be more than two pairs.", "Take three helpers."),
 ],
-"kahan-summation": [
-    ("intuition", kahan_crumbs(), "Adding a tiny $x$ to a big sum: the last digit does not fit and is rounded off; Kahan keeps it in $c$ and adds it back next time."),
-    ("neumaier", kahan_neumaier(), "On $1, 10^{100}, 1, -10^{100}$ plain summation and Kahan both return $0$; Neumaier's check of the larger operand returns $2$.", "Kahan's version assumes"),
-],
 "bresenham": [
     ("intuition", bres_box(), "Three coins, then six. That is more than half of $7$, so go up a row and pay $7$. One coin is missing now."),
     ("circles", bres_circle(), "Only the red eighth is worked out. The other seven are its mirror images."),
@@ -265,9 +253,5 @@ CUES = {
 "skew-heap": [
     ("intuition", skew_meld(), "Melding right spines $1, 5, 9$ and $2, 7$ interleaves them into $1, 2, 5, 7, 9$; then each node on it swaps its children."),
     ("why-it-works", skew_swap(), "The swap turns the long right spine just built into a left one, so the next meld does not walk it.", "Meld costs the length"),
-],
-"link-cut-tree": [
-    ("preferred-paths", "move:img/paths.svg", "The tree splits into preferred paths, each kept in a splay tree."),
-    ("link-cut-evert", lc_evert(), "Evert $u$: with $u$ as the root, the path $u$ to $v$ (red) is a root path, which one access exposes.", "To answer about an arbitrary path"),
 ],
 }

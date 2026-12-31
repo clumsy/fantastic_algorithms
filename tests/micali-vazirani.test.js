@@ -32,5 +32,11 @@ module.exports = (C, { R }) => {
         graphs++;
     }
     ok(petals > 1000 && longest >= 9, 'blossoms and long paths exercised: ' + petals + ' petals, longest ' + longest);
+    {
+    // the post's climbers: with Hal a way of 7 steps, without him a ring and nothing to do
+    const who = 'Ann Bob Cleo Dan Eve Finn Gus Hal'.split(' '), know = 'Bob Cleo, Dan Eve, Finn Gus, Ann Bob, Cleo Dan, Cleo Gus, Eve Finn, Dan Hal'.split(', ').map(e => e.split(' ').map(x => who.indexOf(x))), start = know.slice(0, 3), t8 = [], t7 = [];
+    ok(C.mvMatching(8, know, t8, start).length === 4 && ['Hal Dan Eve Finn Gus Cleo Bob Ann', 'Ann Bob Cleo Gus Finn Eve Dan Hal'].includes(t8[0].paths[0].map(v => who[v]).join(' ')), 'with Hal');
+    ok(C.mvMatching(7, know.slice(0, 7), t7, start).length === 3 && t7[0].petals === 1 && !t7[0].paths.length, 'without Hal');
+    }
     return 'maximum on ' + graphs + ' random graphs with up to 16 vertices, half from a random maximal matching; every phase found vertex-disjoint shortest augmenting paths (' + pathsTotal + ' in all, up to length ' + longest + ', ' + petals + ' petals formed), and after each phase the shortest one left was longer; at most ' + phasesMax + ' phases';
 };

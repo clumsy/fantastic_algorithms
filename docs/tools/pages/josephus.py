@@ -2,78 +2,91 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Forty-one people stand in a circle. Going round, every third one has to
-leave, until a single person is left. Where do you stand if you want to be
-that person? In place $31$, and you can work it out in your head.</p>
-<p>This is the Josephus problem, with $n$ people and every $k$-th one
-removed. Simulating it takes $O(nk)$ steps with a
-list, or $O(n \log n)$ with a Fenwick tree to find the next person. A
-recurrence gives the survivor in $O(n)$, a closed form for $k = 2$ in
-$O(1)$, and a pass-at-a-time version in $O(k \log n)$, which handles a
-billion people. It is a classic of recursion and of the binary number
-system, and a step in some proofs and puzzles; the story is from
-Flavius Josephus, who by his own account survived a suicide pact in
-67 AD, though not, as far as he says, by counting. I like it because,
-numbering people from $1$, the answer for $k = 2$ is $n$ with its top
-binary digit moved to the end.</p>
+<p>Children stand in a circle and count, one, two, three. Whoever is three has to go, and the counting goes on with the next child. This is repeated until only one is left, and this one has won. Where do you have to stand to win?</p>
+<p>With five children you can play it through. With a hundred that takes a while, and with a million you wouldn't want to. But there is a short way to calculate it. You can do it in your head.</p>
+<p>It is an old puzzle. People like to use it to show how to make a large problem out of the next smaller one. You find that step in many programs.</p>
+<p>I like it because at first it looks like pure chance, and then there is an order in it that a child can understand.</p>
 
-<h3 id="the-recurrence">The Recurrence</h3>
-<p>Number the people $0$ to $n - 1$ and count from person $0$. The first
-one removed is $k - 1$ (mod $n$). Then counting continues from person $k$,
-and the remaining $n - 1$ people form the same problem, renumbered so that
-person $k$ is the new $0$. So if $J(n)$ is the survivor's number,
-$$J(1) = 0, \qquad J(n) = (J(n - 1) + k) \bmod n,$$
-one addition per person: $O(n)$, with $O(1)$ memory.</p>
-<p>For $k = 3$, start with one person, $0$. For two people it is
-$(0 + 3) \bmod 2 = 1$, for three $(1 + 3) \bmod 3 = 1$, for four
-$(1 + 3) \bmod 4 = 0$ and for five $(0 + 3) \bmod 5 = 3$. Each line needs
-only the one before it.</p>
-<img src="img/circle.svg" alt="ten people in a circle with k = 3, each labelled with the round in which they are removed, person 3 surviving; next to it the survivors for k = 2 and n from 1 to 16: 0 at every power of two, otherwise climbing by 2" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="the-recurrence">Five Children</h3>
+<p>They have the numbers 1 to 5, and every third one goes. The counting begins with child 1.</p>
+<table class="steps words">
+<thead><tr><th>who counts</th><th>goes</th><th>still there</th></tr></thead>
+<tbody>
+<tr><td>1, 2, 3</td><td>3</td><td>1, 2, 4, 5</td></tr>
+<tr><td>4, 5, 1</td><td>1</td><td>2, 4, 5</td></tr>
+<tr><td>2, 4, 5</td><td>5</td><td>2, 4</td></tr>
+<tr><td>2, 4, 2</td><td>2</td><td class="result">4</td></tr>
+</tbody>
+</table>
+<p>So child 4 wins. Now the quick way. Look at the circle after the first child has gone. Four are left, and the counting begins with child 4. <b>That is the same game with four children.</b> Only the numbers have moved, because the first one is now called 4 and not 1.</p>
+<img src="img/circle.svg" alt="two circles; on the left five children 1 to 5, of whom 3 has gone; on the right the same four children, but counted anew beginning with child 4, so that 4 is the first, 5 the second, 1 the third and 2 the fourth"/>
+<p>So if you know who wins with four, you know who wins with five. Go three places further. If you get past the end of the circle, begin again in front.</p>
 
-<h3 id="every-second-person">Every Second Person</h3>
-<p>For $k = 2$ the first pass round the circle removes every odd-numbered
-person. If $n = 2m$ is even, the survivors $0, 2, \dots, 2m - 2$ are the
-same problem with $m$ people, doubled: $J(2m) = 2J(m)$. If $n = 2m + 1$,
-the pass also removes person $0$ at the wrap, and $J(2m + 1) = 2J(m) + 2$.
-Unrolling these gives $J(n) = 2\,(n - 2^{\lfloor \log_2 n \rfloor})$. To
-check it, write $n = 2^L + l$ with $0 \le l < 2^L$ and suppose $J(m) = 2(m - 2^{L-1})$
-for the smaller $m$. For even $n$, $m = 2^{L-1} + l/2$, and $2J(m) = 2l$; for odd
-$n$, $m = 2^{L-1} + (l - 1)/2$, and $2J(m) + 2 = 2(l - 1) + 2 = 2l$. Both are
-$2(n - 2^L)$. So at every power of two the survivor is $0$, and each extra
-person moves it two places on. In binary, with people numbered from $1$, that is the top bit
-of $n$ moved to the bottom.</p>
-<p>The same pass-at-a-time view works for any small $k$: one trip round
-the circle removes $\lfloor n/k \rfloor$ people, leaving a problem with
-$n - \lfloor n/k \rfloor$ people whose answer maps back with a little
-arithmetic. Each trip shrinks $n$ by a factor $(k - 1)/k$, so the
-recursion has depth $O(k \log n)$. The tests check the recurrence, the
-closed form and this version against simulation; $J(10^9, 2) = 926{,}258{,}176$.</p>
+<h3 id="the-sum">Always Three Further</h3>
+<p>Begin with a single child. It wins, and it stands in place 1. After that always add 3, and if the result is larger than the number of children, take that number away until it fits:</p>
+<table class="steps">
+<thead><tr><th>children</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+<tbody>
+<tr><td>3 further</td><td></td><td>4</td><td>5</td><td>5</td><td>4</td><td>7</td><td>4</td></tr>
+<tr><td>winner</td><td>1</td><td>2</td><td>2</td><td>1</td><td class="result">4</td><td>1</td><td>4</td></tr>
+</tbody>
+</table>
+<p>With five children it is 4, just as in the game. And for a hundred you add a hundred times. No circle is needed any more, and you needn't remember who has gone.</p>
+<p>In the oldest story of this kind there are 41 people, and every third one goes. The best place is 31.</p>
+
+<h3 id="every-second-person">If Every Second One Goes</h3>
+<p>Then it is even simpler. Take eight children. In the first round 2, 4, 6 and 8 go, and then it is the turn of 1 again. Now four are left, and the same happens, then two, and in the end child 1 has won. That works whenever the number can be halved until one is left. With 2, 4, 8, 16, 32 children and so on <b>the first one always wins</b>.</p>
+<p>And with eleven? Let three go, then eight are left:</p>
+<img src="img/eight.svg" alt="eleven children in a circle; 2, 4 and 6 have gone and are grey; eight are left, and the counting goes on with child 7, who is blue"/>
+<p>Children 2, 4 and 6 have gone, and now it is the turn of 7. There are eight left, and with eight the one who begins wins. So 7 wins.</p>
+<p>For any number it goes like this. Take away the largest of 2, 4, 8, 16 and so on that fits. Double what is left and add 1. For 41 that is $41 - 32 = 9$, and $2 \cdot 9 + 1 = 19$.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to know:</p>
+<ul>
+<li><b>Who wins?</b> Add up as in the table. Even for a million children that takes no time at all.</li>
+<li><b>Every second one goes.</b> Take the short formula.</li>
+<li><b>In which order do they go?</b> For that you have to play it. If you keep in a <a href="../fenwick-tree/index.html">Fenwick tree</a> who is still there, you find the next one quickly even in a large circle.</li>
+<li><b>Thousands of millions of children.</b> Then take whole rounds at once. In one round every third one goes, so soon there are only a few left.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Does the counting begin with 0 or 1?</b> Programs often begin with 0. Then you take the remainder after dividing, and add 1 only at the very end.</p>
+<p><b>Who is the first to count?</b> Here the first one to go is child 3. If you begin with the child after number 1, everything moves by one.</p>
+<p><b>Take the number of children of this step away.</b> With five children in all, but only two in this step, you take away 2 and not 5.</p>
+<p><b>Take it away more than once if you have to.</b> For two children you come to 4, and that is two too many. For large steps it may take several times.</p>
+<p>The puzzle is named after Flavius Josephus. In the year 67 he was caught in a cave with his soldiers. They drew lots to decide who had to die, and he was one of the last two. In his own book he doesn't say anything about a trick.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>josephus(n, k) {                       # people 0 .. n-1
-  j <- 0
-  for m in 2 .. n: j <- (j + k) mod m
-  return j
+<pre><code>winner(n, k) {       # n children, every k-th one goes
+  w <- 1              # one child alone wins
+  for m in 2 .. n {
+    w <- w + k
+    while w > m: w <- w - m
+  }
+  return w
 }
-josephus_two(n) = 2 * (n - 2^floor(log2 n))
+
+winner_of_every_second(n) {
+  p <- the largest of 1, 2, 4, 8, ... up to n
+  return 2 * (n - p) + 1
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the eliminations, then try a different circle. The
-survivor computed by the recurrence is shown first; the player confirms
-it by simulation.</p>
+<p>Step through the game with five children. Then take eleven and let every second one go. Who is it whose turn comes when exactly eight are left? You can also ask the player to let you guess who has to go next.</p>
 '''
 demo_js = ESC + r'''
 
-const JO_CODE = ['count k people round the circle', 'remove the k-th; continue from the next', 'one left: the survivor, as J(n) predicted'];
-let joPlayer = null, joN = 10;
+const JO_CODE = ['everybody is in the circle', 'count on, and the last one has to go', 'only one is left and has won'];
+let joPlayer = null, joN = 5;
 function joDraw(f) {
     const n = joN, cx = 240, cy = 150, R = Math.min(125, 40 + n * 4), r = Math.max(6, Math.min(15, 330 / n));
     let svg = '<svg viewBox="0 0 480 300" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the circle">';
     for (let p = 0; p < n; p++) {
         const a = Math.PI / 2 - 2 * Math.PI * p / n, x = cx + R * Math.cos(a), y = cy - R * Math.sin(a), gone = f.gone.has(p), hot = p === f.cur;
-        svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + (hot ? '#f4b6b6' : gone ? 'none' : p === f.survivor ? '#dde6ff' : 'white') + '" stroke="' + (hot ? 'red' : gone ? '#999999' : 'black') + '"' + (gone && !hot ? ' stroke-dasharray="2,2"' : '') + '/>';
-        if (n <= 24 || p % 5 === 0 || p === f.survivor) svg += '<text x="' + x.toFixed(1) + '" y="' + (y + r / 3).toFixed(1) + '" text-anchor="middle" font-size="' + Math.max(8, Math.min(12, r)) + '"' + (gone && !hot ? ' fill="gray"' : '') + '>' + p + '</text>';
+        svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + (hot ? '#ffe2d9' : gone ? 'none' : p === f.survivor ? '#dde6ff' : 'white') + '" stroke="' + (hot ? 'darkorange' : gone ? '#999999' : 'black') + '"' + (gone && !hot ? ' stroke-dasharray="2,2"' : '') + '/>';
+        if (n <= 24 || p % 5 === 4 || p === f.survivor) svg += '<text x="' + x.toFixed(1) + '" y="' + (y + r / 3).toFixed(1) + '" text-anchor="middle" font-size="' + Math.max(8, Math.min(12, r)) + '"' + (gone && !hot ? ' fill="gray"' : '') + '>' + (p + 1) + '</text>';
     }
     svg += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="13" fill="gray">' + (n - f.gone.size) + ' left</text>';
     return svg + '</svg>';
@@ -82,16 +95,16 @@ function joDraw(f) {
 function joAsk(f, g, player) {
     if (g.line !== 1) return null;
     const left = player.frames().filter(x => x.line > 0).map(x => x.line === 1 ? x.cur : x.survivor).filter(p => !g.gone.has(p)).sort((a, b) => a - b), at = left.indexOf(g.cur), n = left.length;
-    const c = Player.choices(g.cur, [left[(at + 1) % n], left[(at + n - 1) % n]]), k = document.getElementById('jok').value;
-    return c && { ...c, q: (f.line === 0 ? 'Counting begins.' : f.cur + ' is gone.') + ' Who is the next to go?', why: 'Count to ' + k + ', ' + (f.line === 0 ? 'and begin with the first person.' : 'beginning with the one after ' + f.cur + ', and leave out all who are gone.') };
+    const c = Player.choices(g.cur, [left[(at + 1) % n], left[(at + n - 1) % n]], v => String(v + 1)), k = document.getElementById('jok').value;
+    return c && { ...c, q: (f.line === 0 ? 'Counting begins.' : (f.cur + 1) + ' has gone.') + ' Who has to go next?', why: 'Count to ' + k + ', ' + (f.line === 0 ? 'and begin with child 1.' : 'and begin with the one after ' + (f.cur + 1) + '. Leave out all who have gone.') };
 }
 
 function joRun() {
     joN = +document.getElementById('jon').value; const k = +document.getElementById('jok').value;
     const order = eliminationOrder(joN, k), J = josephus(joN, k), gone = new Set();
-    const frames = [{ line: 0, gone: new Set(), cur: -1, survivor: -1, note: joN + ' people, every ' + k + (k === 2 ? 'nd' : k === 3 ? 'rd' : 'th') + ' removed; the recurrence says person ' + J + ' survives' + (k === 2 ? ' (and so does 2(n - 2^' + Math.floor(Math.log2(joN)) + ') = ' + josephusTwo(joN) + ')' : '') }];
-    order.slice(0, -1).forEach((p, i) => { frames.push({ line: 1, gone: new Set(gone), cur: p, survivor: -1, note: 'round ' + (i + 1) + ': person ' + p + ' is removed' }); gone.add(p); });
-    frames.push({ line: 2, gone: new Set(gone), cur: -1, survivor: order[joN - 1], note: 'person ' + order[joN - 1] + ' survives, as J(' + joN + ', ' + k + ') = ' + J + ' said' });
+    const frames = [{ line: 0, gone: new Set(), cur: -1, survivor: -1, note: joN + ' children, and every ' + { 2: 'second', 3: 'third', 5: 'fifth', 7: 'seventh' }[k] + ' one goes. The sum says that child ' + (J + 1) + ' wins' + (k === 2 ? ', and the short formula says ' + (josephusTwo(joN) + 1) + ' too.' : '.') }];
+    order.slice(0, -1).forEach((p, i) => { frames.push({ line: 1, gone: new Set(gone), cur: p, survivor: -1, note: 'Child ' + (p + 1) + ' has to go. Now ' + (joN - i - 1) + (joN - i - 1 === 1 ? ' is' : ' are') + ' left.' }); gone.add(p); });
+    frames.push({ line: 2, gone: new Set(gone), cur: -1, survivor: order[joN - 1], note: 'Child ' + (order[joN - 1] + 1) + ' has won, as the sum said.' });
     if (!joPlayer) joPlayer = new Player(document.getElementById('joplayer'), { code: JO_CODE, frames: [], draw: joDraw, ask: joAsk });
     joPlayer.load(frames);
     joPlayer.go(0);
@@ -100,8 +113,8 @@ function joRun() {
 demo_html = r'''
 <script src="../player.js"></script>
 <div id="demo">
-  <label>people <select id="jon" onchange="joRun()"><option>7</option><option selected>10</option><option>16</option><option>41</option><option>100</option></select></label>
-  <label>every <select id="jok" onchange="joRun()"><option>2</option><option selected>3</option><option>5</option><option>7</option></select></label>
+  <label>children <select id="jon" onchange="joRun()"><option selected>5</option><option>7</option><option>11</option><option>16</option><option>41</option><option>100</option></select></label>
+  <label>who goes: number <select id="jok" onchange="joRun()"><option>2</option><option selected>3</option><option>5</option><option>7</option></select></label>
   <div id="joplayer"></div>
 </div>'''
 further = [

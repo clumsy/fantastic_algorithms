@@ -1,71 +1,33 @@
-import math, random, sys
+"""runs: four counters whose steps double, all counting the same thousand cars, and the truth as a dashed line."""
+import random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-
-def run(n, a, rng, record=False):
-    c, pts = 0, []
-    for i in range(1, n + 1):
-        if rng.random() < (1 + a) ** -c:
-            c += 1
-        if record:
-            pts.append(((1 + a) ** c - 1) / a)
-    return c, pts
-
-
-def axes(s, L, B, W, H, xmax, ymax, xticks, yticks, xlabel, ylabel=None, top=20):
-    px = lambda v: L + v / xmax * (W - L - 20)
-    py = lambda v: H - B - v / ymax * (H - B - top)
-    s.line(L, H - B, W - 10, H - B, arrow=False)
-    s.line(L, H - B, L, top - 6, arrow=False)
-    for v in xticks:
-        s.text(px(v), H - B + 18, f"{v:g}", size=12)
-    for v in yticks:
-        s.text(L - 8, py(v) + 4, f"{v:g}", size=12, anchor="end")
-    s.text((L + W) / 2, H - 6, xlabel, size=13, italic=True)
-    if ylabel:
-        s.text(L + 6, top - 8, ylabel, size=13, italic=True, anchor="start")
-    return px, py
-
-
-# 1. a few base-2 counters counting to 1000
 rng = random.Random(4)
 N = 1000
-W, H, L, B = 560, 300, 60, 40
-s = SVG(W, H)
-runs = [run(N, 1, rng, record=True)[1] for _ in range(4)]
-ymax = 1200
-px, py = axes(s, L, B, W, H, N, ymax, [0, 250, 500, 750, 1000], [0, 250, 500, 750, 1000], "true count n", "estimate 2ᶜ − 1")
-s.line(px(0), py(0), px(N), py(N), color="red", dash=True, arrow=False)
-for r, pts in enumerate(runs):
-    d, prev = f"M{px(0)},{py(0)}", 0
-    for i, e in enumerate(pts, 1):
-        if e != prev:
-            d += f" L{px(i)},{py(prev)} L{px(i)},{py(min(e, ymax))}"
-            prev = e
-    d += f" L{px(N)},{py(min(prev, ymax))}"
-    s.path(d, arrow=False, color="black" if r == 0 else "gray", sw=2 if r == 0 else 1)
-s.text(px(N) - 4, py(N) - 8, "n", color="red", anchor="end", size=13, italic=True)
-s.save("img/runs.svg")
-print("final estimates", [r[-1] for r in runs])
 
-# 2. spread of 5000 estimates at n = 1000 for a = 1 and a = 0.1
-W, H, L, B = 300, 220, 30, 40
-for a, fname in [(1, "img/spread-a1.svg"), (0.1, "img/spread-a01.svg")]:
-    rng = random.Random(9)
-    ests = [((1 + a) ** run(N, a, rng)[0] - 1) / a for _ in range(5000)]
-    bins = [0] * 16
-    for e in ests:
-        bins[min(int(e / 250), 15)] += 1
-    s = SVG(W, H)
-    px, py = axes(s, L, B, W, H, 4000, max(bins) * 1.1, [0, 1000, 2000, 3000, 4000], [], "estimate at n = 1000")
-    for i, b in enumerate(bins):
-        x1, x2 = px(i * 250), px((i + 1) * 250)
-        s.rect(x1 + 1, py(b), x2 - x1 - 2, py(0) - py(b))
-    s.line(px(1000), H - B, px(1000), 14, color="red", dash=True, arrow=False)
-    mean = sum(ests) / len(ests)
-    sd = math.sqrt(sum((e - mean) ** 2 for e in ests) / len(ests))
-    s.text(W - 12, 24, f"a = {a:g}", anchor="end", size=13)
-    s.text(W - 12, 42, f"mean {mean:.0f}, sd {sd:.0f}", anchor="end", size=13, color="gray")
-    s.save(fname)
-    print(a, "mean", round(mean), "sd", round(sd), "predicted sd", round(math.sqrt(a * N * (N - 1) / 2)), "max c", max(run(N, a, random.Random(i))[0] for i in range(200)))
+
+def run():
+    c, says = 0, []
+    for _ in range(N):
+        if rng.random() < 2.0 ** -c: c += 1
+        says.append(2 ** c - 1)
+    return says
+
+
+runs = [run() for _ in range(4)]
+assert sorted(r[-1] for r in runs) == [255, 255, 1023, 1023]
+W, H, L, B = 560, 316, 66, 62
+s = SVG(W, H)
+px = lambda v: L + v / N * (W - L - 26)
+py = lambda v: H - B - v / 1100 * (H - B - 14)
+s.line(L, H - B, W - 14, H - B, color="gray", arrow=False); s.line(L, H - B, L, 8, color="gray", arrow=False)
+for v in (0, 500, 1000): s.text(px(v), H - B + 24, Plain(f"{v:,}"), size=17, color="gray"); s.text(L - 10, py(v) + 6, Plain(f"{v:,}"), size=17, color="gray", anchor="end")
+s.line(px(0), py(0), px(N), py(N), color="darkorange", dash=True, arrow=False, sw=3)
+for k, says in enumerate(runs):
+    d, prev = f"M{px(0):.1f},{py(0) - k * 1.6:.1f}", 0
+    for i, v in enumerate(says, 1):
+        if v != prev: d += f" L{px(i):.1f},{py(prev) - k * 1.6:.1f} L{px(i):.1f},{py(v) - k * 1.6:.1f}"; prev = v
+    s.path(d + f" L{px(N):.1f},{py(prev) - k * 1.6:.1f}", color=("blue", "purple", "teal", "gray")[k], arrow=False, sw=2.2)
+s.text((L + W) / 2, H - 10, Plain("cars that have come"), size=18); s.text(px(540), py(640), Plain("the truth"), size=18, color="darkorange", anchor="end")
+s.save("img/runs.svg")

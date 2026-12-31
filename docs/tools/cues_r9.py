@@ -44,19 +44,6 @@ def sw_order():
     return pic(*out, h=128)
 
 
-# ---------------------------------------------------------------- min-cost flow
-def mcf_refund():
-    p = {"s": (18, 60), "a": (90, 20), "b": (90, 100), "t": (196, 60)}
-    out = [edge(*p["s"], *p["a"], r=12, color=B, label="1", arrow=True), edge(*p["a"], *p["b"], r=12, color=B, label="1", arrow=True, off=-9),
-           edge(*p["b"], *p["t"], r=12, color=B, label="1", arrow=True, off=-9),
-           edge(*p["s"], *p["b"], r=12, color=Rd, label="3", arrow=True, off=-9), edge(*p["a"], *p["t"], r=12, color=Rd, label="3", arrow=True)]
-    out.append(f'<path d="M{p["b"][0] + 8:.0f},{p["b"][1] - 12:.0f} C108,70 108,50 {p["a"][0] + 8:.0f},{p["a"][1] + 13:.0f}" fill="none" stroke="red" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/>')
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=12))
-    out.append(lab(124, 66, "−1", Rd, anchor="start"))
-    return pic(*out, h=120)
-
-
 # ---------------------------------------------------------------- segment intersection
 def si_sweep():
     segs = [((0.05, 0.2), (0.9, 0.75), B), ((0.1, 0.85), (0.85, 0.15), G), ((0.3, 0.5), (0.95, 0.55), O)]
@@ -115,29 +102,6 @@ def gq_two():
 
 def gq_intro():
     return gq_two()
-
-
-# ---------------------------------------------------------------- monotonic queue
-def mq_window():
-    a = [1, 3, 2, 5, 4, 1, 3]
-    w = 26; x0 = rowx(7, w)
-    out = [boxes(x0, 10, [str(v) for v in a], w=w, fills={i: LB for i in range(2, 6)}, hi={3: B, 4: B, 5: B}, sub=[str(i) for i in range(7)])]
-    out.append(lab(110, 70, "deque: 5 4 1", B))
-    out.append(lab(x0 + 2.5 * w, 70, "", Gy))
-    out.append(lab(x0 + 2.5 * w, 88, "2: useless", Gy))
-    return pic(*out, h=94)
-
-
-def mq_dp():
-    nums = [10, 2, -10, 5, 20]; k = 2; dp = []
-    for i, v in enumerate(nums):
-        best = max([dp[j] for j in range(max(0, i - k), i)] or [0])
-        dp.append(v + max(0, best))
-    w = 34; x0 = 50
-    out = [lab(x0 - 6, 23, "nums", anchor="end"), boxes(x0, 8, [str(v) for v in nums], w=w, size=12),
-           lab(x0 - 6, 55, "dp", anchor="end"), boxes(x0, 40, [str(v) for v in dp], w=w, size=12, hi={4: Rd, 3: B, 2: Gy}, mono=False)]
-    out.append(brace(x0 + 2 * w, x0 + 4 * w, 66, "last k = 2", B))
-    return pic(*out, h=92)
 
 
 # ---------------------------------------------------------------- Miller-Rabin Primality Test
@@ -231,7 +195,20 @@ def hm_next_row():
     return pic(*out, L(100, 50, 122, 50, color=Gy, w=1.6, arrow=True), h=106)
 
 
+# ---------------------------------------------------------------- Minimum-Cost Flow
+def mcf_back():
+    # the way of the second lorry: up to B, backwards over the used road, and on
+    pts = [(18, 58), (84, 88), (136, 28), (202, 58)]
+    out = [L(pts[0][0] + 10, 54, 126, 30, color=B, w=1.6), L(94, 86, 192, 62, color=B, w=1.6),
+           arrow(28, 63, 73, 84, O), arrow(91, 79, 129, 36, O), arrow(147, 32, 192, 53, O)]
+    for (x, y), n in zip(pts, "FBAS"): out += [C(x, y, 12, fill="white", stroke="black"), lab(x, y + 5, n, "black", size=14)]
+    return pic(*out, lab(44, 92, "5", O, size=15), lab(98, 56, Plain("−1"), O, anchor="end", size=15), lab(176, 32, "5", O, size=15), h=106)
+
+
 CUES = {
+"min-cost-flow": [
+    ("intuition", mcf_back(), "The second lorry in orange. Between B and A it drives against the first one and gets its toll back."),
+],
 "histogram-method": [
     ("intuition", hm_next_row(), "One row further. Every tower grows by one, but the first has met a pillar and is gone."),
 ],
@@ -262,18 +239,11 @@ CUES = {
 "stoer-wagner": [
     ("intuition", sw_order(), "From $a$, pull in the most tightly tied vertex: $b$ ($3$), then $c$ ($1 + 2$), last $d$ with $1 + 4 = 5$, the cut of the phase."),
 ],
-"min-cost-flow": [
-    ("intuition", mcf_refund(), "Unit capacities: first $s, a, b, t$ costs $3$; then $s, b$, back over $a \\to b$ for a refund of $1$, and $a, t$: $3 - 1 + 3 = 5$, total $8$."),
-],
 "segment-intersection": [
     ("intuition", si_sweep(), "Blue and green are neighbours on the sweep line, so their crossing (red) is the next event found."),
 ],
 "delaunay": [
     ("intuition", del_flip(), "The large circle contains the fourth point, so the red cut is bad. Take the blue one."),
     ("bowyer-watson", del_hole(), "The triangles whose circles contain the new point are gone. It is joined to every corner of the hole.", "How do you draw it"),
-],
-"monotonic-queue": [
-    ("intuition", mq_window(), "In the window $[2, 6)$ the deque keeps $5, 4, 1$, decreasing; the $2$ before $5$ can never be the maximum again."),
-    ("in-a-dynamic-program", mq_dp(), "LeetCode 1425 with $10, 2, -10, 5, 20$ and $k = 2$: $dp_4 = 20 + \\max(dp_2, dp_3) = 37$.", "Many DPs have the form"),
 ],
 }

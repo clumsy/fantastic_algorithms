@@ -14,4 +14,9 @@ module.exports = (C, { R }) => {
             else { const p = pathOf(adj, u, v); ok(L.connected(u, v) === (p !== null), 'connected'); if (p) ok(L.pathSum(u, v) === p.reduce((s, x) => s + vals[x], 0), 'path sum'); }
         }
     }
+    {
+    // the post's railway: as many people as the number of the station
+    const T = new C.LinkCut(11, Array.from({ length: 11 }, (_, i) => i)); [[1, 2], [2, 4], [4, 8], [1, 3], [3, 6], [3, 7], [2, 5], [5, 9], [6, 10]].forEach(([u, v]) => T.link(v, u));
+    ok(T.pathSum(1, 8) === 15 && T.pathSum(1, 10) === 20 && T.pathSum(9, 10) === 36 && T.cut(2, 4) && !T.connected(1, 8) && T.link(4, 7) && T.pathSum(1, 8) === 23, 'ten stations');
+    }
 };

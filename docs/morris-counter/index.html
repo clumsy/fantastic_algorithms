@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Morris Counters</title>
     <!-- preview -->
-    <meta name="description" content="Counting to n in about log log n bits, with an unbiased estimate."/>
+    <meta name="description" content="Can you count a thousand cars with a counter that has only one digit? Yes, if about right will do. The higher it stands, the more coins you flip before it goes on. It is wrong nearly every time, and…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/morris-counter/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Morris Counters"/>
-    <meta property="og:description" content="Counting to n in about log log n bits, with an unbiased estimate."/>
+    <meta property="og:description" content="Can you count a thousand cars with a counter that has only one digit? Yes, if about right will do. The higher it stands, the more coins you flip before it goes on. It is wrong nearly every time, and…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/morris-counter/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,116 +37,88 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>An $8$-bit register counts to $255$ and then it is full. In the
-1970s Robert Morris, at Bell Labs, had $8$-bit registers and much
-larger counts to keep in them. His answer, the Morris counter, counts
-up to $n$ using about $\log_2 \log_2 n$ bits instead of
-$\log_2 n$.</p>
-<p>I'm fond of it
-because it gives up exactness in a controlled way. The counter is
-off by a random amount, but the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expected value</span> is exactly right and
-the error can be tuned.</p>
+<p>You want to count the cars on a road, but your counter has only a single digit. At 9 it is full. Can you count a thousand cars with it?</p>
+<p>Not exactly. But you can know <b>about</b> how many there were. For that you need a coin.</p>
+<p>In the 1970s Robert Morris at Bell Labs had just this trouble. He wanted to count how often each piece of text occurs, and for each count there was room for only a tiny number, up to 255. But some pieces came many thousands of times.</p>
+<p>Today memory is cheap. But if you count how often each of a thousand million things is used, every byte matters again. The database Redis has such a counter for each thing it stores, to know what it may throw out.</p>
+<p>I like it because it is wrong nearly every time, and still right on average.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">To count up to a billion, it is almost enough to know how many digits the count has. So store only the exponent, and bump it with a probability that shrinks as it grows, so that on average each bump stands for the right number of events. Any single count is approximate, but its expected value is exact, and the counter fits in a handful of bits.</p>
+<p data-cue="0">To know roughly how many there are, it is enough to know how many digits the number has. So the counter remembers only on which step it is, and each step stands for twice as many as the last. The higher it is, the more rarely it goes on. A jump then counts for just as many cars as it takes on average until it comes. A single result may be far off, but on average it is right.</p>
 
-<h3 id="counting-the-exponent">Counting the Exponent</h3>
-<p data-cue="1">An exact counter that reaches $n$ needs $\log_2 n$ bits; there is
-no way around storing the number. But if we only want $n$ to within a
-constant factor, it's enough to know roughly $\log_2 n$, and that
-takes only $\log_2 \log_2 n$ bits. A billion fits in $5$ bits as
-"about $2^{30}$".</p>
-<p>The problem is incrementing. If the register holds $c$, meaning
-"about $2^c$ events so far", one more event should move it by
-$1/2^c$, which isn't something a register can hold.</p>
+<h3 id="counting-the-exponent">A Counter with One Digit</h3>
+<p>The trick is that the digit doesn't mean the number itself. Each step stands for about twice as many cars as the one before:</p>
+<table class="steps">
+<tbody>
+<tr><td>counter shows</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>…</td><td>9</td></tr>
+<tr><td>that means</td><td>0</td><td>1</td><td>3</td><td>7</td><td>15</td><td>31</td><td>…</td><td>511</td></tr>
+</tbody>
+</table>
+<p>But when does it go on from 3 to 4? In between lie eight cars, and it can't remember how many of them have come already. So it lets chance decide. <b>At 3 you flip three coins for each car. Only if all of them show heads do you go on.</b> That happens once in eight times.</p>
+<p>So as many coins as the counter shows. I have tried it with eight cars:</p>
+<table class="steps words">
+<thead><tr><th>car</th><th>shows</th><th>coins</th><th>after that</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>none needed</td><td>1</td></tr>
+<tr><td>2</td><td>1</td><td>tails</td><td>1</td></tr>
+<tr><td>3</td><td>1</td><td>heads</td><td>2</td></tr>
+<tr><td>4</td><td>2</td><td>heads, tails</td><td>2</td></tr>
+<tr><td>5</td><td>2</td><td>tails, tails</td><td>2</td></tr>
+<tr><td>6</td><td>2</td><td>heads, heads</td><td>3</td></tr>
+<tr><td>7</td><td>3</td><td>heads, tails, heads</td><td>3</td></tr>
+<tr><td>8</td><td>3</td><td>tails, heads, tails</td><td class="result">3</td></tr>
+</tbody>
+</table>
+<p>In the end it shows 3, and that means 7. In truth there were eight cars.</p>
 
-<h3 id="probabilistic-increments">Probabilistic Increments</h3>
-<p>Morris's answer is to increment with probability $2^{-c}$. On
-average it then takes $2^c$ events to move from $c$ to $c + 1$, so
-the register keeps pace with the logarithm. The estimate of the count
-is $2^c - 1$.</p>
-<p>The counter is a chain of states. Each event moves it forward with
-the probability on the black edge or leaves it in place (grey), and
-the estimate for each state is written beneath it:</p>
-<img src="img/chain.svg" alt="states of a Morris counter with increment probabilities" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>The first event always increments, so a count of $1$ is exact. From
-there, each state is reached twice as slowly as the last.</p>
-<p>Below are four base-$2$ counters counting the same $1000$ events,
-with the true count as a dashed red line:</p>
-<img src="img/runs.svg" alt="four Morris counters tracking a true count of one thousand" style="display: block; width: 75%; margin: 2em auto;"/>
-<p>The estimates can only be $0, 1, 3, 7, 15, \ldots$, so they
-jump. Each jump roughly doubles the estimate, and it may come early or
-late, so the four lines scatter around the true count. At $n = 1000$ two counters read $1023$ and two
-read $255$.</p>
+<h3 id="why-its-unbiased">Why Is It Right on Average?</h3>
+<p>Look at a single car. The counter shows 3, so it means 7. In one case out of eight it jumps to 4, and that means 15. So it gains 8. In the other seven cases it gains nothing. On average that is</p>
+<p>$$\tfrac18 \cdot 8 = 1.$$</p>
+<p>One car has come, and on average one has been counted. The same is true at every step. The jumps get larger, but they get rarer in just the same measure. So after a thousand cars it says a thousand on average, and not a few more or less.</p>
+<p>But only on average. A single counter can be far off. Here are four that have counted the same thousand cars:</p>
+<img src="img/runs.svg" alt="four staircases that rise with the number of cars; the dashed orange line is the truth; at one thousand cars two of the counters say 1023 and two say 255"/>
+<p>Two of them are nearly right, and the other two say 255. For "a few, some hundreds or a million?" that is enough. For more it isn't.</p>
 
-<h3 id="why-its-unbiased">Why It's Unbiased</h3>
-<p>Take a register at $c = 3$, which stands for $2^3 = 8$. With
-probability $1/8$ the next event turns that $8$ into $16$, a gain of
-$8$. Otherwise nothing changes. The average gain is
-$\frac{1}{8} \cdot 8 = 1$: one event, counted as one.</p>
-<p>The same happens at every value of $c$. Let $C_n$ be the register
-after $n$ events. Given $C_n = c$, the
-next event doubles $2^c$ with probability $2^{-c}$ and leaves it alone
-otherwise:</p>
-<p>$$
-\mathbb{E}\left[2^{C_{n+1}} \mid C_n = c\right]
-= (1 - 2^{-c}) \cdot 2^c + 2^{-c} \cdot 2^{c+1} = 2^c + 1
-$$</p>
-<p data-cue="2">Each event adds exactly $1$ to $\mathbb{E}[2^{C_n}]$, and $2^{C_0} =
-1$, so $\mathbb{E}[2^{C_n}] = n + 1$ and the estimate $2^{C_n} - 1$
-has expected value exactly $n$.</p>
-<p>The same style of argument gives the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span>: $n(n-1)/2$. The
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> is about $0.71n$, which is large. A single base-$2$
-Morris counter is more an order-of-magnitude tool than a counter.</p>
+<h3 id="a-smaller-base">Smaller Steps</h3>
+<p>You can make it more exact. Each step needn't be twice as large as the one before. Let it be only a tenth larger. Then the counter goes on more often, and each jump matters less. I let five thousand counters count to a thousand with each kind of step:</p>
+<table class="steps">
+<thead><tr><th>each step is larger by</th><th>usually off by</th><th>highest number shown</th></tr></thead>
+<tbody>
+<tr><td>100 %</td><td>74 %</td><td>12</td></tr>
+<tr><td>10 %</td><td class="result">22 %</td><td>55</td></tr>
+</tbody>
+</table>
+<p>So you pay with room for it. But not with much. Even for a thousand million cars, steps of a tenth only get to about 200, and that fits into a single byte. An exact counter would need four.</p>
+<p>There is another way too. Take several counters and use their average. With a hundred of them you are off by a tenth as much.</p>
 
-<h3 id="a-smaller-base">A Smaller Base</h3>
-<p>Morris also gave the fix. Use base $1 + a$ instead of $2$: increment
-with probability $(1+a)^{-c}$ and estimate</p>
-<p>$$
-\hat{n} = \frac{(1+a)^c - 1}{a}
-$$</p>
-<p>This is still <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span>, by the same calculation, and the variance
-becomes $a \, n(n-1)/2$. A smaller $a$ means more, smaller steps, so
-lower variance, but a larger $c$ for the same count, so more bits.
-At $a = 1$ this is the original counter.</p>
-<p>Here are $5{,}000$ counters run to $n = 1000$ with each base:</p>
-<img src="img/spread-a1.svg" alt="spread of estimates with a = 1" style="display: inline-block; width: 45%; margin: 2em 2%;"/>
-<img src="img/spread-a01.svg" alt="spread of estimates with a = 0.1" style="display: inline-block; width: 45%; margin: 2em 2%;"/>
-<p>Both are centred on $1000$. With $a = 1$ the standard deviation is
-$736$ and the largest register value seen is $12$, which needs $4$
-bits. With $a = 0.1$ it is $221$, at the cost of register values up
-to $55$, which need $6$ bits. An exact count to $1000$ needs
-$10$.</p>
-<p>The saving grows with $n$. To count to a billion with $a = 0.1$,
-$c$ reaches about $\log_{1.1}(10^8) \approx 193$, which still fits in
-a byte. A standard deviation of about $22\%$ ($\sqrt{a/2}$) is often
-acceptable for statistics such as access counts. Running $m$
-independent counters and averaging divides it by $\sqrt{m}$
-instead.</p>
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many counters you need:</p>
+<ul>
+<li><b>One counter, or a few thousand.</b> Count exactly. Room is no problem.</li>
+<li><b>Hundreds of millions of counters, and about right will do.</b> Take this.</li>
+<li><b>How often did each thing come, but you don't know beforehand which things there are?</b> See <a href="../count-min/index.html">shared boxes</a>.</li>
+<li><b>How many different ones were there?</b> That is another question. For it there is <a href="../hyperloglog/index.html">a note with a few lines</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't use it for money.</b> And for nothing else that has to be exact.</p>
+<p><b>It can't count backwards.</b> If a car should be taken away again, there is no way to do that.</p>
+<p><b>Comparing two counters.</b> If one says 1023 and the other 511, it isn't certain that the first has seen more. That is only one step.</p>
+<p><b>Flipping coins takes time.</b> For the first kind of step it is easy. Take so many random bits and see whether all are 0. For smaller steps work out the chance once and remember it until the counter goes on.</p>
+<p>Morris published it in 1978. Philippe Flajolet worked out exactly how far off it is a few years later.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-kw">let</span> c = <span class="tk-num">0</span>                       <span class="tk-com"># the only state</span>
-<span class="tk-kw">let</span> b = <span class="tk-num">1</span> + a                   <span class="tk-com"># base; a = 1 gives Morris's original</span>
+<pre><code>c <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>               <span class="tk-com"># that is all it remembers</span>
+b <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> + a           <span class="tk-com"># a = 1: each step twice as large</span>
 
-<span class="tk-fn">increment</span>() {
-  <span class="tk-kw">if</span> <span class="tk-fn">random</span>() &lt; b^(-c) <span class="tk-kw">then</span>
-    c <span class="tk-op">&lt;-</span> c + <span class="tk-num">1</span>
+<span class="tk-fn">a_car_comes</span>() {
+  with chance <span class="tk-num">1</span> / b^c: c <span class="tk-op">&lt;-</span> c + <span class="tk-num">1</span>
 }
 
-<span class="tk-fn">estimate</span>() {
+<span class="tk-fn">how_many</span>() {
   <span class="tk-kw">return</span> (b^c - <span class="tk-num">1</span>) / a
 }
 </code></pre>
-<p>There's no need to compute $b^{-c}$ on every event: cache it and
-update it when $c$ changes. In hardware, or with $a = 1$, the test
-"$c$ random bits are all zero" draws an event with probability
-$2^{-c}$ without any floating point.</p>
-<p>The same idea, in modified form, shows up in practice. Redis's
-LFU eviction policy stores an $8$-bit access count per key and
-increments it with probability $1 / (1 + f \cdot (c - 5))$, or always
-while $c \leq 5$, for a configurable factor $f$. That counter grows roughly like a logarithm
-of the access count, saturates at $255$, and costs one byte per
-key.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(1)$ per increment" data-memory="$O(\log \log n)$ bits">
@@ -155,9 +127,7 @@ key.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can feed events to a counter and compare its estimate with
-the true count. The second part runs $2{,}000$ fresh counters to the
-same count and draws the spread of their estimates.</p>
+<p>Let cars go past, one or a million, and see what the counter shows. Then make the steps smaller with the slider. Below, two thousand counters count the same cars. The dashed line is the truth. How far do they spread around it?</p>
 <script>
 
 // BEGIN core
@@ -186,7 +156,7 @@ function readA() {
 function reset() {
     counter = new MorrisCounter(readA());
     events = 0;
-    document.getElementById('alabel').textContent = 'a = ' + readA();
+    document.getElementById('alabel').textContent = Math.round(100 * readA()) + '%';
     render();
     spread();
 }
@@ -205,10 +175,8 @@ function render() {
     let est = counter.estimate();
     let err = events ? 100 * (est / events - 1) : 0;
     document.getElementById('single').innerHTML =
-        '<p>Events: ' + events.toLocaleString() + ' (an exact counter needs ' + bits(events) + ' bits). ' +
-        'Register c = ' + counter.c + ' (' + bits(counter.c) + ' bits). ' +
-        'Estimate: ' + Math.round(est).toLocaleString() + (events ? ' (' + (err >= 0 ? '+' : '') + err.toFixed(1) + '%)' : '') + '. ' +
-        'Expected standard deviation: about ' + (100 * Math.sqrt(readA() / 2)).toFixed(0) + '% of the count.</p>';
+        '<p>So far ' + events.toLocaleString() + (events === 1 ? ' car has' : ' cars have') + ' come. The counter shows <b>' + counter.c + '</b>, and that means ' + Math.round(est).toLocaleString() + (events ? ' (' + (err >= 0 ? '+' : '') + err.toFixed(1) + '%)' : '') + '. ' +
+        'It is usually off by ' + (100 * Math.sqrt(readA() / 2)).toFixed(0) + '%. It takes ' + bits(counter.c) + (bits(counter.c) === 1 ? ' bit' : ' bits') + ', and an exact one ' + bits(events) + '.</p>';
 }
 
 function spread() {
@@ -228,30 +196,28 @@ function spread() {
     let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="12">';
     bins.forEach((b, i) => {
         let h = b / top * (H - 50);
-        svg += '<rect x="' + (px(i * maxX / B) + 1) + '" y="' + (H - 26 - h) + '" width="' + ((W - 2 * pad) / B - 2) + '" height="' + h + '" fill="none" stroke="black"/>';
+        svg += '<rect x="' + (px(i * maxX / B) + 1) + '" y="' + (H - 26 - h) + '" width="' + ((W - 2 * pad) / B - 2) + '" height="' + h + '" fill="#dde6ff" stroke="blue"/>';
     });
     svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + (H - 26) + '" y2="' + (H - 26) + '" stroke="black"/>';
-    svg += '<line x1="' + px(n) + '" x2="' + px(n) + '" y1="10" y2="' + (H - 26) + '" stroke="red" stroke-dasharray="5,2"/>';
+    svg += '<line x1="' + px(n) + '" x2="' + px(n) + '" y1="10" y2="' + (H - 26) + '" stroke="darkorange" stroke-width="2" stroke-dasharray="5,2"/>';
     [0, 1, 2, 3, 4].forEach(t => svg += '<text x="' + px(t * n) + '" y="' + (H - 8) + '" text-anchor="middle">' + (t * n).toLocaleString() + '</text>');
     svg += '</svg>';
-    document.getElementById('spread').innerHTML = svg + '<p>' + R.toLocaleString() + ' counters at n = ' + n.toLocaleString() +
-        ': mean ' + Math.round(mean).toLocaleString() + ', standard deviation ' + Math.round(sd).toLocaleString() +
-        ' (predicted ' + Math.round(Math.sqrt(a * n * (n - 1) / 2)).toLocaleString() + ').</p>';
+    document.getElementById('spread').innerHTML = svg + '<p>' + R.toLocaleString() + ' counters have seen ' + n.toLocaleString() + ' cars. On average they say ' + Math.round(mean).toLocaleString() + ', and usually they are off by ' + Math.round(sd).toLocaleString() + '.</p>';
 }
 
 </script>
 <div id="demo">
-  <label>base 1 + a <input type="range" id="a" min="0.01" max="1" step="0.01" value="1" oninput="reset()" /></label>
+  <label>each step larger by <input type="range" id="a" min="0.01" max="1" step="0.01" value="1" oninput="reset()" /></label>
   <span id="alabel"></span>
   <br />
-  <button onClick="feed(1)">1 event</button>
-  <button onClick="feed(100)">100 events</button>
-  <button onClick="feed(10000)">10,000 events</button>
-  <button onClick="feed(1000000)">1,000,000 events</button>
-  <button onClick="reset()">Reset</button>
+  <button onClick="feed(1)">1 car</button>
+  <button onClick="feed(100)">100 cars</button>
+  <button onClick="feed(10000)">10,000 cars</button>
+  <button onClick="feed(1000000)">1,000,000 cars</button>
+  <button onClick="reset()">Start again</button>
   <div id="single"></div>
-  <label>n <input type="number" id="n" value="1000" min="1" max="100000" style="width: 6em;" /></label>
-  <button onClick="spread()">Run 2,000 counters</button>
+  <label>cars <input type="number" id="n" value="1000" min="1" max="100000" style="width: 6em;" /></label>
+  <button onClick="spread()">Let 2,000 counters count them</button>
   <div id="spread"></div>
 </div>
 <script>
@@ -269,27 +235,24 @@ feed(10000);
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">The higher the count, the rarer the step, and the more each step is worth.</p>
-<details class="recall"><summary>The register reads $c = 10$. How likely is the next event to change it, and what happens to the estimate if it does?</summary>
-<p>The chance is $2^{-10}$, about one in a thousand. The estimate goes from $1023$ to $2047$, a gain of $1024$, so the average gain is exactly $1$.</p></details>
-<details class="recall"><summary>The estimate is right on average. Why isn't one base-$2$ counter good enough?</summary>
-<p>Being right on average says little about a single run. The standard deviation is about $0.71n$: after $1000$ events, one counter read $1023$ and another $255$.</p></details>
-<details class="recall"><summary>What does a smaller base cost?</summary>
-<p>Bits. The steps are smaller, so the register climbs higher for the same count: up to $55$ with $a = 0.1$ against $12$ with $a = 1$. In return the standard deviation fell from $736$ to $221$.</p></details>
+<p class="remember">The higher the counter, the more coins. Only if all show heads does it go on.</p>
+<details class="recall"><summary>The counter shows 5, and a car comes. How large is the chance that it goes on to 6?</summary>
+<p>One in 32. You flip five coins, and all of them have to show heads.</p></details>
+<details class="recall"><summary>At 3 it means 7, and at 4 it means 15. Why is that right on average, although nearly every car changes nothing?</summary>
+<p>Only one car in eight makes it jump, but the jump is worth 8. So on average each car counts for one.</p></details>
+<details class="recall"><summary>How can you make it more exact?</summary>
+<p>Take smaller steps, so that each one is only a little larger than the last. Then it goes on more often. The counter needs a few bits more for that.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1145/359619.359627">Counting Large Numbers of Events in Small Registers</a> - Morris (1978), the original two-page paper.</li>
 <li><a rel="external" href="https://doi.org/10.1007/BF01934993">Approximate Counting: A Detailed Analysis</a> - Flajolet (1985), the full distribution of the counter.</li>
 <li><a rel="external" href="https://arxiv.org/abs/2010.02116">Optimal Bounds for Approximate Counting</a> - Nelson and Yu (2020), how few bits are really needed.</li>
-<li class="related"><a href="../hyperloglog/index.html">HyperLogLog</a> - counting distinct items in tiny memory.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(49.97,23.00) scale(0.012)" fill="gray" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219z"/><rect x="66.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(77.09,23.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="96.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(107.09,23.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="126.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(137.09,23.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="156.0" y="8.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(167.09,23.70) scale(0.013)" fill="blue" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="186.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(197.09,23.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><path transform="translate(27.71,51.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM874 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1280 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2156 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><rect x="66.0" y="36.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(78.56,51.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="96.0" y="36.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(102.74,51.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM842 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="126.0" y="36.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(132.52,51.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM826-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="156.0" y="36.0" width="30.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(162.68,51.30) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM1076 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><rect x="186.0" y="36.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(190.24,51.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM1086-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1489 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(25.52,79.00) scale(0.012)" fill="gray" d="M120-472q-30 0-47-20t-18-48q0-78 58-135t145-58q101 0 168 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-65 62l84 1q173 0 184-6q7-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t37-41t32-36t31-38t25-33t24-35t16-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20zM613-523q0-85 67-152t144-68q44 0 69 19t25 49q0 22-14 38t-38 16q-15 0-23-8t-9-23t9-26t17-17t11-4h1q0-2-5-5t-16-6t-27-3q-23 0-44 10q-16 7-33 25q-35 34-50 96t-17 90q0 36 21 54q17 18 45 18h3q87 0 144-66q7-7 9-7q3 0 10 7t8 10t-7 12t-23 22t-35 23t-49 20t-63 8q-58 0-94-37t-36-95zM1315-261t0-14t15-22h639q17 9 17 22t-17 22h-639q-15-8-15-22zM2557-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h28v51h-12q-23-3-175-3q-149 0-172 3h-13v-51h28q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569z"/><rect x="66.0" y="64.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(77.39,79.30) scale(0.012)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="96.0" y="64.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(107.39,79.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="126.0" y="64.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(137.39,79.30) scale(0.012)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="156.0" y="64.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(167.39,79.30) scale(0.012)" fill="blue" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="186.0" y="64.0" width="30.0" height="22.0" fill="white" stroke="#dddddd" stroke-width="0.8" rx="0"/><path transform="translate(193.78,79.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM703-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/></svg><figcaption>Store only $C$; bump it with chance $2^{-C}$; the estimate is $2^C - 1$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="counting-the-exponent"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(4.00,20.00) scale(0.012)" fill="gray" d="M234-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q2-4 14-4q9 0 18 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM656-644q61-89 168-89q53 0 106 29t85 101q41 91 41 251q0 170-47 261q-22 46-61 73t-67 34t-56 8q-29 0-57-6t-67-36t-61-73q-47-91-47-261q0-191 63-292zm247-13q-33-35-78-35q-46 0-79 35q-28 29-36 79t-9 212q0 173 9 228t39 87q31 33 76 33q44 0 75-33q32-33 39-92t9-223q0-160-9-210t-36-81zM1410-656q-37 59-93 59q-61 0-100-45t-46-98q-2-13-2-31v-7q0-72 54-126q46-46 102-46q2 0 5 0t6 0h3q10 0 20 2t28 9t37 25t33 46q34 69 34 176q0 109-47 184q-27 44-65 68t-81 25q-47 0-78-23t-31-67t41-43q18 0 29 11t12 30q0 14-7 24t-13 12t-10 4l-3 1q0 2 6 5t20 8t33 3h4q47 0 79-49q30-44 30-151v-6zm-84 31q37 0 60-38t23-104q0-60-6-87q-2-8-5-15t-11-21t-23-21t-36-7q-30 0-51 21q-16 17-21 40t-5 82q0 64 4 87t15 36q20 27 56 27z"/><rect x="36.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="42.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="48.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="54.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="60.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="66.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="72.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="78.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="84.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="90.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="96.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="102.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="108.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="114.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="120.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="126.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="132.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="138.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="144.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="150.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="156.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="162.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="168.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="174.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="180.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="186.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="192.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="198.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="204.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="210.0" y="8.0" width="6.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(175.25,40.00) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM933 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1861 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2219 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2676-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2964 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(4.00,70.00) scale(0.012)" fill="gray" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219zM1203-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2443-509q-30 0-47-19t-17-48q0-61 53-108t127-48q39 0 49 2q81 13 124 58t44 98q0 57-37 111t-104 78l-3 2q0 1 10 3t32 10t41 24q91 58 91 153q0 87-69 152t-172 65q-88 0-152-47t-64-120q0-31 20-50t49-19q31 0 51 19t20 50q0 12-3 22t-8 18t-12 13t-13 9t-11 4t-9 3l-5 1q56 50 137 50q60 0 91-58q19-37 19-112v-22q0-104-71-139q-16-7-67-8l-46-1l-3-2q-2-4-2-18q0-20 8-20q31 0 64-5q38-6 68-46t31-124v-8q0-63-38-87q-25-16-52-16q-35 0-65 13t-42 25t-12 13h3q4 1 9 2t11 6t13 7t11 13t9 16t4 22q0 24-16 43t-49 20zM2959-644q61-89 168-89q53 0 105 29t86 101q41 91 41 251q0 170-47 261q-22 46-61 73t-67 34t-56 8q-29 0-57-6t-67-36t-61-73q-47-91-47-261q0-191 63-292zm247-13q-33-35-78-35q-46 0-79 35q-28 29-37 79t-8 212q0 173 8 228t40 87q31 33 76 33q44 0 75-33q32-33 39-92t9-223q0-160-9-210t-36-81z"/><rect x="62.0" y="56.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(68.09,70.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="82.0" y="56.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(88.09,70.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="102.0" y="56.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(108.09,70.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="122.0" y="56.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(128.09,70.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="142.0" y="56.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(148.09,70.70) scale(0.013)" fill="red" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><path transform="translate(183.12,90.00) scale(0.012)" fill="red" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM1205 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1563 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2020-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2308 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>A billion needs $30$ bits; its exponent $30 = 11110_2$ needs $5$.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="why-its-unbiased"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="86.0" x2="208.0" y2="86.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,86.0 15.3,84.9 18.5,82.7 21.8,82.7 25.1,78.4 28.3,78.4 31.6,78.4 34.9,69.7 38.1,69.7 41.4,52.3 44.7,52.3 47.9,52.3 51.2,52.3 54.5,52.3 57.7,52.3 61.0,52.3 64.3,52.3 67.5,52.3 70.8,52.3 74.1,52.3 77.3,52.3 80.6,52.3 83.9,52.3 87.1,52.3 90.4,52.3 93.7,52.3 96.9,52.3 100.2,52.3 103.5,52.3 106.7,52.3 110.0,52.3 113.3,52.3 116.5,52.3 119.8,52.3 123.1,52.3 126.3,52.3 129.6,52.3 132.9,52.3 136.1,52.3 139.4,52.3 142.7,52.3 145.9,52.3 149.2,52.3 152.5,52.3 155.7,52.3 159.0,52.3 162.3,52.3 165.5,52.3 168.8,52.3 172.1,52.3 175.3,52.3 178.6,52.3 181.9,52.3 185.1,52.3 188.4,52.3 191.7,52.3 194.9,52.3 198.2,52.3 201.5,52.3 204.7,52.3 208.0,52.3" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="12.0,86.0 15.3,84.9 18.5,82.7 21.8,82.7 25.1,82.7 28.3,82.7 31.6,82.7 34.9,82.7 38.1,82.7 41.4,82.7 44.7,82.7 47.9,78.4 51.2,78.4 54.5,78.4 57.7,78.4 61.0,78.4 64.3,78.4 67.5,78.4 70.8,78.4 74.1,69.7 77.3,69.7 80.6,69.7 83.9,69.7 87.1,52.3 90.4,52.3 93.7,52.3 96.9,52.3 100.2,52.3 103.5,52.3 106.7,52.3 110.0,52.3 113.3,52.3 116.5,52.3 119.8,52.3 123.1,52.3 126.3,52.3 129.6,52.3 132.9,52.3 136.1,52.3 139.4,52.3 142.7,52.3 145.9,52.3 149.2,52.3 152.5,52.3 155.7,52.3 159.0,52.3 162.3,52.3 165.5,17.6 168.8,17.6 172.1,17.6 175.3,17.6 178.6,17.6 181.9,17.6 185.1,17.6 188.4,17.6 191.7,17.6 194.9,17.6 198.2,17.6 201.5,17.6 204.7,17.6 208.0,17.6" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="12.0,86.0 15.3,84.9 18.5,82.7 21.8,78.4 25.1,78.4 28.3,69.7 31.6,69.7 34.9,69.7 38.1,69.7 41.4,69.7 44.7,52.3 47.9,17.6 51.2,17.6 54.5,17.6 57.7,17.6 61.0,17.6 64.3,17.6 67.5,17.6 70.8,17.6 74.1,17.6 77.3,17.6 80.6,17.6 83.9,17.6 87.1,17.6 90.4,17.6 93.7,17.6 96.9,17.6 100.2,17.6 103.5,17.6 106.7,17.6 110.0,17.6 113.3,17.6 116.5,17.6 119.8,17.6 123.1,17.6 126.3,17.6 129.6,17.6 132.9,17.6 136.1,17.6 139.4,17.6 142.7,17.6 145.9,17.6 149.2,17.6 152.5,17.6 155.7,17.6 159.0,17.6 162.3,17.6 165.5,17.6 168.8,17.6 172.1,17.6 175.3,17.6 178.6,17.6 181.9,17.6 185.1,17.6 188.4,17.6 191.7,17.6 194.9,17.6 198.2,17.6 201.5,17.6 204.7,17.6 208.0,17.6" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="12.0,86.0 15.3,84.9 18.5,82.7 21.8,82.7 25.1,82.7 28.3,82.7 31.6,82.7 34.9,82.7 38.1,82.7 41.4,82.7 44.7,82.7 47.9,78.4 51.2,78.4 54.5,78.4 57.7,78.4 61.0,78.4 64.3,78.4 67.5,78.4 70.8,78.4 74.1,78.4 77.3,78.4 80.6,69.7 83.9,69.7 87.1,69.7 90.4,69.7 93.7,69.7 96.9,69.7 100.2,69.7 103.5,69.7 106.7,69.7 110.0,69.7 113.3,69.7 116.5,69.7 119.8,69.7 123.1,69.7 126.3,69.7 129.6,69.7 132.9,69.7 136.1,69.7 139.4,69.7 142.7,69.7 145.9,69.7 149.2,69.7 152.5,69.7 155.7,69.7 159.0,69.7 162.3,69.7 165.5,69.7 168.8,52.3 172.1,52.3 175.3,52.3 178.6,52.3 181.9,52.3 185.1,52.3 188.4,52.3 191.7,52.3 194.9,52.3 198.2,52.3 201.5,52.3 204.7,52.3 208.0,52.3" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="12.0,86.0 13.6,85.5 15.3,84.9 16.9,84.4 18.5,83.8 20.2,83.3 21.8,82.7 23.4,82.2 25.1,81.7 26.7,81.1 28.3,80.6 30.0,80.0 31.6,79.5 33.2,78.9 34.9,78.4 36.5,77.9 38.1,77.3 39.8,76.8 41.4,76.2 43.0,75.7 44.7,75.1 46.3,74.6 47.9,74.1 49.6,73.5 51.2,73.0 52.8,72.4 54.5,71.9 56.1,71.3 57.7,70.8 59.4,70.3 61.0,69.7 62.6,69.2 64.3,68.6 65.9,68.1 67.5,67.5 69.2,67.0 70.8,66.5 72.4,65.9 74.1,65.4 75.7,64.8 77.3,64.3 79.0,63.7 80.6,63.2 82.2,62.7 83.9,62.1 85.5,61.6 87.1,61.0 88.8,60.5 90.4,59.9 92.0,59.4 93.7,58.9 95.3,58.3 96.9,57.8 98.6,57.2 100.2,56.7 101.8,56.1 103.5,55.6 105.1,55.1 106.7,54.5 108.4,54.0 110.0,53.4 111.6,52.9 113.3,52.3 114.9,51.8 116.5,51.3 118.2,50.7 119.8,50.2 121.4,49.6 123.1,49.1 124.7,48.5 126.3,48.0 128.0,47.5 129.6,46.9 131.2,46.4 132.9,45.8 134.5,45.3 136.1,44.7 137.8,44.2 139.4,43.7 141.0,43.1 142.7,42.6 144.3,42.0 145.9,41.5 147.6,40.9 149.2,40.4 150.8,39.9 152.5,39.3 154.1,38.8 155.7,38.2 157.4,37.7 159.0,37.1 160.6,36.6 162.3,36.1 163.9,35.5 165.5,35.0 167.2,34.4 168.8,33.9 170.4,33.3 172.1,32.8 173.7,32.3 175.3,31.7 177.0,31.2 178.6,30.6 180.2,30.1 181.9,29.5 183.5,29.0 185.1,28.5 186.8,27.9 188.4,27.4 190.0,26.8 191.7,26.3 193.3,25.7 194.9,25.2 196.6,24.7 198.2,24.1 199.8,23.6 201.5,23.0 203.1,22.5 204.7,21.9 206.4,21.4 208.0,20.9" fill="none" stroke="red" stroke-width="1.8"/><path transform="translate(157.49,42.60) scale(0.012)" fill="red" d="M541-234q-22 0-22-15q0-4 6-26t5-39q0-34-23-41t-107-8h-57q-1 2-38 152t-38 154q0 4 12 4t88 2q104 0 137-2t66-14q54-18 89-62t78-144q11-24 14-26q8-2 17-2q22 0 22 14q-116 279-121 285q-3 2-315 2h-208q-112 0-112-12q0-2 3-16q5-17 9-19t26-4q29 0 66-3q15-3 20-13q3-6 79-309t77-308q0-8-5-8q-9-3-58-5h-34q-7-7-7-9t2-19q5-19 11-23h610q7 4 7 12q0 6-14 123t-15 121q-2 8-22 8h-13q-8-6-8-14l3-26q3-26 3-57q0-33-7-55t-21-34t-39-18t-51-7t-71-2h-51q-97 1-103 3q-4 2-6 10q-1 3-34 135t-35 134q26 1 53 1h29q72 0 100-16t49-89q5-18 7-20t19-3q5 0 9 0t5 1t2 1t2 4t4 5l-37 145q-36 146-39 148q-3 4-18 4zM1208-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM2330-316q2-6 4-17t13-42t22-52t36-41t51-18q39 0 66 20t33 37t6 23q0 2 2 2l12-12q67-70 153-70q59 0 95 29t38 87t-42 173t-42 140q0 28 19 28q6 0 10-1q32-5 57-42t38-88q3-8 22-8q22 0 22 8q0 2-4 17q-9 32-24 63t-51 61t-76 30q-51 0-75-30t-23-61q0-21 40-132t41-168q0-64-49-64h-5q-95 0-160 111l-7 13l-37 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-2-11q0-14 42-179t44-179q1-6 1-26q0-43-27-43q-42 0-69 110q-7 22-7 24q-2 6-21 6h-15q-7-6-7-10z"/></svg><figcaption>Four runs of $2^{C_n} - 1$ against $n$: each is jumpy, their expectation is the red line.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="14.0" y1="92.0" x2="22.0" y2="92.0" stroke="blue" stroke-width="2.4"/><line x1="22.0" y1="92.0" x2="22.0" y2="87.0" stroke="blue" stroke-width="2.4"/><line x1="22.0" y1="87.0" x2="38.0" y2="87.0" stroke="blue" stroke-width="2.4"/><line x1="38.0" y1="87.0" x2="38.0" y2="77.0" stroke="blue" stroke-width="2.4"/><line x1="38.0" y1="77.0" x2="70.0" y2="77.0" stroke="blue" stroke-width="2.4"/><line x1="70.0" y1="77.0" x2="70.0" y2="57.0" stroke="blue" stroke-width="2.4"/><line x1="70.0" y1="57.0" x2="134.0" y2="57.0" stroke="blue" stroke-width="2.4"/><line x1="134.0" y1="57.0" x2="134.0" y2="17.0" stroke="blue" stroke-width="2.4"/><line x1="134.0" y1="17.0" x2="194.0" y2="17.0" stroke="blue" stroke-width="2.4"/><line x1="14.0" y1="92.0" x2="200.0" y2="8.0" stroke="darkorange" stroke-width="1.8" stroke-dasharray="4 3"/><path transform="translate(129.48,74.00) scale(0.013)" fill="gray" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM1199 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1711 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2120 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2682 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3009 175l43-277l101 0l-76 277zM3825 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM4678 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM5084 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/></svg><figcaption>Each step is twice as high as the one before, and on average it takes twice as many cars to get there.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -20,5 +20,11 @@ module.exports = (C) => {
         worstN = Math.max(worstN, Math.abs(C.naiveSum(xs) - e) / scale);
     }
     ok(worstK <= 2 * Number.EPSILON && worstK < worstN / 4, 'kahan error bound ' + worstK + ' vs naive ' + worstN);
+    {
+    // the post's calculator: every result is rounded to four digits, and 1.4 is added to 1000 five times
+    const r4 = v => Number(v.toPrecision(4)); let plain = 1000, s = 1000, c = 0; const seen = [];
+    for (let i = 0; i < 5; i++) { plain = r4(plain + 1.4); const y = r4(1.4 - c), t = r4(s + y); c = r4(r4(t - s) - y); s = t; seen.push(s + '/' + -c); }
+    ok(plain === 1005 && seen.map(x => x.replace('/-0', '/−0')).join(' ').replace(/−0( |$)/g, '0$1') === '1001/0.4 1003/−0.2 1004/0.2 1006/−0.4 1007/0', 'four digits: ' + plain + ' ' + seen);
+    }
     return 'error relative to sum of |x|: naive ' + worstN.toExponential(1) + ', kahan ' + worstK.toExponential(1);
 };

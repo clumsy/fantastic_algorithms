@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Next Permutation</title>
     <!-- preview -->
-    <meta name="description" content="Stepping through all arrangements in lexicographic order, in place, skipping duplicates."/>
+    <meta name="description" content="Which number comes after 13542, if you may only use the same digits? You need no list for it. Find out where the tail stops falling, put in the next larger digit and turn the rest round. That way you…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/next-permutation/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Next Permutation"/>
-    <meta property="og:description" content="Stepping through all arrangements in lexicographic order, in place, skipping duplicates."/>
+    <meta property="og:description" content="Which number comes after 13542, if you may only use the same digits? You need no list for it. Find out where the tail stops falling, put in the next larger digit and turn the rest round. That way you…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/next-permutation/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,68 +36,85 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Somebody is writing down every arrangement of five numbers in
-dictionary order and has just written $1, 3, 5, 4, 2$. What comes next?
-You don't need the rest of the list to answer, only the line in front of
-you.</p>
-<p>The next-permutation algorithm rearranges a sequence, in place, into
-the next one in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.">lexicographic</span> order. Called
-repeatedly from the sorted order, it visits every arrangement exactly
-once, and when values repeat it skips duplicates automatically, so
-"mississippi" yields its $34{,}650$ distinct arrangements, not $11!$.
-It is C++'s <code>std::next_permutation</code> and goes back to
-Narayana Pandita in the fourteenth century. I'm fond of it because it
-needs no memory beyond the sequence itself and only a few swaps on
-average.</p>
+<p>Take the number 13542. Which is the next larger number with the same digits?</p>
+<p>You could write down all numbers that can be made of these five digits, sort them and look. There are 120. With ten digits there are more than three and a half million. But you don't need the list. The number itself is enough.</p>
+<p>That is useful if you want to try everything. In which order do you visit five towns? Who sits next to whom? Begin with the smallest number, always take the next one, and you have seen every order exactly once. You never have to remember which ones you have had already.</p>
+<p>I like it because you change as little as possible, and yet you never miss anything.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A decreasing tail is already the last arrangement of its values, so the next <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> must change the element just before it. Replace that element with the next larger value from the tail, then put the tail in its smallest order by reversing it. The change is as small and as far right as possible, which is exactly the next one.</p>
+<p data-cue="0">A tail in which the digits get smaller and smaller can’t become any larger. So the digit in front of it has to change. Give it the next larger one from the tail, but no larger than needed. Then put the tail into its smallest order, and for that you only have to turn it round. So you change as little as possible and as far back as possible, and that is exactly the next one.</p>
 
-<h3 id="three-steps">Three Steps</h3>
-<p>Think of the mileage counter in a car. When its last digits are all
-nines, they can't go any higher, so the digit before them goes up by one
-and they start again from zero. In a permutation, a falling tail plays
-the part of the nines.</p>
-<p>The next permutation changes as little as possible at the end. A
-suffix that is non-increasing, like $5, 4, 2$ in $1, 3, 5, 4, 2$, is
-already the last arrangement of its values, so the change must happen
-just before it, at the <em>pivot</em> $3$:</p>
-<img src="img/steps.svg" alt="1 3 5 4 2 becomes 1 4 2 3 5 in three steps" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="three-digits">With Three Digits</h3>
+<p>First a small one. These are all the numbers with the digits 1, 2 and 3:</p>
+<table class="steps">
+<tbody>
+<tr><td>123</td><td>132</td><td>213</td><td>231</td><td>312</td><td>321</td></tr>
+</tbody>
+</table>
+<p>From 123 to 132 only the last two have changed places. The 1 in front stays for as long as possible. Only when there is nothing larger with a 1 in front does the 2 come. It is like the mileage counter in a car. The digits at the back turn quickly, and the ones in front only when those behind them can't go any further.</p>
+<p>So when can't it go any further at the back? When the digits <b>get smaller and smaller</b>, as in 32. Then this is already the largest order that they have.</p>
+
+<h3 id="three-steps">Now 13542</h3>
+<p>There are three small steps:</p>
+<table class="steps words">
+<thead><tr><th>step</th><th>what you do</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>go from the back as long as it gets larger. 2, 4, 5, then comes 3, and that is smaller. So 542 is used up, and the 3 has to change</td><td>1 3 5 4 2</td></tr>
+<tr><td>2</td><td>put the next larger digit from the tail in place of the 3. That is the 4. The 3 takes its place</td><td>1 4 5 3 2</td></tr>
+<tr><td>3</td><td>now the tail should be as small as possible. Turn it round, 532 becomes 235</td><td class="result">1 4 2 3 5</td></tr>
+</tbody>
+</table>
+<p>The next number is 14235:</p>
+<img src="img/steps.svg" alt="three rows of five squares; in the first the 3 is orange and the falling tail 5 4 2 is blue; in the second 4 and 3 have changed places; in the third the tail has been turned round to 2 3 5"/>
+
+<h3 id="why-it-works">Why Is It Exactly the Next One?</h3>
+<p>You want to change something as far back as possible. In the tail 542 there is nothing left to gain, because it is falling already. So the 3 in front of it has to go up, and there is no way to change anything further back.</p>
+<p>It should go up by as little as possible. Among 5, 4 and 2 the smallest digit that is larger than 3 is the 4. After that everything behind it may be as small as possible, so sorted.</p>
+<p>And why is it enough to turn the tail round? Because it is still falling, even after the swap. The 3 has taken just the place of the 4, and it fits in there. A falling row read backwards is sorted.</p>
+<p>Most of the time there is hardly anything to do. On average the falling tail is not even two digits long.</p>
+
+<h3 id="the-same-digit-twice">The Same Digit Twice</h3>
+<p>What if a digit comes twice, as in 1123? It makes no difference which of the two ones is in front. You don't want to see that number twice, and you won't. In step 1 look for a digit that is really smaller, not equal. In step 2 look for one that is really larger. Then every number comes just once.</p>
+<p>In MISSISSIPPI there are many equal letters. It can be ordered in $34{,}650$ different ways, and not in the nearly forty million that eleven different letters would give.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you need the orders for:</p>
 <ul>
-<li>Find the pivot: the last position $i$ with $a_i < a_{i+1}$. If
-there is none, the sequence is the last permutation.</li>
-<li>Swap it with the smallest value in the suffix that is larger than
-it, which is the rightmost one larger than it, since the suffix is
-decreasing.</li>
-<li>Reverse the suffix. It is still non-increasing after the swap, and
-reversing makes it the smallest arrangement of its values.</li>
+<li><b>All orders, one after the other, sorted.</b> Take this.</li>
+<li><b>The millionth order.</b> Then don't take a million steps. <a href="../permutation-rank/index.html">It can be calculated</a>.</li>
+<li><b>A random order.</b> For that you <a href="../sattolo/index.html">shuffle</a>.</li>
+<li><b>From one order to the next only two neighbours should change places.</b> That is possible as well, but then the orders aren't sorted. Bell ringers have been doing it for four hundred years.</li>
+<li><b>The best order among very many.</b> With more than about twelve things there are too many to try. See for example <a href="../held-karp/index.html">the shortest round trip</a>.</li>
 </ul>
-<p>The result is $1, 4, 2, 3, 5$. Using strict comparisons for the
-pivot ($a_i < a_{i+1}$) and for the swap partner is what skips repeated
-arrangements of equal values. The suffix is short most of the time: the
-work averages to a constant per call, though a single call can take
-$O(n)$.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Begin with the smallest order.</b> If you begin in the middle, everything before it is missing.</p>
+<p><b>Notice the end.</b> In 54321 nothing gets smaller when you go from the back. That is the last order. Most programs then turn everything round, begin again and tell you so.</p>
+<p><b>Take the right partner.</b> In step 2 go from the back and take the first digit that is larger. Not the largest, and not simply the last.</p>
+<p><b>The numbers grow very quickly.</b> Ten things have 3.6 million orders, and fifteen have more than a million million.</p>
+<p>The method is already in a book by the Indian mathematician Narayana Pandita from the year 1356. Today C++ has it built in.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">next_permutation</span>(a) {
-  <span class="tk-kw">let</span> i = the largest index with a[i] &lt; a[i + <span class="tk-num">1</span>]
-  <span class="tk-kw">if</span> there is none { <span class="tk-fn">reverse</span>(a); <span class="tk-kw">return</span> false }     <span class="tk-com"># wrapped back to the first</span>
-  <span class="tk-kw">let</span> j = the largest index with a[j] &gt; a[i]
-  swap a[i], a[j]
-  reverse a[i + <span class="tk-num">1</span> ..]
-  <span class="tk-kw">return</span> true
+<pre><code><span class="tk-fn">next_order</span>(a) {
+  i <span class="tk-op">&lt;-</span> the last place with a[i] &lt; a[i + <span class="tk-num">1</span>]
+  <span class="tk-kw">if</span> there is none {         <span class="tk-com"># it was the last order</span>
+    turn a round
+    <span class="tk-kw">return</span> <span class="tk-str">"from the beginning"</span>
+  }
+  j <span class="tk-op">&lt;-</span> the last place with a[j] &gt; a[i]
+  swap a[i] <span class="tk-kw">and</span> a[j]
+  turn round everything behind place i
 }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n)$ worst case, $O(1)$ amortised" data-memory="$O(1)$">
-<li><strong>Time:</strong> $O(n)$ in the worst case per call, $O(1)$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> when stepping through all permutations of distinct items.</li>
+<li><strong>Time:</strong> $O(n)$ in the worst case per call, $O(1)$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> when stepping through all <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> of distinct items.</li>
 <li><strong>Memory:</strong> $O(1)$: the sequence is rearranged in place.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can step through the arrangements of any word or list, or
-list them all.</p>
+<p>Go on from 13542 step by step. Then type in letters of your own, such as aabc, begin with the first order and have all of them listed. How many are there if two letters are the same?</p>
 
 <script>
 
@@ -128,27 +145,28 @@ function escapeHtml(s) {
 }
 
 let npA = null;
-function npStart() { npA = document.getElementById('npin').value.split(document.getElementById('npin').value.includes(' ') ? /\s+/ : '').filter(s => s !== ''); npA.sort(); npShow('first (sorted)'); }
-function npStep() { if (!npA) npStart(); const more = nextPermutation(npA); npShow(more ? 'next' : 'that was the last; wrapped to the first'); }
-function npShow(msg) { document.getElementById('npout').innerHTML = '<p>' + msg + ': <b style="font-family: monospace;">' + escapeHtml(npA.join(' ')) + '</b></p>'; }
+function npStart() { npA = document.getElementById('npin').value.split(document.getElementById('npin').value.includes(' ') ? /\s+/ : '').filter(s => s !== ''); npA.sort(); npShow('The first order is'); }
+function npTyped() { npStart(); npA = document.getElementById('npin').value.split(document.getElementById('npin').value.includes(' ') ? /\s+/ : '').filter(s => s !== ''); npShow('We begin with'); }
+function npStep() { if (!npA) npStart(); const more = nextPermutation(npA); npShow(more ? 'Next comes' : 'That was the last one. From the beginning it goes on with'); }
+function npShow(msg) { document.getElementById('npout').innerHTML = '<p>' + msg + ' <b style="font-family: monospace;">' + escapeHtml(npA.join(' ')) + '</b>.</p>'; }
 function npAll() {
     const items = document.getElementById('npin').value.split(document.getElementById('npin').value.includes(' ') ? /\s+/ : '').filter(s => s !== '');
     let count = 0; const first = [];
     for (const p of permutations(items)) { if (count < 60) first.push(p.join(items.some(s => s.length > 1) ? ' ' : '')); count++; if (count > 5e6) break; }
     let fact = 1; for (let i = 2; i <= items.length; i++) fact *= i;
-    document.getElementById('npout').innerHTML = '<p>' + count.toLocaleString() + ' distinct arrangements (' + items.length + '! = ' + fact.toLocaleString() + ' counting repeats):</p><p style="font-family: monospace; word-break: break-all;">' + first.map(escapeHtml).join(' ') + (count > 60 ? ' …' : '') + '</p>';
+    document.getElementById('npout').innerHTML = '<p>' + 'There are ' + count.toLocaleString() + (count > 5e6 ? ' and more' : '') + ' orders' + (count < fact && count <= 5e6 ? '. If all were different, there would be ' + fact.toLocaleString() : '') + (count > 60 ? '. These are the first 60:' : ':') + '</p><p style="font-family: monospace; word-break: break-all;">' + first.map(escapeHtml).join(' ') + (count > 60 ? ' …' : '') + '</p>';
 }
 
 </script>
 <div id="demo">
-  <label>items <input type="text" id="npin" value="aabc" size="20" onchange="npStart()" /></label>
-  <button onClick="npStart()">First</button>
-  <button onClick="npStep()">Next</button>
+  <label>digits or letters <input type="text" id="npin" value="13542" size="16" onchange="npTyped()" /></label>
+  <button onClick="npStart()">First order</button>
+  <button onClick="npStep()">Next order</button>
   <button onClick="npAll()">List all</button>
   <div id="npout"></div>
 </div>
 <script>
-npStart();
+npTyped();
 </script>
 <br />
 
@@ -161,26 +179,25 @@ npStart();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Find where the tail stops falling, swap in the next larger value, and turn the tail round.</p>
-<details class="recall"><summary>What comes after $2, 1, 3$?</summary>
-<p>$2, 3, 1$. The last rise is from $1$ to $3$, so $1$ is the pivot. It trades places with $3$, and a tail of one value needs no reversing.</p></details>
-<details class="recall"><summary>The tail has to be put in its smallest order. Why is reversing it enough?</summary>
-<p>It is still falling after the swap. A falling sequence read backwards is sorted, so no sorting is needed.</p></details>
-<details class="recall"><summary>What happens at $3, 2, 1$?</summary>
-<p>Nothing rises, so there is no pivot: this is the last permutation. The code turns it round to $1, 2, 3$ and reports that it is back at the start.</p></details>
+<p class="remember">Where does the tail stop falling? One step up there, and turn the tail round.</p>
+<details class="recall"><summary>Which number comes after 213 with the same digits?</summary>
+<p>231. The tail is only the 3, so the 1 has to change. It swaps with the 3, and there is nothing to turn round.</p></details>
+<details class="recall"><summary>In step 3 the tail should be in its smallest order. Why do you only turn it round and not sort it?</summary>
+<p>It is still falling after the swap. A falling row read backwards is sorted already.</p></details>
+<details class="recall"><summary>What comes after 321?</summary>
+<p>Nothing larger. All the digits fall, so this was the last order. Most programs then begin again with 123.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1145/356689.356692">Permutation Generation Methods</a> - Sedgewick (1977), a survey of this and other orders.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Permutation#Generation_in_lexicographic_order">Generation in lexicographic order</a> - Wikipedia, on the algorithm and Narayana Pandita.</li>
 <li><a href="../permutation-rank/index.html">Ranking Permutations</a> - jumping straight to the k-th permutation in the same order.</li>
-<li class="related"><a href="../sattolo/index.html">Fisher-Yates and Sattolo</a> - a random permutation instead of the next one.</li>
 <li class="related"><a href="../gray-code/index.html">Gray Codes</a> - all subsets in an order with one change per step.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="35.0" y="10.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(46.09,25.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="65.0" y="10.0" width="30.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(76.09,25.70) scale(0.013)" fill="red" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="95.0" y="10.0" width="30.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(106.09,25.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="125.0" y="10.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(136.09,25.70) scale(0.013)" fill="blue" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="155.0" y="10.0" width="30.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(166.09,25.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><polyline points="95.0,36.0 95.0,40.0 185.0,40.0 185.0,36.0" fill="none" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(122.92,52.00) scale(0.012)" fill="darkgreen" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM584 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1081-728l0 728l-88 0l0-728zM1323-728l0 728l-88 0l0-728zM1477 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1807-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2531 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24z"/><path d="M80.0,10.0 C80.0,-4.0 140.0,-4.0 140.0,10.0" fill="none" stroke="red" stroke-width="1.5"/><rect x="35.0" y="70.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(46.09,85.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="65.0" y="70.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(76.09,85.70) scale(0.013)" fill="blue" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="95.0" y="70.0" width="30.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(106.09,85.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="125.0" y="70.0" width="30.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(136.09,85.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="155.0" y="70.0" width="30.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(166.09,85.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><path transform="translate(115.12,108.00) scale(0.012)" fill="darkgreen" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM666 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1157 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM1771 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2124 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2686 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3258 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3816 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/></svg><figcaption>$1, 3, 5, 4, 2$: the tail $5, 4, 2$ falls; swap the $3$ with $4$, the next larger in the tail, and reverse the tail: $1, 4, 2, 3, 5$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="16.0" y1="92.0" x2="204.0" y2="92.0" stroke="black" stroke-width="1.4"/><rect x="26.0" y="78.0" width="26.0" height="14.0" fill="white" stroke="#999999" stroke-width="1.8" rx="0"/><path transform="translate(35.95,73.00) scale(0.015)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="62.0" y="50.0" width="26.0" height="42.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8" rx="0"/><path transform="translate(70.36,45.00) scale(0.015)" fill="darkorange" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="98.0" y="22.0" width="26.0" height="70.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(106.55,17.00) scale(0.015)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="134.0" y="36.0" width="26.0" height="56.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(142.16,31.00) scale(0.015)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="170.0" y="64.0" width="26.0" height="28.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(178.43,59.00) scale(0.015)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/></svg><figcaption>The blue tail only falls, so it can't get any larger. The orange 3 in front of it has to go up.</figcaption></figure>
 </aside>
 </article>
       </div>

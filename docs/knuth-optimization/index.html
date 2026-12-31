@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Knuth's Optimisation</title>
     <!-- preview -->
-    <meta name="description" content="Interval DPs in O(n²) instead of O(n³): when the cost satisfies the quadrangle inequality, the best split of [i, j] lies between those of [i, j - 1] and [i + 1, j]."/>
+    <meta name="description" content="Four piles of sand become one, and each step costs as much as the sand that is moved. In which order is it cheapest? You only have to know where the last step cuts the row, and for that it is enough…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/knuth-optimization/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Knuth&#x27;s Optimisation"/>
-    <meta property="og:description" content="Interval DPs in O(n²) instead of O(n³): when the cost satisfies the quadrangle inequality, the best split of [i, j] lies between those of [i, j - 1] and [i + 1, j]."/>
+    <meta property="og:description" content="Four piles of sand become one, and each step costs as much as the sand that is moved. In which order is it cheapest? You only have to know where the last step cuts the row, and for that it is enough…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/knuth-optimization/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,67 +37,83 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Eight piles of sand stand in a row, and you may only merge neighbours.
-Each merge costs as much as the sand you move. Which merge should be the
-last? If you know the answer for the first seven piles and for the last
-seven, you hardly have to look for the answer for all eight.</p>
-<p>That is Knuth's optimisation. It speeds up interval
-dynamic programs of the form
-$$dp[i][j] = \min_{i < k < j} \big( dp[i][k] + dp[k][j] \big) + C(i, j)$$
-from $O(n^3)$ to $O(n^2)$. Choosing how to split an interval is the
-expensive part, and when the cost $C$ behaves well, the best split of
-$[i, j]$ lies between the best splits of $[i, j - 1]$ and $[i + 1, j]$,
-so each interval only has to try a few. Knuth found it in 1971 for
-<a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>, and
-Frances Yao showed in 1980 when it works in general. Merging piles of
-stones, optimal alphabetic codes and breaking a string at given points all
-fit. It is the interval relative of <a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a>. I like it because a bound that sounds too good to save
-much, one window per cell, adds up to a whole factor of $n$.</p>
+<p>Some piles of sand lie in a row. You want to make one large pile of them. Each time you may only put two neighbours together, and that costs as much as the sand you have to move. In which order is it cheapest?</p>
+<p>With four piles you can try everything. With a thousand you need a table, and even then a computer has a lot to do. It has to look at every stretch of the row, and in every stretch at every place where it could be cut.</p>
+<p>But there is a shortcut. If you know the best place to cut for two slightly shorter stretches, the best place for the long one lies between them. Often there is only one left to try.</p>
+<p>The same question comes up when a long beam is to be sawn at given places, or when a <a href="../optimal-bst/index.html">dictionary</a> should be quick for the words that are looked up most.</p>
+<p>I like it because one short sentence, "look between the neighbours", makes the work a hundred times less.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">To merge a stretch of piles, you choose where the last merge splits it. Growing the stretch by one pile on the right can only push that best split to the right, and growing it on the left can only push it to the left. So for each stretch, look only between the best splits of the two slightly shorter stretches inside it. Those search windows overlap so little that together they cost about as much as one pass per stretch length.</p>
+<p data-cue="0">To make one pile of a whole row, you only have to decide where the last step cuts it. If a pile is added on the right, the best cut can only move to the right, and if one is added on the left, only to the left. So the answers for the two rows that are one pile shorter are the limits, and you only try what lies between them. Often that is a single cut.</p>
 
-<h3 id="merging-piles">Merging Piles</h3>
-<p data-cue="1">A row of $n$ piles of stones is merged into one, two neighbouring
-piles at a time; each merge costs the size of the new pile. With
-boundaries $0, \dots, n$, let $dp[i][j]$ be the cheapest way to merge
-piles $i$ to $j - 1$ into one. The last merge joins some $[i, k)$ and
-$[k, j)$, and whatever the split, it costs the total size of the
-interval, $C(i, j) = s_i + \dots + s_{j-1}$, read from prefix sums. Trying
-every $k$ for every interval is $O(n^3)$.</p>
-<p>Three piles of $1$, $2$ and $6$ show that the order matters. Merge the
-first two for $3$, then everything for $9$: that is $12$. Start with the
-last two and it is $8 + 9 = 17$.</p>
+<h3 id="merging-piles">Four Piles</h3>
+<p>The piles weigh 3, 4, 5 and 2. There are five ways to put them together:</p>
+<table class="steps words">
+<thead><tr><th>order</th><th>what you move</th><th>in all</th></tr></thead>
+<tbody>
+<tr><td>(3 4) and (5 2), then both</td><td>7 + 7 + 14</td><td class="result">28</td></tr>
+<tr><td>3 with (4 (5 2))</td><td>7 + 11 + 14</td><td>32</td></tr>
+<tr><td>((3 4) 5) with 2</td><td>7 + 12 + 14</td><td>33</td></tr>
+<tr><td>3 with ((4 5) 2)</td><td>9 + 11 + 14</td><td>34</td></tr>
+<tr><td>(3 (4 5)) with 2</td><td>9 + 12 + 14</td><td>35</td></tr>
+</tbody>
+</table>
+<p>The last step always costs 14, because then everything is moved. So the only question is <b>where the last step cuts the row</b>. After the first pile, after the second or after the third? The two parts are again short rows, and for them you ask the same.</p>
 
-<h3 id="the-monotone-split">The Monotone Split</h3>
-<p>Let $\text{opt}(i, j)$ be the best $k$ (the smallest, if there are ties).
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{quadrangle inequality} \implies \operatorname{opt}(i, j - 1) \le \operatorname{opt}(i, j) \le \operatorname{opt}(i + 1, j)" data-where="$\operatorname{opt}(i, j)$ the best split point of the interval $[i, j]$">Yao's theorem</span>: if $C$ satisfies the <em>quadrangle inequality</em>
-$$C(a, c) + C(b, d) \le C(a, d) + C(b, c) \quad \text{for } a \le b \le c \le d$$
-and is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span>, $C(b, c) \le C(a, d)$, then so does $dp$, and
-$$\text{opt}(i, j - 1) \le \text{opt}(i, j) \le \text{opt}(i + 1, j).$$
-Range sums satisfy the inequality with equality. So filling the table
-by increasing interval length, each cell only tries the splits between
-its two neighbours' best splits. Along one diagonal, the windows of
-consecutive cells overlap only at their ends, so their sizes add up to
-$O(n)$, and the $n$ diagonals cost $O(n^2)$ in all. For $800$ piles the
-code tried $1.00\, n^2$ splits, the plain DP $n^3 / 6$.</p>
-<img src="img/table.svg" alt="the DP table for merging eight piles, each cell showing the best split and the window of splits searched; along one diagonal, outlined in blue, the windows 2..3, 3..3, 3..5, 5..5, 5..6 overlap only at their ends" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>Not every interval DP qualifies. The cost must depend only on the
-interval and satisfy both conditions; matrix chain multiplication, whose
-cost depends on the split point, does not: on $3000$ random chains of
-$3$ to $10$ matrices, restricting the splits to the window gave a wrong
-answer $1916$ times. When in doubt, check the inequality, or compare
-with the cubic DP on random inputs as the tests here do.</p>
+<h3 id="the-table">Short Rows First</h3>
+<p>So begin with the shortest rows and write down for each of them what it costs, and where to cut it:</p>
+<table class="steps words">
+<thead><tr><th>piles</th><th>cuts</th><th>cheapest</th><th>best cut</th></tr></thead>
+<tbody>
+<tr><td>3 4</td><td></td><td>7</td><td>after pile 1</td></tr>
+<tr><td>4 5</td><td></td><td>9</td><td>after pile 2</td></tr>
+<tr><td>5 2</td><td></td><td>7</td><td>after pile 3</td></tr>
+<tr><td>3 4 5</td><td>9 + 12 or 7 + 12</td><td>19</td><td class="result">after pile 2</td></tr>
+<tr><td>4 5 2</td><td>7 + 11 or 9 + 11</td><td>18</td><td class="result">after pile 2</td></tr>
+<tr><td>3 4 5 2</td><td>only 7 + 7 + 14</td><td>28</td><td>after pile 2</td></tr>
+</tbody>
+</table>
+<p>Look at the last line. For the first three piles the best cut was after pile 2, and for the last three as well. <b>Then for all four it can't be anywhere else.</b> You needn't try the other two at all.</p>
+<p>If the first three had said "after pile 1" and the last three "after pile 3", all of them would have been left. But that rarely happens.</p>
+
+<h3 id="the-monotone-split">Why Between the Neighbours?</h3>
+<p>Imagine a row whose best cut you know. Now a new pile is added on the right. The right part gets heavier, so perhaps the cut moves to the right to share it out better. But it never moves to the left. If you add one on the left, it is the other way round.</p>
+<p>So the answer for the shorter row without the last pile is the lower limit, and the one without the first pile is the upper limit.</p>
+<p>How much does it save? Look at all rows with four of eight piles. In each square there is the best cut, and below it are the ones that had to be tried:</p>
+<img src="img/table.svg" alt="a triangle of squares for eight piles; each square belongs to a stretch and shows its best cut with the cuts that were tried below; along the blue diagonal they are 2 to 3, 3, 3 to 5, 5 and 5 to 6"/>
+<p>Along the blue diagonal it goes 2 to 3, 3, 3 to 5, 5, and 5 to 6. Where one stops, the next one begins. So together they walk only once along the row. For a thousand piles that makes about a million tries. Without the shortcut it would be more than a hundred million.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what a step costs and how it is cut:</p>
+<ul>
+<li><b>Two parts are put together, and the step costs the whole row.</b> Take this. Sand, beams and dictionaries are of this kind.</li>
+<li><b>Up to a few hundred piles.</b> Then you can try all cuts too. A simple program is quick enough.</li>
+<li><b>You may put any two piles together, not only neighbours.</b> Then it is much easier. Always take the two lightest, as with <a href="../huffman-coding/index.html">short codes for frequent letters</a>.</li>
+<li><b>A long row should be cut into a fixed number of parts.</b> See <a href="../divide-and-conquer-dp/index.html">the best places for a few cuts</a>.</li>
+<li><b>Multiplying a chain of matrices.</b> Don't take it. There a step costs more or less depending on where you cut, and the shortcut often gives something wrong.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Test it.</b> The shortcut isn't always allowed, and you get no warning. Write the slow program too, and let both run on small random rows.</p>
+<p><b>The step has to cost the same wherever you cut.</b> And a longer row must never be cheaper than a piece of it.</p>
+<p><b>If two cuts are equally good, always take the same one,</b> for example the first. Otherwise the limits may get mixed up.</p>
+<p><b>Go by length.</b> All rows with three piles have to be done before you begin with four. Otherwise the neighbours don't know their answer yet.</p>
+<p>Donald Knuth found it in 1971 for dictionaries. In 1980 Frances Yao showed when it works in general. In books the condition is called the quadrangle inequality.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">knuth</span>(n, C) {
-  <span class="tk-kw">for</span> i: dp[i][i + <span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; opt[i][i + <span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> len <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n, i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n - len {
-    j <span class="tk-op">&lt;-</span> i + len
-    <span class="tk-kw">for</span> k <span class="tk-kw">in</span> opt[i][j - <span class="tk-num">1</span>] .. opt[i + <span class="tk-num">1</span>][j]:        <span class="tk-com"># the window, not i + 1 .. j - 1</span>
-      keep the k minimising dp[i][k] + dp[k][j]
-    dp[i][j] <span class="tk-op">&lt;-</span> that minimum + <span class="tk-fn">C</span>(i, j); opt[i][j] <span class="tk-op">&lt;-</span> k
+<pre><code><span class="tk-fn">cheapest</span>(piles <span class="tk-num">1</span> .. n) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> pile i: cost[i][i] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>, cut[i][i] <span class="tk-op">&lt;-</span> i
+  <span class="tk-kw">for</span> length <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> row i .. j of this length {
+      from <span class="tk-op">&lt;-</span> cut[i][j - <span class="tk-num">1</span>]    <span class="tk-com"># without the last pile</span>
+      to <span class="tk-op">&lt;-</span> cut[i + <span class="tk-num">1</span>][j]          <span class="tk-com"># without the first</span>
+      <span class="tk-kw">for</span> k <span class="tk-kw">in</span> from .. to, but below j
+        try cost[i][k] + cost[k + <span class="tk-num">1</span>][j], keep the best
+      cost[i][j] <span class="tk-op">&lt;-</span> the best + weight of piles i .. j
+      cut[i][j] <span class="tk-op">&lt;-</span> the k that gave it
+    }
   }
+  <span class="tk-kw">return</span> cost[<span class="tk-num">1</span>][n]
 }
 </code></pre>
 
@@ -108,9 +124,7 @@ with the cubic DP on random inputs as the tests here do.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the table for a random row of piles: each step fills one
-cell, trying only the splits in its window (red). The last step replays
-the merges. The growth chart compares the $O(n^2)$ and $O(n^3)$ DPs.</p>
+<p>These are the four piles. Step through the table. In each square you see what the row costs, and below it after which pile it is cut. At the end the piles are put together. Then take ten new piles. How many tries are saved?</p>
 
 <script>
 
@@ -171,33 +185,33 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const KN_CODE = ['interval [i, j): try k in opt(i, j-1) .. opt(i+1, j)', 'keep the best k; dp = its cost + the interval sum', 'all intervals done: replay the merges from opt'];
+const KN_CODE = ['only try the cuts between those of the two neighbours', 'take the best one and add the weight of the row', 'the table is full: put the piles together'];
 let knPlayer = null, knW = [];
 function knDraw(f) {
     const n = knW.length, C = Math.min(46, Math.floor(420 / n)), X = j => 30 + (j - 1) * C, Y = i => 20 + i * C;
-    let svg = '<svg viewBox="0 0 480 ' + (n * C + 70) + '" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the DP table">';
+    let svg = '<svg viewBox="0 0 480 ' + (n * C + 70) + '" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the table of all rows, and the piles below it">';
     for (let i = 0; i < n; i++) for (let j = i + 1; j <= n; j++) {
         const c = f.cells[i + ',' + j], cur = f.cur && f.cur.i === i && f.cur.j === j, inWin = f.cur && f.cur.i === i && f.cur.j === j;
         svg += '<rect x="' + X(j) + '" y="' + Y(i) + '" width="' + C + '" height="' + C + '" fill="' + (cur ? '#dde6ff' : 'none') + '" stroke="' + (cur ? 'blue' : '#999999') + '" stroke-width="' + (cur ? 2 : 0.6) + '"/>';
         if (j === i + 1) svg += '<text x="' + (X(j) + C / 2) + '" y="' + (Y(i) + C / 2 + 4) + '" text-anchor="middle" font-size="' + Math.min(11, C / 3) + '" fill="gray">' + knW[i] + '</text>';
-        else if (c) svg += '<text x="' + (X(j) + C / 2) + '" y="' + (Y(i) + C / 2) + '" text-anchor="middle" font-size="' + Math.min(12, C / 3) + '">' + c.cost + '</text><g transform="translate(' + (X(j) + C / 2) + ',' + (Y(i) + C / 2 + Math.min(12, C / 3)) + ') scale(' + Math.min(9, C / 4) / 10 + ')" fill="' + (cur ? 'red' : 'gray') + '">' + /*math 10 inherit end k{=}*/'<path transform="translate(-13.38,0) scale(0.01)" fill="inherit" d="M125-666q0-11 4-24t12-13q1 0 74-6t75-6q13 0 13 8q0 8-52 216q-51 204-51 211q19-10 30-20q24-18 71-65t72-62q41-28 78-28q31 0 49 19t18 56q0 26-7 43t-20 26t-21 11t-19 3q-20 0-33-11t-12-30q0-26 16-42t33-22l17-3q-13-12-25-12h-4q-33 3-65 26t-75 66t-68 62q2 1 15 3t25 7t27 8t28 14t22 19t18 27t6 34q0 17-5 42t-6 41q0 41 27 41q50 0 81-122q2-9 20-9h4q17 0 17 10q0 5-3 14q-42 145-122 145q-46 0-75-26t-29-78q0-18 3-32t3-24q0-23-14-39t-36-24t-35-12t-19-3h-2q-12 44-21 84t-15 60t-9 38t-7 24t-7 14t-12 9q-13 9-29 9q-17 0-26-10t-10-17q0-11 39-165t75-304l38-149q1-14-7-17t-41-5h-5q-10 0-13 0t-7-3t-3-7zM594-357q0-14 15-21h656q15 8 15 21q0 11-14 19l-328 1h-327q-17-5-17-20zm0 199q0-15 17-20h655q14 10 14 20q0 14-15 21h-656q-15-7-15-21z"/>' + '<text x="1" y="0" font-size="10">' + c.opt + '</text></g>';
+        else if (c) svg += '<text x="' + (X(j) + C / 2) + '" y="' + (Y(i) + C / 2) + '" text-anchor="middle" font-size="' + Math.min(12, C / 3) + '">' + c.cost + '</text><g transform="translate(' + (X(j) + C / 2) + ',' + (Y(i) + C / 2 + Math.min(12, C / 3)) + ') scale(' + Math.min(9, C / 4) / 10 + ')" fill="' + (cur ? 'darkorange' : 'gray') + '"><text x="0" y="0" text-anchor="middle" font-size="10">after ' + c.opt + '</text></g>';
     }
     // the row of piles, with the merge being replayed
     const PY = Y(n) + 22;
     knW.forEach((v, i) => svg += '<rect x="' + (30 + i * (420 / n)) + '" y="' + PY + '" width="' + (420 / n - 3) + '" height="18" fill="' + (f.merge && i >= f.merge[0] && i < f.merge[2] ? '#dde6ff' : 'none') + '" stroke="#999999"/><text x="' + (30 + i * (420 / n) + 210 / n) + '" y="' + (PY + 13) + '" text-anchor="middle" font-size="10">' + v + '</text>');
     return svg + '</svg>';
 }
-function knRun() {
+function knRun(fresh = false) {
     const n = +document.getElementById('knn').value;
-    knW = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9));
+    knW = n === 4 && !fresh ? [3, 4, 5, 2] : Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9));
     const frames = [], cells = {};
     const naive = {}, knuthStats = {}, res = mergeCostKnuth(knW, knuthStats, c => {
         cells[c.i + ',' + c.j] = c;
-        frames.push({ line: 0, cur: c, cells: { ...cells }, note: 'piles ' + c.i + '..' + (c.j - 1) + ': try k = ' + c.lo + (c.hi > c.lo ? '..' + c.hi : '') + ' (' + (c.hi - c.lo + 1) + ' of ' + (c.j - c.i - 1) + '); best k = ' + c.opt + ', cost ' + c.cost });
+        frames.push({ line: 0, cur: c, cells: { ...cells }, note: 'Piles ' + (c.i + 1) + ' to ' + c.j + ': ' + (c.hi > c.lo ? 'try the cuts after ' + c.lo + ' to ' + c.hi + '. The best is after ' + c.opt : 'only the cut after ' + c.opt + ' is left') + '. That costs ' + c.cost + '.' });
     });
     mergeCostNaive(knW, naive);
     const plan = mergePlan(res.opt, 0, n), S = [0]; knW.forEach(x => S.push(S[S.length - 1] + x));
-    plan.forEach(([i, k, j], m) => frames.push({ line: 2, cur: null, cells, merge: [i, k, j], note: 'merge ' + (m + 1) + ': piles ' + i + '..' + (k - 1) + ' with ' + k + '..' + (j - 1) + ', cost ' + (S[j] - S[i]) + (m === plan.length - 1 ? '; total ' + res.cost + ' (the O(n^3) DP agrees: ' + mergeCostNaive(knW) + '); ' + knuthStats.tries + ' splits tried, against ' + naive.tries : '') }));
+    plan.forEach(([i, k, j], m) => frames.push({ line: 2, cur: null, cells, merge: [i, k, j], note: 'Put together ' + (k - i === 1 ? 'pile ' + k : 'piles ' + (i + 1) + ' to ' + k) + ' and ' + (j - k === 1 ? 'pile ' + j : 'piles ' + (k + 1) + ' to ' + j) + ' for ' + (S[j] - S[i]) + '.' + (m === plan.length - 1 ? ' In all it costs ' + res.cost + '. That took ' + knuthStats.tries + ' tries, and without the shortcut ' + naive.tries + '.' : '') }));
     if (!knPlayer) knPlayer = new Player(document.getElementById('knplayer'), { code: KN_CODE, frames: [], draw: knDraw });
     knPlayer.load(frames);
     knPlayer.go(1e9);
@@ -205,8 +219,8 @@ function knRun() {
 function knGrowth() {
     growthChart(document.getElementById('kngrowth'), { sizes: [100, 200, 400],
         make: n => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 1000)),
-        methods: [{ name: "Knuth's optimisation", run: w => mergeCostKnuth(w).cost, order: n => n * n },
-                  { name: 'O(n^3) DP', run: w => mergeCostNaive(w), order: n => n ** 3 }],
+        methods: [{ name: 'between the neighbours', run: w => mergeCostKnuth(w).cost, order: n => n * n },
+                  { name: 'try every cut', run: w => mergeCostNaive(w), order: n => n ** 3 }],
         same: (a, b) => a === b });
 }
 
@@ -214,8 +228,8 @@ function knGrowth() {
 <script src="../player.js"></script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>piles <select id="knn" onchange="knRun()"><option>5</option><option selected>8</option><option>10</option></select></label>
-  <button onClick="knRun()">New piles</button>
+  <label>piles <select id="knn" onchange="knRun()"><option selected>4</option><option>8</option><option>10</option></select></label>
+  <button onClick="knRun(true)">New piles</button>
   <div id="knplayer"></div>
   <div id="kngrowth"></div>
 </div>
@@ -233,13 +247,13 @@ knRun(); knGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">The two neighbours have found the place already. Look only between their answers.</p>
-<details class="recall"><summary>The best split is $4$ for piles 1 to 7 and $6$ for piles 2 to 8. Which splits do you try for piles 1 to 8?</summary>
-<p>$4$, $5$ and $6$.</p></details>
-<details class="recall"><summary>Each cell saves a different amount. Why is a whole factor of $n$ saved in the end?</summary>
-<p>Along a diagonal each window starts where the one before it ended. Together they run once along the row, about $n$ steps for the $n$ cells.</p></details>
-<details class="recall"><summary>Why doesn't it work for multiplying a chain of matrices?</summary>
-<p>The cost of the last step depends there on where you split, not only on the two ends. The theorem doesn't cover that, and the shortcut often gives wrong answers.</p></details>
+<p class="remember">The two neighbours know it already. Look only between their answers.</p>
+<details class="recall"><summary>For piles 1 to 7 the best cut is after 4, and for piles 2 to 8 after 6. What do you try for piles 1 to 8?</summary>
+<p>The cuts after 4, 5 and 6. All the others can’t be better.</p></details>
+<details class="recall"><summary>Some rows still have many cuts to try. Why is so much saved in the end?</summary>
+<p>For rows of the same length the tries follow each other. Where one row stops, the next one begins, so together they go only once along all the piles.</p></details>
+<details class="recall"><summary>Why does the last step always cost the same, wherever you cut?</summary>
+<p>Because then all the sand of the row is moved once. If it depended on the cut, the shortcut wouldn’t be allowed.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#divide-and-conquer-dp-or-knuth-s-optimisation">Divide and conquer DP</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -250,8 +264,7 @@ knRun(); knGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(16.76,23.00) scale(0.012)" fill="gray" d="M110 136l0-908l195 0l0 75l-111 0l0 759l111 0l0 74zM680 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1033 175l43-277l101 0l-76 277zM1318-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1952 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/><rect x="50.0" y="8.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="72.0" y="8.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="94.0" y="8.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="116.0" y="8.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><line x1="94.0" y1="5.0" x2="94.0" y2="31.0" stroke="red" stroke-width="2.4"/><path transform="translate(17.56,49.00) scale(0.012)" fill="gray" d="M110 136l0-908l195 0l0 75l-111 0l0 759l111 0l0 74zM680 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1033 175l43-277l101 0l-76 277zM1536 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM1885 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/><rect x="50.0" y="34.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="72.0" y="34.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="94.0" y="34.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="116.0" y="34.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="138.0" y="34.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><line x1="94.0" y1="31.0" x2="94.0" y2="57.0" stroke="red" stroke-width="2.4"/><path transform="translate(19.95,75.00) scale(0.012)" fill="gray" d="M110 136l0-908l195 0l0 75l-111 0l0 759l111 0l0 74zM684-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM834 175l43-277l101 0l-76 277zM1337 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM1686 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/><rect x="72.0" y="60.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="94.0" y="60.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="116.0" y="60.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="138.0" y="60.0" width="22.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><line x1="116.0" y1="57.0" x2="116.0" y2="83.0" stroke="red" stroke-width="2.4"/><path transform="translate(81.34,98.00) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM605 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1305-728l0 728l-88 0l0-728zM1459 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1916-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2323-678q0-8 7-15t11-7q9 0 169 75t319 151t159 77q7 5 7 16t-7 17q-2 2-322 153l-316 149h-7q-20-2-20-22q0-1 0-3q-1-8 17-18q21-11 165-79q86-40 143-67l273-130l-293-138q-76-37-176-84q-97-45-112-54t-17-21zm1 808q0-11 17-22h637q17 6 17 22q0 13-16 22h-639q-16-8-16-22zM3513-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-64 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t30-38t26-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20z"/></svg><figcaption>The best split of $[0, 4)$ is at most that of $[0, 5)$, which is at most that of $[1, 5)$: each search runs over a short range.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="merging-piles"><svg class="fig" viewBox="0 0 220 88" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="38.0" y="8.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(52.09,23.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="74.0" y="8.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(88.09,23.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="110.0" y="8.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(124.09,23.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="146.0" y="8.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(160.09,23.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><polyline points="38.0,34.0 38.0,38.0 110.0,38.0 110.0,34.0" fill="none" stroke="blue" stroke-width="1.2"/><path transform="translate(70.60,50.00) scale(0.012)" fill="blue" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><polyline points="110.0,34.0 110.0,38.0 182.0,38.0 182.0,34.0" fill="none" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(142.60,50.00) scale(0.012)" fill="darkgreen" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(89.44,82.00) scale(0.012)" fill="gray" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM492-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1225 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1666-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2692-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM2839-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Piles $3, 4, 2, 5$: merge $3 + 4 = 7$ and $2 + 5 = 7$, then $14$; the cost is $7 + 7 + 14 = 28$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="80.0" y="8.0" width="60.0" height="84.0" fill="#ffe2d9" stroke="none" stroke-width="0" rx="0"/><rect x="20.0" y="14.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="50.0" y="14.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="80.0" y="14.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="110.0" y="14.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="140.0" y="14.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><line x1="80.0" y1="9.0" x2="80.0" y2="35.0" stroke="blue" stroke-width="3"/><rect x="50.0" y="42.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="80.0" y="42.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="110.0" y="42.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="140.0" y="42.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><rect x="170.0" y="42.0" width="30.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><line x1="140.0" y1="37.0" x2="140.0" y2="63.0" stroke="blue" stroke-width="3"/><rect x="20.0" y="70.0" width="30.0" height="16.0" fill="white" stroke="black" stroke-width="1" rx="0"/><rect x="50.0" y="70.0" width="30.0" height="16.0" fill="white" stroke="black" stroke-width="1" rx="0"/><rect x="80.0" y="70.0" width="30.0" height="16.0" fill="white" stroke="black" stroke-width="1" rx="0"/><rect x="110.0" y="70.0" width="30.0" height="16.0" fill="white" stroke="black" stroke-width="1" rx="0"/><rect x="140.0" y="70.0" width="30.0" height="16.0" fill="white" stroke="black" stroke-width="1" rx="0"/><rect x="170.0" y="70.0" width="30.0" height="16.0" fill="white" stroke="black" stroke-width="1" rx="0"/><line x1="80.0" y1="65.0" x2="80.0" y2="91.0" stroke="darkorange" stroke-width="2.4" stroke-dasharray="4 3"/><line x1="110.0" y1="65.0" x2="110.0" y2="91.0" stroke="darkorange" stroke-width="2.4" stroke-dasharray="4 3"/><line x1="140.0" y1="65.0" x2="140.0" y2="91.0" stroke="darkorange" stroke-width="2.4" stroke-dasharray="4 3"/></svg><figcaption>Two rows with one pile less, and their best cuts in blue. For the long row only the orange ones between them are left.</figcaption></figure>
 </aside>
 </article>
       </div>

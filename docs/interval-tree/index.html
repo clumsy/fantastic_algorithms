@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Interval Trees</title>
     <!-- preview -->
-    <meta name="description" content="All the intervals containing a point in O(log n + k), with the intervals that straddle each centre kept at its node."/>
+    <meta name="description" content="Which of a hundred thousand meetings are going on right now? Choose a time in the middle and make three piles, over, going on and later. Then one glance is enough to forget half of them, and of the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/interval-tree/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Interval Trees"/>
-    <meta property="og:description" content="All the intervals containing a point in O(log n + k), with the intervals that straddle each centre kept at its node."/>
+    <meta property="og:description" content="Which of a hundred thousand meetings are going on right now? Choose a time in the middle and make three piles, over, going on and later. Then one glance is enough to forget half of them, and of the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/interval-tree/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,72 +37,96 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>The calendar of a large company holds a hundred thousand meetings.
-Which of them are running right now? Perhaps ten. Looking at all hundred
-thousand to find those ten seems a waste, and it is.</p>
-<p>The centered interval tree stores $n$
-intervals so that all those containing a given point can be listed in
-$O(\log n + k)$ time, where $k$ is the number listed. Checking every
-interval takes $O(n)$ per question, however few contain the point. Which
-genes overlap a position on a
-chromosome, which windows of a screen lie under the cursor: these are
-<em>stabbing queries</em>. Edelsbrunner described the structure in 1980.
-I'm fond of it because an interval that a node cannot pass to either
-side stays at that node, and that is exactly what makes the search
-fast.</p>
+<p>It is half past ten, and the fire alarm goes off. Which meetings are going on in the building? You look into the calendar and go through the list. With seven meetings that is quickly done.</p>
+<p>But what if there are a hundred thousand of them, and somebody asks every second? Perhaps ten are going on. To read all hundred thousand for these ten would be a waste.</p>
+<p>So let us put the meetings in order beforehand. After that every question needs only a glance at a few of them.</p>
+<p>It is the same question everywhere, only with other words. Which windows are under the mouse? Which offers are valid today? Which genes lie at this point of the chromosome?</p>
+<p>I like it because one end of a meeting is all you have to look at.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Pick a point in the middle. Intervals entirely to its left or right can be sorted out recursively, and the rest all cross the middle point. For a query left of the middle, one of those crossing intervals contains the query exactly when it starts early enough, so listing them by their starts and stopping at the first that starts too late finds them all, and the right half can be ignored entirely.</p>
+<p data-cue="0">Choose a time in the middle. The meetings that go on just then stay here, those that are over go to the left, and the later ones to the right. If you ask about an earlier time, you know that the ones here can’t be over yet. So you only have to look whether they have begun, and if they are sorted by that, you stop at the first that hasn’t. The whole right side you can forget.</p>
 
-<h3 id="centres">Centres</h3>
-<p>Pick a centre point, the median of all the endpoints. Each interval
-lies entirely to the left of the centre, entirely to the right, or
-contains it. The ones that contain it stay at the root; the others go to
-a left and a right subtree, built the same way. Because the centre is
-the median endpoint, each subtree gets at most half of the endpoints, so
-the tree has depth $O(\log n)$, and each interval is stored once.</p>
-<img src="img/stab.svg" alt="ten intervals on a line with the centres of five tree nodes as dashed lines; a red query line at 6.5 crosses two intervals" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="centres">Seven Meetings</h3>
+<p>These are the meetings of the day:</p>
+<table class="steps words">
+<thead><tr><th>meeting</th><th>from</th><th>to</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>8:00</td><td>10:00</td></tr>
+<tr><td>B</td><td>9:00</td><td>12:00</td></tr>
+<tr><td>C</td><td>10:00</td><td>11:00</td></tr>
+<tr><td>D</td><td>11:00</td><td>14:00</td></tr>
+<tr><td>E</td><td>13:00</td><td>15:00</td></tr>
+<tr><td>F</td><td>14:00</td><td>17:00</td></tr>
+<tr><td>G</td><td>16:00</td><td>18:00</td></tr>
+</tbody>
+</table>
+<p>Choose a time in the middle, say one o'clock. Then there are three kinds of meetings. Some are over before it, some begin only after it, and some go on at one. Put them on three piles:</p>
+<ul>
+<li><b>Going on at one:</b> D and E.</li>
+<li><b>Over before one:</b> A, B and C.</li>
+<li><b>Later than one:</b> F and G.</li>
+</ul>
+<p>With the left and the right pile you do the same again. For the left one we take ten o'clock, and all three go on at ten. For the right one we take five, and that fits both. Now nothing is left.</p>
 
-<h3 id="stabbing">Stabbing</h3>
-<p data-cue="1">To find the intervals that contain $x$, start at the root. If $x$
-lies left of the centre, an interval stored here contains $x$ exactly
-when it starts at or before $x$, since it reaches past the centre
-anyway. So each node keeps its intervals sorted by their left ends, and
-the scan stops at the first one that starts after $x$.</p>
-<p>Say the centre is $10$ and the node holds $[2, 12]$, $[5, 15]$,
-$[8, 11]$ and $[9, 20]$. The query is $x = 6$. The first starts at $2$:
-report it. The second starts at $5$: report it. The third starts at $8$,
-too late, and so does everything after it. The right ends were never
-looked at, because all four intervals reach $10$.</p>
-<p>Then continue
-into the left subtree; the right subtree holds only intervals that
-start after the centre, and none of them can contain $x$. The case
-$x$ right of the centre is the mirror image, with the intervals sorted
-by their right ends. If $x$ is the centre, every interval here contains
-it and the search is over.</p>
-<p>Every interval read in a scan is reported, except the one that stops
-the scan, so a node costs $O(1)$ plus its answers, and the query costs
-$O(\log n + k)$. On $100{,}000$ random intervals the demo's code built a
-tree of depth $15$ and visited $13.3$ nodes per query. To add and
-remove intervals, the usual alternative is a balanced search tree on the
-left ends in which every node also stores the largest right end below
-it.</p>
+<h3 id="stabbing">What Is Going On at Half Past Ten?</h3>
+<p>Begin with one o'clock. Half past ten is earlier. So F and G can't have begun yet, and you put the whole pile aside without looking at it.</p>
+<p>What about D and E? <b>Both are still going on at one.</b> So you know without looking that they won't be over at half past ten. The only question is whether they have begun. That is why this pile is sorted by its beginnings:</p>
+<table class="steps words">
+<thead><tr><th>pile</th><th>half past ten is</th><th>sorted by</th><th>look at</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>one o'clock</td><td>earlier</td><td>beginning</td><td>D from 11:00</td><td>too late, stop</td></tr>
+<tr><td>ten o'clock</td><td>later</td><td>end</td><td>B until 12:00</td><td class="result">B is going on</td></tr>
+<tr><td></td><td></td><td></td><td>C until 11:00</td><td class="result">C is going on</td></tr>
+<tr><td></td><td></td><td></td><td>A until 10:00</td><td>over, stop</td></tr>
+</tbody>
+</table>
+<p>D begins too late. Then everything that comes after it on the pile also begins too late, so you needn't look at E any more.</p>
+<p>Next comes the pile for ten o'clock. Half past ten is later, so here it is the other way round. All three have begun by ten. The only question is whether they are still going on. So you go through them sorted by their ends, the last one first, and stop at A.</p>
+<p>The answer is B and C:</p>
+<img src="img/stab.svg" alt="seven bars from 8 to 18 o'clock; dashed lines at 10, 13 and 17 mark the piles; an orange line at half past ten crosses the bars B and C, which are orange too"/>
+
+<h3 id="why-it-is-quick">Why It Is Quick</h3>
+<p>You look only at meetings that belong to the answer, and at one more on each pile, the one that makes you stop. There are only a few piles on the way. For if you always choose the time in the middle, at most half of the beginnings and ends are left on either side.</p>
+<p>A hundred thousand meetings take about fifteen steps like that. Then ten more for the ten that are going on. That is all instead of a hundred thousand.</p>
+<p>Each meeting lies on only one pile. You just need the pile twice, sorted once by the beginnings and once by the ends.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on whether the list changes, and what you want to know:</p>
+<ul>
+<li><b>Many questions, and the list stays the same.</b> Take this.</li>
+<li><b>Only one question.</b> Then simply go through the list once.</li>
+<li><b>Meetings are added and called off all the time.</b> Then take a search tree sorted by the beginnings, and remember in each node the latest end below it. In many books that is the interval tree.</li>
+<li><b>Only how many are going on.</b> For that <a href="../counting-intervals/index.html">a counter at the door</a> is enough.</li>
+<li><b>Numbers belong to the stretches, and you want sums.</b> See the <a href="../segment-tree/index.html">segment tree</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Does the end belong to it?</b> At eleven sharp, is C still going on? Here we say yes. If you don't want that, compare with "less than" in place of "at most".</p>
+<p><b>Take the middle of all beginnings and ends.</b> If you take the middle of the day instead, it may happen that all meetings are in the morning. Then the piles are uneven and there are many of them.</p>
+<p><b>Exactly at the time of a pile.</b> If somebody asks about one o'clock, the whole pile belongs to the answer. You don't have to go any further, because everything else is over or hasn't begun.</p>
+<p><b>Two stretches that overlap.</b> "Who is in a meeting between ten and twelve?" is a different question. Ask who is there at ten, and add everybody who begins between ten and twelve.</p>
+<p>Herbert Edelsbrunner described it in 1980. In books a question like ours is called a stabbing query, as if you stuck a needle through all the bars.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">build</span>(I) {
-  <span class="tk-kw">if</span> I is empty <span class="tk-kw">then</span> <span class="tk-kw">return</span> none
-  c <span class="tk-op">&lt;-</span> the median of all endpoints of I
-  node <span class="tk-op">&lt;-</span> { centre: c,
-            here: the intervals containing c, sorted by left <span class="tk-kw">end</span> <span class="tk-kw">and</span> by right <span class="tk-kw">end</span>,
-            left: <span class="tk-fn">build</span>(intervals ending before c),
-            right: <span class="tk-fn">build</span>(intervals starting after c) }
+<pre><code><span class="tk-fn">sort_into_piles</span>(meetings) {
+  <span class="tk-kw">if</span> there are none: <span class="tk-kw">return</span> nothing
+  c <span class="tk-op">&lt;-</span> the middle one of all beginnings <span class="tk-kw">and</span> ends
+  here <span class="tk-op">&lt;-</span> the meetings that go on at c
+  <span class="tk-kw">return</span> a pile with
+    c, here by beginning, here by <span class="tk-kw">end</span> (last first),
+    left:  <span class="tk-fn">sort_into_piles</span>(those over before c)
+    right: <span class="tk-fn">sort_into_piles</span>(those that begin after c)
 }
 
-<span class="tk-fn">stab</span>(node, x) {
-  <span class="tk-kw">while</span> node is <span class="tk-kw">not</span> none {
-    <span class="tk-kw">if</span> x &lt; centre: report intervals by left <span class="tk-kw">end</span> <span class="tk-kw">while</span> left <span class="tk-op">&lt;=</span> x;  node <span class="tk-op">&lt;-</span> left
-    <span class="tk-kw">if</span> x &gt; centre: report intervals by right <span class="tk-kw">end</span> <span class="tk-kw">while</span> right <span class="tk-op">&gt;=</span> x; node <span class="tk-op">&lt;-</span> right
-    <span class="tk-kw">if</span> x = centre: report every interval here; stop
+<span class="tk-fn">going_on</span>(pile, x) {
+  <span class="tk-kw">while</span> there is a pile {
+    <span class="tk-kw">if</span> x &lt; c
+      go through it by beginning, stop at the first
+          that begins after x; <span class="tk-kw">then</span> pile <span class="tk-op">&lt;-</span> left
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> x &gt; c
+      go through it by <span class="tk-kw">end</span>, stop at the first
+          that is over before x; <span class="tk-kw">then</span> pile <span class="tk-op">&lt;-</span> right
+    <span class="tk-kw">else</span>: take all of them <span class="tk-kw">and</span> stop
   }
 }
 </code></pre>
@@ -114,8 +138,7 @@ it.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Move the slider to stab the random intervals. The nodes the query
-visits are blue, and the intervals reported are red.</p>
+<p>Move the slider through the day. The orange bars are the meetings that are going on. The dashed lines are the piles, and those that had to be looked at are blue. Then try it with forty meetings. How many piles are never touched?</p>
 
 <script>
 
@@ -157,41 +180,47 @@ function escapeHtml(s) {
 
 let itIv = [], itT = null;
 function itRandom(n) {
-    itIv = Array.from({ length: n }, (_, i) => { const a = Math.floor(Math.random() * 90), b = Math.min(100, a + 2 + Math.floor(Math.random() * 25)); return [a, b, i]; });
+    itIv = Array.from({ length: n }, (_, i) => { const a = 2.5 * Math.floor(Math.random() * 37), b = Math.min(100, a + 2.5 + 2.5 * Math.floor(Math.random() * 9)); return [a, b, i]; });
+    itStart();
+}
+function itDay() { itIv = [[8, 10], [9, 12], [10, 11], [11, 14], [13, 15], [14, 17], [16, 18]].map(([a, b], i) => [(a - 8) * 10, (b - 8) * 10, i]); itStart(); }
+const itTime = v => (8 + Math.floor(v / 10)) + ':' + String(Math.round(v % 10 * 6)).padStart(2, '0');      // the axis 0 to 100 is the day from 8:00 to 18:00
+function itStart() {
     itT = intervalTree(itIv);
     itDraw();
 }
 function itDraw() {
-    const x = Number(document.getElementById('itx').value), S = 6.4, X0 = 10, ROW = 9, W = X0 * 2 + 100 * S, H = 24 + itIv.length * ROW + 14;
+    const x = Number(document.getElementById('itx').value), S = 6.4, X0 = 10, ROW = itIv.length < 10 ? 22 : 9, W = X0 * 2 + 100 * S, H = 24 + itIv.length * ROW + 14;
     const visited = new Set(); let t = itT;
     while (t) { visited.add(t); t = x < t.center ? t.left : x > t.center ? t.right : null; }
     const st = { nodes: 0 }, hits = new Set(stab(itT, x, [], st).map(iv => iv[2]));
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the intervals, the visited centres and the query">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the meetings of the day, the piles and the time you ask about">';
     const nodes = []; const walk = t => { if (t) { nodes.push(t); walk(t.left); walk(t.right); } }; walk(itT);
     nodes.forEach(t => svg += '<line x1="' + (X0 + t.center * S) + '" y1="14" x2="' + (X0 + t.center * S) + '" y2="' + (H - 10) + '" stroke="' + (visited.has(t) ? 'blue' : '#cccccc') + '" stroke-dasharray="3,3" stroke-width="' + (visited.has(t) ? 1.5 : 1) + '"/>');
-    itIv.slice().sort((p, q) => p[0] - q[0]).forEach((iv, i) => { const y = 24 + i * ROW, h = hits.has(iv[2]); svg += '<line x1="' + (X0 + iv[0] * S) + '" y1="' + y + '" x2="' + (X0 + iv[1] * S) + '" y2="' + y + '" stroke="' + (h ? 'red' : 'black') + '" stroke-width="' + (h ? 4 : 2) + '"/>'; });
-    svg += '<line x1="' + (X0 + x * S) + '" y1="6" x2="' + (X0 + x * S) + '" y2="' + H + '" stroke="red" stroke-width="2"/>';
-    document.getElementById('itout').innerHTML = svg + '</svg><p>x = ' + x + ': ' + hits.size + ' of ' + itIv.length + ' intervals contain it, found by visiting ' + st.nodes + ' of ' + nodes.length + ' nodes (tree depth ' + treeDepth(itT) + ').</p>';
+    itIv.slice().sort((p, q) => p[0] - q[0]).forEach((iv, i) => { const y = 24 + i * ROW, h = hits.has(iv[2]); svg += '<line x1="' + (X0 + iv[0] * S) + '" y1="' + y + '" x2="' + (X0 + iv[1] * S) + '" y2="' + y + '" stroke="' + (h ? 'darkorange' : '#777777') + '" stroke-width="' + (h ? 6 : 3) + '"/>'; });
+    svg += '<line x1="' + (X0 + x * S) + '" y1="6" x2="' + (X0 + x * S) + '" y2="' + H + '" stroke="darkorange" stroke-width="2"/>';
+    document.getElementById('itout').innerHTML = svg + '</svg><p>At ' + itTime(x) + (hits.size === 1 ? ' one' : ' ' + (hits.size || 'none')) + ' of the ' + itIv.length + ' meetings ' + (hits.size === 1 ? 'is' : 'are') + ' going on. To find that out, ' + st.nodes + ' of ' + nodes.length + ' piles were looked at.</p>';
 }
 function itGrowth() {
     growthChart(document.getElementById('itgrowth'), { sizes: [1000, 10000, 100000],
         make: n => ({ iv: Array.from({ length: n }, (_, i) => { const a = Math.random() * n; return [a, a + Math.random() * 20, i]; }), qs: Array.from({ length: n }, () => Math.random() * n) }),
-        methods: [{ name: 'interval tree', run: d => { const T = intervalTree(d.iv); let c = 0; for (const x of d.qs) c += stab(T, x).length; return c; }, order: n => n * Math.log2(n) * Math.log2(n) },
-                  { name: 'check every interval', run: d => { let c = 0; for (const x of d.qs) for (const [a, b] of d.iv) if (a <= x && x <= b) c++; return c; }, order: n => n * n }],
+        methods: [{ name: 'with piles', run: d => { const T = intervalTree(d.iv); let c = 0; for (const x of d.qs) c += stab(T, x).length; return c; }, order: n => n * Math.log2(n) * Math.log2(n) },
+                  { name: 'go through the list', run: d => { let c = 0; for (const x of d.qs) for (const [a, b] of d.iv) if (a <= x && x <= b) c++; return c; }, order: n => n * n }],
         same: (a, b) => a === b });
 }
 
 </script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>x <input type="range" id="itx" min="0" max="100" step="0.5" value="40" style="width: 50%;" oninput="itDraw()" /></label>
-  <button onClick="itRandom(40)">New intervals</button>
+  <label>time <input type="range" id="itx" min="0" max="100" step="2.5" value="25" style="width: 50%;" oninput="itDraw()" /></label>
+  <button onClick="itDay()">The seven meetings</button>
+  <button onClick="itRandom(40)">Forty others</button>
   <div id="itout"></div>
-  <p>The growth chart builds a tree of $n$ random intervals and answers $n$ stabbing queries, against checking every interval for each query. The tree's time includes building it.</p>
+  <p>Here $n$ questions are asked about $n$ meetings. The time for the piles includes sorting them.</p>
   <div id="itgrowth"></div>
 </div>
 <script>
-itRandom(40); itGrowth();
+itDay(); itGrowth();
 </script>
 <br />
 
@@ -204,13 +233,13 @@ itRandom(40); itGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Everything stored here crosses the centre. So one end is enough to decide.</p>
-<details class="recall"><summary>The query lies to the left of the centre. Why is the start of an interval all you need?</summary>
-<p>Every interval at this node reaches the centre, so it can't end before the query. It contains the query if it has started by then.</p></details>
-<details class="recall"><summary>Why can a whole subtree be skipped at every step?</summary>
-<p>If the query lies left of the centre, everything in the right subtree starts beyond the centre. None of it can reach back to the query.</p></details>
-<details class="recall"><summary>Why does every node keep two sorted lists of the same intervals?</summary>
-<p>Queries on the left stop at the first interval that starts too late, and queries on the right at the first that ends too early. Each needs its own order.</p></details>
+<p class="remember">It is still going on in the middle. So has it begun yet?</p>
+<details class="recall"><summary>You ask about ten, and the pile belongs to one o’clock. Why is it enough to look at the beginnings?</summary>
+<p>All the meetings on this pile are still going on at one, so none of them is over at ten. The only question is which have begun.</p></details>
+<details class="recall"><summary>Why may you stop at the first meeting that begins too late?</summary>
+<p>The pile is sorted by the beginnings. All that come after it begin even later.</p></details>
+<details class="recall"><summary>Why does every pile exist twice, sorted once by beginnings and once by ends?</summary>
+<p>For an earlier time you need to know who has begun, and for a later one who is still there. Each needs its own order.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#segment-tree-or-interval-tree">Segment tree</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -222,8 +251,7 @@ itRandom(40); itGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="109.5" y1="4.0" x2="109.5" y2="96.0" stroke="gray" stroke-width="1" stroke-dasharray="4 3"/><path transform="translate(113.50,12.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM878 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1319-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2037-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2149 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2738 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="27.0" y1="22.0" x2="102.0" y2="22.0" stroke="red" stroke-width="3"/><line x1="42.0" y1="37.0" x2="147.0" y2="37.0" stroke="red" stroke-width="3"/><line x1="72.0" y1="52.0" x2="117.0" y2="52.0" stroke="red" stroke-width="3"/><line x1="87.0" y1="67.0" x2="192.0" y2="67.0" stroke="red" stroke-width="3"/><line x1="132.0" y1="82.0" x2="177.0" y2="82.0" stroke="#999999" stroke-width="2"/><line x1="87.0" y1="16.0" x2="87.0" y2="96.0" stroke="blue" stroke-width="1.6"/><path transform="translate(71.12,110.00) scale(0.012)" fill="blue" d="M57-318q8-46 60-107t127-61q39 0 71 20t47 49q46-69 111-69q41 0 70 24t31 65q0 32-15 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 55-69q-13-14-44-14q-15 0-21 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 80-36t54-89q4-11 7-12t18-2h4q16 0 16 8q0 2-2 13q-17 62-68 111t-118 48q-77 0-116-69q-45 68-104 68h-6q-54 0-77-29t-25-60q0-35 21-57t50-22q47 0 47 46q0 22-13 38t-25 22t-15 6l-3 1q0 1 7 4t17 8t21 3q40 0 68-49q10-18 26-75t31-119t17-72q6-30 6-43q0-31-17-44t-37-13q-44 0-83 35t-54 90q-2 10-5 11t-18 2h-15q-7-6-7-12zM996-382q0-14 16-22h700q17 9 17 22q0 12-15 21l-350 1h-350q-18-5-18-22zm0 214q0-17 18-22h700q15 11 15 22q0 14-17 22h-700q-16-8-16-22zM2277-173q0 27-18 44t-43 18h-8q51 87 135 87q77 0 112-66q21-37 21-141q0-113-30-153q-29-36-64-36h-6q-86 0-130 75q-5 7-8 8t-16 3q-19 0-21-7q-3-4-3-193v-141q0-55 6-55q2-3 4-3q1 0 23 9t61 18t82 9q79 0 150-31q9-5 14-5q9 0 9 20v15q-90 106-225 106q-34 0-62-6l-11-3v190q21-16 33-25t40-17t56-9q89 0 150 71t62 170q0 101-70 173t-172 72q-89 0-143-59t-54-134q0-27 12-42t26-20t25-4q27 0 45 18t18 44z"/></svg><figcaption>The point $x = 5$ stabs the four red intervals; the three that cross the centre $6.5$ are the ones stored at the root.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="stabbing"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(80.06,12.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM660 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM1600-728l0 728l-88 0l0-728zM1984 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2591-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM2888-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3511 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3952-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM4660 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><rect x="30.0" y="18.0" width="32.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(42.09,33.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="62.0" y="18.0" width="32.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(74.09,33.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="94.0" y="18.0" width="32.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(106.09,33.70) scale(0.013)" fill="blue" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="126.0" y="18.0" width="32.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(138.09,33.70) scale(0.013)" fill="red" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="158.0" y="18.0" width="32.0" height="22.0" fill="#eeeeee" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(170.09,33.70) scale(0.013)" fill="black" d="M301-346q-66 0-102 37q-36 37-36 104q0 67 36 105q37 37 102 37q66 0 102-37q36-37 36-105q0-67-36-104q-37-37-102-37zm-86-41q-63-16-99-60q-35-44-35-106q0-87 59-138q59-51 161-51q102 0 161 51q59 51 59 138q0 62-35 106q-36 44-99 60q73 16 112 65q39 49 39 126q0 99-63 154q-63 56-174 56q-112 0-174-55q-63-56-63-154q0-78 39-127q39-49 112-65zm-36-157q0 59 31 89q32 31 91 31q59 0 91-31q31-30 31-89q0-60-31-91q-31-31-91-31q-59 0-91 31q-31 32-31 91z"/><line x1="126.0" y1="12.0" x2="126.0" y2="46.0" stroke="red" stroke-width="2"/><path transform="translate(55.16,64.00) scale(0.012)" fill="blue" d="M741-700q9 0 16 7t6 17t-7 15q-1 1-297 142l-293 138l273 130q317 150 321 155q3 7 3 12q0 20-19 22h-7l-317-149q-319-151-321-153q-8-6-8-19q1-12 15-19q8-4 314-148t312-147q4-3 9-3zm-649 830q0-11 17-22h637q17 6 17 22q0 13-16 22h-639q-16-8-16-22zM1219-318q7-46 59-107t128-61q38 0 70 20t47 49q46-69 111-69q41 0 71 24t31 65q0 32-16 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 55-69q-12-14-44-14q-14 0-21 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 81-36t54-89q3-11 6-12t18-2h4q17 0 17 8q0 2-2 13q-18 62-69 111t-117 48q-77 0-117-69q-45 68-103 68h-7q-54 0-77-29t-24-60q0-35 21-57t49-22q48 0 48 46q0 22-14 38t-25 22t-14 6l-4 1q0 1 7 4t18 8t21 3q39 0 68-49q10-18 25-75t31-119t17-72q6-30 6-43q0-31-17-44t-37-13q-44 0-82 35t-54 90q-3 10-6 11t-17 2h-16q-6-6-6-12zM2158-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM3438-173q0 27-18 44t-43 18h-7q50 87 134 87q77 0 112-66q21-37 21-141q0-113-30-153q-28-36-64-36h-6q-86 0-130 75q-4 7-8 8t-16 3q-19 0-21-7q-2-4-2-193v-141q0-55 5-55q2-3 5-3q1 0 23 9t60 18t83 9q78 0 149-31q9-5 15-5q8 0 8 20v15q-90 106-225 106q-34 0-62-6l-11-3v190q21-16 33-25t40-17t56-9q89 0 151 71t61 170q0 101-70 173t-172 72q-89 0-143-59t-54-134q0-27 13-42t25-20t25-4q28 0 45 18t18 44z"/><path transform="translate(129.66,64.00) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM820-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1144 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1522 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/></svg><figcaption>Left of the centre, scan the crossing intervals by left end: $1, 2, 4$ start at or before $5$, and the scan stops at $7$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="172.0" y1="6.0" x2="172.0" y2="98.0" stroke="blue" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="84.0" y1="6.0" x2="84.0" y2="98.0" stroke="darkorange" stroke-width="2.2"/><rect x="22.0" y="12.0" width="168.0" height="13.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="0"/><rect x="56.0" y="34.0" width="150.0" height="13.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="0"/><rect x="112.0" y="56.0" width="72.0" height="13.0" fill="#eeeeee" stroke="#999999" stroke-width="1.4" rx="0"/><rect x="140.0" y="78.0" width="72.0" height="13.0" fill="#eeeeee" stroke="#999999" stroke-width="1.4" rx="0"/></svg><figcaption>All four reach the dashed line. So for an earlier time you only look at where they begin, and stop at the third.</figcaption></figure>
 </aside>
 </article>
       </div>
