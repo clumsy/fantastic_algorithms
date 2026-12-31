@@ -9,31 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- Lyndon
-def lyndon_split():
-    s = "banana"
-    facs = ["b", "an", "an", "a"]
-    w = 26; x0 = rowx(6, w); out = []; k = 0
-    cols = [B, G, G, O]
-    for f, c in zip(facs, cols):
-        out.append(boxes(x0 + k * w, 14, list(f), w=w, hi={i: c for i in range(len(f))}))
-        k += len(f)
-    out.append(lab(110, 60, Tex(r"b $\ge$ an $\ge$ an $\ge$ a")))
-    return pic(*out, h=68)
-
-
-def lyndon_rotation():
-    s = "cabab"
-    rots = sorted((s[i:] + s[:i], i) for i in range(len(s)))
-    out = []
-    for r, (t, i) in enumerate(rots[:3]):
-        y = 6 + r * 24
-        out.append(boxes(60, y, list(t), w=20, h=20, size=12, hi={j: B for j in range(5)} if r == 0 else {}))
-        out.append(lab(52, y + 15, f"i={i}", B if r == 0 else Gy, anchor="end"))
-    out.append(lab(170, 21, "least", B, anchor="start"))
-    return pic(*out, h=6 + 3 * 24 + 2)
-
-
 # ---------------------------------------------------------------- Manacher's Algorithm
 def man_copy():
     # RACECAR: what is known on the left of the E is known on the right
@@ -145,7 +120,20 @@ def wt_two_sides():
     return pic(*out, L(84, 34, 58, 68, color="gray", w=1.6, arrow=True), L(136, 34, 162, 68, color="gray", w=1.6, arrow=True), h=106)
 
 
+# ---------------------------------------------------------------- Lyndon Factorization
+def lyndon_three_cases():
+    # the piece bn, and what the next letter does when it is compared with the b
+    out = []
+    for y, c, w, col, fill in ((8, "b", "the same: again", None, "white"), (42, "c", "later: one piece", B, LB), (76, "a", "earlier: cut", O, "#ffe2d9")):
+        for i, ch in enumerate("bn"): out += [R(10 + i * 25, y, 25, 24, fill=LB, stroke="#999999"), T(22.5 + i * 25, y + 18, Plain(ch), size=16)]
+        out += [R(62, y, 25, 24, fill=fill, stroke=col or "#777777", sw=1.8), T(74.5, y + 18, Plain(c), size=16), T(98, y + 17, Plain(w), size=14, color=col, anchor="start")]
+    return pic(*out, h=108)
+
+
 CUES = {
+"lyndon-factorization": [
+    ("intuition", lyndon_three_cases(), "The piece so far is bn. Compare the next letter with the b."),
+],
 "wavelet-tree": [
     ("intuition", wt_two_sides(), "The blue ones were side by side, and on both sides they still are."),
 ],
@@ -179,9 +167,5 @@ CUES = {
 ],
 "manacher": [
     ("intuition", man_copy(), "Once you know that the E is the middle, you know the right half without looking at it."),
-],
-"lyndon-factorization": [
-    ("intuition", lyndon_split(), "$banana = b \\cdot an \\cdot an \\cdot a$: Lyndon words that never increase, the only such split."),
-    ("least-rotation", lyndon_rotation(), "The rotations of $cabab$ in order: the least, $ababc$, starts at $i = 1$.", "The smallest rotation of"),
 ],
 }

@@ -18,16 +18,16 @@ def zarr(s):
 
 
 # ---------------------------------------------------------------- dynamic programming
-def dp_fib():
-    # the call tree of f(5), with the repeated f(3) and f(2) marked, and the table that answers each once
-    nodes = {"5": (110, 16, "f5"), "4": (62, 50, "f4"), "3a": (158, 50, "f3", Rd), "3b": (34, 84, "f3", Rd),
-             "2a": (90, 84, "f2", B), "2b": (136, 84, "f2", B), "1": (184, 84, "f1")}
-    e = [("5", "4", None, "#999999"), ("5", "3a", None, "#999999"), ("4", "3b", None, "#999999"), ("4", "2a", None, "#999999"),
-         ("3a", "2b", None, "#999999"), ("3a", "1", None, "#999999")]
-    tbl, x0, w = row(108, ["1", "1", "2", "3", "5"], w=30, hi={2: Rd, 1: B}, sub=["f1", "f2", "f3", "f4", "f5"])
-    g = net(nodes, e, 0, r=13)
-    inner = g[g.index(">") + 1:g.rindex("</svg>")]
-    return pic(inner, tbl, h=146)
+def dp_stairs():
+    # five steps with the number of ways to each, and the two last moves to the top
+    out = []; x0, y0, w, h = 14, 104, 38, 15
+    for k, n in enumerate(("1", "2", "3", "5", "8")):
+        x, y = x0 + k * w, y0 - (k + 1) * h
+        out += [L(x, y + h, x, y, w=1.8), L(x, y, x + w, y, w=1.8), T(x + w / 2, y + h + 4, Plain(n), size=16, color=O if n == "8" else B if n in "35" else None)]
+    top = (x0 + 4.5 * w, y0 - 5 * h - 4)
+    out += [P([(x0 + 3.5 * w, y0 - 4 * h - 4), (x0 + 3.5 * w, top[1] - 12), (top[0] - 6, top[1] - 12)], color=B, w=1.8), L(top[0] - 7, top[1] - 12, top[0], top[1], color=B, w=1.8, arrow=True)]
+    out += [P([(x0 + 2.5 * w, y0 - 3 * h - 4), (x0 + 2.5 * w, top[1] - 22), (top[0] + 4, top[1] - 22)], color=B, w=1.8), L(top[0] + 4, top[1] - 22, top[0] + 4, top[1] - 1, color=B, w=1.8, arrow=True)]
+    return pic(*out, h=112)
 
 
 def dp_robber():
@@ -46,17 +46,17 @@ def dp_robber():
 
 def dp_mask():
     out = [boxes(rowx(4, 34), 20, ["1", "0", "1", "1"], w=34, hi={0: B, 2: B, 3: Rd}, sub=["d", "c", "b", "a"])]
-    out.append(lab(110, 12, "mask = 1011"))
+    out.append(lab(110, 12, Plain("1 is done")))
     out.append(lab(110, 82, "done: a, b, d", B)); out.append(lab(110, 98, Tex("now at $a$"), Rd))
     return pic(*out, h=104)
 
 
 def dp_digits():
     w = 30; x0 = 50
-    out = [lab(x0 - 8, 21, "N", anchor="end"), boxes(x0, 6, ["3", "5", "2"], w=w),
-           lab(x0 - 8, 55, "tight", Rd, anchor="end"), boxes(x0, 40, ["3", "5", "≤2"], w=w, hi={2: Rd}),
+    out = [lab(x0 - 8, 21, "up to", anchor="end"), boxes(x0, 6, ["3", "5", "2"], w=w),
+           lab(x0 - 8, 55, "level", Rd, anchor="end"), boxes(x0, 40, ["3", "5", "≤2"], w=w, hi={2: Rd}),
            lab(x0 - 8, 89, "free", B, anchor="end"), boxes(x0, 74, ["3", "4", "0-9"], w=w, hi={2: B}),
-           lab(x0 + 3 * w + 8, 55, "capped", Rd, anchor="start"), lab(x0 + 3 * w + 8, 89, "any digit", B, anchor="start")]
+           lab(x0 + 3 * w + 8, 55, "a limit", Rd, anchor="start"), lab(x0 + 3 * w + 8, 89, "any digit", B, anchor="start")]
     return pic(*out, h=102)
 
 
@@ -73,53 +73,6 @@ def _ring_perm(cx, cy, perm, r=34, col=B):
     for i, (x, y) in enumerate(pos):
         out.append(node(x, y, str(i), r=10, size=12, stroke=Rd if perm[i] == i else "black"))
     return "".join(out)
-
-
-# ---------------------------------------------------------------- Floyd sampling
-def floyd_rows():
-    w = 17; x0 = 36; out = []
-    steps = [(8, 5, None), (9, 5, 9), (10, 2, None)]
-    chosen = set()
-    for k, (j, t, alt) in enumerate(steps):
-        y = 8 + k * 34
-        hi, fills = {}, {}
-        for c in chosen:
-            fills[c - 1] = "#eeeeee"
-        if alt:
-            hi[t - 1] = Rd; hi[alt - 1] = G
-        else:
-            hi[t - 1] = B
-        out.append(lab(x0 - 4, y + 15, Tex(f"$j{{=}}{j}$"), anchor="end"))
-        out.append(boxes(x0, y, [str(v) for v in range(1, j + 1)], w=w, h=20, size=12, hi=hi, fills=fills))
-        chosen.add(alt or t)
-    
-    return pic(*out, h=8 + 3 * 34)
-
-
-# ---------------------------------------------------------------- Welford
-def welford_run():
-    xs = [4, 7, 13, 16]; means = [4, 5.5, 8, 10]
-    X = lambda i: 40 + i * 48; Y = lambda v: 100 - v * 5.2
-    out = [L(20, Y(0), 210, Y(0), color="#999999", w=1)]
-    for i, (x, m) in enumerate(zip(xs, means)):
-        out.append(C(X(i), Y(x), 4, fill="black", stroke="black")); out.append(lab(X(i) - 8, Y(x) + 4, str(x), "black", anchor="end"))
-        out.append(L(X(i) - 14, Y(m), X(i) + 14, Y(m), color=Rd, w=2.2)); out.append(lab(X(i) + 4, Y(m) + 15, f"{m:g}", Rd, anchor="start"))
-        if i:
-            out.append(L(X(i - 1) + 14, Y(means[i - 1]), X(i) - 14, Y(m), color=Rd, w=1, dash=True))
-    out.append(lab(16, 16, "M₂ = 90", B, anchor="start"))
-    return pic(*out, h=106)
-
-
-def welford_merge():
-    X = lambda v: 14 + (v - 2) * 12.5
-    out = [L(10, 50, 212, 50, color="#999999", w=1)]
-    for v, c in ((4, B), (7, B), (13, G), (16, G)):
-        out.append(C(X(v), 50, 4.5, fill=c, stroke=c)); out.append(lab(X(v), 68, str(v)))
-    for m, c in ((5.5, B), (14.5, G)):
-        out.append(L(X(m), 36, X(m), 58, color=c, w=2)); out.append(lab(X(m), 30, f"{m:g}", c))
-    out.append(arrow(X(5.5) + 2, 16, X(14.5) - 2, 16, Rd)); out.append(lab(X(10), 12, "δ = 9", Rd))
-    out.append(lab(X(5.5), 88, "M₂ = 4.5", B)); out.append(lab(X(14.5), 88, "M₂ = 4.5", G))
-    return pic(*out, h=94)
 
 
 # ---------------------------------------------------------------- count-min
@@ -266,7 +219,34 @@ def tw_down():
     return pic(*out, L(120, 30, 170, 54, color=O, w=2.2, arrow=True), L(170, 68, 139, 90, color=O, w=2.2, arrow=True), h=116)
 
 
+# ---------------------------------------------------------------- Floyd's Sampling Algorithm
+def floyd_newcomer():
+    # the spin hits somebody who has won, so the one who has just joined gets it
+    out = []
+    for i in range(1, 7): w = i in (2, 5); n = i == 6; out += [R(14 + (i - 1) * 32, 44, 32, 28, fill="#ffe2d9" if n else LB if w else "white", stroke=O if n else "#999999", sw=2 if n else 1.2), T(30 + (i - 1) * 32, 64, Plain(str(i)), size=16, color=O if n else B if w else None)]
+    return pic(*out, P([(62, 40), (62, 22), (190, 22), (190, 34)], color=O, w=2.2), L(190, 26, 190, 41, color=O, w=2.2, arrow=True), T(62, 92, Plain("has won"), size=13, color=B), T(186, 92, Plain("just joined"), size=13, color=O), h=102)
+
+
+# ---------------------------------------------------------------- Welford's Algorithm
+def welford_two_distances():
+    # the new value, once from the old average and once from the new one
+    return pic(L(14, 58, 206, 58, w=1.4), L(60, 50, 60, 66, color="gray", w=2), L(104, 48, 104, 68, color=B, w=2.6), C(192, 58, 6, fill=O, stroke=O), T(60, 86, Plain("old 5.5"), size=13, color="gray"), T(108, 86, Plain("new 8"), size=13, color=B), T(192, 86, Plain("13"), size=14, color=O),
+               L(62, 36, 188, 36, color="gray", w=1.8, arrow=True), T(125, 29, Plain("7.5"), size=14, color="gray"), L(107, 47, 184, 47, color=B, w=1.8, arrow=True), T(205, 48, Plain("5"), size=14, color=B), h=96)
+
+
+def welford_two_depots():
+    # what is added when two groups are put together: how far they are apart
+    return pic(L(12, 50, 208, 50, w=1.4), *[C(x, 50, 5, fill=LB, stroke=B, sw=1.6) for x in (30, 62)], *[C(x, 50, 5, fill="#ffe2d9", stroke=O, sw=1.6) for x in (152, 184)], L(46, 30, 46, 58, color=B, w=2), L(168, 30, 168, 58, color=O, w=2), L(49, 34, 165, 34, color="gray", w=1.8, arrow=True), T(107, 26, Plain("9 apart"), size=14, color="gray"), T(46, 78, Plain("5.5"), size=14, color=B), T(168, 78, Plain("14.5"), size=14, color=O), h=88)
+
+
 CUES = {
+"welford": [
+    ("intuition", welford_two_distances(), "Bus 13 comes. It is 7.5 from the old average and 5 from the new one. That adds 37.5."),
+    ("merging", welford_two_depots(), "Both depots are fairly even in themselves. The large difference lies between them."),
+],
+"floyd-sampling": [
+    ("intuition", floyd_newcomer(), "The wheel stops at 2, who has won already. So 6 gets the prize."),
+],
 "timing-wheels": [
     ("intuition", tw_down(), "The slip for 283 goes from hook 2 to hook 8 to hook 3. Each move is one digit."),
 ],
@@ -303,17 +283,10 @@ CUES = {
     ("pattern-search", z_word(), "The word stands in front. Where the number is $3$, all of its letters agree.", "At each place where three letters agree"),
 ],
 "dynamic-programming": [
-    ("intuition", dp_fib(), "The calls for $f(5)$ ask for $f(3)$ twice and $f(2)$ three times; the table answers each once."),
-    ("the-recipe", dp_robber(), "Houses $2, 7, 9, 3, 1$: the state $dp_i$ is the best total so far, $dp_i = \\max(dp_{i-1},\\ dp_{i-2} + a_i)$.", "The first question is the hard one"),
-    ("subsets-and-digits", dp_mask(), "$dp[\\text{mask}][v]$: which cities are done, and where we stand; not the order.", "Bitmask DP."),
-    ("subsets-and-digits", dp_digits(), "Counting up to $N = 352$: a prefix equal to $N$'s caps the next digit; one below it frees the rest.", "Digit DP."),
-],
-"floyd-sampling": [
-    ("intuition", floyd_rows(), "$k = 3$ from $1..10$: at $j = 9$ the draw $5$ is taken, so the newest number, $9$, goes in instead."),
-],
-"welford": [
-    ("intuition", welford_run(), "Values $4, 7, 13, 16$: the mean steps $4, 5.5, 8, 10$ and $M_2$ grows by $(x - \\bar x_{\\text{old}})(x - \\bar x_{\\text{new}})$."),
-    ("merging", welford_merge(), "$M_2 = 4.5 + 4.5 + \\delta^2 n_a n_b / n = 90$: the spread within each group plus the spread between them.", "The last term is the spread"),
+    ("intuition", dp_stairs(), "On each step stands how many ways lead to it. The last two, 3 and 5, make 8."),
+    ("the-recipe", dp_robber(), "Above the coins of the five houses, and below the best so far. That is all the next one has to know.", "The first question is the hard one"),
+    ("subsets-and-digits", dp_mask(), "One digit for each place: done or not. In what order doesn't matter any more.", "A courier has delivered to A, B and C"),
+    ("subsets-and-digits", dp_digits(), "As long as you are level with 352, the next digit has a limit. Once you are below it, everything is free.", "How often does the digit 1 come up"),
 ],
 "count-min": [
     ("intuition", cm_three(), "Three answers for lime. Nobody can have counted too little, so the smallest one is the best."),

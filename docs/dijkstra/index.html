@@ -366,13 +366,13 @@ djRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">The closest unfinished place is finished, because every detour starts further away.</p>
-<details class="recall"><summary>Why is the closest unfinished vertex final?</summary>
-<p>Any other way to it first has to leave the finished part, and lands on a vertex at least as far away. From there it can only get longer.</p></details>
-<details class="recall"><summary>Some weights are negative. Can you add the same amount to every edge and carry on?</summary>
-<p>No. A path of five edges would get five times the amount and one of two edges only twice, so another path may become the shortest.</p></details>
-<details class="recall"><summary>An old entry for a finished vertex comes off the heap. What does it mean?</summary>
-<p>Before a better way was found, the vertex was queued with a longer distance. It was finished with the shorter one long ago, so you throw the old entry away.</p></details>
+<p class="remember">The next knot to burn is final, because every detour starts later.</p>
+<details class="recall"><summary>At minute 3 the fire is at b, and d is on the list with 9. From b to d a fuse burns 2 minutes. What do you write down?</summary>
+<p>5, because 3 + 2 is sooner than 9. The old entry can be crossed out, or you skip it when its turn comes.</p></details>
+<details class="recall"><summary>The next knot on the list is due at minute 5. Why can’t the fire get there any sooner by another way?</summary>
+<p>Any other way goes through a knot that burns at minute 5 or later. From there it can only take longer.</p></details>
+<details class="recall"><summary>Some roads have a number below zero. Can you add the same amount to every road and carry on?</summary>
+<p>No. A way with five roads would get five times the amount and one with two roads only twice, so another way may become the shortest.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#dijkstra-or-prim">Prim</a>, <a href="../lookalikes.html#dijkstra-or-bellman-ford">Bellman-Ford</a> and <a href="../lookalikes.html#dijkstra-or-a-star">A*</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>

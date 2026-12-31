@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Dynamic Programming, Pattern by Pattern</title>
     <!-- preview -->
-    <meta name="description" content="The state, transition and rationale behind the common LeetCode DP problems."/>
+    <meta name="description" content="In how many ways can you go up five steps, if you take one or two at a time? Write down the answers for smaller staircases first, and the large ones are short sums. With that one idea you can solve…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/dynamic-programming/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Dynamic Programming, Pattern by Pattern"/>
-    <meta property="og:description" content="The state, transition and rationale behind the common LeetCode DP problems."/>
+    <meta property="og:description" content="In how many ways can you go up five steps, if you take one or two at a time? Write down the answers for smaller staircases first, and the large ones are short sums. With that one idea you can solve…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/dynamic-programming/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,142 +37,97 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Dynamic programming problems look different from each other and are
-solved in much the same way. This post sorts the ones behind most
-LeetCode DP problems into nine patterns. For each it gives the state
-(what to write down), the transition (how to build an answer from
-smaller ones) and, most importantly, <em>why</em> that state is
-enough, because that's the part that carries over to problems you
-haven't seen.</p>
-<p>One idea sits underneath all nine: recursion in which the same
-subproblems keep coming back, so each is solved once and its answer
-is stored.</p>
-<p>Every recurrence here was checked against the official examples of
-the problem it solves, and the problem numbers are LeetCode's.</p>
+<p>You go up a staircase with five steps. Each time you take one step or two. <b>In how many ways can you get to the top?</b></p>
+<p>You could write them all down. With five steps there are 8 ways, so that is quickly done. With fifty there are more than 20 thousand million.</p>
+<p>But there is a much shorter way. Ask first for a staircase with one step, then for one with two, and so on. <b>Write each answer down,</b> and use it for the next. Then fifty steps are only fifty short sums.</p>
+<p>That is all there is to dynamic programming. The name sounds difficult and has little to do with it. Richard Bellman chose it in the 1950s because nobody could object to it.</p>
+<p>Such questions often come up in job interviews. This post sorts the well-known ones from the site LeetCode into nine kinds. For each there is an example to do by hand, and then what you have to write down. The numbers in brackets are the ones on LeetCode.</p>
+<p>I like it because you only have to be clever once, when you decide what to write down. The rest writes itself.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Many problems ask the same small questions over and over on the way to the big one. Answer each small question once, write the answer down, and build bigger answers from smaller ones. The hard part is choosing the small questions: each should remember exactly what the rest of the problem needs to know about the choices made so far, and nothing more.</p>
+<p data-cue="0">Many problems ask the same small questions again and again on the way to the big one. Answer each of them once, write the answer down, and build the larger ones from it. The hard part is to decide what to write down. Imagine that somebody else goes on from here. What do you have to tell them so that they can finish it as well as possible? Exactly that, and nothing more.</p>
 
-<h3 id="overlapping-subproblems">Overlapping Subproblems</h3>
-<p>Climbing Stairs (70) asks for the number of ways to climb $n$ steps
-taking $1$ or $2$ at a time. The last move was either a $1$-step from
-$n-1$ or a $2$-step from $n-2$, and those two cases don't overlap, so
-$f(n) = f(n-1) + f(n-2)$. Calling this recursively recomputes the
-same values over and over:</p>
-<img src="img/tree.svg" alt="recursion tree for f(5) with repeated subproblems" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>$f(3)$ is computed twice (red) and $f(2)$ three times (blue). The
-tree has exponentially many nodes, but only $n + 1$ distinct ones. If
-we merge the duplicates, the tree collapses into a graph with one node
-per subproblem and an edge for each "depends on":</p>
-<img src="img/dag.svg" alt="the same computation as a DAG of six subproblems" style="display: block; width: 75%; margin: 2em auto;"/>
-<p>Every DP is a walk over a graph like this, and the graph must have
-no cycles; a subproblem can't depend on itself. There are two ways
-to do the walk:</p>
-<ul>
-<li><b>Memoisation (top-down).</b> Write the recursion and cache each result. Only reachable states are computed, and the code mirrors the recurrence.</li>
-<li><b>Tabulation (bottom-up).</b> Fill an array in an order where dependencies come first. No recursion depth limit, and it's easy to keep only the rows still needed.</li>
-</ul>
-<p>Both do the same work. When designing a solution, think top-down,
-and convert to bottom-up only if recursion depth or memory becomes a
-problem.</p>
-
-<h3 id="the-recipe">The Recipe</h3>
-<p>Every solution below answers the same five questions:</p>
-<ul>
-<li><b>State.</b> What does $dp[\ldots]$ mean, in one sentence?</li>
-<li><b>Transition.</b> How is a state built from smaller ones? Usually by asking "what was the last decision?"</li>
-<li><b>Base cases.</b> Which states have answers without any decision?</li>
-<li><b>Order.</b> In what order can the table be filled so dependencies are ready?</li>
-<li><b>Answer.</b> Which state, or combination of states, is the result?</li>
-</ul>
-<p data-cue="1">The first question is the hard one. A good state contains exactly
-what the future needs to know about the past, and nothing more. If two
-partial solutions agree on the state, the best way to finish them must
-be the same, so only the better one is worth keeping. When the state
-is missing something the future depends on, the recurrence gives wrong
-answers. When it includes things the future doesn't depend on, the
-table becomes needlessly large.</p>
-<p>So the nine patterns are nine standard answers to one question:
-what does the future need to know?</p>
+<h3 id="overlapping-subproblems">Five Steps</h3>
+<p>How do you get to the fifth step? With your last move you came either from the fourth or from the third. There is no other way. So the ways to 5 are <b>the ways to 4 and the ways to 3 together</b>. It is the same for each step (70):</p>
 <table class="steps words">
-<thead><tr><th>pattern</th><th>what the state remembers</th></tr></thead>
+<thead><tr><th>step</th><th>from one below</th><th>from two below</th><th>ways</th></tr></thead>
 <tbody>
-<tr><td><a href="#take-or-skip">1. Take or skip</a></td><td>how many items are already decided</td></tr>
-<tr><td><a href="#ending-at-i">2. Ending at $i$</a></td><td>where the piece ends</td></tr>
-<tr><td><a href="#grids">3. Grids</a></td><td>the cell you stand on</td></tr>
-<tr><td><a href="#two-sequences">4. Two sequences</a></td><td>how much of each is used up</td></tr>
-<tr><td><a href="#knapsack">5. Knapsack</a></td><td>the total so far</td></tr>
-<tr><td><a href="#intervals">6. Intervals</a></td><td>the two ends of the range</td></tr>
-<tr><td><a href="#state-machines">7. State machines</a></td><td>the mode you are in</td></tr>
-<tr><td><a href="#trees">8. Trees</a></td><td>whether this node was taken</td></tr>
-<tr><td><a href="#subsets-and-digits">9. Subsets and digits</a></td><td>which items are used, or whether the digits so far match the limit</td></tr>
+<tr><td>1</td><td>1</td><td></td><td>1</td></tr>
+<tr><td>2</td><td>1</td><td>1, right from the floor</td><td>2</td></tr>
+<tr><td>3</td><td>2</td><td>1</td><td>3</td></tr>
+<tr><td>4</td><td>3</td><td>2</td><td>5</td></tr>
+<tr><td>5</td><td>5</td><td>3</td><td class="result">8</td></tr>
+</tbody>
+</table>
+<p>Now try it the other way round, and don't write anything down. You begin at the top and ask for 4 and for 3. For the 4 you ask for 3 again, and for 2. That gives a whole tree of questions:</p>
+<img src="img/tree.svg" alt="the questions for five steps as a tree; the question for 3 comes twice and the one for 2 three times" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>You ask for 3 twice (red) and for 2 three times (blue). With fifty steps you would ask the same few questions thousands of millions of times. But there are only six <em>different</em> ones:</p>
+<img src="img/dag.svg" alt="the six different questions in a row, each with arrows to the next one and the one after that" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>That is the secret. <b>The same small questions come up again and again, so answer each one only once.</b> You can write that in two ways:</p>
+<ul>
+<li><b>From the top, with a notebook.</b> Begin with the big question. Before you answer a small one, look whether it is in the notebook already. That is easy to write.</li>
+<li><b>From below, with a table.</b> Begin with the smallest and fill the table step by step. That needs less memory, and it can't go too deep.</li>
+</ul>
+<p>Both do the same work. When you think about a new problem, begin at the top.</p>
+
+<h3 id="the-recipe">Five Questions for Every Problem</h3>
+<p>However different the problems look, you always have to answer the same five questions:</p>
+<ul>
+<li><b>What do I write down?</b> Say in one sentence what a number in the table means.</li>
+<li><b>How do I get it from smaller ones?</b> Mostly it helps to ask what the last move was.</li>
+<li><b>Which ones do I know at once?</b> For the staircase it is the first step.</li>
+<li><b>In what order do I fill the table?</b> So that everything I need is there already.</li>
+<li><b>Where is the answer?</b> Often at the end, sometimes it is the largest of all.</li>
+</ul>
+<p data-cue="1">The first question is the hard one. Imagine that you have to stop in the middle, and somebody else goes on. <b>What do you have to tell them?</b> On the staircase only which step you are on, and not how you got there. If you tell them too little, the result is wrong. If you tell them too much, the table gets far too large.</p>
+<p>The nine kinds are nine usual answers to this one question:</p>
+<table class="steps words">
+<thead><tr><th>kind</th><th>what you have to tell them</th></tr></thead>
+<tbody>
+<tr><td>1. Take or skip</td><td>how many you have decided about</td></tr>
+<tr><td>2. Ends right here</td><td>where the piece ends</td></tr>
+<tr><td>3. Grids</td><td>which square you are on</td></tr>
+<tr><td>4. Two words</td><td>how much of each is done</td></tr>
+<tr><td>5. Knapsack</td><td>how much you have so far</td></tr>
+<tr><td>6. From here to there</td><td>both ends of the piece</td></tr>
+<tr><td>7. Modes</td><td>what you may do now</td></tr>
+<tr><td>8. Trees</td><td>whether you took this one</td></tr>
+<tr><td>9. Sets and digits</td><td>which ones are done</td></tr>
 </tbody>
 </table>
 
 <h3 id="take-or-skip">1. Take or Skip</h3>
-<p><b>House Robber (198).</b> Houses in a row hold <code>nums[i]</code>;
-you can't rob two adjacent ones. Maximise the total.</p>
-<p>Stand in front of house $i$. Skip it, and you keep the best total
-from the houses before it. Rob it, and house $i-1$ is off limits, so
-its money goes on top of the best total from two houses back.</p>
-<p><b>State:</b> $dp[i]$ is the best total from the first $i$
-houses.<br/>
-<b>Why:</b> both options only need a best total from earlier houses.
-Which houses made up that total no longer matters.</p>
-<p>$$
-dp[i] = \max(\underbrace{dp[i-1]}_{\text{skip house } i},\; \underbrace{dp[i-2] + \text{nums}[i]}_{\text{rob it, so skip } i-1})
-$$</p>
-<img src="img/rob.svg" alt="house robber table, with dp[3] built from dp[2] and dp[1] plus nums" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>For $[2, 7, 9, 3, 1]$, cell $3$ (blue) compares skipping house $3$,
-which keeps $dp[2] = 7$ (grey), with robbing its $9$ on top of $dp[1]
-= 2$ (red). Robbing wins with $11$, and the final answer is $12$.</p>
+<p>In five houses in a row there are 2, 7, 9, 3 and 1 coins. A thief wants as many as possible. But if he goes into two houses next to each other, the alarm goes off (198).</p>
+<p>He stands in front of a house and has two choices. If he <b>skips</b> it, he keeps the best he had before it. If he <b>takes</b> it, the house just before is out. So its coins go on top of the best up to two houses back:</p>
+<table class="steps words">
+<thead><tr><th>coins</th><th>skip</th><th>take</th><th>best so far</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td>2</td><td>2</td></tr>
+<tr><td>7</td><td>2</td><td>7</td><td>7</td></tr>
+<tr><td>9</td><td>7</td><td>2 + 9</td><td>11</td></tr>
+<tr><td>3</td><td>11</td><td>7 + 3</td><td>11</td></tr>
+<tr><td>1</td><td>11</td><td>11 + 1</td><td class="result">12</td></tr>
+</tbody>
+</table>
+<p>So he takes 2, 9 and 1. As a formula, with <i>dp[i]</i> for the best from the first <i>i</i> houses:</p>
+$$
+dp[i] = \max(\underbrace{dp[i-1]}_{\text{skip}},\; \underbrace{dp[i-2] + \text{nums}[i]}_{\text{take}})
+$$
+<img src="img/rob.svg" alt="the five houses and below them the best so far, 2, 7, 11, 11 and 12; the third is 9 on top of the 2 from two houses back" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>He doesn't have to know <em>which</em> houses he has been in, only how much they brought. And because you only ever look two houses back, two numbers are enough instead of a table:</p>
 <pre><code><span class="tk-kw">def</span> <span class="tk-fn">rob</span>(nums):
     prev2, prev1 = <span class="tk-num">0</span>, <span class="tk-num">0</span>          <span class="tk-com"># dp[i-2], dp[i-1]</span>
     <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
         prev2, prev1 = prev1, <span class="tk-fn">max</span>(prev1, prev2 + x)
     <span class="tk-kw">return</span> prev1
 </code></pre>
-<p>Only the last two values are used, so the table becomes two
-variables. That's true whenever a recurrence looks back a fixed
-distance.</p>
-<p><b>Variants.</b> House Robber II (213) puts the houses in a circle,
-so the first and last can't both be robbed. Rather than adding that
-to the state, split into two linear problems, without the first house
-and without the last, and take the better result. Delete and Earn (740) reduces to House
-Robber after bucketing the values. Climbing Stairs (70) and Decode
-Ways (91) have the same shape but <em>add</em> the cases instead of
-taking a max, because they count ways rather than optimise.</p>
+<p><b>It is the same with these.</b> If the houses stand in a circle (213), work it out once without the first and once without the last. In Delete and Earn (740), first count how often each number comes up. For the stairs (70) and for Decode Ways (91) you add the two cases, since you count ways and don't look for the best.</p>
 
-<h3 id="ending-at-i">2. "Ending at $i$"</h3>
-<p><b>Maximum Subarray (53).</b> Find the contiguous subarray with the
-largest sum.</p>
-<p>"Best subarray within the first $i$ elements" is a bad state: to
-extend it with element $i+1$ you'd need to know whether the best
-subarray touches the end, which the state doesn't record.</p>
-<p><b>State:</b> $dp[i]$ is the best sum of a subarray that
-<em>ends exactly at</em> $i$.<br/>
-<b>Why:</b> anchoring the end makes extension local. A subarray ending
-at $i$ is either just $\text{nums}[i]$ or a subarray ending at $i-1$
-plus $\text{nums}[i]$:</p>
-<p>$$
-dp[i] = \max(\text{nums}[i],\; dp[i-1] + \text{nums}[i])
-$$</p>
-<p>The answer is $\max_i dp[i]$, because the best subarray ends
-somewhere. This is Kadane's algorithm: drop the running sum as soon
-as it goes negative.</p>
-<p><b>Longest Increasing Subsequence (300)</b> uses the same trick. Let
-$dp[i]$ be the longest increasing <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="What is left of a sequence after deleting some elements, keeping the order of the rest; unlike a substring, it need not be contiguous.">subsequence</span> <em>ending at</em> $i$;
-it extends any earlier, smaller element:</p>
-<p>$$
-dp[i] = 1 + \max \lbrace dp[j] : j < i,\; \text{nums}[j] < \text{nums}[i] \rbrace
-$$</p>
-<p>(or $1$ if there is no such $j$). The ending element is in the state
-because it's exactly what the next element needs to know: whether it
-may follow.</p>
-<img src="img/lis.svg" alt="LIS table with predecessor arcs, the optimal chain in red" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>Each arc points from an element to the predecessor that achieved
-its best length. Following them back from $101$ gives $2, 5, 7, 101$,
-of length $4$.</p>
+<h3 id="ending-at-i">2. Ends Right Here</h3>
+<p>Take the numbers 10, 9, 2, 5, 3, 7, 101, 18. You may cross some out, and those that are left should get larger all the time. How many can be left at most (300)?</p>
+<p>"The longest chain among the first five numbers" is no use to write down. When the 7 comes, you don't know whether it fits on, because you don't know with which number the chain ends. So for each number write down <b>the longest chain that ends right here</b>. For the 7 look at all smaller ones before it, 2, 5 and 3. The best of them has a chain of 2, so the 7 has 3:</p>
+<img src="img/lis.svg" alt="the eight numbers and below each the length of the longest chain that ends there, 1, 1, 1, 2, 2, 3, 4, 4; the chain 2, 5, 7, 101 is red" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>The answer is the largest number in the row, 4. If you follow the arrows back from 101, you get the chain 2, 5, 7, 101.</p>
 <pre><code><span class="tk-kw">def</span> <span class="tk-fn">length_of_lis</span>(nums):
     dp = [<span class="tk-num">1</span>] * <span class="tk-fn">len</span>(nums)
     <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-fn">range</span>(<span class="tk-fn">len</span>(nums)):
@@ -181,111 +136,62 @@ of length $4$.</p>
                 dp[i] = <span class="tk-fn">max</span>(dp[i], dp[j] + <span class="tk-num">1</span>)
     <span class="tk-kw">return</span> <span class="tk-fn">max</span>(dp)
 </code></pre>
-<p>That's $O(n^2)$. The $O(n \log n)$ version changes the state to
-$\text{tails}[L]$, the smallest possible last element of an increasing
-subsequence of length $L + 1$. Keeping the smallest tail is never
-worse, because it leaves the most room to extend. Then
-<code>tails</code> is sorted, and each element binary searches its
-place in it.</p>
-<p><b>Rule of thumb:</b> when the answer is about a contiguous piece or
-a chain, anchor one end in the state and take the max over all
-anchors at the end. Longest String Chain (1048), Number of LIS (673)
-and Maximum Product Subarray (152) all work this way. Maximum Product
-Subarray keeps both the max and the min ending at $i$, because
-multiplying by a negative number swaps them.</p>
+<p>For a long list there is a <a href="../patience-sorting/index.html">quicker way with piles of cards</a>.</p>
+<p>It is just the same with the piece of a row that has the largest sum (53). The best piece that ends right here is either this number alone, or the best piece that ended one before it, with this number added:</p>
+$$
+dp[i] = \max(\text{nums}[i],\; dp[i-1] + \text{nums}[i])
+$$
+<p>So as soon as the sum falls below zero, you begin anew. You find more about that under <a href="../maximum-subarray/index.html">the best days of a shop</a>.</p>
+<p><b>Remember this:</b> if you are looking for a piece or a chain, fix one end. At the end take the best of all. That goes for 1048 and 673 as well. For products (152) also keep the smallest, because a number below zero turns the smallest into the largest.</p>
 
 <h3 id="grids">3. Grids</h3>
-<p><b>Unique Paths (62)</b> and <b>Minimum Path Sum (64).</b> Move only
-right or down from the top-left to the bottom-right.</p>
-<p><b>State:</b> $dp[r][c]$ is the answer for reaching cell $(r, c)$.<br/>
-<b>Why:</b> the only moves into a cell come from above or the left,
-and how you got to those cells doesn't affect what comes next.</p>
-<p>$$
+<p>A robot walks over a field with three by three squares. It may only go right and down. Each square costs something. What is the cheapest way from the top left to the bottom right (64)?</p>
+<p>It can come to a square only <b>from above or from the left</b>. So take the cheaper of the two and add what the square itself costs. Fill the field row by row:</p>
+<img src="img/grid.svg" alt="the field with the costs of its nine squares, and next to it the cheapest way to each; the way along the top and down the right side costs 7" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>The way along the top and then down costs 7. If you only want to know <em>how many</em> ways there are (62), add the two instead of taking the cheaper one.</p>
+$$
 dp[r][c] = \text{grid}[r][c] + \min(dp[r-1][c],\; dp[r][c-1])
-$$</p>
-<p>(For Unique Paths, add the two instead and leave out the grid
-term.)</p>
-<img src="img/grid.svg" alt="minimum path sum grid and table, optimal path in red" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>Row-major order works because both dependencies come earlier. One
-row of storage is enough: when updating left to right,
-<code>row[c]</code> still holds the value from above, and
-<code>row[c-1]</code> has already been updated to the value on the
-left.</p>
-<p><b>Why it breaks with four-way movement.</b> If you can also move
-up and left, cells depend on each other in a cycle, and the graph is
-no longer acyclic. That's a shortest path problem (Dijkstra or BFS),
-not DP. Being able to tell the difference matters.</p>
-<p><b>Variants:</b> Unique Paths II (63) puts $0$ in obstacle cells.
-Triangle (120) runs bottom-up so each row has a single answer at the
-apex. Maximal Square (221) uses $dp[r][c] = 1 + \min(\text{up},
-\text{left}, \text{up-left})$, the largest square with its corner at
-$(r, c)$, which is the "ending at" idea in two dimensions.</p>
+$$
+<p><b>This stops working if the robot may also go up and left.</b> Then each square needs the others, and you don't know where to begin. That is a question of the shortest way, and for it there is <a href="../dijkstra/index.html">Dijkstra's method</a>.</p>
+<p><b>It is the same with these.</b> A blocked square gets a 0 (63). In a triangle (120) begin at the bottom. The largest square full of ones (221) is a mixture with number 2: for each square write down how large the one is that ends right there.</p>
 
-<h3 id="two-sequences">4. Two Sequences</h3>
-<p><b>Edit Distance (72).</b> Minimum insertions, deletions and
-replacements to turn $a$ into $b$. <b>Longest Common Subsequence
-(1143)</b> has the same shape.</p>
-<p><b>State:</b> $dp[i][j]$ is the answer for the prefixes $a[0..i)$
-and $b[0..j)$.<br/>
-<b>Why:</b> look at the last characters. Each operation consumes the
-end of one prefix or both, so whatever was done earlier is an
-instance of the same problem on shorter prefixes.</p>
-<p>If $a_i = b_j$, there is nothing to do, and $dp[i][j] = dp[i-1][j-1]$.
-Otherwise it takes one operation, and you choose the best of three:</p>
-<p>$$
-dp[i][j] = 1 + \min\big(\underbrace{dp[i-1][j-1]}_{\text{replace}},\; \underbrace{dp[i-1][j]}_{\text{delete } a_i},\; \underbrace{dp[i][j-1]}_{\text{insert } b_j}\big)
-$$</p>
-<p>Row $0$ and column $0$ represent the empty prefix $\varepsilon$:
-turning $i$ characters into nothing takes $i$ deletions. These edges
-are where most off-by-one bugs live, and indexing the table by prefix
-<em>length</em> rather than by character position is what makes them
-clean.</p>
-<img src="img/edit.svg" alt="edit distance table for horse and ros with the optimal path" style="display: block; width: 35%; margin: 2em auto;"/>
-<p>For horse → ros the answer is $3$. Following the red path back from
-the corner gives one optimal script: replace h with r, keep o, delete
-r, keep s, delete e. A diagonal step on equal characters costs
-nothing; every other step costs one.</p>
-<p>LCS uses the same table with different costs: a match moves
-diagonally and adds $1$, otherwise take the better of dropping the
-last character of $a$ or of $b$.</p>
-<p><b>Variants:</b> Distinct Subsequences (115) counts instead of
-optimising. Interleaving String (97) is a boolean table. Regular
-Expression Matching (10) and Wildcard Matching (44) are the same
-two-prefix state, where <code>*</code> can stay in place (consume a
-character of the string) or be dropped (move past it in the
-pattern).</p>
+<h3 id="two-sequences">4. Two Words</h3>
+<p>How many changes turn "horse" into "ros"? You may put in a letter, take one out or replace one (72).</p>
+<p>Look at the last letters. If they are the same, there is nothing to do, and you go on with the two shorter words. If not, you have three possibilities, and each of them costs 1:</p>
+<ul>
+<li><b>Replace.</b> Then the last letter of both words is done.</li>
+<li><b>Take out.</b> Then the last letter of the first word is done.</li>
+<li><b>Put in.</b> Then the last letter of the second word is done.</li>
+</ul>
+<p>So write down for each pair of beginnings how many changes it takes. In the first row and column one word is empty (ε), and so you just count the letters:</p>
+<img src="img/edit.svg" alt="a table with horse down the side and ros along the top; the red squares lead from 0 to 3" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>It takes 3. Follow the red squares: replace h with r, keep o, take out r, keep s, take out e.</p>
+$$
+dp[i][j] = 1 + \min\big(\underbrace{dp[i-1][j-1]}_{\text{replace}},\; \underbrace{dp[i-1][j]}_{\text{take out}},\; \underbrace{dp[i][j-1]}_{\text{put in}}\big)
+$$
+<p><b>It is the same with these.</b> For the longest row of letters that both words have (1143), add 1 if two letters are the same. Otherwise take the better of the two shorter cases. In 115 you count, and in 97 you write only yes or no. In 10 and 44 one of the words is a pattern with a star. The star may take one more letter or be finished.</p>
 
 <h3 id="knapsack">5. Knapsack</h3>
-<p>Problems where you pick items to hit or bound a total are knapsack
-problems. The state is the total so far, and the item type sets the
-loop order.</p>
-<p><b>Coin Change (322)</b>, unlimited coins, fewest coins to make
-<code>amount</code>:</p>
-<p>$$
+<p>There are coins of 1, 3 and 4, as many as you like. With how few can you pay 6 (322)?</p>
+<p>If you always take the largest that fits, you get 4, 1 and 1. But two threes are better. So work it out for all amounts from 1 on. <b>One coin is the last one.</b> What was there before it, you have written down already:</p>
+<table class="steps words">
+<thead><tr><th>amount</th><th>last a 1</th><th>last a 3</th><th>last a 4</th><th>fewest</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td></td><td></td><td>1</td></tr>
+<tr><td>2</td><td>2</td><td></td><td></td><td>2</td></tr>
+<tr><td>3</td><td>3</td><td>1</td><td></td><td>1</td></tr>
+<tr><td>4</td><td>2</td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>5</td><td>2</td><td>3</td><td>2</td><td>2</td></tr>
+<tr><td>6</td><td>3</td><td>2</td><td>3</td><td class="result">2</td></tr>
+</tbody>
+</table>
+$$
 dp[s] = 1 + \min_{c \,\leq\, s} dp[s - c], \qquad dp[0] = 0
-$$</p>
-<p><b>Why:</b> the last coin used is some $c$, and what remains is the
-same problem for $s - c$. Unreachable amounts start at $\infty$ and
-become $-1$ at the end.</p>
-<p><b>Partition Equal Subset Sum (416)</b>, each item used at most once:
-$dp[s]$ is whether some subset sums to $s$, and the answer is
-$dp[\text{total}/2]$. This is where loop direction matters. With a
-one-dimensional table, for each item $x$ we set $dp[s] \mathrel{|}=
-dp[s - x]$. Going <em>upwards</em> through $s$ reads cells that were
-already updated for the same item, so the item gets used again:</p>
-<img src="img/knapsack.svg" alt="processing item 2 upwards reuses it, downwards does not" style="display: block; width: 50%; margin: 2em auto;"/>
-<p>Processing item $2$ upwards, $dp[2]$ becomes true from $dp[0]$
-(blue), and then $dp[4]$ becomes true from that same new $dp[2]$
-(red). That's $2 + 2$, using the item twice. Going downwards,
-$dp[4]$ reads $dp[2]$ before it changes. So:</p>
-<ul>
-<li><b>Each item once (0/1 knapsack):</b> loop capacity downwards.</li>
-<li><b>Unlimited copies:</b> loop capacity upwards, which deliberately allows reuse.</li>
-</ul>
-<p><b>Combinations or orderings?</b> Coin Change II (518) counts
-combinations, so $\lbrace 1, 2 \rbrace$ and $\lbrace 2, 1 \rbrace$
-are the same way. Combination Sum IV (377) counts sequences, where
-they differ. The recurrence is the same and only the loops swap:</p>
+$$
+<p><b>What if you have each thing only once?</b> You want to divide a few weights into two equal halves, for example (416). For each amount write down whether you can get it, yes or no. Then the direction matters. If you go through the amounts upwards, you meet the 2 that you have just put in, and use it a second time:</p>
+<img src="img/knapsack.svg" alt="three rows of yes and no for the amounts 0 to 4; upwards the 2 is used twice and makes a 4, downwards it isn’t" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>So remember: <b>each thing once, go downwards. As many as you like, go upwards.</b></p>
+<p><b>Does the order count?</b> You can pay 3 with 1 and 2, and with 2 and 1. Is that one way or two? If it is one (518), take the coins on the outside and the amounts inside. If it is two (377), do it the other way round. Only the two loops change places:</p>
 <pre><code><span class="tk-kw">def</span> <span class="tk-fn">combinations</span>(coins, amount):     <span class="tk-com"># 518: coins outer</span>
     dp = [<span class="tk-num">1</span>] + [<span class="tk-num">0</span>] * amount
     <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins:
@@ -301,89 +207,51 @@ they differ. The recurrence is the same and only the loops swap:</p>
                 dp[s] += dp[s - x]
     <span class="tk-kw">return</span> dp[target]
 </code></pre>
-<p><b>Why:</b> with coins in the outer loop, all uses of coin $1$ are
-counted before any coin $2$ is considered, so every combination is
-built in one fixed order and counted once. With amounts in the outer
-loop, any coin can be last at every amount, so each ordering is
-counted separately. For $[1, 2, 5]$ and amount $5$ there are $4$
-combinations. For $[1, 2, 3]$ and target $4$ there are $7$
-orderings.</p>
-<p><b>Reductions.</b> Target Sum (494) puts $+$ or $-$ before each
-number. If $P$ is the sum of the positive ones, $P - (\text{total} -
-P) = \text{target}$, so $P = (\text{total} + \text{target}) / 2$, and
-the question becomes how many subsets sum to $P$, a 0/1 counting
-knapsack. Last Stone Weight II (1049) and Ones and Zeroes (474) are
-also 0/1 knapsacks; Ones and Zeroes has two capacities, both looped
-downwards.</p>
+<p>With the coins outside, all the ones come before the first two. So each selection comes up in just one order. For the coins 1, 2, 5 and the amount 5 there are 4 ways. For 1, 2, 3 and the amount 4 there are 7, if the order counts.</p>
+<p><b>Some others hide it.</b> In Target Sum (494) you put a plus or a minus before each number. All those with a plus have to make (total + target) / 2. So it is a knapsack. The same is true of 1049. In 474 there are two amounts at the same time.</p>
 
-<h3 id="intervals">6. Intervals</h3>
-<p><b>Longest Palindromic Subsequence (516).</b> When the problem is
-about a contiguous range and decisions can happen at either end,
-the state is the range.</p>
-<p><b>State:</b> $dp[i][j]$ is the answer for $s[i..j]$.<br/>
-<b>Why:</b> a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindrome</span> is defined from the outside in, by its
-two ends. If $s_i = s_j$, both belong to it, and
-$dp[i][j] = dp[i+1][j-1] + 2$. Otherwise one of them has to go:</p>
-<p>$$
-dp[i][j] = \max\big(dp[i+1][j],\; dp[i][j-1]\big)
-$$</p>
-<img src="img/interval.svg" alt="interval table for bbbab, filled by increasing length" style="display: block; width: 35%; margin: 2em auto;"/>
-<p>Each cell depends on shorter ranges, so fill the table by
-increasing length, or with $i$ running from $n-1$ down to $0$. For
-bbbab, the corner (red) has equal ends, b and b, so it is $2$ more
-than the inner range bba (blue), giving $4$.</p>
-<p><b>Burst Balloons (312)</b> is the classic hard case. Bursting
-balloon $k$ scores $\text{nums}[k-1] \cdot \text{nums}[k] \cdot
-\text{nums}[k+1]$ using its <em>current</em> neighbours. If $k$ is
-the first balloon burst in a range, its neighbours change, and the two
-sides are no longer independent. Choosing $k$ as the <em>last</em>
-balloon burst in the open range $(i, j)$ fixes the problem: while
-everything else in the range is burst, $k$ is still there, so the
-sides don't interact, and when $k$ goes its neighbours are exactly the
-boundaries $i$ and $j$:</p>
-<p>$$
-dp[i][j] = \max_{i < k < j} \left( dp[i][k] + \text{nums}[i] \cdot \text{nums}[k] \cdot \text{nums}[j] + dp[k][j] \right)
-$$</p>
-<p>with a $1$ padded at each end. That's $O(n^3)$, and $[3, 1, 5, 8]$
-gives $167$. <b>Lesson:</b> if choosing the first move makes the
-subproblems interact, try choosing the last one. Minimum Cost to Cut
-a Stick (1547) and Strange Printer (664) use the same interval
-state.</p>
+<h3 id="intervals">6. From Here to There</h3>
+<p>Take the letters bbbab. You may cross some out, and what is left should read the same backwards. How many can be left (516)?</p>
+<p>Look at <b>both ends</b>. On the outside there are b and b, the same. So both stay, and in between you ask again about bba. If the ends are different, one of the two has to go, and you try both. So for each piece, from here to there, write down the best:</p>
+<img src="img/interval.svg" alt="a table for all pieces of bbbab; the corner has 4, and the inner piece bba has 2" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>In the corner stands the answer: 2 for the inner piece bba and 2 for the ends make 4. Each piece needs only shorter ones. So begin with single letters, and go on with longer and longer pieces.</p>
+$$
+dp[i][j] = \max\big(dp[i+1][j],\; dp[i][j-1]\big) \quad \text{if the ends differ}
+$$
+<p><b>A hard one: balloons (312).</b> There are balloons with the numbers 3, 1, 5, 8. If you burst one, you get its number times the numbers of its two neighbours. Which order brings most? If you ask which one you burst <em>first</em>, its neighbours meet, and the two sides depend on each other. That gets hopeless.</p>
+<p>So ask which one you burst <b>last</b>. It is there the whole time, like a wall between left and right. And when it goes, only the two edges are left as its neighbours. Then both sides can be worked out by themselves. The best order brings 167.</p>
+<p><b>Remember this:</b> if it gets tangled with the first move, try the last one. It is the same with cutting a stick (1547) and with the strange printer (664).</p>
 
-<h3 id="state-machines">7. State Machines</h3>
-<p><b>Best Time to Buy and Sell Stock with Cooldown (309).</b> Buy and
-sell as often as you like, but not on the day right after a sale.</p>
-<p>The day alone isn't enough state. What you're allowed to do next
-depends on whether you hold a share and whether you just sold. Make
-that the state: one variable per mode, updated each day along the
-edges of a small automaton:</p>
-<img src="img/stock.svg" alt="three-state machine: rest, hold, sold" style="display: block; width: 55%; margin: 2em auto;"/>
+<h3 id="state-machines">7. Modes</h3>
+<p>A share costs 1, 2, 3, 0 and 2 on five days. You may buy and sell as often as you like. But on the day after a sale you have to rest (309). How much can you make?</p>
+<p>The day alone isn't enough here. What you may do tomorrow depends on <b>whether you hold the share, have just sold it, or are free</b>. Those are three modes, and only certain ways lead from one to another:</p>
+<img src="img/stock.svg" alt="three circles, free, holding and just sold, with arrows for buying, selling and resting" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>So write down three numbers for each day, the best for each mode:</p>
+<table class="steps words">
+<thead><tr><th>price</th><th>I hold it</th><th>just sold</th><th>free</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>−1</td><td></td><td>0</td></tr>
+<tr><td>2</td><td>−1</td><td>1</td><td>0</td></tr>
+<tr><td>3</td><td>−1</td><td>2</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>−1</td><td>2</td></tr>
+<tr><td>2</td><td>1</td><td class="result">3</td><td>2</td></tr>
+</tbody>
+</table>
+<p>Buy at 1, sell at 2, rest, buy at 0 and sell at 2. That makes 3.</p>
 <pre><code><span class="tk-kw">def</span> <span class="tk-fn">max_profit</span>(prices):
     hold, sold, rest = <span class="tk-fn">float</span>('-inf'), <span class="tk-fn">float</span>('-inf'), <span class="tk-num">0</span>
     <span class="tk-kw">for</span> p <span class="tk-kw">in</span> prices:
         hold, sold, rest = <span class="tk-fn">max</span>(hold, rest - p), hold + p, <span class="tk-fn">max</span>(rest, sold)
     <span class="tk-kw">return</span> <span class="tk-fn">max</span>(sold, rest)
 </code></pre>
-<p>Each variable is the best profit that ends today in that mode. The
-simultaneous assignment matters: every new value must be computed
-from <em>yesterday's</em> values.</p>
-<p><b>Why this generalises:</b> any limit on <em>how</em> you may act
-becomes part of the state. At most $k$ transactions (123, 188)?
-Track $\text{buy}[t]$ and $\text{sell}[t]$ for each $t \leq k$, with
-$\text{buy}[t] = \max(\text{buy}[t], \text{sell}[t-1] - p)$. A fee per
-trade (714)? Subtract it on one edge. Paint House (256) and similar
-problems use the previous colour as the mode.</p>
+<p>All three new numbers come from yesterday's. So change them at the same time and not one after the other.</p>
+<p><b>It is the same with these.</b> Every rule about what you may do next becomes a mode. If only two or <i>k</i> trades are allowed (123, 188), count them too. A fee (714) is taken off when you sell. When houses are painted (256), the mode is the colour of the one before.</p>
 
 <h3 id="trees">8. Trees</h3>
-<p><b>House Robber III (337).</b> The houses form a binary tree, and you
-can't rob a node and its parent.</p>
-<p><b>State:</b> for each node, a pair: the best total for its subtree
-if the node is robbed, and if it isn't.<br/>
-<b>Why:</b> a parent's decision only depends on whether its children
-were robbed, so each subtree reports both options and the parent
-picks. The table is spread over the tree, and a post-order traversal
-is the fill order.</p>
-<img src="img/robtree.svg" alt="tree with (robbed, not robbed) pairs at each node" style="display: block; width: 30%; margin: 2em auto;"/>
+<p>The thief again, but now the houses hang together like a family tree. He can't go into a house and into the one right above it (337).</p>
+<p>The house above only has to know one thing about those below: was the thief there or not? So each house passes up <b>two numbers: the best with it, and the best without it</b>. Begin at the very bottom:</p>
+<img src="img/robtree.svg" alt="six houses as a tree, each with two numbers, the best with it and the best without it; the top one has 8 and 9" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>In red stands the best with this house, and in blue the best without it. At the top there are 8 and 9. So he leaves the top house alone and takes 4 and 5.</p>
 <pre><code><span class="tk-kw">def</span> <span class="tk-fn">rob</span>(root):
     <span class="tk-kw">def</span> <span class="tk-fn">go</span>(node):                       <span class="tk-com"># returns (with node, without node)</span>
         <span class="tk-kw">if</span> <span class="tk-kw">not</span> node:
@@ -393,58 +261,47 @@ is the fill order.</p>
         <span class="tk-kw">return</span> node.val + lo + ro, <span class="tk-fn">max</span>(lw, lo) + <span class="tk-fn">max</span>(rw, ro)
     <span class="tk-kw">return</span> <span class="tk-fn">max</span>(<span class="tk-fn">go</span>(root))
 </code></pre>
-<p>Each node shows its pair: robbed (red), not robbed (blue). The
-root's pair is $(8, 9)$, so the answer is $9$: rob $4$ and $5$ and
-skip the root. Binary Tree Maximum Path Sum (124) and Diameter of
-Binary Tree (543) have the same shape: return what the parent can
-extend (a path going down from this node), and update a global
-answer with what it can't (a path bending through this node).</p>
+<p><b>It is the same with these.</b> For the longest way in a tree (543) and for the best sum along a way (124), each place passes up only what can be continued. A way that turns round right here can't be. So just remember the best one of that kind.</p>
 
-<h3 id="subsets-and-digits">9. Subsets and Digits</h3>
-<p>Two more patterns show up mostly in hard problems. Both come from
-asking what the future needs to know.</p>
-<p data-cue="2"><b>Bitmask DP.</b> When the future depends on <em>which</em> items
-have been used, and $n \leq 20$ or so, store that set as a bitmask.
-Take the travelling salesman problem, and suppose you've visited $A$,
-$B$ and $C$ and now stand at $C$. Whether you came by $A, B, C$ or
-$B, A, C$, the cities left and the place you leave from are the same,
-so only the cheaper of the two is worth keeping. Hence
-$dp[\text{mask}][v]$ is the cheapest path that visits exactly the set
-$\text{mask}$ and ends at $v$. That's $O(2^n n^2)$ instead of
-$O(n!)$. Shortest Path Visiting All Nodes (847) runs BFS over the same
-(node, mask) states, and Partition to K Equal Sum Subsets (698) and
-Smallest Sufficient Team (1125) also use masks.</p>
-<p data-cue="3"><b>Digit DP.</b> To count numbers up to $N$ with some digit
-property, build the number one digit at a time from the left. Take
-$N = 325$. If the first digit is $2$, the number is already below
-$N$, so the other two digits are free and all $100$ endings can be
-counted together. If the first digit is $3$, you're still level with
-$N$, and the next digit can be at most $2$. That difference is the
-<em>tight</em> flag: whether the digits so far equal $N$'s.</p>
-<p>The state is the position, the tight flag, and whatever the
-property needs (for Number of Digit One (233), the count of ones so
-far).</p>
+<h3 id="subsets-and-digits">9. Sets and Digits</h3>
+<p>These two come up mostly in hard problems. But the question is the same: what do you have to tell the next one?</p>
+<p data-cue="2">First, <b>which ones are done</b>. A courier has delivered to A, B and C, and now stands at C. Whether she went A, B, C or B, A, C doesn't matter for the rest. So write down the best for each <em>set</em> of places and for where she is now. With twenty places that is about twenty million numbers, and not two million million million orders. In a program the set is a row of ones and zeros. You find it by hand under <a href="../held-karp/index.html">the shortest round trip</a>. It also helps with 847, 698 and 1125.</p>
+<p data-cue="3">Second, <b>counting numbers by their digits</b>. How often does the digit 1 come up in all numbers up to 352 (233)? Put the numbers together digit by digit from the left. If the first digit is 2, everything after it is free. If it is 3, you are still level with 352, and then at most a 5 may follow. So you only have to tell the next one two things: are we still level, and how many ones have there been?</p>
 
-<h3 id="recognising-dp">Recognising DP</h3>
-<p>Signs that a problem is DP:</p>
+<h3 id="recognising-dp">Is It One of These?</h3>
+<p>These signs speak for it:</p>
 <ul>
-<li>It asks for a count, a minimum or maximum, or whether something is possible, rather than for the actual list of all solutions.</li>
-<li>Choices are made in a sequence, and an early choice limits later ones.</li>
-<li>A brute-force recursion would revisit the same arguments.</li>
+<li>It asks <b>how many</b>, <b>the largest or smallest</b>, or <b>whether it is possible</b>. It doesn't ask for a list of all solutions.</li>
+<li>You decide one thing after the other, and earlier choices limit later ones.</li>
+<li>If you just try everything, the same questions come up again and again.</li>
 </ul>
-<p>When the state is unclear, write the brute-force recursion first,
-then look at its arguments: they are the state. Anything you pass
-along that the future doesn't depend on (the actual path taken, say)
-should be removed. If something it does depend on is missing (whether
-you're holding a share), add it.</p>
-<p>Common bugs:</p>
-<ul>
-<li><b>Prefix length versus index.</b> Make the table one larger, so $dp[0]$ means "empty".</li>
-<li><b>Initial value.</b> Use $0$ for sums, $\infty$ for minimums, $-\infty$ for maximums over states that may be impossible, and $1$ for "ways to make $0$".</li>
-<li><b>Loop order.</b> Knapsack direction and the combinations-versus-orderings swap change the answer without any error.</li>
-<li><b>Overwriting a value still needed.</b> When compressing to one row, check whether the cell you read was already updated this round, and update simultaneously in state machines.</li>
-<li><b>Greedy masquerading as DP.</b> If keeping one best choice at each step is provably enough (Jump Game (55), Best Time to Buy and Sell Stock (121)), the table is unnecessary.</li>
-</ul>
+<p>If you don't know what to write down, write the slow version first, the one that tries everything. Then look at what the function gets passed. That is it. Leave out what the rest doesn't need, for example the way so far. If something is missing, such as whether you hold a share, add it.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Make the table one larger.</b> Then place 0 stands for "nothing yet", and you save yourself many special cases.</p>
+<p><b>Begin with the right number.</b> That is 0 for sums, infinity for the smallest, and 1 when you count ways. There is one way to pay nothing.</p>
+<p><b>The direction of the loop.</b> With knapsacks the wrong direction gives a wrong answer, and nobody complains.</p>
+<p><b>Don't overwrite too early.</b> If you keep only one row, see whether you still need the old number.</p>
+<p><b>Sometimes it is easier.</b> If one good choice each time is enough, as in 55 and 121, you don't need a table. That is called <a href="../greedy-exchange/index.html">greedy</a>.</p>
+<p>In books, what you write down is called the state, and how you get it from smaller ones is the transition. The notebook is called memoisation. I have checked every example here against the ones on LeetCode.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>notebook <span class="tk-op">&lt;-</span> { }
+
+<span class="tk-fn">answer</span>(question) {                 <span class="tk-com"># from the top</span>
+  <span class="tk-kw">if</span> question is so small that you know it
+    <span class="tk-kw">return</span> it
+  <span class="tk-kw">if</span> it is <span class="tk-kw">in</span> notebook: <span class="tk-kw">return</span> notebook[question]
+  best <span class="tk-op">&lt;-</span> the worst possible
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> possible last move {
+    smaller <span class="tk-op">&lt;-</span> the question that is left without it
+    best <span class="tk-op">&lt;-</span> the better of best <span class="tk-kw">and</span>
+            <span class="tk-fn">answer</span>(smaller) + what the move brings
+  }
+  notebook[question] <span class="tk-op">&lt;-</span> best
+  <span class="tk-kw">return</span> best
+}
+</code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="states times transitions; $O(nm)$ for edit distance" data-memory="one entry per state; $O(nm)$ for edit distance">
@@ -453,9 +310,7 @@ you're holding a share), add it.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can watch an edit distance or LCS table fill in row by
-row, with the traceback drawn once it's complete. The second part runs
-the combinations and orderings loops on the same coins.</p>
+<p>Here you see the table for two words being filled. Go step by step, and look which three squares each new one needs. Then type in words of your own. Below, coins are counted, once with the order and once without it.</p>
 <script>
 
 // BEGIN core
@@ -559,13 +414,13 @@ function drawTable() {
     }
     html += '</table>';
     let msg;
-    if (done) msg = (kind === 'edit' ? 'Edit distance' : 'LCS length') + ' = ' + t[a.length][b.length] + '. The red cells are one optimal path back to the corner.';
+    if (done) msg = (kind === 'edit' ? 'It takes ' + t[a.length][b.length] + (t[a.length][b.length] === 1 ? ' change.' : ' changes.') : 'Both have ' + t[a.length][b.length] + (t[a.length][b.length] === 1 ? ' letter' : ' letters') + ' in the same order.') + ' The marked squares show one way to do it.';
     else if (current) {
         let [i, j] = current;
         let same = a[i - 1] === b[j - 1];
-        msg = 'Cell (' + i + ', ' + j + '): ' + escapeHtml(a[i - 1]) + (same ? ' = ' : ' ≠ ') + escapeHtml(b[j - 1]) + ', so it ' +
-            (same ? (kind === 'edit' ? 'copies the diagonal' : 'is the diagonal plus 1') : (kind === 'edit' ? 'is 1 + the smallest of its three neighbours (outlined)' : 'takes the larger of up and left')) + '.';
-    } else msg = 'Row 0 and column 0 are the empty-prefix base cases.';
+        msg = 'The letters ' + escapeHtml(a[i - 1]) + ' and ' + escapeHtml(b[j - 1]) + ' are ' + (same ? 'the same. ' : 'different. ') +
+            (same ? (kind === 'edit' ? 'So take over the number from the top left.' : 'So take the number from the top left and one more.') : (kind === 'edit' ? 'So take the smallest of the three framed ones and one more.' : 'So take the larger of the one above and the one on the left.'));
+    } else msg = 'In the first row and column one of the words is empty, so you just count letters.';
     document.getElementById('table').innerHTML = html + '<p>' + msg + '</p>';
 }
 
@@ -575,8 +430,8 @@ function ways() {
     if (coins.length === 0) return;
     let comb = countWays(coins, amount, true), perm = countWays(coins, amount, false);
     document.getElementById('ways').innerHTML =
-        '<p>Coins outer (518, combinations): <b>' + comb[amount].toLocaleString() + '</b>. Amount outer (377, orderings): <b>' + perm[amount].toLocaleString() + '</b>.</p>' +
-        '<p>dp by amount, combinations: [' + comb.slice(0, 13).join(', ') + (amount > 12 ? ', …' : '') + ']<br/>dp by amount, orderings: [' + perm.slice(0, 13).join(', ') + (amount > 12 ? ', …' : '') + ']</p>';
+        '<p>If the order doesn’t count (518), there ' + (comb[amount] === 1 ? 'is <b>1</b> way' : 'are <b>' + comb[amount].toLocaleString() + '</b> ways') + '. If it does (377), there ' + (perm[amount] === 1 ? 'is <b>1</b>' : 'are <b>' + perm[amount].toLocaleString() + '</b>') + '.</p>' +
+        '<p>For the amounts 0, 1, 2 and so on, without the order: [' + comb.slice(0, 13).join(', ') + (amount > 12 ? ', …' : '') + ']<br/>And with it: [' + perm.slice(0, 13).join(', ') + (amount > 12 ? ', …' : '') + ']</p>';
 }
 
 </script>
@@ -586,15 +441,15 @@ table.dp td.dep { outline: 2px dashed #999; outline-offset: -2px; }
 table.dp th { font-weight: normal; }
 </style>
 <div id="demo">
-  <label>a <input type="text" id="a" value="horse" size="10" /></label>
-  <label>b <input type="text" id="b" value="ros" size="10" /></label>
+  <label>from <input type="text" id="a" value="horse" size="10" /></label>
+  <label>to <input type="text" id="b" value="ros" size="10" /></label>
   <select id="kind" onchange="setup()">
-    <option value="edit">edit distance</option>
-    <option value="lcs">longest common subsequence</option>
+    <option value="edit">how many changes</option>
+    <option value="lcs">letters both have</option>
   </select>
-  <button onClick="setup()">Reset</button>
+  <button onClick="setup()">From the start</button>
   <button onClick="stepCells(1)">Step</button>
-  <button onClick="stepCells(1000)">Fill</button>
+  <button onClick="stepCells(1000)">All of it</button>
   <div id="table"></div>
   <label>coins <input type="text" id="coins" value="1, 2, 5" size="10" /></label>
   <label>amount <input type="number" id="amount" value="5" min="0" max="200" style="width: 5em;" /></label>
@@ -618,13 +473,13 @@ ways();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Ask what the future needs to know about the past. That is the state.</p>
-<details class="recall"><summary>Why does the 0/1 knapsack loop run through the capacities downwards?</summary>
-<p>Going down, $dp[s - x]$ still holds its value from before item $x$, so the item is used at most once. Going up, that cell may already include $x$, and the item gets used again.</p></details>
-<details class="recall"><summary>Why is “the best subarray in the first $i$ elements” a bad state for Maximum Subarray?</summary>
-<p>It doesn't say whether that subarray reaches element $i$, so you can't tell whether the next element may extend it. A subarray that must end at $i$ can always be extended.</p></details>
-<details class="recall"><summary>In Burst Balloons, why choose the last balloon to burst and not the first?</summary>
-<p>The last balloon stands between the two sides until both are finished, so neither side ever touches the other and each can be solved alone. Bursting it first would make them neighbours.</p></details>
+<p class="remember">What does the next one have to know? Write down just that.</p>
+<details class="recall"><summary>There are 3 ways to the third step and 5 to the fourth. How many are there to the fifth, and why?</summary>
+<p>Eight. With the last move you come either from the fourth or from the third step, and there is no other way.</p></details>
+<details class="recall"><summary>You are looking for the longest chain of growing numbers. Why is “the longest among the first five” not enough to write down?</summary>
+<p>You don’t know with which number that chain ends. So you can’t say whether the sixth fits on. Write down the longest that ends right at each number.</p></details>
+<details class="recall"><summary>You have each weight only once and go through the amounts upwards. What goes wrong?</summary>
+<p>You meet the amount that you have just reached with this weight, and put it on once more. So go downwards.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#greedy-or-dynamic-programming">Greedy</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -637,22 +492,20 @@ ways();
 <li class="related"><a href="../monotonic-queue/index.html">Monotonic Queue</a> - a speed-up for the best of the last $k$ states.</li>
 <li class="related"><a href="../histogram-method/index.html">Histogram Method</a> - grids solved one row of bars at a time.</li>
 <li class="related"><a href="../binary-exponentiation/index.html">Binary Exponentiation</a> - state machine DPs in $O(\log n)$ matrix products.</li>
-<li class="related"><a href="../held-karp/index.html">Held-Karp</a> - the bitmask pattern, worked through.</li>
 <li class="related"><a href="../optimal-bst/index.html">Optimal Binary Search Trees</a> - the interval pattern, worked through.</li>
 <li class="related"><a href="../myers-bit-parallel/index.html">Myers' Bit-Parallel Edit Distance</a> - the two-sequence table, a word at a time.</li>
 <li class="related"><a href="../sprague-grundy/index.html">Nim and the Sprague-Grundy Theorem</a> - games solved by a DP over their positions: Grundy values.</li>
 <li class="related"><a href="../broken-profile/index.html">Broken Profile DP and Domino Tilings</a> - masks over a row of a grid: broken profile DP.</li>
 <li class="related"><a href="../knuth-optimization/index.html">Knuth's Optimisation</a> - the interval pattern in $O(n^2)$.</li>
-<li class="related"><a href="../greedy-exchange/index.html">Greedy Algorithms and Exchange Arguments</a> - when one choice at a time is enough, and how to prove it.</li>
 <li class="related"><a href="../bellman-ford/index.html">Bellman-Ford and Negative Cycles</a> - a shortest-path DP over the number of edges.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 146" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="99.4" y1="23.5" x2="72.6" y2="42.5" stroke="#999999" stroke-width="1.2"/><line x1="120.6" y1="23.5" x2="147.4" y2="42.5" stroke="#999999" stroke-width="1.2"/><line x1="53.7" y1="60.0" x2="42.3" y2="74.0" stroke="#999999" stroke-width="1.2"/><line x1="70.3" y1="60.0" x2="81.7" y2="74.0" stroke="#999999" stroke-width="1.2"/><line x1="150.9" y1="60.9" x2="143.1" y2="73.1" stroke="#999999" stroke-width="1.2"/><line x1="165.9" y1="60.3" x2="176.1" y2="73.7" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="16.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(103.37,20.70) scale(0.013)" fill="black" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM703 43q0 19-13 31t-30 12h-5q35 62 95 62q54 0 79-47q15-25 15-99q0-80-21-108q-21-26-45-26h-5q-61 0-92 53q-3 5-5 6t-12 2q-13 0-15-5q-1-3-1-136v-101q0-38 4-38q1-2 3-2q0 0 16 6t43 13t58 6q55 0 106-22q6-3 10-3q6 0 6 14v10q-64 76-159 76q-24 0-44-5l-8-2v134q15-11 24-17t28-12t39-7q63 0 107 51t43 120q0 71-49 122t-122 51q-63 0-101-42t-38-95q0-18 9-29t18-14t18-3q19 0 31 13t13 31z"/><circle cx="62.0" cy="50.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(55.37,54.70) scale(0.013)" fill="black" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM935 165q-14-2-101-2q-90 0-104 2h-7v-36h24q16 0 21 0t13-1t11-4t6-6q0-2 0-42v-39h-201v-36l118-180q118-180 120-181q2-2 16-2h14l5 5v358h72v36h-72v39q0 32 0 38t5 9q6 5 44 6h23v36h-7zm-132-164v-260l-170 259l85 1h85z"/><circle cx="158.0" cy="50.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(151.37,54.70) scale(0.013)" fill="red" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM674-195q-21 0-33-13t-12-35q0-42 37-76t91-33q27 0 34 1q57 9 88 41t31 69q0 40-27 79t-73 55l-2 1q0 1 7 3t22 7t30 16q64 41 64 109q0 61-49 107t-122 46q-62 0-107-33t-45-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-3 15t-5 13t-9 9t-9 6t-8 4t-6 2l-3 1q40 35 96 35q43 0 65-42q13-25 13-78v-16q0-74-50-98q-11-5-47-6l-33-1l-2-1q-2-3-2-13q0-14 7-14q21 0 45-4q26-3 48-32t22-87v-7q0-44-28-61q-17-11-36-11q-25 0-46 9t-29 18t-9 9h2q3 1 7 1t7 4t10 6t7 8t7 12t2 16q0 17-11 30t-35 14z"/><circle cx="34.0" cy="84.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(27.37,88.70) scale(0.013)" fill="red" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM674-195q-21 0-33-13t-12-35q0-42 37-76t91-33q27 0 34 1q57 9 88 41t31 69q0 40-27 79t-73 55l-2 1q0 1 7 3t22 7t30 16q64 41 64 109q0 61-49 107t-122 46q-62 0-107-33t-45-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-3 15t-5 13t-9 9t-9 6t-8 4t-6 2l-3 1q40 35 96 35q43 0 65-42q13-25 13-78v-16q0-74-50-98q-11-5-47-6l-33-1l-2-1q-2-3-2-13q0-14 7-14q21 0 45-4q26-3 48-32t22-87v-7q0-44-28-61q-17-11-36-11q-25 0-46 9t-29 18t-9 9h2q3 1 7 1t7 4t10 6t7 8t7 12t2 16q0 17-11 30t-35 14z"/><circle cx="90.0" cy="84.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(83.37,88.70) scale(0.013)" fill="blue" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM660-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 27-28t26-29t23-26t21-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-25 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14z"/><circle cx="136.0" cy="84.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(129.37,88.70) scale(0.013)" fill="blue" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM660-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 27-28t26-29t23-26t21-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-25 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14z"/><circle cx="184.0" cy="84.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(177.37,88.70) scale(0.013)" fill="black" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM741-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-9v-36h20q17 0 30 0t19-1t12-2t7-1t4-4t5-3v-403z"/><rect x="35.0" y="108.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(46.09,123.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(43.88,143.00) scale(0.012)" fill="gray" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM741-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-9v-36h20q17 0 30 0t19-1t12-2t7-1t4-4t5-3v-403z"/><rect x="65.0" y="108.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(76.09,123.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(73.88,143.00) scale(0.012)" fill="gray" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM660-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 27-28t26-29t23-26t21-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-25 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14z"/><rect x="95.0" y="108.0" width="30.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(106.09,123.70) scale(0.013)" fill="red" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(103.88,143.00) scale(0.012)" fill="gray" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM674-195q-21 0-33-13t-12-35q0-42 37-76t91-33q27 0 34 1q57 9 88 41t31 69q0 40-27 79t-73 55l-2 1q0 1 7 3t22 7t30 16q64 41 64 109q0 61-49 107t-122 46q-62 0-107-33t-45-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-3 15t-5 13t-9 9t-9 6t-8 4t-6 2l-3 1q40 35 96 35q43 0 65-42q13-25 13-78v-16q0-74-50-98q-11-5-47-6l-33-1l-2-1q-2-3-2-13q0-14 7-14q21 0 45-4q26-3 48-32t22-87v-7q0-44-28-61q-17-11-36-11q-25 0-46 9t-29 18t-9 9h2q3 1 7 1t7 4t10 6t7 8t7 12t2 16q0 17-11 30t-35 14z"/><rect x="125.0" y="108.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(136.09,123.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><path transform="translate(133.88,143.00) scale(0.012)" fill="gray" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM935 165q-14-2-101-2q-90 0-104 2h-7v-36h24q16 0 21 0t13-1t11-4t6-6q0-2 0-42v-39h-201v-36l118-180q118-180 120-181q2-2 16-2h14l5 5v358h72v36h-72v39q0 32 0 38t5 9q6 5 44 6h23v36h-7zm-132-164v-260l-170 259l85 1h85z"/><rect x="155.0" y="108.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(166.09,123.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><path transform="translate(163.88,143.00) scale(0.012)" fill="gray" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM703 43q0 19-13 31t-30 12h-5q35 62 95 62q54 0 79-47q15-25 15-99q0-80-21-108q-21-26-45-26h-5q-61 0-92 53q-3 5-5 6t-12 2q-13 0-15-5q-1-3-1-136v-101q0-38 4-38q1-2 3-2q0 0 16 6t43 13t58 6q55 0 106-22q6-3 10-3q6 0 6 14v10q-64 76-159 76q-24 0-44-5l-8-2v134q15-11 24-17t28-12t39-7q63 0 107 51t43 120q0 71-49 122t-122 51q-63 0-101-42t-38-95q0-18 9-29t18-14t18-3q19 0 31 13t13 31z"/></svg><figcaption>The calls for $f(5)$ ask for $f(3)$ twice and $f(2)$ three times; the table answers each once.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-recipe"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(52.09,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="72.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(84.09,21.70) scale(0.013)" fill="black" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="104.0" y="6.0" width="32.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(116.09,21.70) scale(0.013)" fill="blue" d="M291-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><rect x="136.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(148.09,21.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="168.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(180.09,21.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="40.0" y="46.0" width="32.0" height="22.0" fill="#eeeeee" stroke="gray" stroke-width="1.8" rx="0"/><path transform="translate(52.09,61.70) scale(0.013)" fill="gray" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="72.0" y="46.0" width="32.0" height="22.0" fill="#eeeeee" stroke="gray" stroke-width="1.8" rx="0"/><path transform="translate(84.09,61.70) scale(0.013)" fill="gray" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="104.0" y="46.0" width="32.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(112.17,61.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="136.0" y="46.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(144.17,61.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="168.0" y="46.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(176.17,61.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM784-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(27.26,21.00) scale(0.012)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(19.31,61.00) scale(0.012)" fill="gray" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><line x1="120.0" y1="28.0" x2="120.0" y2="44.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><path d="M56.0,68.0 C56.0,84.0 116.8,84.0 116.8,68.0" fill="none" stroke="darkgreen" stroke-width="1.5" marker-end="url(#cue-ar-darkgreen)"/><path d="M88.0,68.0 C88.0,76.0 123.2,76.0 123.2,68.0" fill="none" stroke="gray" stroke-width="1.5"/><path transform="translate(54.08,98.00) scale(0.012)" fill="darkgreen" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1181-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM2128 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><path transform="translate(127.20,98.00) scale(0.012)" fill="gray" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM688-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1154 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1396 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2075 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM2598 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/></svg><figcaption>Houses $2, 7, 9, 3, 1$: the state $dp_i$ is the best total so far, $dp_i = \max(dp_{i-1},\ dp_{i-2} + a_i)$.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="subsets-and-digits"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="42.0" y="20.0" width="34.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(55.09,35.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(55.57,55.00) scale(0.012)" fill="gray" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239z"/><rect x="76.0" y="20.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(89.09,35.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><path transform="translate(90.14,55.00) scale(0.012)" fill="gray" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134z"/><rect x="110.0" y="20.0" width="34.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(123.09,35.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(124.17,55.00) scale(0.012)" fill="gray" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><rect x="144.0" y="20.0" width="34.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(157.09,35.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(157.51,55.00) scale(0.012)" fill="gray" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><path transform="translate(76.45,12.00) scale(0.012)" fill="gray" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1106 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1701 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2126-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM2906-350l0-81l442 0l0 81zm0 212l0-81l442 0l0 81zM4058-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM4461 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM5096-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM5503-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(75.69,82.00) scale(0.012)" fill="blue" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1377-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2110 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2530 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM2991-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q3-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-106-44t-47-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 29-118t29-122zM3599 175l43-277l101 0l-76 277zM4186-712q0-11 5-25t13-14q1 0 79-6t80-6q13 0 13 9t-37 158q-9 37-19 77t-16 59l-4 21q0 3 6-3q54-44 111-44q68 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-12 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 73-35q28-25 44-61t37-116q20-79 20-117zM4640 175l43-277l101 0l-76 277zM5549-751q1 0 80-6t80-6q13 0 13 8q0 8-80 333t-83 331t-1 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h4h5q16 0 16 8q0 6-3 18q-14 55-33 89t-31 44t-31 18q-8 2-26 2q-37 0-63-17t-33-34l-6-16q-1-1-5 1q-2 2-4 4q-65 62-132 62q-61 0-107-44t-46-140q0-53 22-107t53-95q52-63 103-87t94-24q61 0 92 46q6 7 6 4q1-4 29-120t31-122q0-14-8-17t-42-6h-24q-6-6-6-9t2-20q6-21 14-21zm-15 392q-25-87-83-87q-38 0-73 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 19 69t48 19q59 0 122-79l9-12l59-239z"/><path transform="translate(85.86,98.00) scale(0.012)" fill="red" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1373 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM2502 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3126-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3478-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/></svg><figcaption>$dp[\text{mask}][v]$: which cities are done, and where we stand; not the order.</figcaption></figure>
-<figure class="cue" data-anchor="3" data-section="subsets-and-digits"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(32.96,21.00) scale(0.012)" fill="gray" d="M88 0l0-728l109 0l296 466q12 18 28 46q17 28 36 64q20 36 38 76l-13 0q-4-42-6-80q-2-38-3-71q0-32 0-54l0-447l93 0l0 728l-111 0l-263-414q-19-29-37-59q-18-31-42-73q-23-41-58-103l17 0q3 54 5 100q2 46 3 80q1 34 1 54l0 415z"/><rect x="50.0" y="6.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.09,21.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="80.0" y="6.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(91.09,21.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="110.0" y="6.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.09,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(16.80,55.00) scale(0.012)" fill="red" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM404 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM867 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1347-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2065-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="50.0" y="40.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.09,55.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="80.0" y="40.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(91.09,55.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="110.0" y="40.0" width="30.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(117.17,55.70) scale(0.013)" fill="red" d="M559-214l0 89l-516-162l0-82l516-162l0 90l-391 113zm0 131l0 83l-516 0l0-83zM784-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(19.26,89.00) scale(0.012)" fill="blue" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1036 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1619 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="50.0" y="74.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.09,89.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="80.0" y="74.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(91.09,89.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="110.0" y="74.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(113.26,89.70) scale(0.013)" fill="blue" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96zM776-314l254 0l0 80l-254 0zM1495-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><path transform="translate(148.00,55.00) scale(0.012)" fill="red" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM811 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1220 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1832 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2674 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3232 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(148.00,89.00) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1206 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM2263 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2670 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3133 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM3525 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3982-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Counting up to $N = 352$: a prefix equal to $N$'s caps the next digit; one below it frees the rest.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="14.0" y1="104.0" x2="14.0" y2="89.0" stroke="black" stroke-width="1.8"/><line x1="14.0" y1="89.0" x2="52.0" y2="89.0" stroke="black" stroke-width="1.8"/><path transform="translate(29.74,108.00) scale(0.016)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="52.0" y1="89.0" x2="52.0" y2="74.0" stroke="black" stroke-width="1.8"/><line x1="52.0" y1="74.0" x2="90.0" y2="74.0" stroke="black" stroke-width="1.8"/><path transform="translate(66.12,93.00) scale(0.016)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="90.0" y1="74.0" x2="90.0" y2="59.0" stroke="black" stroke-width="1.8"/><line x1="90.0" y1="59.0" x2="128.0" y2="59.0" stroke="black" stroke-width="1.8"/><path transform="translate(104.06,78.00) scale(0.016)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="128.0" y1="59.0" x2="128.0" y2="44.0" stroke="black" stroke-width="1.8"/><line x1="128.0" y1="44.0" x2="166.0" y2="44.0" stroke="black" stroke-width="1.8"/><path transform="translate(142.26,63.00) scale(0.016)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><line x1="166.0" y1="44.0" x2="166.0" y2="29.0" stroke="black" stroke-width="1.8"/><line x1="166.0" y1="29.0" x2="204.0" y2="29.0" stroke="black" stroke-width="1.8"/><path transform="translate(180.05,48.00) scale(0.016)" fill="darkorange" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><polyline points="147.0,40.0 147.0,13.0 179.0,13.0" fill="none" stroke="blue" stroke-width="1.8"/><line x1="178.0" y1="13.0" x2="185.0" y2="25.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><polyline points="109.0,55.0 109.0,3.0 189.0,3.0" fill="none" stroke="blue" stroke-width="1.8"/><line x1="189.0" y1="3.0" x2="189.0" y2="24.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/></svg><figcaption>On each step stands how many ways lead to it. The last two, 3 and 5, make 8.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-recipe"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(52.09,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="72.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(84.09,21.70) scale(0.013)" fill="black" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="104.0" y="6.0" width="32.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(116.09,21.70) scale(0.013)" fill="blue" d="M291-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><rect x="136.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(148.09,21.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="168.0" y="6.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(180.09,21.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="40.0" y="46.0" width="32.0" height="22.0" fill="#eeeeee" stroke="gray" stroke-width="1.8" rx="0"/><path transform="translate(52.09,61.70) scale(0.013)" fill="gray" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="72.0" y="46.0" width="32.0" height="22.0" fill="#eeeeee" stroke="gray" stroke-width="1.8" rx="0"/><path transform="translate(84.09,61.70) scale(0.013)" fill="gray" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="104.0" y="46.0" width="32.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(112.17,61.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="136.0" y="46.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(144.17,61.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="168.0" y="46.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(176.17,61.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM784-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(27.26,21.00) scale(0.012)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(19.31,61.00) scale(0.012)" fill="gray" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><line x1="120.0" y1="28.0" x2="120.0" y2="44.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><path d="M56.0,68.0 C56.0,84.0 116.8,84.0 116.8,68.0" fill="none" stroke="darkgreen" stroke-width="1.5" marker-end="url(#cue-ar-darkgreen)"/><path d="M88.0,68.0 C88.0,76.0 123.2,76.0 123.2,68.0" fill="none" stroke="gray" stroke-width="1.5"/><path transform="translate(54.08,98.00) scale(0.012)" fill="darkgreen" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1181-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM2128 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><path transform="translate(127.20,98.00) scale(0.012)" fill="gray" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM688-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1154 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1396 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2075 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM2598 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/></svg><figcaption>Above the coins of the five houses, and below the best so far. That is all the next one has to know.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="subsets-and-digits"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="42.0" y="20.0" width="34.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(55.09,35.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(55.57,55.00) scale(0.012)" fill="gray" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239z"/><rect x="76.0" y="20.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(89.09,35.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><path transform="translate(90.14,55.00) scale(0.012)" fill="gray" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134z"/><rect x="110.0" y="20.0" width="34.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(123.09,35.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(124.17,55.00) scale(0.012)" fill="gray" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><rect x="144.0" y="20.0" width="34.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(157.09,35.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(157.51,55.00) scale(0.012)" fill="gray" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><path transform="translate(85.25,12.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM765 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1193 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2021 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2650 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3116-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3849 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(75.69,82.00) scale(0.012)" fill="blue" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1377-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2110 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2530 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM2991-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q3-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-106-44t-47-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 29-118t29-122zM3599 175l43-277l101 0l-76 277zM4186-712q0-11 5-25t13-14q1 0 79-6t80-6q13 0 13 9t-37 158q-9 37-19 77t-16 59l-4 21q0 3 6-3q54-44 111-44q68 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-12 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 73-35q28-25 44-61t37-116q20-79 20-117zM4640 175l43-277l101 0l-76 277zM5549-751q1 0 80-6t80-6q13 0 13 8q0 8-80 333t-83 331t-1 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h4h5q16 0 16 8q0 6-3 18q-14 55-33 89t-31 44t-31 18q-8 2-26 2q-37 0-63-17t-33-34l-6-16q-1-1-5 1q-2 2-4 4q-65 62-132 62q-61 0-107-44t-46-140q0-53 22-107t53-95q52-63 103-87t94-24q61 0 92 46q6 7 6 4q1-4 29-120t31-122q0-14-8-17t-42-6h-24q-6-6-6-9t2-20q6-21 14-21zm-15 392q-25-87-83-87q-38 0-73 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 19 69t48 19q59 0 122-79l9-12l59-239z"/><path transform="translate(85.86,98.00) scale(0.012)" fill="red" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1373 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM2502 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3126-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3478-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/></svg><figcaption>One digit for each place: done or not. In what order doesn't matter any more.</figcaption></figure>
+<figure class="cue" data-anchor="3" data-section="subsets-and-digits"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(13.19,21.00) scale(0.012)" fill="gray" d="M262 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM668 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1776-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2100 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28z"/><rect x="50.0" y="6.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.09,21.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="80.0" y="6.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(91.09,21.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="110.0" y="6.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.09,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(15.94,55.00) scale(0.012)" fill="red" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1040 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM1654 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2095-728l0 728l-88 0l0-728z"/><rect x="50.0" y="40.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.09,55.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="80.0" y="40.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(91.09,55.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="110.0" y="40.0" width="30.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(117.17,55.70) scale(0.013)" fill="red" d="M559-214l0 89l-516-162l0-82l516-162l0 90l-391 113zm0 131l0 83l-516 0l0-83zM784-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(19.26,89.00) scale(0.012)" fill="blue" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1036 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1619 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="50.0" y="74.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.09,89.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="80.0" y="74.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(91.09,89.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="110.0" y="74.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(113.26,89.70) scale(0.013)" fill="blue" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96zM776-314l254 0l0 80l-254 0zM1495-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><path transform="translate(148.00,55.00) scale(0.012)" fill="red" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1008-728l0 728l-88 0l0-728zM1162 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1404 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2280 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2737-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(148.00,89.00) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1206 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM2263 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2670 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3133 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM3525 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3982-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>As long as you are level with 352, the next digit has a limit. Once you are below it, everything is free.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -310,13 +310,13 @@ fwRun(); fwPick(1, 0);
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">One city after another: is it shorter through this one? The stop is the outermost loop.</p>
-<details class="recall"><summary>The best way goes through Berlin and Cologne. How is it found, when only one stop is tried at a time?</summary>
-<p>When Cologne has its turn, the table already knows the best ways through Berlin. The two halves are joined, and one of them contains Berlin.</p></details>
-<details class="recall"><summary>What goes wrong if the stop is the innermost loop?</summary>
-<p>Each pair would be finished once and for all before the parts of its way are known. A path with several stops can then be missed.</p></details>
-<details class="recall"><summary>How do you see a negative cycle in the table?</summary>
-<p>On the diagonal. The way from a place to itself should cost $0$, and if it is less, there is a round trip that pays.</p></details>
+<p class="remember">One town after another: is it faster through this one? The stop belongs in the outermost loop.</p>
+<details class="recall"><summary>From d to a it takes 2 hours, and from a to b it takes 3. There is no direct road from d to b. What happens when it is the turn of a?</summary>
+<p>For d and b you write down 5. Before that there was no way at all.</p></details>
+<details class="recall"><summary>The best way from b to a goes through c and d. How is it found when only one stop is tried at a time?</summary>
+<p>When it is the turn of d, the table already knows the best way from b to d, and that goes through c. The two halves are only joined.</p></details>
+<details class="recall"><summary>How do you see in the table that there is a round trip that takes less than no time?</summary>
+<p>On the diagonal. From a town to itself it should be 0. If it is less, there is such a round trip.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

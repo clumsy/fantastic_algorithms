@@ -1,37 +1,20 @@
+"""cut: banana and its endings under their own letters; an ending that comes before all above it is orange and cuts the word."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Plain
 
-S = "mississippi"
-
-
-def duval(s):
-    n, out, i = len(s), [], 0
-    while i < n:
-        j, k = i + 1, i
-        while j < n and s[k] <= s[j]:
-            k = i if s[k] < s[j] else k + 1
-            j += 1
-        while i <= k:
-            out.append(s[i:i + j - k]); i += j - k
-    return out
-
-
-f = duval(S)
-CW = 30
-X0 = 30
-s = SVG(X0 * 2 + len(S) * CW + 20, 110)
-x = X0
-colors = ["red", "blue"]
-pos = 0
-for t, w in enumerate(f):
-    col = colors[t % 2]
-    for ch in w:
-        s.rect(x, 30, CW, CW, stroke=col, sw=2)
-        s.text(x + CW / 2, 30 + CW / 2 + 5, ch, color=col)
-        s.text(x + CW / 2, 22, pos, size=10, color="gray")
-        x += CW; pos += 1
-    x += 8
-s.text(X0, 90, Tex(r" $\ge$ ".join(f)), anchor="start", size=14)
-s.save("img/factors.svg")
-print(f)
+WORD = "banana"
+records, best = [], None
+for i in range(len(WORD)):
+    if best is None or WORD[i:] < best: best = WORD[i:]; records.append(i)
+pieces = [WORD[a:b] for a, b in zip(records, records[1:] + [len(WORD)])]
+assert pieces == ["b", "an", "an", "a"]
+CW, X0, Y0, RH = 56, 40, 44, 32
+s = SVG(X0 * 2 + 6 * CW, Y0 + 40 + 6 * RH + 12)
+for a, b in zip(records, records[1:] + [len(WORD)]): s.rect(X0 + a * CW + 3, 8, (b - a) * CW - 6, 38, stroke="blue", fill="#dde6ff", sw=2)
+for i, c in enumerate(WORD): s.text(X0 + i * CW + CW / 2, 35, Plain(c), size=23)
+for r in records[1:]: s.line(X0 + r * CW, 2, X0 + r * CW, Y0 + 28 + r * RH, color="darkorange", dash=True, arrow=False, sw=2)
+for i in range(len(WORD)):
+    y = Y0 + 40 + i * RH; on = i in records
+    for j in range(i, len(WORD)): s.text(X0 + j * CW + CW / 2, y + 7, Plain(WORD[j]), size=20, color="darkorange" if on else "gray")
+s.save("img/cut.svg")

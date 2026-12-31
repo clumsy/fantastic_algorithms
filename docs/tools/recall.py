@@ -3,13 +3,13 @@ Recalling an answer fixes it in memory better than reading it again, so a questi
 answered from the post alone. slug: (line to remember, [(question, answer), ...]); maths is $TeX$. sections.py puts
 the section before Further Reading."""
 RECALL = {
-"dynamic-programming": ("Ask what the future needs to know about the past. That is the state.", [
-    ("Why does the 0/1 knapsack loop run through the capacities downwards?",
-     "Going down, $dp[s - x]$ still holds its value from before item $x$, so the item is used at most once. Going up, that cell may already include $x$, and the item gets used again."),
-    ("Why is \u201cthe best subarray in the first $i$ elements\u201d a bad state for Maximum Subarray?",
-     "It doesn't say whether that subarray reaches element $i$, so you can't tell whether the next element may extend it. A subarray that must end at $i$ can always be extended."),
-    ("In Burst Balloons, why choose the last balloon to burst and not the first?",
-     "The last balloon stands between the two sides until both are finished, so neither side ever touches the other and each can be solved alone. Bursting it first would make them neighbours."),
+"dynamic-programming": ("What does the next one have to know? Write down just that.", [
+    ("There are 3 ways to the third step and 5 to the fourth. How many are there to the fifth, and why?",
+     "Eight. With the last move you come either from the fourth or from the third step, and there is no other way."),
+    ("You are looking for the longest chain of growing numbers. Why is “the longest among the first five” not enough to write down?",
+     "You don’t know with which number that chain ends. So you can’t say whether the sixth fits on. Write down the longest that ends right at each number."),
+    ("You have each weight only once and go through the amounts upwards. What goes wrong?",
+     "You meet the amount that you have just reached with this weight, and put it on once more. So go downwards."),
 ]),
 "reservoir-sampling": ("Number $i$ gets a chair with chance $k/i$, and sends one of the others away.", [
     ("Ann comes first and gets the chair for certain. Why isn't that an advantage?",
@@ -75,21 +75,21 @@ RECALL = {
     ("Four friends draw names, but nobody may draw the place itself. Why can’t two of them end up giving only to each other?",
      "Each swap joins somebody who was still alone to another round. After three swaps there is only one left, with all four in it."),
 ]),
-"floyd-sampling": ("One draw per number. If it's taken, take the newest number instead.", [
-    ("Why can the newest number $j$ never be in the set already?",
-     "Every earlier draw came from a smaller range, and every earlier fallback was a smaller number. Nothing before this step could have added $j$."),
-    ("After a collision, why not simply draw again from $1 \\ldots j$?",
-     "The result would be biased. For two numbers out of three, $\\lbrace 1, 2 \\rbrace$ would come up half of the time and the other two pairs a quarter each. Taking $j$ gives the newest number the extra chance it needs."),
-    ("The set is fair. Why isn't the order in which the numbers were added?",
-     "Late numbers can only be added late: $n$ is only ever added in the last step. The variant that inserts $j$ right after $t$ makes the order fair too."),
+"floyd-sampling": ("If somebody comes up twice, the one who has just joined wins.", [
+    ("Ten guests, four prizes. 3 and 8 have won, and now you spin up to 9. It stops at 8. Who wins?",
+     "Number 9. The 8 has won already, and 9 has just joined, so it can’t have won yet."),
+    ("Why isn’t the newcomer favoured?",
+     "Everybody else has already had chances in the earlier spins. The newcomer hasn’t, and the spins that hit somebody twice make up for exactly that."),
+    ("990 out of 1,000 guests are to win. What is the easiest way?",
+     "Draw the ten who get nothing. That is ten spins instead of 990."),
 ]),
-"welford": ("Old error times new error, and never a difference of two huge numbers.", [
-    ("Why does the textbook formula fail on timestamps when it works on $4, 7, 13, 16$?",
-     "The squares of timestamps are so large that neighbouring doubles lie further apart than the variance itself. Subtracting two such sums leaves only rounding error."),
-    ("A new value equals the current mean exactly. What changes?",
-     "Only the count. $\\delta = 0$, so the mean and $M_2$ stay as they are, and the variance $M_2 / (n - 1)$ shrinks a little."),
-    ("Two machines each hold half of the data. Why can't you just add their $M_2$ values?",
-     "Each one measures the spread around its own mean, and the gap between the means is missing. For $4, 7$ and $13, 16$ each half has $M_2 = 4.5$, and the gap adds the other $81$ of the $90$."),
+"welford": ("Once from the old average and once from the new, multiplied.", [
+    ("Three buses came 4, 7 and 13 minutes late. The average is 8 and the sum 42. Now one comes with 16. What do you write down?",
+     "It is 8 away from the old average. A quarter of that is 2, so the new average is 10. From there it is 6. And 8 times 6 is 48, so the sum is 90."),
+    ("Why does the shortcut with the squares go wrong for large numbers?",
+     "It takes one huge number away from another that is almost the same. A computer stores only about sixteen digits, and the difference lies behind them."),
+    ("Two depots have an average of 5.5 and 14.5. Why isn’t it enough to add up their two sums?",
+     "Each sum only says how much the buses differ within that depot. How far the two averages are apart is still missing."),
 ]),
 "timing-wheels": ("Roughly at first, and exactly only when it is nearly time.", [
     ("The clock shows 47, and somebody wants to be woken at 62. On which hook does the slip go, and when does it move?",
@@ -211,13 +211,13 @@ RECALL = {
     ("What does 0999 + 1 = 1000 have to do with it?",
      "One addition changes a whole row of digits, because the carry runs through. In the same way a match is passed on down the column in a single step."),
 ]),
-"lyndon-factorization": ("Same letter, repeat. Larger letter, one longer word. Smaller letter, cut.", [
-    ("Is aba a Lyndon word?",
-     "No. Its last letter, a, is a suffix that is smaller than aba itself. The factors of aba are ab and a."),
-    ("Why can the factors never increase from left to right?",
-     "If a factor were smaller than the one after it, the two together would form a longer Lyndon word, and they would not have been split."),
-    ("Why is the string doubled to find its smallest rotation?",
-     "Every rotation of $s$ appears in $s \\cdot s$ as an unbroken piece, including those that wrap around the end of $s$."),
+"lyndon-factorization": ("A new record among the endings means a cut.", [
+    ("Where do you cut the word cocoa?",
+     "Its endings are cocoa, ocoa, coa, oa and a. New records are cocoa, coa and a. So the pieces are co, co and a."),
+    ("You have read “anan”, two pieces an. Now comes a z. What happens?",
+     "It is compared with a, and it is later. So everything since the last cut, ananz, becomes one large piece."),
+    ("How do you find out whether two bracelets with letters are the same, only turned?",
+     "For each one find the beginning with which it comes earliest in the dictionary. If the two words are the same, so are the bracelets."),
 ]),
 "dancing-links": ("Step out, but remember your neighbours. Whoever went last comes back first.", [
     ("Why must they come back in exactly the reverse order?",
@@ -1523,13 +1523,13 @@ RECALL = {
     ("Why is it faster to repair the whole room from below than to let everybody in one by one?",
      "From below most of them are near the bottom already and can sink only a level or two. One by one, most of them start at the bottom and may have to climb all the way."),
 ]),
-"dijkstra": ("The closest unfinished place is finished, because every detour starts further away.", [
-    ("Why is the closest unfinished vertex final?",
-     "Any other way to it first has to leave the finished part, and lands on a vertex at least as far away. From there it can only get longer."),
-    ("Some weights are negative. Can you add the same amount to every edge and carry on?",
-     "No. A path of five edges would get five times the amount and one of two edges only twice, so another path may become the shortest."),
-    ("An old entry for a finished vertex comes off the heap. What does it mean?",
-     "Before a better way was found, the vertex was queued with a longer distance. It was finished with the shorter one long ago, so you throw the old entry away."),
+"dijkstra": ("The next knot to burn is final, because every detour starts later.", [
+    ("At minute 3 the fire is at b, and d is on the list with 9. From b to d a fuse burns 2 minutes. What do you write down?",
+     "5, because 3 + 2 is sooner than 9. The old entry can be crossed out, or you skip it when its turn comes."),
+    ("The next knot on the list is due at minute 5. Why can’t the fire get there any sooner by another way?",
+     "Any other way goes through a knot that burns at minute 5 or later. From there it can only take longer."),
+    ("Some roads have a number below zero. Can you add the same amount to every road and carry on?",
+     "No. A way with five roads would get five times the amount and one with two roads only twice, so another way may become the shortest."),
 ]),
 "avl-tree": ("Left and right may differ by one level. At two, lift the key on the tall side, and the order stays the same.", [
     ("Why does lifting a key never break the order?",
@@ -1643,13 +1643,13 @@ RECALL = {
     ("Dijkstra is faster. When do you use this one anyway?",
      "When a road can give something back. Dijkstra says that a place is finished, and a later road could prove it wrong. This one never says that."),
 ]),
-"floyd-warshall": ("One city after another: is it shorter through this one? The stop is the outermost loop.", [
-    ("The best way goes through Berlin and Cologne. How is it found, when only one stop is tried at a time?",
-     "When Cologne has its turn, the table already knows the best ways through Berlin. The two halves are joined, and one of them contains Berlin."),
-    ("What goes wrong if the stop is the innermost loop?",
-     "Each pair would be finished once and for all before the parts of its way are known. A path with several stops can then be missed."),
-    ("How do you see a negative cycle in the table?",
-     "On the diagonal. The way from a place to itself should cost $0$, and if it is less, there is a round trip that pays."),
+"floyd-warshall": ("One town after another: is it faster through this one? The stop belongs in the outermost loop.", [
+    ("From d to a it takes 2 hours, and from a to b it takes 3. There is no direct road from d to b. What happens when it is the turn of a?",
+     "For d and b you write down 5. Before that there was no way at all."),
+    ("The best way from b to a goes through c and d. How is it found when only one stop is tried at a time?",
+     "When it is the turn of d, the table already knows the best way from b to d, and that goes through c. The two halves are only joined."),
+    ("How do you see in the table that there is a round trip that takes less than no time?",
+     "On the diagonal. From a town to itself it should be 0. If it is less, there is such a round trip."),
 ]),
 "minimum-spanning-tree": ("Divide the villages into two groups any way you like. The shortest cable between them is always a good one.", [
     ("Why may Kruskal take the shortest cable first without thinking ahead?",
