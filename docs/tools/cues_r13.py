@@ -10,18 +10,6 @@ def inner(s):
 
 
 # ---------------------------------------------------------------- MCTS
-def mcts_tree():
-    p = {"r": (110, 14, "6/12"), "a": (50, 54, "5/7"), "b": (110, 54, "1/3"), "c": (170, 54, "0/2"), "a1": (30, 94, "3/4"), "a2": (74, 94, "1/2")}
-    out = []
-    for a, b in (("r", "a"), ("r", "b"), ("r", "c"), ("a", "a1"), ("a", "a2")):
-        out.append(edge(*p[a][:2], *p[b][:2], r=14, color=B if b in ("a", "a1") else "#999999", w=2.2 if b in ("a", "a1") else 1))
-    for k, (x, y, t) in p.items():
-        out.append(R(x - 18, y - 10, 36, 20, fill=LB if k in ("r", "a", "a1") else "white", stroke=B if k in ("r", "a", "a1") else "#999999", sw=1, rx=10))
-        out.append(T(x, y + 4.5, t, size=12, color=B if k in ("r", "a", "a1") else None))
-    out.append(L(30, 106, 30, 124, color=Gy, w=1, dash=True)); out.append(lab(40, 124, "random playout", Gy, anchor="start"))
-    return pic(*out, h=128)
-
-
 def mcts_ucb():
     kids = [("a", 5, 7), ("b", 1, 3), ("c", 0, 2)]
     N = 12; c = math.sqrt(2)
@@ -71,20 +59,6 @@ def mw_total():
     # the points of all three after each day, and Bob's 8, which they can't fall below
     _, total = mw_points()
     return vbars(total, hi={4: B}, sub=["0", "1", "2", "3", "4"], line=8, linecol=Rd, h=112)
-
-
-# ---------------------------------------------------------------- top trading cycles
-def ttc():
-    pts = {"A": (110, 16), "B": (180, 60), "C": (110, 104), "D": (40, 60)}
-    wants = {"A": "B", "B": "C", "C": "A", "D": "A"}
-    out = []
-    for a, b in wants.items():
-        col = Rd if a in "ABC" else "#999999"
-        out.append(edge(*pts[a], *pts[b], r=13, color=col, arrow=True, w=2 if col == Rd else 1.2))
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=13, stroke=Rd if k in "ABC" else "black"))
-    out.append(lab(110, 64, "trade", Rd)); out.append(lab(40, 88, "waits", Gy))
-    return pic(*out, h=124)
 
 
 # ---------------------------------------------------------------- Shapley value
@@ -364,7 +338,39 @@ def ls_twig():
     return pic(*out, h=124)
 
 
+# ---------------------------------------------------------------- Rendering the Mandelbrot Set
+def mb_line():
+    # 0.5 runs away after 5 steps, 0.25 never does
+    X = lambda k: 26 + k * 20; Y = lambda v: 108 - v * 32; out = [L(X(0), Y(2), X(9), Y(2), color=Gy, w=1.2, dash=True), lab(12, Y(2) + 5, "2", Gy, size=14), L(X(0), Y(0), X(9), Y(0), color="#cccccc", w=1)]
+    for c, col, n in ((0.5, Rd, 5), (0.25, B, 9)):
+        z, v = 0.0, [0.0]
+        for _ in range(n): z = z * z + c; v.append(z)
+        out.append(P([(X(k), Y(h)) for k, h in enumerate(v)], color=col, w=1.8)); out += [C(X(k), Y(h), 3, fill=col, stroke=col) for k, h in enumerate(v)]
+    return pic(*out, lab(X(5) + 10, Y(3.0), Plain("c = 0.5"), Rd, anchor="start", size=13), lab(X(9), Y(0.5) - 8, Plain("c = 0.25"), B, anchor="end", size=13), h=116)
+
+
+# ---------------------------------------------------------------- Monte Carlo Tree Search
+def mcts_two():
+    # move A won 42 of 70 random games, move B 12 of 30
+    out = [node(26, 58, "", r=9, stroke="black", fill="black")]
+    for y, n, won, all_, col in ((30, "A", 42, 70, B), (88, "B", 12, 30, O)):
+        out += [arrow(35, 58 + (y - 58) * 0.3, 54, y + (58 - y) * 0.12, col), node(68, y, n, r=12, stroke=col), R(90, y - 9, all_ * 1.55, 18, fill="#eeeeee", stroke=Gy, sw=1), R(90, y - 9, won * 1.55, 18, fill=FILL[col], stroke=col, sw=1.4), lab(90, y + 25, f"{won} of {all_}", col, anchor="start", size=13)]
+    return pic(*out, h=120)
+
+
+# ---------------------------------------------------------------- Top Trading Cycles
+def ttc_ring():
+    # round 2: Bob to Dan to Finn and back
+    p = {"Bob": (40, 26), "Dan": (180, 26), "Finn": (110, 100)}; out = []
+    for a, b in (("Bob", "Dan"), ("Dan", "Finn"), ("Finn", "Bob")): out.append(edge(*p[a], *p[b], r=22, color=Rd, arrow=True, w=2))
+    for k, (x, y) in p.items(): out.append(node(x, y, k, r=19, stroke=Rd, size=14))
+    return pic(*out, h=124)
+
+
 CUES = {
+"top-trading-cycles": [
+    ("intuition", ttc_ring(), "No two of them can swap. All three together can, and each gets the room they point at."),
+],
 "l-systems": [
     ("intuition", ls_twig(), "One rule: every stick becomes a stick with a twig and one more stick. After one, two and three rounds."),
 ],
@@ -372,8 +378,8 @@ CUES = {
     ("intuition", mk_four(), "Four fingerprints and their root. For the third piece you need the blue ones, and you compute the red ones."),
 ],
 "monte-carlo-tree-search": [
-    ("intuition", mcts_tree(), "Wins over visits at each node: the search keeps descending the promising branch (blue) and finishes each visit with a random playout."),
-    ("the-ucb-rule", mcts_ucb(), "UCB1 at the root after $12$ visits: $b$'s mean is lowest, but its exploration bonus from only $3$ visits puts it on top.", "Each node's choice among its children"),
+    ("intuition", mcts_two(), "A hundred random games. $A$ has done better, so it has had more of them."),
+    ("the-ucb-rule", mcts_ucb(), "Share (blue) plus bonus (red). $b$ has the smallest share after $a$, but it was tried only three times.", "You don't need to remember that."),
 ],
 "retrograde-analysis": [
     ("labelling-backwards", ra_label(), "From the mate (LOSS $0$): positions with a move to it are WIN $1$; one whose every move reaches a win is LOSS $2$, and so on."),
@@ -381,9 +387,6 @@ CUES = {
 "multiplicative-weights": [
     ("intuition", mw_trust(), "The points after four days. Ann was wrong three times, Carol twice, and Bob never."),
     ("why-it-works", mw_total(), "The points of all three after each day. They can't fall below Bob's $8$, the dashed line.", "But the points can't all go"),
-],
-"top-trading-cycles": [
-    ("intuition", ttc(), "Each points at the owner of what they want most: $A \\to B \\to C \\to A$ is a cycle and trades; $D$ waits for the next round."),
 ],
 "shapley-value": [
     ("intuition", sh_orders(), "What each adds to the bill of $42$ euros. If Carol gets in first, the others add nothing."),
@@ -410,8 +413,9 @@ CUES = {
     ("intuition", chaos(), "After $1800$ jumps, each halfway to a random corner."),
 ],
 "mandelbrot": [
-    ("intuition", mb_orbits(), "Orbits of $z \\mapsto z^2 + c$ from $0$: for $c = -0.5 + 0.5i$ it settles (blue); for $c = 0.3 + 0.6i$ it leaves the circle $|z| = 2$ (red)."),
-    ("smooth-colouring", mb_smooth(), "The escape count $n$ jumps in steps (bands); adding the fractional part from $\\log\\log|z|$ makes it continuous.", "Points escape after an integer number"),
+    ("intuition", mb_line(), "Square and add, step by step. One number passes $2$ and is gone, the other never gets beyond $0.5$."),
+    ("from-line-to-plane", mb_orbits(), "Two points in the plane. The blue one turns round and settles, the red one leaves the circle.", "How do you square a point?"),
+    ("smooth-colouring", mb_smooth(), "Whole numbers make stairs (grey). With the fraction you get a smooth line (blue).", "But not all points with"),
 ],
 "diffusion-limited-aggregation": [
     ("intuition", dla_tips(), "Walkers released on the dashed circle stick where they first touch the cluster: the tips catch most, so arms grow."),

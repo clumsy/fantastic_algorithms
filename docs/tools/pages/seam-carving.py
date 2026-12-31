@@ -2,57 +2,84 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A photo is too wide for its frame. If you squeeze it, everybody gets thin. If you
-cut off the edge, somebody is missing. But between the people there is a lot of sky.
-Couldn't you take away just that, a thin wiggly strip at a time, and push the rest
-together?</p>
-<p>This post describes seam carving, Shai Avidan and Ariel Shamir's 2007 way of resizing an image without squashing what is in it. Instead of
-scaling every column, it removes, one at a time, the connected path of pixels from top to bottom that runs through the least detail: across
-sky, sea or blank wall rather than through faces and buildings. Each removal narrows the image by one pixel, and the important parts keep
-their shape. It made "content-aware scale" in Photoshop, and it is a nice example of an image problem that is really a shortest-path problem.</p>
-<p>I like it because the whole method is one dynamic program, and it can be watched working.</p>
+<p>A photo is too wide for its frame. If you squeeze it, everybody gets thin. If you cut off the edge, somebody is missing. But between the people there is a lot of sky. Couldn't you take away just that?</p>
+<p>You can. Take away a thin wiggly line of pixels from top to bottom, where nothing is going on. Push the two sides together. Then take away the next one. After a hundred lines the picture is narrower, and everybody still looks as before.</p>
+<p>Shai Avidan and Ariel Shamir showed this at a conference in 2007. Their film went round the world within days, and soon it was in Photoshop.</p>
+<p>I like it because it looks like magic, and it is really the same as finding the cheapest way through a table of numbers.</p>
 
-<h3 id="energy-and-seams">Energy and Seams</h3>
-<p>Give every pixel an <em>energy</em>, how much the image changes there: here the absolute differences of brightness between its left and right
-neighbours and between its upper and lower ones. A vertical <em>seam</em> takes one pixel from every row, each in the same column as the one
-above or next to it, so that removing it leaves a connected image. The best seam is the one with the least total energy.</p>
-<p>There are about $3^H$ seams in an image $H$ pixels tall, but the cheapest one ending at a pixel is that pixel's energy plus the cheapest one
-ending at one of the three pixels above it:
-$$M[i][j] = e[i][j] + \min(M[i-1][j-1],\ M[i-1][j],\ M[i-1][j+1]).$$
-Fill $M$ row by row, take the smallest entry of the last row, and walk back up through the choices: $O(WH)$ for the whole image, the same
-shape of <a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> as edit distance. The demo's tests check it against every seam of
-$300$ small tables:</p>
-<img src="img/table.svg" alt="left: a 5 by 6 grid of pixel energies; right: the table M where each entry is the pixel's energy plus the smallest of the three entries above it; the cheapest seam, with total 10, is traced in red from the bottom-left corner up through the entries 8, 5, 3 and 2" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="energy-and-seams">Three Rows of Pixels</h3>
+<p>First give every pixel a number that says how much is going on there. In the middle of a blue sky it is almost zero. At the edge of a face it is large. You get it by comparing a pixel with its neighbours. How different are left and right? And above and below?</p>
+<p>Then look for a line from top to bottom that costs as little as possible. In every row it takes one pixel. From one row to the next it may go straight down or one step to the side. Here are three rows:</p>
+<table class="steps">
+<thead><tr><th colspan="4">what each pixel costs</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>8</td><td class="result">2</td><td>9</td></tr>
+<tr><td>7</td><td class="result">1</td><td>6</td><td>3</td></tr>
+<tr><td>4</td><td>9</td><td class="result">2</td><td>7</td></tr>
+</tbody>
+</table>
+<p>With so few pixels you see it at once. $2 + 1 + 2 = 5$. But a photo has thousands of rows, and there are more lines than atoms in the universe.</p>
 
-<h3 id="carving">Carving</h3>
-<p>To make an image $k$ pixels narrower, remove the cheapest seam, recompute the energy along it, and repeat $k$ times. To make it shorter,
-do the same on the transposed image. In the tests, removing $40$ seams from a $100 \times 60$ scene kept all $249$ pixels of the bright disc in
-it, while scaling the width kept only $148$. Enlarging works the other way: find the $k$ cheapest seams and duplicate each of them, averaging with
-its neighbours.</p>
-<p>The method fails when the image has no unimportant regions: removing seams from a crowd or a dense texture has to cut through something,
-and the cuts show as bent lines and broken shapes.</p>
-<p>The energy can be changed to protect or remove things, by adding a large value over a face
-to keep it, or a large negative value over an object to make the seams eat it first, which removes objects from photos. Rubinstein, Shamir and
-Avidan's <em>forward energy</em> of 2008 counts the new edges a removal would create instead of the energy removed, which avoids many artefacts.</p>
+<h3 id="the-cheapest-line">Row by Row</h3>
+<p>So don't look at whole lines. <b>For each pixel, ask what the cheapest line costs that ends there.</b> In the first row that is the pixel itself. In every other row it is the pixel plus the cheapest of the three above it:</p>
+<table class="steps">
+<thead><tr><th colspan="4">the cheapest line that ends here</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>8</td><td class="result">2</td><td>9</td></tr>
+<tr><td>12</td><td class="result">3</td><td>8</td><td>5</td></tr>
+<tr><td>7</td><td>12</td><td class="result">5</td><td>12</td></tr>
+</tbody>
+</table>
+<p>Take the second row. The $1$ has $5$, $8$ and $2$ above it. The cheapest is $2$, so $1 + 2 = 3$.</p>
+<p>In the last row look for the smallest number. It is $5$. Then go back up. Which of the three above did it come from? From the $3$, and that came from the $2$. That is the line.</p>
+<p>Every pixel costs one addition and a look at three numbers. For a photo with ten million pixels that is a fraction of a second. Here is a larger table, worked out in the same way:</p>
+<img src="img/table.svg" alt="left: a table of five rows and six columns with what each pixel costs; right: the cheapest line that ends at each pixel; the cheapest line of all costs 10 and is red, from the bottom left corner up to the top"/>
+<p>This way of thinking is called <a href="../dynamic-programming/index.html">dynamic programming</a>. It is also a shortest way through a map, where you can only go down.</p>
+
+<h3 id="carving">Again and Again</h3>
+<p>Take the line out, and the picture is one pixel narrower. Now work out the costs again near the line, because there are new neighbours, and look for the next one.</p>
+<p><b>To make it lower</b>, lay the picture on its side and do the same.</p>
+<p><b>To make it wider</b>, find the hundred cheapest lines and double each of them. Don't take the same one a hundred times, or you get an ugly smear.</p>
+<p><b>To protect a face</b>, make all its pixels very expensive. No line will go through it.</p>
+<p><b>To make somebody disappear</b>, make his pixels cheaper than free. All lines will rush through him, and after a while he is gone. This works, and it is a little spooky.</p>
+<p>In our test we took $40$ lines out of a picture with a bright ball. All $249$ pixels of the ball were still there. When we squeezed the picture, only $148$ were left.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>It needs something boring.</b> In a crowd or a wood, something is going on everywhere. Then every line cuts through somebody, and you see it. Look at the cost of the cheapest line. When it jumps up, stop.</p>
+<p><b>Straight lines get bent.</b> A house or a railing doesn't forgive that. People see a crooked window at once, while a changed cloud bothers nobody.</p>
+<p><b>Smooth skin looks cheap.</b> A cheek has hardly any detail, so lines like to go through faces. Find the faces first and protect them.</p>
+<p><b>A cut makes new edges.</b> A pixel may be cheap, but its two neighbours don't fit together. A better version from 2008 asks what the cut will look like, and not what it takes away.</p>
+<p><b>For a small change, mix.</b> Squeeze a little, cut a little, and take a few lines. Nobody will notice any of the three.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cheapest_seam(e[0..H-1][0..W-1]) {
-  M[0] <- e[0]
-  for i in 1 .. H-1, j in 0 .. W-1:
-    M[i][j] <- e[i][j] + min(M[i-1][j-1], M[i-1][j], M[i-1][j+1])    # skipping columns outside
-  j <- the column of the smallest M[H-1][j]
-  for i from H-1 down to 0: seam[i] <- j; j <- the column above that gave the minimum
+<pre><code>cheapest_line(cost) {            # rows 0..H-1
+  best[0] <- cost[0]
+  for each row i from 1 on, each column j {
+    k <- the cheapest of best[i-1] at
+         j - 1, j and j + 1
+    best[i][j] <- cost[i][j] + best[i-1][k]
+    from[i][j] <- k
+  }
+  j <- the cheapest column in the last row
+  for i from H - 1 down to 0 {
+    line[i] <- j
+    j <- from[i][j]
+  }
+  return line
 }
 
-carve(img, k) {
-  repeat k times: remove cheapest_seam(energy(img)) from img
+narrower(picture, n) {
+  repeat n times {
+    cost <- for each pixel: how different its
+            left and right neighbours are,
+            plus those above and below
+    take cheapest_line(cost) out of picture
+  }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Move the slider to narrow the picture. The top shows the seams removed so far in red on the original, the bottom left the carved picture,
-and the bottom right the same width by plain scaling. The house is brick, so it has energy everywhere; a house painted in one flat colour
-would have none inside its walls, and the seams would cut straight through it.</p>
+<p>Move the slider to make the picture narrower. Above you see in red which lines were taken out. Below on the left is the result, and on the right the same picture simply squeezed. Look at the ball, and then at the house.</p>
 '''
 demo_js = ESC + r'''
 
@@ -87,12 +114,12 @@ function scRun() {
     const W = scImg[0].length, H = scImg.length, idx = Array.from({ length: H }, () => Array.from({ length: W }, (_, j) => j)), orig = [];
     for (let t = 0; t < k; t++) { const s = scSeams[t]; orig.push(s.map((j, i) => idx[i][j])); for (let i = 0; i < H; i++) idx[i].splice(s[i], 1); }
     scPaint('scorig', scImg, orig); scPaint('sccarve', scCarved[k]); scPaint('scscale', scaleWidth(scImg, W - k));
-    document.getElementById('scnote').textContent = 'Width ' + (W - k) + ' of ' + W + ': ' + k + ' seams removed.';
+    document.getElementById('scnote').textContent = k + ' lines taken out, ' + (W - k) + ' of ' + W + ' columns are left.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  remove <input id="sck" type="range" min="0" max="100" value="40" oninput="scRun()"/> seams
+  take out <input id="sck" type="range" min="0" max="100" value="40" oninput="scRun()"/> lines
   <div><canvas id="scorig" style="image-rendering: pixelated;"></canvas></div>
   <div style="display: flex; gap: 1em; flex-wrap: wrap;"><canvas id="sccarve" style="image-rendering: pixelated;"></canvas><canvas id="scscale" style="image-rendering: pixelated;"></canvas></div>
   <p id="scnote"></p>

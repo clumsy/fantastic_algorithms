@@ -31,5 +31,10 @@ module.exports = (C, { R }) => {
     // a million elements in one pass
     const big = arr(1000000), t0 = Date.now(), K = C.maxSubarray(big), ms = Date.now() - t0;
     ok(C.maxSubarrayDC(big) === K.sum, 'big');
+    {
+    // the post's eight days: what was earned since the start, and the best stretch from day 3 to day 6
+    const shop = [2, -3, 4, -1, 2, 1, -5, 3]; let now = 0; const since = shop.map(x => (now = now <= 0 ? x : now + x)), top = C.maxSubarray(shop);
+    ok(since.join() === '2,-1,4,3,5,6,1,4' && JSON.stringify(top).match(/-?[0-9]+/g).join() === '6,2,6', 'eight days ' + since + ' ' + JSON.stringify(top));
+    }
     return 'Kadane, divide and conquer, the circular and minimum-length variants matched all subarrays on ' + cases + ' random arrays; the O(n^2 m) rectangle matched all rectangles on 300 matrices; a million elements took ' + ms + ' ms';
 };

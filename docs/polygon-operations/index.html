@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Polygon Cuts, Centroids and Unions</title>
     <!-- preview -->
-    <meta name="description" content="Three one-pass polygon operations from contest notebooks: cutting a polygon by a line, the centroid as an area-weighted average of triangles, and the area of a union of overlapping polygons from the…"/>
+    <meta name="description" content="Cut your country out of cardboard and balance it on a pencil, and you have found its centre. A computer finds it in one walk round the border. In the same way it cuts shapes with scissors and says…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/polygon-operations/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Polygon Cuts, Centroids and Unions"/>
-    <meta property="og:description" content="Three one-pass polygon operations from contest notebooks: cutting a polygon by a line, the centroid as an area-weighted average of triangles, and the area of a union of overlapping polygons from the…"/>
+    <meta property="og:description" content="Cut your country out of cardboard and balance it on a pencil, and you have found its centre. A computer finds it in one walk round the border. In the same way it cuts shapes with scissors and says…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/polygon-operations/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,76 +37,95 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Cut the outline of your country out of cardboard and balance it on the tip
-of a pencil. The point where it stays level is the centre of the country. A
-computer finds it from the list of corners alone, in one walk around the
-border.</p>
-<p>This post describes three operations on polygons that contest notebooks keep next to <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, each one pass over the edges with cross products:
-cutting a polygon by a line, finding its centroid, and the area of a union of overlapping polygons. Cutting
-is the step inside clipping a drawing to a window and inside the simple $O(n^2)$ way to intersect
-half-planes.</p>
-<p>The centroid is the balance point of a flat plate, where a crane would lift it. The union area
-answers how much of a map a set of overlapping zones covers.</p>
-<p>I like the union method most: it never builds
-the union's outline as a polygon, yet it finds the area exactly by adding up only the pieces of edges that
-nothing covers.</p>
+<p>Cut the outline of your country out of cardboard, and balance it on the tip of a pencil. The point where it stays level is the centre of the country. Museums have really done that.</p>
+<p>A computer doesn't need cardboard. It has a list of corners, walks round the border once, and knows the point exactly.</p>
+<p>With the same short walk you can do two more things. You can cut a shape along a line, as with scissors. And you can say how much ground several shapes cover together, even if they lie on top of each other. That is what you want to know if three radio masts serve a town, or if you draw only what fits into a window.</p>
+<p>I like it because all three use the same small calculation, and it is hardly longer than a line.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> splits a polygon into triangles from one point to each edge and adds their signed areas. The same split gives the centroid, as each triangle's centre weighted by its area. Cutting by a line keeps the corners on one side and adds the points where edges cross it. For a union, the outline is made of the bits of edges that no other polygon covers, and summing the shoelace terms over just those bits gives the area without ever building the outline.</p>
+<p data-cue="0">Every side of a shape makes a triangle with one fixed point. Add up the triangles, some of them negative, and you have the area. Let each triangle pull towards its own middle, as strongly as it is large, and you have the point where the shape balances. To cut a shape, keep the corners on one side and add a new one wherever a side crosses the line. And for shapes that overlap, use only the pieces of the sides that lie under nothing else.</p>
 
-<h3 id="cutting-by-a-line">Cutting by a Line</h3>
-<p>Walk around the polygon and keep the corners on the left of the directed line $s \to e$, the sign of
-$(e - s) \times (p - s)$. Whenever an edge crosses the line, add the crossing point, at the fraction
-$t = a / (a - b)$ along the edge where $a$ and $b$ are the cross products at its ends. This is one step of
-Sutherland and Hodgman's clipping algorithm.</p>
-<p>A <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon stays convex and in one piece. A concave one
-may fall apart into several pieces, which come back as one polygon joined along the line by edges of zero
-width, so its area is still right. Intersecting $m$ half-planes this way, cutting a large box by each in turn,
-takes $O(m^2)$ time, a simple alternative to the $O(m \log m)$
-<a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>.</p>
-<img src="img/cut-union.svg" alt="left: a polygon with a deep notch cut by a red directed line, the part above the line shaded as one polygon of two lobes; right: three overlapping polygons with the stretches of their edges that no other polygon covers drawn thick in orange" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="the-centroid">An L Out of Cardboard</h3>
+<p>Take an L with the corners $(0,0)$, $(6,0)$, $(6,2)$, $(2,2)$, $(2,6)$ and $(0,6)$. Where does it balance?</p>
+<p>By hand you would cut it into two rectangles. The one that lies has the area $12$ and its middle at $(3, 1)$. The one that stands has the area $8$ and its middle at $(1, 4)$. Now take the average, but let the larger one count more:</p>
+$$x = \frac{12 \cdot 3 + 8 \cdot 1}{20} = 2.2 \qquad y = \frac{12 \cdot 1 + 8 \cdot 4}{20} = 2.2$$
+<p><b>The point $(2.2, 2.2)$ isn't on the cardboard at all.</b> The inner corner is at $(2, 2)$. So you can't balance this L on a pencil. You would have to glue a strip across.</p>
+<p><b>And it isn't the average of the corners.</b> That would be $(2.67, 2.67)$. A border with many small bends has many corners in one place, and they would pull the average there. The cardboard doesn't care about corners. It only cares how much of it lies where.</p>
 
-<h3 id="the-centroid">The Centroid</h3>
-<p data-cue="1">Split the polygon into the triangles from the origin to each edge, as the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> does. Each
-triangle $0\,p\,q$ has signed area $\tfrac12\, p \times q$ and its centroid at $(p + q)/3$, and the polygon's
-centroid is their average weighted by area. With $a_i = p_i \times p_{i+1}$, twice the area at edge $i$,
-$$c = \frac{\sum_i a_i\,(p_i + p_{i+1})}{3 \sum_i a_i}.$$
-Triangles of the wrong orientation get negative weight and cancel what lies outside, exactly as in the area.
-This is the centroid of the plate, not the average of the corners, which a polygon with many corners
-bunched on one side would pull towards them.</p>
+<h3 id="one-walk">One Walk Round the Border</h3>
+<p>A computer can't see the two rectangles. So it takes triangles. Every side of the shape makes a triangle with the point $(0,0)$. Twice its area is $x_1 y_2 - x_2 y_1$, and its middle is a third of the sum of its corners:</p>
+<table class="steps">
+<thead><tr><th>side</th><th>twice the area</th><th>x&#8321; + x&#8322;</th><th>product</th></tr></thead>
+<tbody>
+<tr><td>(6,0) to (6,2)</td><td>12</td><td>12</td><td>144</td></tr>
+<tr><td>(6,2) to (2,2)</td><td>8</td><td>8</td><td>64</td></tr>
+<tr><td>(2,2) to (2,6)</td><td>8</td><td>4</td><td>32</td></tr>
+<tr><td>(2,6) to (0,6)</td><td>12</td><td>2</td><td>24</td></tr>
+<tr><td>together</td><td class="result">40</td><td></td><td class="result">264</td></tr>
+</tbody>
+</table>
+<p>The other two sides go through $(0,0)$ and give nothing. The area is $40 / 2 = 20$. And $x = 264 / (3 \cdot 40) = 2.2$. For $y$ it is the same with the other numbers.</p>
+<p><b>Triangles outside the shape don't matter.</b> If you walk the other way past $(0,0)$, the area is negative, and it takes away just what was too much. That is why it works for any shape, as for the <a href="../polygon-area/index.html">area</a>.</p>
 
-<h3 id="area-of-a-union">Area of a Union</h3>
-<p data-cue="2">The boundary of the union consists of the stretches of the polygons' edges that lie inside no other
-polygon. The shoelace sum over that boundary is the union's area, and each stretch from $a + t_0 (b - a)$ to
-$a + t_1 (b - a)$ of an edge $a b$ contributes $(t_1 - t_0)\, a \times b$, because $(a + t_0 d) \times (a + t_1 d) = (t_1 - t_0)\, a \times d$ for $d = b - a$, and $a \times d = a \times b$.
-</p>
-<p>So for every edge, find where the other polygons' edges cross it, mark each crossing as entering or leaving
-that polygon, sort the crossings along the edge, and add the fraction that no polygon covers. Edges that lie
-on top of each other along one line, as when two polygons share a side, are counted once, for the polygon
-that comes first. With $N$ edges in all this is $O(N^2 \log N)$. On random overlapping polygons, with
-duplicate polygons and shared sides added, the demo's code matched counting the cells of a fine grid.</p>
+<h3 id="cutting-by-a-line">Cutting With Scissors</h3>
+<p>Cut the L at the height $3$ and keep the lower part. Walk round, and look at which side of the line each corner is:</p>
+<table class="steps">
+<thead><tr><th>corner</th><th>below 3?</th><th>write down</th></tr></thead>
+<tbody>
+<tr><td>(0,0), (6,0), (6,2), (2,2)</td><td>yes</td><td>all four</td></tr>
+<tr><td>on the way to (2,6)</td><td>crosses</td><td class="result">(2,3)</td></tr>
+<tr><td>(2,6), (0,6)</td><td>no</td><td></td></tr>
+<tr><td>on the way back to (0,0)</td><td>crosses</td><td class="result">(0,3)</td></tr>
+</tbody>
+</table>
+<p>The new shape has six corners again and the area $14$. For a slanted line it is the same. The <a href="../dot-and-cross/index.html">cross product</a> tells you the side, and also how far along the crossing is.</p>
+<img src="img/cut-union.svg" alt="left: a shape with a deep notch, cut by a red line, with the upper part shaded; right: three shapes that overlap, with the parts of their borders that lie under no other shape thick and orange"/>
+<p><b>To cut at a window</b>, do it four times, once for each side. What is left is what you see.</p>
+<p><b>A shape with a notch can fall apart</b>, as on the left. Then you get both pieces as one shape, joined by a thin line without any width. The area is still right.</p>
+
+<h3 id="area-of-a-union">How Much Do They Cover?</h3>
+<p>Now several shapes lie on top of each other, as on the right. You can't simply add up their areas, because some ground would count twice.</p>
+<p>So look only at the border of the whole. It is made of the orange pieces. Those are the parts of the sides that lie under no other shape. <b>And you already know what to do with sides.</b> Add up $x_1 y_2 - x_2 y_1$ for them and halve it.</p>
+<p>You needn't put the pieces in order or join them to an outline. If three quarters of a side are free, it gives three quarters of its number. So for each side, find where it goes under another shape and where it comes out again.</p>
+<p>Take two squares of $4 \times 4$, the second moved by $2$ to the right and $2$ up. You get $28$. That is right, because $16 + 16$ counts the common $2 \times 2$ twice.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Always walk the same way round.</b> Against the clock the area is positive. If one shape is listed the other way, turn it round first.</p>
+<p><b>Two shapes share a side.</b> Then both have that piece in the same place. Count it for only one of them.</p>
+<p><b>Far away from zero.</b> If all corners have numbers in the millions, the triangles are huge and their differences tiny, and digits get lost. Move the shape to the middle first, and move the answer back.</p>
+<p><b>Earth isn't flat.</b> For a town all this is fine. For a whole country you must first choose a map, and each kind of map gives a slightly different centre.</p>
+<p><b>For many shapes take a library.</b> If you need the outline of the whole and not only its area, the special cases become many. If all shapes are upright rectangles, see <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a>.</p>
+<p>In books the balance point is called the centroid, and to cut at a window is clipping.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
-<span class="tk-fn">cross</span>(u, v) = u.x * v.y - u.y * v.x       <span class="tk-com"># a point p as a vector from the origin</span>
+<pre><code><span class="tk-fn">double</span>(p, q) = p.x * q.y - q.x * p.y
 
-<span class="tk-fn">cut</span>(P, s, e) {                           <span class="tk-com"># the part of P left of s -&gt; e</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (prev, cur) of P {
-    a <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(e - s, cur - s); b <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(e - s, prev - s)
-    <span class="tk-kw">if</span> a <span class="tk-kw">and</span> b have different signs: output cur + (prev - cur) * a / (a - b)
-    <span class="tk-kw">if</span> a <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>: output cur
+<span class="tk-fn">balance_point</span>(shape) {
+  A <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  (X, Y) <span class="tk-op">&lt;-</span> (<span class="tk-num">0</span>, <span class="tk-num">0</span>)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> side p <span class="tk-op">-&gt;</span> q {
+    a <span class="tk-op">&lt;-</span> <span class="tk-fn">double</span>(p, q)
+    A <span class="tk-op">&lt;-</span> A + a
+    X <span class="tk-op">&lt;-</span> X + a * (p.x + q.x)
+    Y <span class="tk-op">&lt;-</span> Y + a * (p.y + q.y)
+  }
+  <span class="tk-kw">return</span> X / (<span class="tk-num">3</span> * A), Y / (<span class="tk-num">3</span> * A)
+}
+
+<span class="tk-fn">cut</span>(shape, line) {              <span class="tk-com"># keep the left side</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> corner p with the next one q {
+    a <span class="tk-op">&lt;-</span> how far p is on the left of the line
+    b <span class="tk-op">&lt;-</span> how far q is on the left of the line
+    <span class="tk-kw">if</span> a <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>: output p
+    <span class="tk-kw">if</span> a <span class="tk-kw">and</span> b have different signs:
+      output p + (q - p) * a / (a - b)
   }
 }
 
-<span class="tk-fn">centroid</span>(P) = sum (p_i + p_i+<span class="tk-num">1</span>) * <span class="tk-fn">cross</span>(p_i, p_i+<span class="tk-num">1</span>) / (<span class="tk-num">3</span> * sum <span class="tk-fn">cross</span>(p_i, p_i+<span class="tk-num">1</span>))
-
-<span class="tk-fn">union_area</span>(polygons) {
-  total <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge a b of <span class="tk-kw">each</span> polygon i {
-    events <span class="tk-op">&lt;-</span> crossings of a b with the edges of the other polygons, as (t, +<span class="tk-num">1</span> entering <span class="tk-kw">or</span> -<span class="tk-num">1</span> leaving)
-    sort events by t; free <span class="tk-op">&lt;-</span> the total length of [<span class="tk-num">0</span>, <span class="tk-num">1</span>] where the count of open polygons is <span class="tk-num">0</span>
-    total <span class="tk-op">&lt;-</span> total + free * <span class="tk-fn">cross</span>(a, b)
-  }
+<span class="tk-fn">covered</span>(shapes) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> side p <span class="tk-op">-&gt;</span> q of <span class="tk-kw">each</span> shape:
+    f <span class="tk-op">&lt;-</span> the part of it that is under no other
+    total <span class="tk-op">&lt;-</span> total + f * <span class="tk-fn">double</span>(p, q)
   <span class="tk-kw">return</span> total / <span class="tk-num">2</span>
 }
 </code></pre>
@@ -118,9 +137,7 @@ duplicate polygons and shared sides added, the demo's code matched counting the 
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>The polygons below are random. The first button cuts the first polygon by a random line and shows the
-part on the left of it, the second marks every polygon's centroid, and the third shades the union and draws
-the uncovered edge stretches that its area is computed from.</p>
+<p>Three shapes lie on the table. Cut the blue one with a random line, find where each of them balances, or see how much they cover together. The orange pieces are the only ones that count for that.</p>
 
 <script>
 
@@ -206,7 +223,7 @@ function poDraw() {
         const L = polygonCut(poP[0], poLine[0], poLine[1]);
         if (L.length) svg += '<polygon points="' + L.map(f).join(' ') + '" fill="' + cols[0] + '" fill-opacity="0.45" stroke="' + cols[0] + '" stroke-width="2.5"/>';
         svg += '<line x1="' + poLine[0][0] + '" y1="' + (H - poLine[0][1]) + '" x2="' + poLine[1][0] + '" y2="' + (H - poLine[1][1]) + '" stroke="red" stroke-width="2"/>';
-        note = 'The part of the blue polygon left of the red line has area ' + (L.length ? signedArea(L) : 0).toFixed(0) + ' of ' + signedArea(poP[0]).toFixed(0) + '.';
+        note = 'What is left of the blue shape has an area of ' + (L.length ? signedArea(L) : 0).toFixed(0) + ', out of ' + signedArea(poP[0]).toFixed(0) + '.';
     } else if (poMode === 'centroid') {
         poP.forEach((P, k) => { const c = centroid(P); svg += '<circle cx="' + c[0].toFixed(1) + '" cy="' + (H - c[1]).toFixed(1) + '" r="5" fill="' + cols[k] + '"/>'; });
         note = 'Centroids: ' + poP.map(P => centroid(P).map(v => v.toFixed(1)).join(', ')).map(s => '(' + s + ')').join(', ') + '.';
@@ -221,7 +238,7 @@ function poDraw() {
             }
         }));
         const U = polygonUnionArea(poP), S = poP.reduce((s, P) => s + signedArea(P), 0);
-        note = 'Union area ' + U.toFixed(0) + ', against ' + S.toFixed(0) + ' for the sum of the three areas.';
+        note = 'Together they cover ' + U.toFixed(0) + '. If you simply add up the three areas, you get ' + S.toFixed(0) + '.';
     }
     document.getElementById('pofig').innerHTML = svg + '</svg>';
     document.getElementById('ponote').textContent = note;
@@ -230,8 +247,8 @@ function poShow(m) { if (m === 'cut') poLine = null; poMode = m; poDraw(); }
 
 </script>
 <div id="demo">
-  <button onClick="poNew()">New polygons</button> <button onClick="poShow('cut')">Cut by a line</button>
-  <button onClick="poShow('centroid')">Centroids</button> <button onClick="poShow('union')">Union</button>
+  <button onClick="poNew()">New shapes</button> <button onClick="poShow('cut')">Cut</button>
+  <button onClick="poShow('centroid')">Balance</button> <button onClick="poShow('union')">How much is covered?</button>
   <div id="pofig"></div>
   <p id="ponote"></p>
 </div>
@@ -249,27 +266,25 @@ poNew();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Walk around the border once and add up signed triangles. Whatever lies outside cancels.</p>
-<details class="recall"><summary>Why isn't the centre just the average of the corners?</summary>
-<p>A border with many small bends has many corners there, and they would pull the average towards them. The cardboard doesn't care how many corners there are, only how much of it lies where.</p></details>
-<details class="recall"><summary>What does a cut need to know about each edge?</summary>
-<p>On which side its two ends lie. If they are on different sides, the edge crosses the line, and the crossing becomes a new corner.</p></details>
-<details class="recall"><summary>Two polygons lie on top of each other in part. Which pieces of the border count for the union?</summary>
-<p>Those that are inside no other polygon. The rest is hidden in the interior.</p></details>
+<p class="remember">Walk round the border once and add up triangles. What lies outside cancels.</p>
+<details class="recall"><summary>Why isn't the balance point just the average of the corners?</summary>
+<p>A border with many small bends has many corners there, and they would pull the average towards them. The cardboard only cares how much of it lies where.</p></details>
+<details class="recall"><summary>What does a cut need to know about each side?</summary>
+<p>On which side of the line its two ends are. If they are on different sides, there is a crossing, and it becomes a new corner.</p></details>
+<details class="recall"><summary>Two squares of $4 \times 4$ share a piece of $2 \times 2$. How much do they cover?</summary>
+<p>$28$. Only the pieces of the sides that lie under no other shape count. The simple sum $32$ has the common piece twice.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1145/360767.360802">Reentrant Polygon Clipping</a> - Sutherland and Hodgman (1974), Communications of the ACM.</li>
 <li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/tree/main/content/geometry">KACTL geometry</a> - PolygonCut, PolygonCenter and PolygonUnion in the KTH contest notebook, which this code follows.</li>
 <li><a rel="external" href="https://doi.org/10.1017/CBO9780511804120">Computational Geometry in C</a> - O'Rourke (1998), chapter 1 on areas and centroids.</li>
-<li class="related"><a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> - the union area when every polygon is an axis-parallel rectangle.</li>
+<li class="related"><a href="../half-plane-intersection/index.html">Half-Plane Intersection</a> - intersecting many half-planes in $O(n \log n)$.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="30.0,90.0 120.0,100.0 190.0,60.0 140.0,14.0 50.0,30.0" fill="none" stroke="#999999" stroke-width="1.2"/><polygon points="30.0,90.0 110.0,98.9 110.0,19.3 50.0,30.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><line x1="110.0" y1="4.0" x2="110.0" y2="112.0" stroke="red" stroke-width="1.4" stroke-dasharray="4 3"/><circle cx="110.0" cy="98.9" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="110.0" cy="19.3" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(116.00,110.00) scale(0.012)" fill="red" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM833 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1454-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Cutting a pentagon by a line: keep the corners on one side and add the two points where edges cross the line (red).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-centroid"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="40.0,100.0 144.0,100.0 144.0,22.0 40.0,22.0" fill="#eeeeee" stroke="black" stroke-width="1.4"/><polygon points="66.0,74.0 40.0,100.0 144.0,100.0" fill="none" stroke="blue" stroke-width="0.8"/><circle cx="83.3" cy="91.3" r="2.6" fill="blue" stroke="blue" stroke-width="1.2"/><polygon points="66.0,74.0 144.0,100.0 144.0,22.0" fill="none" stroke="darkgreen" stroke-width="0.8"/><circle cx="118.0" cy="65.3" r="2.6" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><polygon points="66.0,74.0 144.0,22.0 40.0,22.0" fill="none" stroke="darkorange" stroke-width="0.8"/><circle cx="83.3" cy="39.3" r="2.6" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><polygon points="66.0,74.0 40.0,22.0 40.0,100.0" fill="none" stroke="purple" stroke-width="0.8"/><circle cx="48.7" cy="65.3" r="2.6" fill="purple" stroke="purple" stroke-width="1.2"/><circle cx="92.0" cy="61.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(100.00,55.00) scale(0.012)" fill="red" d="M106-296q0-80 17-167q16-87 44-168q29-81 65-141l86 0q-38 77-65 160q-28 83-43 164q-14 80-14 152q0 65 13 131q13 66 40 140q27 74 69 161l-86 0q-62-106-94-216q-32-109-32-216zM440 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1037 175l43-277l101 0l-76 277zM1863-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM2095 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM2516 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM2865 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/></svg><figcaption>The $4 \times 3$ rectangle split into triangles from one point: their centroids weighted by area average to the centroid $(2, 1.5)$.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="area-of-a-union"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="30.0" y="30.0" width="90.0" height="60.0" fill="none" stroke="#bbbbbb" stroke-width="1" rx="0"/><rect x="80.0" y="14.0" width="100.0" height="56.0" fill="none" stroke="#bbbbbb" stroke-width="1" rx="0"/><polygon points="30.0,30.0 80.0,30.0 80.0,14.0 180.0,14.0 180.0,70.0 120.0,70.0 120.0,90.0 30.0,90.0" fill="#dde6ff" stroke="blue" stroke-width="2.2"/><path transform="translate(76.00,108.00) scale(0.012)" fill="blue" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM862 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1483-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1815 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2168 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3055 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3613 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM4241 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM4863 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM5402 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>The union's boundary (blue) is the stretches of each edge that lie inside no other polygon; the shoelace sum over it is the area.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="40.0,116.0 142.0,116.0 142.0,82.0 74.0,82.0 74.0,14.0 40.0,14.0" fill="#dde6ff" stroke="black" stroke-width="1.6"/><line x1="40.0" y1="82.0" x2="74.0" y2="82.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="91.0" cy="99.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(99.00,104.00) scale(0.014)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM482 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="57.0" cy="48.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(52.67,39.00) scale(0.014)" fill="blue" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><line x1="91.0" y1="99.0" x2="57.0" y2="48.0" stroke="gray" stroke-width="1.2"/><circle cx="77.4" cy="78.6" r="5.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(87.40,74.60) scale(0.012)" fill="red" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1349-728l0 728l-88 0l0-728zM1656 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2153-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2878 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM3457 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>An L out of cardboard. It balances between the two middles, nearer to the larger part, and that is outside the L.</figcaption></figure>
 </aside>
 </article>
       </div>

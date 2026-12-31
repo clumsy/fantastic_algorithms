@@ -27,5 +27,11 @@ module.exports = (C, { rng }) => {
     // personalised: ranks fall with distance from the source on a path
     const path = []; for (let i = 0; i < 9; i++) { path.push([i, i + 1]); path.push([i + 1, i]); }
     const pp = C.personalised(10, path, 0); ok(pp[1] > pp[4] && pp[4] > pp[8] && pp[0] > pp[5], 'personalised falls with distance ' + pp.map(v => v.toFixed(3)));
+    {
+    // the post's three pages: the first clicks and the end, without boredom
+    let sh = [1 / 3, 1 / 3, 1 / 3]; const log = [0, 1, 2, 3].map(() => { const s = sh.map(v => v.toFixed(2)).join('/'); sh = [sh[2], sh[0] / 2, sh[0] / 2 + sh[1]]; return s; });
+    ok(log.join() === '0.33/0.33/0.33,0.33/0.17/0.50,0.50/0.17/0.33,0.33/0.25/0.42', 'three pages ' + log);
+    const last = C.pagerank(3, [[0, 1], [0, 2], [1, 2], [2, 0]], { d: 0.999999 }).rank; ok(last.every((v, i) => Math.abs(v - [0.4, 0.2, 0.4][i]) < 1e-4), 'the end ' + last);
+    }
     return 'power iteration matched the exact solution of the linear system to ' + worst.toExponential(1) + ' on 200 random graphs with dangling pages; on 2,000 random pages the change shrank by ' + fast.toFixed(2) + ' per step and needed ' + big.iterations + ' steps for 1e-12, and on two weakly linked communities by ' + slow.toFixed(3) + ', the worst case d = 0.85; a simulated surfer\'s 400,000 steps matched the ranks within 0.01; a page linked from a hub ranked ' + (rs[10] / rs[12]).toFixed(1) + ' times a page linked from a nobody; personalised ranks from one end of a path fell with distance';
 };

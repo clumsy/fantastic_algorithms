@@ -96,15 +96,6 @@ def x_ladder():
     return pic(*out, h=90)
 
 
-def x_curve():
-    A = -1.0
-    f = lambda x: x ** 3 - 1.2 * x + 1.1
-    xs = [i / 100 for i in range(-140, 160)]
-    up = [(x, math.sqrt(f(x)) if f(x) >= 0 else None) for x in xs]; dn = [(x, -math.sqrt(f(x)) if f(x) >= 0 else None) for x in xs]
-    out = inner(plot([up, dn], -1.5, 1.6, y0=-2.2, y1=2.2, h=110, colors=(B, B), axis=False))
-    return pic(out, lab(200, 20, "y² = x³ + …", B, anchor="end"), h=110)
-
-
 # ---------------------------------------------------------------- ChaCha20
 def cc_state():
     labels = [["c", "c", "c", "c"], ["k", "k", "k", "k"], ["k", "k", "k", "k"], ["#", "n", "n", "n"]]
@@ -494,6 +485,15 @@ def lam_three():
     return pic(*out, h=104)
 
 
+# ---------------------------------------------------------------- X25519: Elliptic-Curve Diffie-Hellman
+def x_hops():
+    # Alice: five hops of size 3 on a circle of eleven places, 0 3 6 9 1 4
+    p = [(110 + 52 * math.sin(2 * math.pi * k / 11), 64 - 52 * math.cos(2 * math.pi * k / 11)) for k in range(11)]; way = [3 * k % 11 for k in range(6)]; assert way == [0, 3, 6, 9, 1, 4]
+    out = [edge(*p[a], *p[b], r=11, color=B, arrow=True, w=1.8) for a, b in zip(way, way[1:])]
+    out += [node(x, y, str(k) if k else "0", r=10, size=12, stroke=Rd if k == 4 else B if k in way else "#999999") for k, (x, y) in enumerate(p)]
+    return pic(*out, h=128)
+
+
 CUES = {
 "lamport-signatures": [
     ("intuition", lam_three(), "To sign $101$ you show $42$, $58$ and $36$. The other three stay secret."),
@@ -532,8 +532,8 @@ CUES = {
     ("finding-the-start", sh_rule(), "The parabola that is $1$ at place $1$ and $0$ at places $2$ and $3$. Its start is the first number of the rule.", "Where do they come from"),
 ],
 "x25519": [
-    ("intuition", x_curve(), "A curve $y^2 = x^3 + \\cdots$; points add by a geometric rule, and $k \\cdot P$ is fast to compute but hard to undo."),
-    ("the-montgomery-ladder", x_ladder(), "$13 \\cdot P$ on the ladder: $(R_0, R_1)$ goes $(1, 2), (3, 4), (6, 7), (13, 14)$ times $P$, one add and one double per bit.", "Curves of this form"),
+    ("intuition", x_hops(), "Alice hops five times, always three places further. She lands at $4$, and so does Bob with three hops of five."),
+    ("the-montgomery-ladder", x_ladder(), "The secret is $13$. Each step doubles one place and adds the two, whatever the bit is.", "There is one danger left."),
 ],
 "chacha20": [
     ("intuition", cc_state(), "The square before the stirring. Only the blue part is secret."),

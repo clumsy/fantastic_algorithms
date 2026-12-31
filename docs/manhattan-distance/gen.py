@@ -15,9 +15,9 @@ for cx, rot in ((120, False), (420, True)):
     s.line(cx - 100, 105, cx + 100, 105, color="gray", arrow=False); s.line(cx, 15, cx, 195, color="gray", arrow=False)
     diamond(cx, 105, 80, rot)
 s.line(250, 105, 300, 105, sw=2)
-s.text(275, 92, "x + y, x − y", size=16, color="gray")
-s.text(120, 222, "|dx| + |dy| = 1", size=18)
-s.text(420, 222, "max(|dx|, |dy|) = 1", size=18)
+s.text(275, 92, "turn", size=18, color="gray")
+s.text(120, 222, "one unit on foot", size=18)
+s.text(420, 222, "after the turn", size=18)
 s.save("img/rotate.svg")
 
 rnd = random.Random(7)

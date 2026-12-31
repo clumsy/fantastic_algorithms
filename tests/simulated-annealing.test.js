@@ -34,5 +34,9 @@ module.exports = (C, { R }) => {
     E.forEach((e, i) => ok(Math.abs(v[i] - Math.exp(-e / T) / Z) < 0.005, 'Boltzmann ' + i + ' ' + v[i]));
     const cold = C.metropolisVisits(E, 0.05, 200000, 4);
     ok(cold[0] > 0.99, 'cold chain sits in the minimum ' + cold[0]);
+    {
+    // the post's hill: the chances of going up by 1 and by 2 at three temperatures
+    const up = (d, T) => Math.exp(-d / T); ok([2, 1, 0.5].map(T => [up(1, T), up(2, T), up(3, T)].map(p => (100 * p).toFixed(p < 0.01 ? 1 : 0)).join('/')).join() === '61/37/22,37/14/5,14/2/0.2' && Math.round(1 / up(1, 0.1) / 1000) === 22, 'over the hill');
+    }
     return 'annealing matched Held-Karp on ' + optimal + ' of ' + small + ' small instances; on 200 random cities it averaged ' + sa.toFixed(3) + ' against ' + two.toFixed(3) + ' for 2-opt descent from random starts (best ' + saBest.toFixed(3) + ' and ' + twoBest.toFixed(3) + '; estimate 0.7124 sqrt(200) = ' + (0.7124 * Math.sqrt(200)).toFixed(3) + '), with ' + (100 * up / acc).toFixed(0) + '% of accepted moves uphill; at fixed T the visits matched exp(-E/T) within 0.005';
 };

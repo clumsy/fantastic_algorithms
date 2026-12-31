@@ -2,91 +2,91 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You know the rules of a game, but nothing about playing it well. A friend
-asks which of two moves is better. You could play each one and finish the
-game with random moves, a hundred times over, and count the wins. Even clumsy
-players win more often from a good position.</p>
-<p>This post describes Monte Carlo tree search (MCTS) with the UCT rule,
-a way to choose moves in a game by playing random games and spending
-more of them on the moves that look promising. It needs no evaluation
-function, only the rules: which moves are legal and who has won. Coulom
-named it in 2006, and Kocsis and Szepesvári's UCT gave it a principled
-way to balance trying new moves against deepening good ones. It made
-computer Go strong for the first time, and with learned networks in
-place of random games it is the search inside AlphaGo and AlphaZero.
-Outside games it is used for planning in any setting that can be
-simulated.</p>
-<p>I like it because random,
-clueless games, counted carefully, add up to good play.</p>
+<p>You know the rules of a game, but you have no idea how to play it well. A friend asks you which of two moves is better. What can you do?</p>
+<p>Try them out. Make the first move, and then let both sides play at random until the game is over. Do that a hundred times and count the wins. Then do the same with the second move. Even clumsy players win more often from a good position.</p>
+<p>That is nearly all of it. With one more idea, which is to spend your games where they matter, it beat the best Go players in the world. The program AlphaGo did that in 2016.</p>
+<p>It isn't only for games. The same method plans the way of a robot, the timetable of a factory or the next step of a proof. All it needs is that somebody can play the thing through.</p>
+<p>Rémi Coulom gave it its name in 2006. In the same year Levente Kocsis and Csaba Szepesvári found the rule at its heart.</p>
+<p>I like it because it knows nothing about the game, and it plays well all the same.</p>
 
-<h3 id="four-phases">Four Phases</h3>
-<p>The search keeps a tree of positions, each with a count of visits
-and of wins for the player who moved into it. Every iteration adds one
-node:</p>
+<h3 id="two-moves">A Hundred Games for Two Moves</h3>
+<p>You have a hundred random games. How do you divide them between move $A$ and move $B$? Fifty each sounds fair. But if $A$ clearly looks better after twenty, why waste thirty more on $B$?</p>
+<p>On the other hand, $B$ may only have been unlucky. So you don't want to drop it for ever.</p>
+<p>Here is where you stand:</p>
+<table class="steps">
+<thead><tr><th>move</th><th>games</th><th>won</th><th>share</th><th>bonus</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>70</td><td>42</td><td>0.60</td><td>0.36</td><td class="result">0.96</td></tr>
+<tr><td>B</td><td>30</td><td>12</td><td>0.40</td><td>0.55</td><td>0.95</td></tr>
+</tbody>
+</table>
+<p>$A$ wins much more often. But $B$ has been tried less, so it gets a larger bonus for what you don't know. <b>Play the move with the larger sum.</b> That is $A$ once more. After that the bonus of $A$ is a little smaller, and soon it is $B$'s turn again.</p>
+<p>So a good move gets most of the games. A bad one gets a few now and then, and fewer and fewer of them.</p>
+
+<h3 id="the-ucb-rule">Where the Bonus Comes From</h3>
+<p>If a move has had $n$ games, and all moves together have had $N$, the bonus is
+$$\sqrt{2}\, \sqrt{\frac{\ln N}{n}}.$$</p>
+<p>You don't need to remember that. Remember what it does. With every game for this move it shrinks, because you know more. While the others are played it grows, but very slowly. So nobody is forgotten.</p>
+<p>The number in front is up to you. A larger one tries more different things, and a smaller one trusts what it has seen.</p>
+<p>The same rule helps you to choose between restaurants. Go to the best you know, but give the others a chance now and then.</p>
+
+<h3 id="four-phases">Looking Further Ahead</h3>
+<p>So far you look only one move ahead. But your opponent isn't stupid. He will answer with his best move, and you want to know that.</p>
+<p>So do the same one step deeper, and then deeper again. Draw a tree of positions. Each one holds how many games went through it and how many were won. Every new game takes four steps:</p>
+<ol>
+<li><b>Go down.</b> From the top, always take the move with the largest sum.</li>
+<li><b>Add one.</b> When you come to a move that nobody has tried, put it into the tree.</li>
+<li><b>Play on at random</b> until the game is over.</li>
+<li><b>Go back up</b> and correct all the numbers on the way.</li>
+</ol>
+<img src="img/phases.svg" alt="the same small tree four times, with wins and games at each position: a blue path goes down, a new green position is added, a random game is played from it, and on the way back up the numbers on the path are corrected in red"/>
+<p><b>Mind whose move it is.</b> What is a win for you is a loss for him. So in every second row the wins of the other side are counted. Then he chooses what is best for <em>him</em>, and not for you.</p>
+<p>After a few thousand games the tree is deep where it matters and shallow everywhere else. Then make the move that has had the most games.</p>
+
+<h3 id="how-good-is-it">How Good Is It?</h3>
+<p>With $3{,}000$ games for each move it never lost at noughts and crosses against a perfect player. At Connect Four it won all $20$ games against a random one, with only $500$ games per move. It blocks three in a row and builds double threats. Nobody told it what that is.</p>
+<p><b>It gets better with time.</b> You can stop whenever you like and take the best move so far. If you wait longer, it comes closer and closer to perfect play.</p>
+<p><b>Its weak side is traps.</b> Suppose that there is one single answer that saves you, and all others lose. Random players hardly ever find it, so the position looks bad although it is good.</p>
+<p>That is why strong programs don't play at random. A neural network says which moves are worth trying, and how good a position looks. The search around it is the one you see here.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know about the game:</p>
 <ul>
-<li><strong>Select.</strong> From the root, repeatedly go to the child
-with the largest $\frac{w}{n} + c\sqrt{\frac{\ln N}{n}}$, where $w/n$ is
-the child's win rate, $N$ the parent's visits and $c$ a constant,
-$\sqrt 2$ by default, until reaching a node with a move not yet tried.</li>
-<li><strong>Expand.</strong> Add a child for one untried move.</li>
-<li><strong>Simulate.</strong> From there, play uniformly random moves
-to the end of the game.</li>
-<li><strong>Back up.</strong> Walk back to the root, adding a visit to
-each node and a win to those whose move was made by the winner (half a
-win for a draw).</li>
+<li><b>Small games.</b> Look at everything and work backwards, as in <a href="../retrograde-analysis/index.html">retrograde analysis</a>. Then you play perfectly.</li>
+<li><b>You can say how good a position is</b>, as in chess with its pieces. Then the classical search with that number is hard to beat.</li>
+<li><b>You can only play it through.</b> Then take this one.</li>
+<li><b>Hidden cards.</b> Be careful. If you bluff, your opponent learns from it. For poker take <a href="../regret-matching/index.html">regret matching</a>.</li>
 </ul>
-<img src="img/phases.svg" alt="one iteration on a small tree with wins over visits at each node: select follows a path down by the UCB rule, expand adds one new child, simulate plays a random game from it to a win for the player at the root, and back up adds a visit to each node on the path and a win at depths 1 and 3" style="display: block; width: 92%; margin: 2em auto;"/>
-<p>After the budget of iterations, play the root's most visited move;
-visits are a steadier measure than win rates of rarely tried moves.</p>
-
-<h3 id="the-ucb-rule">The UCB Rule</h3>
-<p>Each node's choice among its children is a multi-armed bandit: every
-child is an arm with an unknown win rate, and each visit is a pull. The
-UCB1 rule of Auer, Cesa-Bianchi and Fischer (2002) adds to each observed
-rate a bonus that shrinks as the arm is tried, so a move is abandoned
-only once it has been tried enough to be confidently worse; its total
-regret grows only logarithmically.</p>
-<p>Say a position has had $100$ visits. Move A won $42$ of its $70$, and
-move B won $12$ of its $30$. A scores $0.60 + 0.36 = 0.96$ and B scores
-$0.40 + 0.55 = 0.95$. A wins far more often, but it is nearly B's turn again,
-because B has been tried so much less.</p>
-<p>Kocsis and Szepesvári showed that
-applying it at every node of the tree (UCT) makes the win-rate estimates
-converge to the minimax values as the number of iterations grows, so
-with enough time the search plays perfectly. A larger $c$ explores more
-widely; a smaller one deepens the best line sooner.</p>
-<p>The demo's code never lost to perfect play at tic-tac-toe with
-$3{,}000$ iterations per move, over $20$ games from both sides, all
-draws. At Connect Four it takes an immediate win, blocks a three in a
-column, sets up a double threat, and with $500$ iterations per move won
-all $20$ games against a random player. Pure random playouts have known
-weaknesses: they misjudge positions where only one precise line works,
-which is why strong programs replace them with learned evaluations or
-add domain knowledge to the playouts.</p>
+<p>In books the bonus rule is called UCB, and the search with it is UCT. A random game to the end is a playout.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>mcts(root, iterations) {
-  repeat iterations times {
-    n <- root
-    while n is fully expanded and has children:
-      n <- child maximising w/v + c * sqrt(ln N / v)
-    if n has an untried move m:
-      n <- new child of n after m
-    s <- random playout from n to the end
-    for each node p from n up to root {
-      p.v += 1
-      p.w += 1 if p's mover won s (1/2 for a draw)
+<pre><code>best_move(position) {
+  repeat as long as there is time {
+    n <- position                    # 1. go down
+    while all moves of n have been tried
+          and n isn't the end:
+      n <- the child with the largest
+           won / games
+           + c * sqrt(ln(games of n) / games)
+
+    if n has a move that nobody tried:
+      n <- that move, as a new child   # 2. add one
+
+    w <- who wins if both play on      # 3. play on
+         at random from n
+
+    for n and everything above it {    # 4. go back
+      games <- games + 1
+      if w is the one who moved here:
+        won <- won + 1     # half for a draw
     }
   }
-  return the root's most visited move
+  return the move with the most games
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can play Connect Four against MCTS: click a column to drop
-a disc, and get four in a row horizontally, vertically or diagonally.
-After each of its moves the demo shows how many of its iterations went
-to each column and the win rate it estimated there.</p>
+<p>Play Connect Four against it. Click a column, and get four in a row before it does. Below the columns you see how many of its random games went to each move, and how many of them it won. Give it only $200$ games, and you have a good chance.</p>
 '''
 demo_js = ESC + r'''
 
@@ -99,7 +99,7 @@ function mcAI() {
     if (C4.winner(mcS) !== null || C4.toMove(mcS) === mcHuman) return;       // not the AI's turn
     const it = +document.getElementById('mci').value, t0 = performance.now(), r = mcts(C4, mcS, it), ms = performance.now() - t0;
     mcS = C4.play(mcS, r.move); mcStats = r.stats;
-    mcDraw('MCTS played column ' + (r.move + 1) + ' after ' + it.toLocaleString('en-US') + ' iterations (' + ms.toFixed(0) + ' ms). Your move.');
+    mcDraw('The computer played column ' + (r.move + 1) + ' after ' + it.toLocaleString('en-US') + ' random games (' + ms.toFixed(0) + ' ms). Your move.');
 }
 function mcClick(c) {
     if (!mcS || C4.winner(mcS) !== null || C4.toMove(mcS) !== mcHuman || mcS.h[c] >= 6) return;
@@ -118,17 +118,17 @@ function mcDraw(msg) {
     for (let c = 0; c < 7; c++) svg += '<rect x="' + (4 + c * S) + '" y="4" width="' + S + '" height="' + 6 * S + '" fill="transparent" onclick="mcClick(' + c + ')"/>';
     document.getElementById('mcfig').innerHTML = svg + '</svg>';
     const w = C4.winner(s);
-    document.getElementById('mcnote').textContent = w === null ? msg : w === 0 ? 'A draw.' : w === mcHuman ? 'You win.' : 'MCTS wins.';
+    document.getElementById('mcnote').textContent = w === null ? msg : w === 0 ? 'A draw.' : w === mcHuman ? 'You win.' : 'The computer wins.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>iterations per move <select id="mci"><option>200</option><option>1000</option><option selected>5000</option><option>20000</option></select></label>
+  <label>random games per move <select id="mci"><option>200</option><option>1000</option><option selected>5000</option><option>20000</option></select></label>
   <button onClick="mcNew(true)">New game, you first</button>
-  <button onClick="mcNew(false)">New game, MCTS first</button>
+  <button onClick="mcNew(false)">New game, computer first</button>
   <div id="mcfig"></div>
   <p id="mcnote"></p>
-  <p style="font-size: 0.85em;">Red: you; orange: MCTS. Below each column: MCTS's visits there and its estimated win rate.</p>
+  <p style="font-size: 0.85em;">You are red, the computer is orange. Below each column: how many random games it played there, and how many of them it won.</p>
 </div>'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1007/11871842_29">Bandit Based Monte-Carlo Planning</a> - Kocsis and Szepesvári (2006), UCT.</li>',

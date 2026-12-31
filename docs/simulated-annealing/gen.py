@@ -28,7 +28,7 @@ for m in range(moves):
 final = sum(d(bestTour[i], bestTour[(i + 1) % n]) for i in range(n))
 assert final < start / 4, (start, final)
 
-s = SVG(720, 330)
+s = SVG(700, 326)
 X0, Y0, W, H = 50, 30, 330, 240
 hist = hist[3:]
 lmax = max(l for _, _, l in hist) * 1.02; lmin = final * 0.95
@@ -40,16 +40,13 @@ pt = lambda t: Y0 + (math.log(t0) - math.log(t)) / (math.log(t0) - math.log(T1))
 s.line(X0, Y0 + H, X0 + W, Y0 + H, color="gray", arrow=False); s.line(X0, Y0, X0, Y0 + H, color="gray", arrow=False)
 s.parts.append('<polyline points="' + " ".join(f"{px(m):.1f},{pt(t):.1f}" for m, t, _ in hist) + '" fill="none" stroke="darkorange" stroke-width="1.5" stroke-dasharray="5 3"/>')
 s.parts.append('<polyline points="' + " ".join(f"{px(m):.1f},{py(l):.1f}" for m, _, l in hist) + '" fill="none" stroke="black" stroke-width="1.5"/>')
-s.text(X0 + W / 2, Y0 + H + 22, f"moves {m0:,} to {moves:,}", size=12, color="gray")
-s.text(X0 - 8, py(lmax) + 10, f"{lmax:.1f}", size=11, color="gray", anchor="end"); s.text(X0 - 8, py(final) + 4, f"{final:.1f}", size=11, color="gray", anchor="end")
-s.text(X0 + 60, Y0 + 14, "tour length", size=12, anchor="start")
-s.text(X0 + W - 4, Y0 + H - 50, "temperature (log scale)", size=12, color="darkorange", anchor="end")
-s.text(X0 + 6, Y0 + H + 40, f"hot: uphill moves often accepted", size=11, color="gray", anchor="start")
-s.text(X0 + W, Y0 + H + 40, "cold: only downhill", size=11, color="gray", anchor="end")
+s.text(X0 - 8, py(lmax) + 12, f"{lmax:.0f}", size=16, color="gray", anchor="end"); s.text(X0 - 8, py(final) + 5, f"{final:.1f}", size=16, color="gray", anchor="end")
+s.text(X0 + 74, Y0 + 20, "length of the trip", size=17, anchor="start"); s.text(X0 + 206, Y0 + 108, "temperature", size=17, color="darkorange", anchor="start")
+s.text(X0, Y0 + H + 24, "hot", size=17, color="gray", anchor="start"); s.text(X0 + W, Y0 + H + 24, "cold", size=17, color="gray", anchor="end")
 TX, TY, TS = 420, 30, 260
 pts = " ".join(f"{TX + P[v][0] * TS:.1f},{TY + P[v][1] * TS:.1f}" for v in bestTour + bestTour[:1])
 s.parts.append(f'<polyline points="{pts}" fill="none" stroke="red" stroke-width="1.5"/>')
 for (x, y) in P: s.circle(TX + x * TS, TY + y * TS, 2.5, fill="black")
-s.text(TX + TS / 2, TY + TS + 24, f"final tour, length {final:.2f} (random start {start:.1f})", size=12)
+s.text(TX + TS / 2, TY + TS + 24, f"in the end: {final:.2f}", size=17)
 s.save("img/cooling.svg")
 print(f"{start:.2f} -> {final:.3f}")

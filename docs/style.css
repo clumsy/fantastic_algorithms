@@ -368,6 +368,24 @@ table.steps.words td:first-child {
     }
 }
 
+@media (max-width: 480px) {                        /* the more columns, the smaller */
+    table.steps {
+        font-size: 0.92em;
+    }
+
+    table.steps:has(tr > :nth-child(5)) {
+        font-size: 0.85em;
+    }
+
+    table.steps:has(tr > :nth-child(6)) {
+        font-size: 0.76em;
+    }
+
+    table.steps:has(tr > :nth-child(6)) th, table.steps:has(tr > :nth-child(6)) td {
+        padding: 0.2em 0.14em;
+    }
+}
+
 /* Check Yourself (tools/recall.py): the line to remember, then questions whose answers open on a click */
 #content p.remember {
     padding-left: 0.9em;

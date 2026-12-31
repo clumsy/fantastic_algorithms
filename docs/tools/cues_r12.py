@@ -137,19 +137,6 @@ def bm_fib():
 
 
 # ---------------------------------------------------------------- subset convolution / SOS
-def sos():
-    f = [1, 2, 3, 4]       # sets 00, 01, 10, 11
-    g = [1, 3, 4, 10]
-    w = 34; x0 = 70
-    out = [lab(x0 + 0.5 * w + 3 * 0, 12, "")]
-    for i, nm in enumerate(["∅", "{0}", "{1}", "{0,1}"]):
-        out.append(lab(x0 + i * w + w / 2, 14, nm, Gy))
-    out.append(lab(x0 - 6, 37, "f", anchor="end")); out.append(boxes(x0, 22, [str(v) for v in f], w=w))
-    out.append(lab(x0 - 6, 79, "sum", anchor="end")); out.append(boxes(x0, 64, [str(v) for v in g], w=w, hi={3: B}))
-    out.append(lab(110, 106, "1+2+3+4 = 10", B))
-    return pic(*out, h=112)
-
-
 def sc_sizes():
     out = [lab(110, 14, "S = {0, 1, 2}")]
     rows_ = [("{0} ∪ {1, 2}", "1 + 2 = 3", B), ("{0, 1} ∪ {1, 2}", "2 + 2 ≠ 3", Rd)]
@@ -341,6 +328,15 @@ def ky_five():
     return pic(*out, lab(x1 + 6 * w + 6, 109, "again", Rd, anchor="start"), h=122)
 
 
+# ---------------------------------------------------------------- Subset Transforms and Fast Subset Convolution
+def sos_kitchen():
+    # eggs and flour: the four baskets, two rounds, 1 3 4 10
+    p = {"": (110, 100, "1"), "e": (44, 60, "3"), "f": (176, 60, "4"), "ef": (110, 20, "10")}; out = []
+    for a, b, col in (("", "e", B), ("f", "ef", B), ("", "f", Rd), ("e", "ef", Rd)): out.append(edge(p[a][0], p[a][1], p[b][0], p[b][1], r=17, color=col, arrow=True))
+    for k, (x, y, v) in p.items(): out.append(node(x, y, v, r=15, size=15))
+    return pic(*out, lab(134, 116, "empty", Gy, anchor="start"), lab(44, 90, "eggs", B), lab(176, 90, "flour", Rd), lab(134, 18, "both", Gy, anchor="start"), h=124)
+
+
 CUES = {
 "online-matching": [
     ("intuition", om_greedy(), "Vertex $1$ arrives and takes $a$; then $2$, whose only neighbour is $a$, finds it gone. Shuffling the seats first limits that loss."),
@@ -366,8 +362,8 @@ CUES = {
     ("intuition", bm_fib(), "From $1, 1, 2, 3, 5, 8, 13$ the shortest rule is $a_n = a_{n-1} + a_{n-2}$, of length $2$; later terms only confirm it."),
 ],
 "subset-convolution": [
-    ("intuition", sos(), "Sums over subsets of $f = 1, 2, 3, 4$ on the sets of $\\{0, 1\\}$: the full set gathers all four, $10$."),
-    ("fast-subset-convolution", sc_sizes(), "$A \\cup B = S$ with $|A| + |B| = |S|$ exactly when $A$ and $B$ are disjoint; sizes tell them apart.", "The subset convolution needs"),
+    ("intuition", sos_kitchen(), "How many recipes each basket allows. First the blue arrows for the eggs, then the red ones for the flour."),
+    ("fast-subset-convolution", sc_sizes(), "If the sizes add up to the size of the basket, nothing is in both parts.", "The trick is the size."),
 ],
 "matrix-tree": [
     ("intuition", mt_lap(), "A $4$-cycle with one diagonal: its Laplacian with row and column $1$ struck out has determinant $8$, its number of spanning trees."),

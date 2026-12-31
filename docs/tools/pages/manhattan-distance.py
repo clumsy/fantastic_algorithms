@@ -2,83 +2,80 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>From the corner of $1$st Street and $1$st Avenue you want to get to $4$th
-Street and $5$th Avenue. You can't fly over the houses, so you walk three
-blocks one way and four the other, seven in all. Which two of a million
-corners are furthest apart? You don't have to compare them all. Four numbers
-are enough.</p>
-<p>This post describes three tricks for the Manhattan distance $|x_1 - x_2| + |y_1 - y_2|$, the distance
-along a street grid: the farthest pair of $n$ points in $O(n)$, a rotation by $45°$ that turns it into the
-Chebyshev distance $\max(|dx|, |dy|)$, and the minimum spanning tree of $n$ points under it in $O(n \log n)$,
-from at most $4n$ candidate edges instead of all $n(n-1)/2$.</p>
-<p>Manhattan distance measures travel along a
-street grid and the length of wires on a chip, where wires run only horizontally and vertically. The
-spanning tree is the first step in approximating the rectilinear Steiner tree that routes a net of pins.</p>
-<p>I
-like these because the absolute values, which look like they make everything harder, split into a handful
-of linear cases.</p>
+<p>You stand at the corner of $1$st Street and $1$st Avenue, and you want to go to $4$th Street and $5$th Avenue. You can't fly over the houses. So you walk three blocks one way and four the other, seven in all.</p>
+<p>In which order you turn doesn't matter. It is always seven. This is how far things are apart in a city like Manhattan, and that is where the name comes from.</p>
+<p>It is also the way in which wires run on a chip, how a warehouse robot drives between shelves, and how people compare long lists of numbers.</p>
+<p>Now a question. Which two of a million corners are the farthest apart? You would think that you have to compare all pairs. But four numbers are enough.</p>
+<p>I like it because you turn the city by $45°$, and the hard questions become easy ones.</p>
 
-<h3 id="four-signs">Four Signs</h3>
-<p>For any numbers, $|a| + |b| = \max(a + b,\ a - b,\ -a + b,\ -a - b)$. So the Manhattan distance between $p$ and $q$
-is the largest of $\pm(s_p - s_q)$ and $\pm(t_p - t_q)$, where $s = x + y$ and $t = x - y$. The farthest pair
-is therefore the larger of two spreads: the largest $s$ minus the smallest $s$, and the same for $t$. Four
-passes, or one, over the points, instead of comparing every pair. For
-$(1, 1)$ and $(4, 5)$, $s$ goes from $2$ to $9$ and $t$ from $0$ to $-1$. The
-larger change is $7$, the distance. The same identity works in $d$ dimensions
-with $2^{d-1}$ sign patterns.</p>
-<p>It also says that the map $(x, y) \mapsto (x + y,\ x - y)$ turns Manhattan distance into Chebyshev
-distance: $|dx| + |dy| = \max(|ds|, |dt|)$. The points within distance $r$ of a centre, a diamond, become
-an axis-parallel square. Questions about diamonds become questions about boxes, which sorting and
-<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a> handle. For example, counting the points within Manhattan
-distance $r$ of a query is a rectangle count after the rotation.</p>
-<img src="img/rotate.svg" alt="left: the points at Manhattan distance 1 from a centre form a diamond; right: after the map to x + y, x minus y they form an axis-parallel square, the points at Chebyshev distance 1" style="display: block; width: 80%; margin: 2em auto;"/>
+<h3 id="four-signs">Four Corners</h3>
+<p>Take four corners. For each one, write down the sum and the difference of its two numbers:</p>
+<table class="steps">
+<thead><tr><th>corner</th><th>x</th><th>y</th><th>x + y</th><th>x &minus; y</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>1</td><td>1</td><td>2</td><td>0</td></tr>
+<tr><td>B</td><td>4</td><td>5</td><td>9</td><td>&minus;1</td></tr>
+<tr><td>C</td><td>2</td><td>6</td><td>8</td><td class="result">&minus;4</td></tr>
+<tr><td>D</td><td>6</td><td>2</td><td>8</td><td class="result">4</td></tr>
+<tr><td>largest minus smallest</td><td></td><td></td><td>7</td><td class="result">8</td></tr>
+</tbody>
+</table>
+<p>The larger of the two results is $8$. So the farthest pair is $C$ and $D$. Check it: from $2$ to $6$ and from $6$ to $2$, that is $4 + 4 = 8$.</p>
+<p><b>You never compared two corners with each other.</b> You only looked for the largest and the smallest number in two columns. For a million corners that is one walk through the list.</p>
 
-<h3 id="the-spanning-tree">The Spanning Tree</h3>
-<p>Split the plane around a point $p$ into eight octants, by the two axes and the two diagonals. Within one
-octant, any two points $q$ and $q'$ satisfy $|q - q'| \le \max(|p - q|, |p - q'|)$, with Manhattan
-distance. So if $q$ is the nearest point to $p$ in that octant, the edge from $p$ to any other point $q'$ of the
-octant is the longest edge of the triangle $p\,q\,q'$, and the cycle property of
-<a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal, Prim and Borůvka</a> lets it be dropped. Only the nearest
-neighbour in each octant can be needed: at most $8n$ edges, and $4n$ by symmetry, since the edge from $p$ to
-its neighbour in one octant is the edge from that neighbour to $p$ in the opposite octant.</p>
-<img src="img/octants.svg" alt="a blue point with the plane around it split into eight octants by dashed lines along the axes and diagonals; a red edge goes to the nearest other point in each octant" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>One sweep finds, for every point, its nearest neighbour in the octant between the positive $x$ axis
-and the diagonal $y = x$.</p>
-<p>Visit the points in increasing order of $x + y$.
-For $i$ in that octant of $j$, both $dx$ and $dy$ are non-negative, so their distance is
-$(x_i + y_i) - (x_j + y_j)$, and the first point to arrive in $j$'s octant is its nearest one there. Keep, in a
-map ordered by $y$, the points still looking for that neighbour. Each new point $i$ is the nearest such neighbour of every waiting point $j$ that
-lies below it with $y_i - y_j \le x_i - x_j$, which puts $i$ in that octant of $j$. Those are consecutive in the map, so they are removed and
-their edges recorded, and $i$ joins the map. Reflecting the points between sweeps covers the other three octant
-pairs. Kruskal's algorithm on the candidates finishes the tree. The demo's code matched Prim's algorithm on all
-pairs for $1{,}500$ random point sets, many with ties and repeated points, with at most $3.87n$ candidates.</p>
+<h3 id="why-it-works">Why Two Columns Are Enough</h3>
+<p>Suppose that you go to the right and up. Then the distance is just how much $x + y$ has grown. If you go to the right and down, it is how much $x - y$ has grown. The other two directions are the same, only backwards.</p>
+<p>So one of the two columns gives you the distance. And the other one? It gives you less, because there one part is subtracted from the other. <b>That is why you may always take the larger one.</b></p>
+<p>From $A$ to $B$, $x + y$ goes from $2$ to $9$, and $x - y$ goes from $0$ to $-1$. The larger change is $7$, and that is the walk from the beginning.</p>
+
+<h3 id="turning-the-city">Turn the City</h3>
+<p>Now draw every corner again, but with $x + y$ and $x - y$ as its new place. The city is turned by $45°$ and stretched a little:</p>
+<img src="img/rotate.svg" alt="left: all places that are one unit away on foot form a diamond; right: after the turn they form a square with upright sides"/>
+<p>All places that you can reach on foot in ten minutes form a diamond. After the turn they form a square. <b>And squares are easy.</b> Whether a place is in a square, you see with two comparisons.</p>
+<p>So the question "how many cafés are at most $500$ metres away on foot?" becomes "how many points are in this square?" For that there are fast methods, such as <a href="../prefix-sums/index.html">prefix sums</a>.</p>
+
+<h3 id="the-spanning-tree">Joining All Houses With Cable</h3>
+<p>You want to join a thousand houses with cable, along the streets, and use as little as possible. That is a <a href="../minimum-spanning-tree/index.html">minimum spanning tree</a>. But there are half a million possible cables. Do you need to look at all of them?</p>
+<p>No. Cut the world around each house into eight slices, like a cake. In each slice only the nearest house matters:</p>
+<img src="img/octants.svg" alt="a blue house in the middle and eight slices around it, divided by dashed lines; a red line goes to the nearest house in each slice"/>
+<p>Why? Say house $P$ is the nearest in this slice, and $Q$ is another house in it. Then it is never further from $P$ to $Q$ than from you to $Q$. So join yourself to $P$, and let $P$ care about $Q$.</p>
+<p>Each house has at most eight such neighbours, and each cable is found from both ends. So a thousand houses have at most $4{,}000$ cables to look at, and not half a million. To find them you need no more than sorting and one sorted list.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>There are many shortest ways.</b> If you have to turn three times to the right and four times up, there are $35$ of them. Any program that draws the way must choose one.</p>
+<p><b>One-way streets, rivers and parks</b> spoil everything. Then you need a real map and <a href="../dijkstra/index.html">Dijkstra</a>. But this distance is still a good first guess, because the real way is never shorter.</p>
+<p><b>You may walk diagonally?</b> A king on a chessboard may. For him only the larger of the two numbers counts, and that is exactly the distance after the turn.</p>
+<p><b>To turn back</b>, add the two new numbers and halve the result. That gives $x$ again. Half of the turned places have no corner in the old city, so check for that.</p>
+<p>In books the distance is called $L_1$, and the king's is $L_\infty$ or the Chebyshev distance.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>farthest_pair(P) {
-  return max(max(x + y) - min(x + y), max(x - y) - min(x - y))
+<pre><code>farthest(corners) {
+  a <- largest x + y, minus smallest x + y
+  b <- largest x - y, minus smallest x - y
+  return the larger of a and b
 }
 
-manhattan_mst(P) {
-  E <- empty
-  repeat 4 times {
-    sort the points by x + y
-    S <- empty map from -y to a point
-    for each point i in that order {
-      for j in S from key -y_i upwards {
-        if y_i - y_j > x_i - x_j: stop
-        add edge (i, j) with weight |dx| + |dy| to E; remove j from S
-      }
-      S[-y_i] <- i
+turn(x, y) = (x + y, x - y)
+
+join_all(houses) {
+  C <- no cables
+  repeat 4 times {              # two slices each
+    sort the houses by x + y
+    waiting <- a list sorted by y
+    for each house h in this order {
+      each w in waiting that has h in its slice:
+        add the cable w-h to C
+        take w out of waiting
+      put h into waiting
     }
-    reflect every point: swap x and y, or negate x, alternately
+    mirror the city, for the next slices
   }
-  return <a href="../minimum-spanning-tree/index.html">kruskal</a>(E)                        # |E| <= 4n
+  return the minimum spanning tree of C
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Choose a number of random points. The drawing shows the Manhattan spanning tree, drawn with right-angled
-edges as a router would lay them, and the farthest pair in red.</p>
+<p>Choose how many houses there are. You see the shortest cable that joins them all, along the streets, and the two houses that are the farthest apart in red. The line below says how few cables the program had to look at.</p>
 '''
 demo_js = ESC + r'''
 
@@ -92,7 +89,7 @@ function mhDraw() {
     P.forEach(p => svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="currentColor"/>');
     svg += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="5" fill="red"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="5" fill="red"/>';
     document.getElementById('mhfig').innerHTML = svg + '</svg>';
-    document.getElementById('mhnote').textContent = P.length + ' points: the tree has total length ' + M.weight.toLocaleString('en-US') + ', found from ' + M.candidates.toLocaleString('en-US') + ' candidate edges instead of ' + (P.length * (P.length - 1) / 2).toLocaleString('en-US') + '. The farthest pair is ' + F.d + ' apart.';
+    document.getElementById('mhnote').textContent = P.length + ' houses need ' + M.weight.toLocaleString('en-US') + ' of cable. The program looked at ' + M.candidates.toLocaleString('en-US') + ' cables, out of ' + (P.length * (P.length - 1) / 2).toLocaleString('en-US') + '. The two red houses are ' + F.d + ' apart.';
 }
 function mhNew(n) { mhP = Array.from({ length: n }, () => [10 + Math.floor(Math.random() * 460), 10 + Math.floor(Math.random() * 300)]); mhDraw(); }
 function mhGrowth() {
@@ -106,7 +103,7 @@ function mhGrowth() {
 demo_html = r'''
 <script src="../growth.js"></script>
 <div id="demo">
-  <button onClick="mhNew(20)">20 points</button> <button onClick="mhNew(80)">80 points</button> <button onClick="mhNew(300)">300 points</button>
+  <button onClick="mhNew(20)">20 houses</button> <button onClick="mhNew(80)">80 houses</button> <button onClick="mhNew(300)">300 houses</button>
   <div id="mhfig"></div>
   <p id="mhnote"></p>
   <div id="mhgrowth"></div>

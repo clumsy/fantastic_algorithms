@@ -24,7 +24,7 @@ L = cut(P, E, S)                      # the part above the line on screen
 s.parts.append(f'<polygon points="{pts(L, 0)}" fill="#dde6ff" stroke="blue" stroke-width="2"/>')
 s.parts.append(f'<polygon points="{pts(P, 0)}" fill="none" stroke="black" stroke-width="1.5"/>')
 s.line(S[0], S[1], E[0] + 15, E[1], color="red", sw=2)
-s.text(140, 250, "the part above the line, as one polygon", size=17)
+s.text(140, 250, "cut", size=19)
 
 Q = [[(330, 60), (470, 60), (470, 170), (330, 170)], [(420, 110), (560, 90), (540, 220), (430, 210)], [(360, 140), (450, 130), (400, 235)]]
 for k, R in enumerate(Q):
@@ -46,5 +46,5 @@ for k, R in enumerate(Q):
             if free and run is None: run = p
             if (not free or t == n) and run is not None:
                 s.line(run[0], run[1], p[0], p[1], color="darkorange", arrow=False, sw=3.5); run = None
-s.text(445, 250, "uncovered edge stretches", size=17)
+s.text(445, 250, "covered together", size=19)
 s.save("img/cut-union.svg")

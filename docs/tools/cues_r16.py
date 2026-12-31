@@ -76,42 +76,6 @@ def dk_stop():
     return plot([pts], 0, 11, y0=-17, y1=1, h=96, colors=(B,), hlines=[-15.7], labels=[(8.5, -13.6, "rounding", Rd)])
 
 
-# ---------------------------------------------------------------- Manhattan distance
-def md_diamond():
-    s = 14; cx, cy = 70, 56; out = []
-    for x in range(-3, 4):
-        for y in range(-3, 4):
-            d = abs(x) + abs(y)
-            col = B if d == 3 else "#dddddd"
-            out.append(C(cx + x * s, cy - y * s, 3 if d == 3 else 2, fill=col, stroke=col))
-    out.append(C(cx, cy, 4, fill=Rd, stroke=Rd))
-    out.append(P([(cx + 3 * s, cy), (cx, cy - 3 * s), (cx - 3 * s, cy), (cx, cy + 3 * s)], color=B, w=1, close=True))
-    out.append(lab(160, 40, "d = 3", B))
-    out.append(lab(160, 62, "turn 45°:", Gy)); out.append(lab(160, 80, "a square", Gy))
-    return pic(*out, h=110)
-
-
-# ---------------------------------------------------------------- polygon operations
-def po_cut():
-    poly = [(30, 90), (120, 100), (190, 60), (140, 14), (50, 30)]
-    out = [P(poly, color="#999999", w=1.2, close=True)]
-    cut_x = 110
-    kept = []
-    n = len(poly)
-    for i in range(n):
-        a, b = poly[i], poly[(i + 1) % n]
-        if a[0] <= cut_x: kept.append(a)
-        if (a[0] - cut_x) * (b[0] - cut_x) < 0:
-            t = (cut_x - a[0]) / (b[0] - a[0]); kept.append((cut_x, a[1] + t * (b[1] - a[1])))
-    out.append(P(kept, color=B, w=1.8, close=True, fill=LB))
-    out.append(L(cut_x, 4, cut_x, 112, color=Rd, w=1.4, dash=True))
-    for q in kept:
-        if q[0] == cut_x:
-            out.append(C(*q, 4, fill=Rd, stroke=Rd))
-    out.append(lab(cut_x + 6, 110, "cut", Rd, anchor="start"))
-    return pic(*out, h=116)
-
-
 # ---------------------------------------------------------------- Walsh-Hadamard
 def wh_matrix():
     H = [[1]]
@@ -137,32 +101,6 @@ def pa_add():
     out += [lab(52, 14, "holds 3", B), lab(168, 14, "holds 4", G), arrow(110, 48, 110, 64, Gy)]
     out += [boxes(82, 66, ["119"], w=56, h=24, size=13, hi={0: Rd}), lab(146, 82, "holds 7", Rd, anchor="start")]
     return pic(*out, h=98)
-
-
-# ---------------------------------------------------------------- maximum subarray
-def ms_kadane():
-    a = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
-    cur, best, bests, curs = 0, -99, [], []
-    for v in a:
-        cur = max(v, cur + v); best = max(best, cur); curs.append(cur)
-    w = 20; x0 = 30
-    out = [lab(x0 - 4, 23, "a", anchor="end"), boxes(x0, 8, [str(v) for v in a], w=w, size=12, hi={i: B for i in range(3, 7)}),
-           lab(x0 - 4, 53, "run", anchor="end"), boxes(x0, 38, [str(v) for v in curs], w=w, size=12, hi={6: Rd})]
-    out.append(lab(110, 86, "best 6", Rd))
-    return pic(*out, h=92)
-
-
-# ---------------------------------------------------------------- pairwise sums / turnpike
-def pw_turnpike():
-    pts = [0, 2, 5, 9]
-    X = lambda v: 20 + v * 20
-    out = [L(X(0), 30, X(9), 30, color="#999999", w=1)]
-    for v in pts:
-        out.append(C(X(v), 30, 4.5, fill=B, stroke=B)); out.append(lab(X(v), 50, str(v), B))
-    out.append(arc(X(0), X(9), 30, h=20, color=Rd)); out.append(lab(X(4.5), 8, "9 = max", Rd))
-    ds = sorted(b - a for i, a in enumerate(pts) for b in pts[i + 1:])
-    out.append(lab(110, 78, " ".join(map(str, ds)), Gy))
-    return pic(*out, h=84)
 
 
 # ---------------------------------------------------------------- line graphs
@@ -271,7 +209,60 @@ def jl_four():
     return pic(*out, L(12, Y(9), 208, Y(9), color=Rd, w=1.6, dash=True), lab(206, Y(9) - 5, Plain("average 9"), Rd, anchor="end"), h=120)
 
 
+# ---------------------------------------------------------------- Manhattan Distance: Farthest Pairs and Spanning Trees
+def md_walk():
+    # from A (1, 1) to B (4, 5): two ways, both 7 blocks
+    s = 24; X = lambda x, y: (44 + (x - 1) * s, 108 - (y - 1) * s); out = []
+    for x in range(1, 6): out.append(L(*X(x, 0.7), *X(x, 5.3), color="#dddddd", w=1.2))
+    for y in range(1, 6): out.append(L(*X(0.7, y), *X(5.3, y), color="#dddddd", w=1.2))
+    out += [P([X(1, 1), X(4, 1), X(4, 5)], color=B, w=2.6), P([X(1, 1), X(1, 2), X(2, 2), X(2, 4), X(3, 4), X(3, 5), X(4, 5)], color=Rd, w=2.6)]
+    out += [node(*X(1, 1), "A", r=10), node(*X(4, 5), "B", r=10)]
+    return pic(*out, lab(156, 60, Plain("3 + 4 = 7"), "black", anchor="start", size=13), h=122)
+
+
+# ---------------------------------------------------------------- Maximum Subarray Sum
+def ms_drop():
+    # after day 2 the past is -1: with it day 3 gives 3, without it 4
+    out = [lab(8, 26, "day", Gy, anchor="start"), lab(8, 52, "earned", "black", anchor="start")]
+    for k, (d, v) in enumerate((("1", "2"), ("2", "−3"), ("3", "4"))):
+        x = 66 + k * 50; out += [lab(x + 18, 26, d, Gy), R(x, 34, 36, 26, fill="#eeeeee" if k < 2 else LB, stroke=Gy if k < 2 else B, sw=1.5), lab(x + 18, 52, v, Gy if k < 2 else B, size=15)]
+    out += [brace(66, 152, 66, Plain("−1"), Rd), L(159, 30, 159, 98, color=Rd, w=1.6, dash=True)]
+    return pic(*out, lab(184, 88, "begin here", B), h=104)
+
+
+# ---------------------------------------------------------------- Rebuilding a Set from Its Pairwise Sums
+def pw_slip():
+    # the ten sums: what the guess and each new parcel explain
+    v = [8, 11, 13, 17, 19, 22, 23, 25, 28, 34]; w = 20; x0 = 10
+    col = [B] * 3 + [G] * 3 + [O] * 4
+    out = [boxes(x0, 12, [str(x) for x in v], w=w, h=26, size=13, hi=dict(enumerate(col)))]
+    for a, b, t, c in ((0, 3, "a, b, c", B), (3, 6, "d = 14", G), (6, 10, "e = 20", O)): out.append(brace(x0 + a * w, x0 + b * w, 44, Plain(t), c))
+    return pic(*out, h=82)
+
+
+# ---------------------------------------------------------------- Polygon Cuts, Centroids and Unions
+def po_ell():
+    # the L, the middles of its two parts, and the balance point outside it
+    k = 17; X = lambda p: (40 + p[0] * k, 116 - p[1] * k)
+    out = [P([X(p) for p in ((0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6))], color="black", w=1.6, fill=LB, close=True), L(*X((0, 2)), *X((2, 2)), color=Gy, w=1.2, dash=True)]
+    out += [C(*X((3, 1)), 4, fill=B, stroke=B), lab(X((3, 1))[0] + 8, X((3, 1))[1] + 5, "12", B, anchor="start", size=14), C(*X((1, 4)), 4, fill=B, stroke=B), lab(X((1, 4))[0], X((1, 4))[1] - 9, "8", B, size=14)]
+    out += [L(*X((3, 1)), *X((1, 4)), color=Gy, w=1.2), C(*X((2.2, 2.2)), 5, fill=Rd, stroke=Rd), lab(X((2.2, 2.2))[0] + 10, X((2.2, 2.2))[1] - 4, "balance", Rd, anchor="start")]
+    return pic(*out, h=122)
+
+
 CUES = {
+"polygon-operations": [
+    ("intuition", po_ell(), "An L out of cardboard. It balances between the two middles, nearer to the larger part, and that is outside the L."),
+],
+"pairwise-sums": [
+    ("intuition", pw_slip(), "Three numbers for the first three parcels, three more for the fourth, and four for the fifth. All ten are used up."),
+],
+"maximum-subarray": [
+    ("intuition", ms_drop(), "The first two days together are $-1$. Day $3$ is better off without them."),
+],
+"manhattan-distance": [
+    ("intuition", md_walk(), "Two ways from $A$ to $B$. Both have seven blocks, and there are $33$ more."),
+],
 "circles": [
     ("intuition", ci_pond(), "The string touches the pond at a right angle to the radius. So it is $4$ long."),
     ("a-circle-and-a-line", ci_path(), "The path is $3$ from the middle. It is $4$ to the edge in both directions."),
@@ -298,23 +289,11 @@ CUES = {
     ("aberth", dk_paths(), "Three guests for $z^3 - 1$. Two of the chairs are beside the line."),
     ("when-to-stop", dk_stop(), "The error shrinks faster and faster, until only rounding is left.", "Don't wait until the formula gives"),
 ],
-"manhattan-distance": [
-    ("intuition", md_diamond(), "The grid points at distance $3$ from the red centre form a diamond; turned by $45°$, it becomes a square."),
-],
-"polygon-operations": [
-    ("intuition", po_cut(), "Cutting a pentagon by a line: keep the corners on one side and add the two points where edges cross the line (red)."),
-],
 "walsh-hadamard": [
     ("intuition", wh_matrix(), "The $4 \\times 4$ Hadamard matrix of signs; the transform of $a = (1, 0, 1, 0)$ is $(2, 2, 0, 0)$."),
 ],
 "paillier": [
     ("intuition", pa_add(), "Multiply the two locked numbers. The result is locked as well, and it holds the sum."),
-],
-"maximum-subarray": [
-    ("intuition", ms_kadane(), "Kadane on $-2, 1, -3, 4, -1, 2, 1, -5, 4$: the run restarts at $4$ and peaks at $6$, the stretch $4, -1, 2, 1$."),
-],
-"pairwise-sums": [
-    ("intuition", pw_turnpike(), "Points $0, 2, 5, 9$ and their six distances; the largest, $9$, fixes the two ends, and each next largest places one more point."),
 ],
 "line-graphs": [
     ("intuition", lg_clique(), "Three streets at one crossing become three points that are all joined."),

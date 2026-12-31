@@ -19,7 +19,7 @@ for _ in range(200):
             for j in out[i]: nx[j] += 0.85 * r[i] / len(out[i])
         else: dang += r[i]
     r = [v + 0.85 * dang / n for v in nx]
-s = SVG(580, 310)
+s = SVG(580, 320)
 for a, b in E:
     (x1, y1), (x2, y2) = pos[a], pos[b]; ra, rb = 8 + 90 * math.sqrt(r[idx[a]] / math.pi), 8 + 90 * math.sqrt(r[idx[b]] / math.pi)
     L = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / L, (y2 - y1) / L
@@ -27,7 +27,7 @@ for a, b in E:
 for c, (x, y) in pos.items():
     rr = 8 + 90 * math.sqrt(r[idx[c]] / math.pi)
     s.circle(x, y, rr, stroke="#2962ff", fill="#e8eeff", sw=1.5)
-    s.text(x, y + 5, c, size=15, color="#2962ff")
-    s.text(x, y + rr + 16, f"{r[idx[c]]:.2f}", size=13, color="gray")
+    s.text(x, y + 6, c, size=18, color="#2962ff")
+    s.text(x, y - rr - 7 if c in "AH" else y + rr + 19, f"{r[idx[c]]:.2f}", size=17, color="gray")
 s.save("img/ranks.svg")
 print([round(v, 3) for v in r])

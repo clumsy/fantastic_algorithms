@@ -21,7 +21,7 @@ area = A["height"] * (A["hi"] - A["lo"])
 S, X0, Y0 = 22, 40, 270
 X = lambda p: X0 + p[0] * S; Y = lambda p: Y0 - p[1] * S
 s = SVG(640, 330)
-for panel, r, title, col in ((0, W, f"width {W['height']:.2f}", "blue"), (1, A, f"least area {area:.1f}", "red")):
+for panel, r, title, col in ((0, W, f"slot {W['height']:.2f}", "blue"), (1, A, f"box {area:.1f}", "red")):
     ox = panel * 320
     a = H[r["i"]]; e = sub(H[(r["i"] + 1) % h], a); L = math.hypot(*e); u = (e[0] / L, e[1] / L); n = (-u[1], u[0])
     at = lambda sv, tv: (a[0] + sv * u[0] + tv * n[0], a[1] + sv * u[1] + tv * n[1])
@@ -40,6 +40,6 @@ for panel, r, title, col in ((0, W, f"width {W['height']:.2f}", "blue"), (1, A, 
         s.circle(X(pt) + ox, Y(pt), 4, stroke="black", fill="black")
     tp = H[r["top"]]
     s.circle(X(tp) + ox, Y(tp), 8, stroke=col, sw=2)
-    s.text(ox + 160, 324, title, size=17, color=col)
+    s.text(ox + 160, 324, title, size=20, color=col)
 s.save("img/calipers.svg")
 print("width", W, "area", A, area)

@@ -274,27 +274,6 @@ def auc_eps():
     return hbars([("held", 4.8, B), ("best", 5.0, Gy)], fmt=lambda v: f"{v:g}", line=5.0)
 
 
-# ---------------------------------------------------------------- Tutte matrix
-def tutte():
-    out = []
-    p = {1: (24, 24), 2: (74, 24), 3: (74, 74), 4: (24, 74)}
-    for a, b in ((1, 2), (2, 3), (3, 4), (4, 1)):
-        out.append(edge(*p[a], *p[b], r=10, color="#999999"))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, str(k), r=10))
-    M = [["0", "x₁₂", "0", "x₁₄"], ["−x₁₂", "0", "x₂₃", "0"], ["0", "−x₂₃", "0", "x₃₄"], ["−x₁₄", "0", "−x₃₄", "0"]]
-    w = 31; x0 = 92
-    for i, r_ in enumerate(M):
-        out.append(boxes(x0, 6 + i * 22, r_, w=w, h=22, size=12, mono=False, hi={j: B for j, v in enumerate(r_) if v != "0"}))
-    return pic(*out, h=98)
-
-
-def tutte_sz():
-    f = lambda x: (x - 0.2) * (x - 0.55) * (x - 0.9) * 10
-    out = inner(plot([f], 0, 1, h=90, colors=(B,), dots=[(0.2, 0, Rd), (0.55, 0, Rd), (0.9, 0, Rd), (0.7, f(0.7), G)]))
-    return pic(out, lab(150, 104, "random: nonzero", G), h=108)
-
-
 # ---------------------------------------------------------------- Which 15 Puzzles Can Be Solved
 def fifteen_jump():
     # the 12 goes down: read in order, it jumps over 13, 14 and 15
@@ -329,7 +308,27 @@ def lp_tri():
     return pic(*out, lab(58, 40, "border 8", Rd), lab(58, 60, "inside 3", B), h=122)
 
 
+# ---------------------------------------------------------------- Matching by Random Matrices
+def tutte_star():
+    # three who know only Ann: one couple, two sit out
+    p = {"Ann": (110, 24), "Bob": (40, 92), "Cleo": (110, 92), "Dan": (180, 92)}; out = []
+    for k in ("Bob", "Cleo", "Dan"): out.append(edge(*p["Ann"], *p[k], r=19, color=Rd if k == "Bob" else "#999999", w=2.4 if k == "Bob" else 1.2))
+    for k, (x, y) in p.items(): out.append(node(x, y, k, r=18, stroke=Rd if k in ("Ann", "Bob") else "#999999", size=13))
+    return pic(*out, h=116)
+
+
+def tutte_luck():
+    # drawing a number for Cleo and Dan: only one of them spoils it
+    f = lambda x: (x - 0.3) * 4
+    out = inner(plot([f], 0, 1, h=92, colors=(B,), dots=[(0.3, 0, Rd), (0.8, f(0.8), G)]))
+    return pic(out, lab(66, 88, "bad luck", Rd, anchor="start"), h=108)
+
+
 CUES = {
+"tutte-matrix": [
+    ("intuition", tutte_star(), "Bob, Cleo and Dan know nobody but Ann. One couple dances, and two sit out."),
+    ("random-substitution", tutte_luck(), "Only one number in the whole range spoils it. Drawn at random, you almost never hit it.", "That happens only if the numbers fit each other exactly."),
+],
 "lattice-points": [
     ("intuition", lp_days(), "What you get on five days. The blue points are certain, one row more each day. Only the two red ones are left to count."),
     ("pick-and-ehrhart", lp_tri(), "The area is $6$, and $6 - 8/2 + 1 = 3$."),
@@ -382,9 +381,5 @@ CUES = {
 "auction-algorithm": [
     ("introduction", auc_bid(), "Buyer $i$ values $x, y, z$ at $9, 7, 3$; at prices $4, 1, 0$ the net values are $5, 6, 3$, so $i$ bids for $y$ and raises its price by $6 - 5 + \\varepsilon$."),
     ("why-it-is-optimal", auc_eps(), "At the end each buyer holds an object worth within $\\varepsilon$ of its best: the total is within $n\\varepsilon$ of the optimum.", "When the auction stops"),
-],
-"tutte-matrix": [
-    ("intuition", tutte(), "The $4$-cycle and its Tutte matrix: one variable per edge, $+$ above the diagonal, $-$ below; the determinant is $(x_{12}x_{34} + x_{14}x_{23})^2$."),
-    ("random-substitution", tutte_sz(), "A nonzero polynomial of degree $d$ has at most $d$ roots (red); a random point (green) misses them with chance $\\ge 1 - d/p$.", "Expanding the determinant symbolically"),
 ],
 }

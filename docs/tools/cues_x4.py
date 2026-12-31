@@ -9,31 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- polygon operations
-def po_centroid():
-    poly = [(0, 0), (4, 0), (4, 3), (0, 3)]
-    s = 26; ox, oy = 40, 100
-    X = lambda p: (ox + p[0] * s, oy - p[1] * s)
-    out = [P([X(p) for p in poly], color="black", w=1.4, close=True, fill="#eeeeee")]
-    cols = [B, G, O, Pu]
-    o = (1, 1)
-    for i in range(4):
-        a, b = poly[i], poly[(i + 1) % 4]
-        out.append(P([X(o), X(a), X(b)], color=cols[i], w=0.8, close=True, fill="none"))
-        c = ((o[0] + a[0] + b[0]) / 3, (o[1] + a[1] + b[1]) / 3)
-        out.append(C(*X(c), 2.6, fill=cols[i], stroke=cols[i]))
-    out.append(C(*X((2, 1.5)), 4.5, fill=Rd, stroke=Rd)); out.append(lab(X((2, 1.5))[0] + 8, X((2, 1.5))[1] - 6, "(2, 1.5)", Rd, anchor="start"))
-    return pic(*out, h=108)
-
-
-def po_union():
-    out = [R(30, 30, 90, 60, fill="none", stroke="#bbbbbb", sw=1, rx=0), R(80, 14, 100, 56, fill="none", stroke="#bbbbbb", sw=1, rx=0)]
-    path = [(30, 30), (80, 30), (80, 14), (180, 14), (180, 70), (120, 70), (120, 90), (30, 90)]
-    out.append(P(path, color=B, w=2.2, close=True, fill=LB))
-    out.append(lab(110, 108, "outer edges", B))
-    return pic(*out, h=114)
-
-
 # ---------------------------------------------------------------- Walsh-Hadamard
 def wh_xorconv():
     f = [1, 2, 0, 1]; g = [0, 1, 2, 0]
@@ -76,32 +51,6 @@ def lwe_equations():
         out.append(boxes(118, y, [str(b)], w=34, h=20, size=12, hi={0: B})); out.append(lab(170, y + 15, e, Rd, anchor="start"))
     out.append(lab(170, 12, "error", Rd, anchor="start"))
     return pic(*out, h=22 + 3 * 24 + 2)
-
-
-# ---------------------------------------------------------------- zero knowledge
-def zk_extract():
-    out = [lab(110, 12, "one t, two c")]
-    out.append(boxes(20, 22, ["c₁", "s₁"], w=34, h=22, size=12, mono=False, hi={0: B, 1: B}))
-    out.append(boxes(132, 22, ["c₂", "s₂"], w=34, h=22, size=12, mono=False, hi={0: G, 1: G}))
-    out.append(arrow(56, 52, 96, 72, Gy)); out.append(arrow(164, 52, 124, 72, Gy))
-    out.append(boxes(60, 74, ["x = Δs / Δc"], w=100, h=22, size=12, mono=False, hi={0: Rd}))
-    return pic(*out, h=102)
-
-
-def zk_simulate():
-    out = [lab(60, 14, "real", B), lab(160, 14, "simulated", G)]
-    for k, (a, b) in enumerate((("t = gʳ", "c, s random"), ("c", "t = gˢ y⁻ᶜ"), (Tex("$s = r + cx$"), ""))):
-        y = 30 + k * 22
-        out.append(lab(60, y + 4, a, B)); out.append(lab(160, y + 4, b, G))
-    out.append(lab(110, 104, "identical", Rd))
-    return pic(*out, h=110)
-
-
-def zk_fs():
-    out = [boxes(20, 22, ["t"], w=30, h=22, hi={0: B}), lab(64, 37, "→", Gy), boxes(78, 22, ["c = H(t, y, m)"], w=110, h=22, size=12, mono=False, hi={0: O})]
-    out.append(arrow(133, 48, 133, 66, Gy)); out.append(boxes(80, 68, ["(t, s)"], w=106, h=22, size=12, mono=False, hi={0: B}))
-    out.append(lab(40, 82, "signature", B))
-    return pic(*out, h=98)
 
 
 # ---------------------------------------------------------------- garbled circuits
@@ -315,10 +264,6 @@ def cr_any():
     return pic(*out, h=92)
 
 CUES = {
-"polygon-operations": [
-    ("the-centroid", po_centroid(), "The $4 \\times 3$ rectangle split into triangles from one point: their centroids weighted by area average to the centroid $(2, 1.5)$."),
-    ("area-of-a-union", po_union(), "The union's boundary (blue) is the stretches of each edge that lie inside no other polygon; the shoelace sum over it is the area."),
-],
 "walsh-hadamard": [
     ("xor-convolution", wh_xorconv(), "XOR convolution: entry $s$ of $f \\circledast g$ sums $f_a g_b$ over $a \\oplus b = s$; the transform turns it into a pointwise product.", "The transform of a single entry"),
     ("the-walsh-spectrum", wh_spectrum(), "The Walsh spectrum of $f = x_1 \\land x_2$: every linear function agrees with it on $3$ of $4$ inputs or $1$, so $|W| = 2$ everywhere.", "Write a Boolean function"),
@@ -329,23 +274,18 @@ CUES = {
 "learning-with-errors": [
     ("noisy-linear-equations", lwe_equations(), "The secret prices are $3$ and $5$. Each total is off by the red number. Without that, two bills would give the prices away."),
 ],
-"zero-knowledge": [
-    ("why-it-convinces", zk_extract(), "A prover who could answer two challenges for one commitment would reveal $x = (s_1 - s_2)/(c_1 - c_2)$: so answering needs the key.", "Suppose a prover could answer"),
-    ("why-it-reveals-nothing", zk_simulate(), "Working backwards from random $c$ and $s$ gives transcripts distributed exactly like real ones, so a transcript teaches nothing."),
-    ("signatures-by-fiat-shamir", zk_fs(), "Fiat-Shamir: the challenge becomes $H(t, y, m)$, so $(t, s)$ is a signature on $m$ that anyone holding $y$ can check."),
-],
 "garbled-circuits": [
     ("oblivious-transfer", gc_ot(), "Bob gets one of the two passwords. Alice knows both, but not which one he took."),
     ("what-it-costs", gc_cost(), "Gates in the demo's circuits: $29$ and $61$ to compare numbers of $8$ and $16$ bits, and $77$ to add two of $16$ bits."),
 ],
 "private-set-intersection": [
-    ("why-hashes-are-not-enough", psi_hash(), "A hashed phone number is safe only if the space is large: hashing all $10^4$ numbers of an exchange finds it at once."),
+    ("why-hashes-are-not-enough", psi_hash(), "There are only $10{,}000$ numbers with four digits. Hash them all, and you find the one behind any hash."),
 ],
 "gsw-homomorphic": [
     ("ciphertexts-are-matrices", gsw_gadget(), "$13$ in zeros and ones. So you add three numbers and multiply by nothing larger than $1$.", "But suppose that you also have its double"),
 ],
 "number-theoretic-transform": [
-    ("newton-for-power-series", ntt_newton(), "Newton for $1/f$: $g \\leftarrow g(2 - fg)$ doubles the number of correct terms each step, $1, 2, 4, 8$."),
+    ("newton-for-power-series", ntt_newton(), "Every round doubles the number of digits that are right.", "So you begin with one digit."),
 ],
 "discrete-cosine-transform": [
     ("computing-it-with-an-fft", dct_makhoul(), "First the even places, then the odd ones backwards. After that one Fourier transform is enough.", "For long pieces there is a trick."),
@@ -360,15 +300,15 @@ CUES = {
     ("text", crdt_rga(), "Each letter keeps its name. \"After $2A$\" is always the same place.", "So give every letter a name"),
 ],
 "raft": [
-    ("terms-and-elections", raft_terms(), "Terms over time: term $2$ ended in a split vote with no leader, so a new election started term $3$.", "Time is divided into numbered terms"),
-    ("why-committed-entries-survive", raft_overlap(), "A committed entry is on a majority (blue) and a winner's voters are a majority (green): they share $s_3$, which refuses a candidate missing the entry.", "A server votes only for a candidate"),
+    ("terms-and-elections", raft_terms(), "In period $2$ nobody won, so they tried again with number $3$.", "What if all stand at once?"),
+    ("five-notebooks", raft_overlap(), "The one in both groups knows the entry and refuses to vote for anyone who doesn't.", "Emil can't win"),
 ],
 "k-means": [
     ("k-means-plus-plus", km_ratios(), "How much more the result costs than the true groups, on $25$ random maps.", "This is called k-means++."),
 ],
 "pagerank": [
-    ("power-iteration", pr_converge(), "Power iteration: the error shrinks by at least $d = 0.85$ per pass, whatever the size of the web; about $170$ passes reach $10^{-12}$."),
-    ("personalised-pagerank", pr_personal(), "Jumping back always to one page ranks the others by how easily walks reach them from it: close pages high, far ones low."),
+    ("power-iteration", pr_converge(), "How fast the beginning is forgotten. Each click takes away at least $15\\%$ of the error.", "The boredom also makes it fast."),
+    ("personalised-pagerank", pr_personal(), "The bored reader always goes back to me. So pages close to me get more than the one behind them."),
 ],
 "kd-tree": [
     ("splitting-at-medians", kd_build(), "The first cut is blue. The green ones cut the two halves the other way.", "First cut from left to right."),

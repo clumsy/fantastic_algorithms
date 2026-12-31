@@ -48,4 +48,10 @@ module.exports = (C, { R }) => {
     return maps + ' random maps with ' + segs + ' segments: 3n + 1 trapezoids each, tiling the box, and ' + queries +
         ' located points have the segments directly above and below; ' + big.length + ' segments give depth ' + C.depth(Mb) + ', ' + C.dagSize(Mb) + ' DAG nodes and a mean search path of ' + (steps / 10000).toFixed(1) +
         ' nodes (longest ' + worst + ', bound 12 H_n = ' + (12 * Hn).toFixed(1) + '); 300 stacked segments give depth ' + C.depth(Ms) + ' in the given order, ' + C.depth(Mr) + ' shuffled';
+    {
+    // the post's two fences: 7 pieces, and (6, 3) is found with five questions
+    const two = C.startMap(0, 0, 14, 10); for (const [a, b] of [[[2, 6], [9, 8]], [[4, 2], [12, 5]]]) C.insert(two, C.seg(a, b));
+    const path = [], piece = C.locate(two, [6, 3], path);
+    ok(C.trapezoids(two).length === 7 && path.length === 5 && piece.leftp[0] === 4 && piece.rightp[0] === 9, 'two fences');
+    }
 };

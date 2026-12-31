@@ -41,4 +41,9 @@ module.exports = (C, { R }) => {
     ok(Math.abs(C.polygonUnionArea([[[0, 0], [2, 0], [2, 2], [0, 2]], [[1, 1], [3, 1], [3, 3], [1, 3]]]) - 7) < 1e-12, 'two squares');
     ok(Math.abs(C.polygonUnionArea([[[0, 0], [2, 0], [2, 2], [0, 2]], [[0, 0], [2, 0], [2, 2], [0, 2]]]) - 4) < 1e-12, 'the same square twice');
     return cuts + ' cuts split random polygons into sides that add up and match a grid count; centroids matched the average of grid cells; union areas of up to 6 overlapping polygons, with copies and shared edges, matched a 499 x 499 grid count (worst difference ' + worst.toFixed(3) + ')';
+    {
+    // the post's L: area, balance point, the cut at height 3, and two squares that overlap
+    const ell = [[0, 0], [6, 0], [6, 2], [2, 2], [2, 6], [0, 6]], bal = C.centroid(ell), low = C.polygonCut(ell, [9, 3], [-9, 3]), sq = (x, y) => [[x, y], [x + 4, y], [x + 4, y + 4], [x, y + 4]];
+    ok(C.signedArea(ell) === 20 && bal.every(v => Math.abs(v - 2.2) < 1e-12) && Math.abs(C.signedArea(low) - 14) < 1e-12 && low.length === 6 && Math.abs(C.polygonUnionArea([sq(0, 0), sq(2, 2)]) - 28) < 1e-9, 'the L ' + bal + ' ' + JSON.stringify(low));
+    }
 };

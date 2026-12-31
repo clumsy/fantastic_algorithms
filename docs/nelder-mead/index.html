@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Nelder-Mead Method</title>
     <!-- preview -->
-    <meta name="description" content="Minimising without derivatives by moving a simplex: reflection, expansion, outside and inside contraction and shrinking, its walk along Rosenbrock&#x27;s valley, and McKinnon&#x27;s convex function on which it…"/>
+    <meta name="description" content="Three friends are lost in the hills in thick fog and know only how high each of them stands. The highest one walks between the other two and out on the far side, again and again, and they reach the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/nelder-mead/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Nelder-Mead Method"/>
-    <meta property="og:description" content="Minimising without derivatives by moving a simplex: reflection, expansion, outside and inside contraction and shrinking, its walk along Rosenbrock&#x27;s valley, and McKinnon&#x27;s convex function on which it…"/>
+    <meta property="og:description" content="Three friends are lost in the hills in thick fog and know only how high each of them stands. The highest one walks between the other two and out on the far side, again and again, and they reach the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/nelder-mead/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,57 +36,84 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Three friends are lost in the hills in thick fog, and they want to go down to the
-valley. Each has an altimeter and nothing else. So the highest one walks between the
-other two and out on the far side. Then whoever is highest now does the same. The
-three tumble down the slope without ever seeing it.</p>
-<p>This post describes the Nelder-Mead method (1965), which minimises a function of a few variables using only its values, with no
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivatives</span>. It keeps a simplex, a triangle in two dimensions and in general $n + 1$ points in $n$, and moves it downhill by flipping its
-worst corner through the others, stretching when that works and shrinking when it does not.</p>
-<p>It is the default of SciPy's
-<code>minimize</code> without <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The vector of partial derivatives of a function of several variables; it points in the direction of steepest increase.">gradients</span> and of MATLAB's <code>fminsearch</code>, and it is the usual first try for fitting a model to data
-when the model is a simulation, for tuning a few parameters of a noisy experiment, or for any function that can be evaluated but not
-differentiated.</p>
-<p>I like it because it is simple enough to do by hand on graph paper, and because it comes with a famous warning: a clean
-example on which it converges to a point that is not a minimum.</p>
+<p>Three friends are lost in the hills in thick fog, and they want to go down to the valley. They can't see the slope. Each of them only has a device that shows how high he is.</p>
+<p>So they do this. The one who stands highest walks between the other two and out on the far side. Then whoever is highest now does the same. The three tumble down the slope without ever seeing it.</p>
+<p>You have this problem more often than you think. You turn two knobs of a coffee machine and taste. You change three settings of a program and measure how long it takes. There is no formula for the slope. You can only try, and each try costs time.</p>
+<p>John Nelder and Roger Mead published it in 1965. It is still what Python and MATLAB do if you ask them for a minimum and give them nothing but the function.</p>
+<p>I like it because you can do it with a pencil on squared paper.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Stand a triangle on the landscape and keep flipping its highest corner over the other two, downhill. When a flip goes well, stretch it further; when it overshoots, pull back halfway; when nothing works, shrink the triangle around its lowest corner. The triangle tumbles down slopes, stretches along valleys and closes in on the bottom, using nothing but heights.</p>
+<p data-cue="0">Three people stand on a slope in the fog and know only how high each of them is. The highest one flips over to the other side of the other two. If that was good, he goes further, and if it was bad, he takes only half. If nothing helps, they all move closer to the lowest one. So the triangle tumbles down the slope, stretches along valleys and closes in on the bottom, with nothing but heights.</p>
 
-<h3 id="the-moves">The Moves</h3>
-<p>Sort the corners by value: best $B$, second worst $G$, worst $W$, and let $c$ be the centre of all corners but $W$. Try the
-<em>reflection</em> $r = c + (c - W)$. If $r$ beats the best, try the <em>expansion</em> $c + 2(c - W)$ and keep the better of the two. If $r$ is
-merely better than the second worst, keep it. Otherwise <em>contract</em>, halfway from $c$ towards $r$ if $r$ beat $W$, or towards $W$ if
-not; and if even that fails, <em>shrink</em> the whole simplex halfway towards $B$:</p>
-<img src="img/moves.svg" alt="five triangles with best point B, second G and worst W: reflect W through the centre of B and G, expand twice as far, contract outside or inside, or shrink every corner halfway towards B" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>A step costs one or two evaluations, or $n$ more for a shrink, so the method is frugal. The simplex lengthens along valleys, narrows across
-them, and slides along: on Rosenbrock's curved valley, $100(y - x^2)^2 + (1 - x)^2$, it reaches the minimum at $(1, 1)$ from the classic
-start $(-1.2, 1)$ in $232$ evaluations in the demo's tests.</p>
+<h3 id="three-steps">Three Steps Downhill</h3>
+<p>The height at $(x, y)$ is $(x - 4)^2 + (y - 2)^2$. So the valley is at $(4, 2)$, but the friends don't know that. They stand at $(0, 0)$, $(1, 0)$ and $(0, 1)$, at the heights $20$, $13$ and $17$.</p>
+<p>The first one is the highest. The point between the other two is $(0.5, 0.5)$. Through it and out the same way on the other side, he comes to $(1, 1)$. There the height is $10$. That is lower than everybody else, so he goes the same way once more, to $(1.5, 1.5)$, and that is $6.5$. So he stays there:</p>
+<table class="steps">
+<thead><tr><th>highest</th><th>height</th><th>goes to</th><th>height</th><th></th></tr></thead>
+<tbody>
+<tr><td>(0, 0)</td><td>20</td><td>(1.5, 1.5)</td><td class="result">6.5</td><td>twice as far</td></tr>
+<tr><td>(0, 1)</td><td>17</td><td>(3.75, 0.25)</td><td class="result">3.1</td><td>twice as far</td></tr>
+<tr><td>(1, 0)</td><td>13</td><td>(4.25, 1.75)</td><td class="result">0.1</td><td>once</td></tr>
+</tbody>
+</table>
+<p>After three steps one of them is almost in the valley. In the third step he tried to go further, too. But there it went up again, so he took the first place.</p>
 
-<h3 id="when-it-fails">When It Fails</h3>
-<p>Nelder-Mead has no convergence guarantee. Ken McKinnon published in 1998 a strictly <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span>, continuously differentiable function of two variables,
-with its minimum at $(0, -0.5)$, and a starting triangle from which the method makes nothing but inside contractions: the triangle keeps one corner at the
-origin and shrinks onto it, and the method stops there, where the gradient is not zero.</p>
-<p>The demo's code reproduces it: the triangle shrinks to a
-width of $4 \times 10^{-6}$ around the origin, where the function is $0$, while it is $-0.25$ at $(0, -0.5)$. In higher dimensions the method
-also slows down sharply; the tests needed $138$ evaluations on a quadratic in $2$ dimensions and $1{,}051$ in $8$.</p>
-<p>The practical answers are restarts, from a fresh simplex around the point found, which escape McKinnon's trap; convergent variants that
-check the simplex's shape; or, when gradients exist, gradient methods such as BFGS, which converge much faster. For noisy functions in a few
-dimensions, Nelder-Mead's tolerance of rough values is still hard to beat.</p>
+<h3 id="the-moves">The Five Moves</h3>
+<p>Call the lowest one $B$, for best, the highest one $W$, for worst, and the third one $G$. Only $W$ moves:</p>
+<img src="img/moves.svg" alt="five triangles with the corners B, G and W: the worst corner is flipped over the other two, flipped twice as far, moved half as far outside, moved half as far inside, or all corners move halfway towards B"/>
+<p>What he does depends on how the flip turns out:</p>
+<ul>
+<li><b>Flip.</b> Go through the middle of the other two and out the same way on the far side. If that is neither the best nor bad, stay there.</li>
+<li><b>Go further.</b> If the flip gave a new best, try twice as far. Take the better of the two.</li>
+<li><b>Take half.</b> If the flip was bad, it went too far. Try half of the way, outside or inside.</li>
+<li><b>Come together.</b> If even that is bad, all go halfway towards $B$.</li>
+</ul>
+<p>So the triangle gets long where the slope is even, and narrow in a gorge. At the bottom it gets smaller and smaller. When it is tiny, stop.</p>
+<p><b>It needs few tries.</b> Most steps cost one or two. Only when all come together do you have to measure everybody again.</p>
+<p><b>With three knobs you need four friends</b>, and with ten knobs eleven. The rules stay the same.</p>
+
+<h3 id="when-it-fails">When It Goes Wrong</h3>
+<p>There is no promise that they find the valley. Usually they do. But Ken McKinnon found a perfectly smooth hill in 1998 on which they don't. The friends take half again and again, always on the inside. They come closer and closer together at a place where it still goes down. There they stop.</p>
+<p>In our test the triangle ended with a width of four millionths, at the height $0$. The real valley was at $-0.25$, half a step away.</p>
+<p><b>So begin again.</b> When they stop, put a new large triangle around the place and run once more. If they come back to the same place, you can trust it more.</p>
+<p><b>They find a valley, not the deepest one.</b> If there is a deeper one behind the next hill, they never know. Begin at several places.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Count the knobs, and ask what a try costs:</p>
+<ul>
+<li><b>Two to about six knobs, and each try gives a number.</b> Take this one.</li>
+<li><b>More knobs.</b> It gets slow. In our test it needed $138$ tries for two and $1{,}051$ for eight. Beyond ten take something else.</li>
+<li><b>You know the slope</b>, because you have the formula or a library that works it out. Then use it. Programs that learn from data have millions of knobs and go straight down the slope.</li>
+<li><b>Each try takes hours or costs money.</b> Take a method that builds a map from all tries so far and chooses the next one with care. Look for "Bayesian optimisation".</li>
+<li><b>Many valleys.</b> Take <a href="../simulated-annealing/index.html">simulated annealing</a>, or begin at many places.</li>
+</ul>
+<p><b>Choose the first triangle well.</b> Its sides should be about as long as a sensible turn of each knob. If one knob goes from $0$ to $1$ and another from $0$ to $10{,}000$, bring them to the same scale first.</p>
+<p><b>Limits.</b> If a knob mustn't go below zero, say that such places are infinitely high. Then nobody stays there.</p>
+<p>In books the triangle is called a simplex. It has nothing to do with the <a href="../simplex/index.html">simplex method</a> for <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear programs</span>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">nelder_mead</span>(f, simplex of n + <span class="tk-num">1</span> points) {
-  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> the points <span class="tk-kw">and</span> their values have come together {
-    sort: x0 best ... xn worst; c <span class="tk-op">&lt;-</span> mean of x0 .. <span class="tk-fn">x</span>(n-<span class="tk-num">1</span>)
-    r <span class="tk-op">&lt;-</span> c + (c - xn)
-    <span class="tk-kw">if</span> <span class="tk-fn">f</span>(r) &lt; <span class="tk-fn">f</span>(x0):          e <span class="tk-op">&lt;-</span> c + <span class="tk-num">2</span> * (c - xn); replace xn by the better of e <span class="tk-kw">and</span> r
-    <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">f</span>(r) &lt; <span class="tk-fn">f</span>(<span class="tk-fn">x</span>(n-<span class="tk-num">1</span>)): replace xn by r
-    <span class="tk-kw">else</span> {
-      k <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(r) &lt; <span class="tk-fn">f</span>(xn) ? c + (r - c)/<span class="tk-num">2</span> : c + (xn - c)/<span class="tk-num">2</span>      <span class="tk-com"># outside or inside</span>
-      <span class="tk-kw">if</span> <span class="tk-fn">f</span>(k) &lt; <span class="tk-fn">min</span>(<span class="tk-fn">f</span>(r), <span class="tk-fn">f</span>(xn)): replace xn by k
-      <span class="tk-kw">else</span>: move every xi halfway towards x0                    <span class="tk-com"># shrink</span>
+<pre><code><span class="tk-fn">downhill</span>(height, corners) {
+  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> the corners are close together {
+    sort the corners, B lowest, W highest,
+      G the second highest
+    c <span class="tk-op">&lt;-</span> the middle of all corners except W
+    r <span class="tk-op">&lt;-</span> c + (c - W)                 <span class="tk-com"># flip</span>
+    <span class="tk-kw">if</span> <span class="tk-fn">height</span>(r) &lt; <span class="tk-fn">height</span>(B) {
+      e <span class="tk-op">&lt;-</span> c + <span class="tk-num">2</span> * (c - W)           <span class="tk-com"># go further</span>
+      W <span class="tk-op">&lt;-</span> the lower of e <span class="tk-kw">and</span> r
+    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">height</span>(r) &lt; <span class="tk-fn">height</span>(G) {
+      W <span class="tk-op">&lt;-</span> r
+    } <span class="tk-kw">else</span> {
+      <span class="tk-kw">if</span> <span class="tk-fn">height</span>(r) &lt; <span class="tk-fn">height</span>(W):
+        k <span class="tk-op">&lt;-</span> halfway from c to r
+      <span class="tk-kw">else</span>:
+        k <span class="tk-op">&lt;-</span> halfway from c to W
+      <span class="tk-kw">if</span> <span class="tk-fn">height</span>(k) &lt; <span class="tk-fn">height</span>(W) <span class="tk-kw">and</span>
+         <span class="tk-fn">height</span>(k) &lt; <span class="tk-fn">height</span>(r): W <span class="tk-op">&lt;-</span> k
+      <span class="tk-kw">else</span>: every corner goes halfway to B
     }
   }
+  <span class="tk-kw">return</span> B
 }
 </code></pre>
 
@@ -97,7 +124,7 @@ dimensions, Nelder-Mead's tolerance of rough values is still hard to beat.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>The background shows Rosenbrock's function, dark where it is low. Step the simplex, or run it, from the classic start or from a random one.</p>
+<p>This is a famous difficult valley. It is long, narrow and bent, and the lowest place is at $(1, 1)$. Dark is low. Go step by step and watch the triangle find its way round the corner.</p>
 
 <script>
 
@@ -164,12 +191,12 @@ function nmDraw() {
     svg += '<polygon points="' + S.map(p => nmX(p[0]).toFixed(1) + ',' + nmY(p[1]).toFixed(1)).join(' ') + '" fill="#2962ff" fill-opacity="0.25" stroke="#2962ff" stroke-width="2"/>';
     document.getElementById('nmfig').innerHTML = svg + '</svg>';
     const b = S[0];
-    document.getElementById('nmnote').textContent = 'Step ' + nmK + ' of ' + (nmTrace.length - 1) + ': best (' + b[0].toFixed(4) + ', ' + b[1].toFixed(4) + '), f = ' + rosenbrock(b).toExponential(2) + '. The whole run took ' + nmRes.evals + ' evaluations.';
+    document.getElementById('nmnote').textContent = 'Step ' + nmK + ' of ' + (nmTrace.length - 1) + '. The lowest corner is at (' + b[0].toFixed(4) + ', ' + b[1].toFixed(4) + '), height ' + rosenbrock(b).toExponential(2) + '. The whole way took ' + nmRes.evals + ' tries.';
 }
 
 </script>
 <div id="demo">
-  <button onClick="nmStart([-1.2, 1])">Classic start</button> <button onClick="nmStart([Math.random() * 4 - 2, Math.random() * 4 - 1])">Random start</button>
+  <button onClick="nmStart([-1.2, 1])">Usual start</button> <button onClick="nmStart([Math.random() * 4 - 2, Math.random() * 4 - 1])">Random start</button>
   <button onClick="nmStep(1)">One step</button> <button onClick="nmStep(10)">10 steps</button> <button onClick="nmStep(1000)">To the end</button>
   <div id="nmfig"></div>
   <p id="nmnote"></p>
@@ -189,25 +216,24 @@ nmStart([-1.2, 1]); nmStep(25);
 
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Flip the worst corner over the others. If it goes well, go further. If it goes badly, take half.</p>
-<details class="recall"><summary>Why is it always the worst corner that moves?</summary>
-<p>It has the most to gain, and nothing is lost if the attempt fails. The best corner stays, so you never forget your best find.</p></details>
-<details class="recall"><summary>When does the whole triangle shrink?</summary>
-<p>When neither flipping nor halving helps. Then the valley is probably inside, so all corners move towards the best one.</p></details>
-<details class="recall"><summary>It has stopped somewhere. Is that the minimum?</summary>
-<p>There is no guarantee. Start again with a new, large triangle around that point. If it comes back to the same place, you can be more confident.</p></details>
+<details class="recall"><summary>Why is it always the highest one who moves?</summary>
+<p>He has the most to gain, and nothing is lost if it fails. The lowest one stays, so you never forget your best place.</p></details>
+<details class="recall"><summary>When do all of them come together?</summary>
+<p>When neither the flip nor half of it helps. Then the valley is probably between them, so they move towards the lowest one.</p></details>
+<details class="recall"><summary>They have stopped somewhere. Is that the valley?</summary>
+<p>There is no promise. Begin again with a new large triangle around that place. If they come back to it, you can trust it more.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1093/comjnl/7.4.308">A Simplex Method for Function Minimization</a> - Nelder and Mead (1965), The Computer Journal.</li>
 <li><a rel="external" href="https://doi.org/10.1137/S1052623496303482">Convergence of the Nelder-Mead Simplex Method to a Nonstationary Point</a> - McKinnon (1998), SIAM Journal on Optimization.</li>
 <li><a rel="external" href="https://doi.org/10.1137/S1052623496303470">Convergence Properties of the Nelder-Mead Simplex Method in Low Dimensions</a> - Lagarias, Reeds, Wright and Wright (1998), SIAM Journal on Optimization.</li>
-<li class="related"><a href="../simulated-annealing/index.html">Simulated Annealing</a> - derivative-free search that also accepts uphill moves, for rugged functions.</li>
 <li class="related"><a href="../newtons-method/index.html">Newton's Method</a> - the fast method when derivatives are available.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="150.0" cy="120.0" r="20.0" fill="none" stroke="#e4e4e4" stroke-width="1"/><circle cx="150.0" cy="120.0" r="40.0" fill="none" stroke="#e4e4e4" stroke-width="1"/><circle cx="150.0" cy="120.0" r="60.0" fill="none" stroke="#e4e4e4" stroke-width="1"/><circle cx="150.0" cy="120.0" r="80.0" fill="none" stroke="#e4e4e4" stroke-width="1"/><polygon points="60.0,90.0 120.0,96.0 90.0,40.0" fill="none" stroke="gray" stroke-width="1.4"/><polygon points="60.0,90.0 120.0,96.0 90.0,146.0" fill="#dde6ff" stroke="blue" stroke-width="1.6"/><line x1="90.0" y1="40.0" x2="90.0" y2="146.0" stroke="red" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/><circle cx="90.0" cy="40.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(52.43,34.00) scale(0.012)" fill="red" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1099 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1477 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2039 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2596-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(160.59,20.00) scale(0.012)" fill="gray" d="M235 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM787 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1284-728l0 728l-88 0l0-728zM1526-728l0 728l-88 0l0-728zM1910 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2234 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM3662-450l0 450l-450 0l0-81l146 0q35 0 77 2q42 3 82 7q41 4 72 8l-20 5q-18-11-34-23q-17-12-33-25q-16-13-31-27l-354-354l58-57l354 354q14 14 27 30q13 16 25 33q11 17 23 34l-6 21q-3-24-6-53q-3-29-5-60q-3-31-4-62q-2-30-2-57l0-145z"/></svg><figcaption>The worst corner flips through the midpoint of the other two, down into the valley (blue).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 126" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="16.0,104.0 58.0,104.0 16.0,64.0" fill="#eeeeee" stroke="#999999" stroke-width="1.6"/><polygon points="58.0,104.0 16.0,64.0 79.0,44.0" fill="#dde6ff" stroke="#7f9cff" stroke-width="1.6"/><polygon points="58.0,104.0 79.0,44.0 173.5,94.0" fill="#dde6ff" stroke="#5577ff" stroke-width="1.6"/><polygon points="79.0,44.0 173.5,94.0 194.5,34.0" fill="#dde6ff" stroke="blue" stroke-width="1.6"/><circle cx="16.0" cy="104.0" r="3.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="79.0" cy="44.0" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="173.5" cy="94.0" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="194.5" cy="34.0" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><line x1="179.0" y1="19.0" x2="189.0" y2="29.0" stroke="darkgreen" stroke-width="2.4"/><line x1="179.0" y1="29.0" x2="189.0" y2="19.0" stroke="darkgreen" stroke-width="2.4"/><path transform="translate(141.26,22.00) scale(0.012)" fill="darkgreen" d="M235 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM787 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1284-728l0 728l-88 0l0-728zM1526-728l0 728l-88 0l0-728zM1910 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2234 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7z"/><path transform="translate(16.00,120.00) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM820-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1090 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1499 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2106-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>The first three steps. The triangle gets longer while the slope is even.</figcaption></figure>
 </aside>
 </article>
       </div>

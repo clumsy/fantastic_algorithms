@@ -38,15 +38,6 @@ def ac_scale():
 
 
 # ---------------------------------------------------------------- LZ77
-def lz_copy():
-    s = "abcabcabcd"
-    w = 20; x0 = rowx(10, w)
-    out = [boxes(x0, 30, list(s), w=w, hi={i: B for i in range(3)} | {i: Rd for i in range(3, 9)})]
-    out.append(arc(x0 + 3 * w, x0, 30, h=18, color=Rd, arrow=True))
-    out.append(lab(x0 + 6 * w, 76, "(3, 6)", Rd))
-    return pic(*out, h=82)
-
-
 def lz_canonical():
     syms = [("a", 1, "0"), ("b", 2, "10"), ("c", 3, "110"), ("d", 3, "111")]
     out = [lab(50, 14, "len", Gy), lab(130, 14, "code", B)]
@@ -362,6 +353,33 @@ def cat_arm():
     return pic(*out, lab(146, 60, Plain("2: 1 way"), B, anchor="start"), lab(146, 80, Plain("4: 2 ways"), G, anchor="start"), h=130)
 
 
+# ---------------------------------------------------------------- LZ77 and DEFLATE
+def lz_self():
+    # ba, then copy 7 from 1 back: each a is copied from the one before it
+    w = 22; x0 = rowx(9, w); out = [boxes(x0, 30, list("baaaaaaaa"), w=w, h=26, size=15, hi={i: Rd for i in range(2, 9)})]
+    for k in range(2, 9): out.append(arc(x0 + (k + 0.5) * w, x0 + (k - 0.5) * w, 29, h=9, color=Rd, arrow=k < 4))
+    return pic(*out, lab(110, 76, Plain("7 from 1 back"), Rd, size=13), h=84)
+
+
+# ---------------------------------------------------------------- Reed-Solomon Codes
+def rs_line():
+    # heights 3, 5, 1, 9: three lie on one line
+    X = lambda k: 34 + k * 48; Y = lambda v: 108 - v * 9.6; out = [L(X(-0.4), Y(0), X(3.4), Y(0), color="#cccccc", w=1), L(X(-0.35), Y(2.3), X(3.35), Y(9.7), color=B, w=1.8)]
+    for k, v in enumerate((3, 5, 1, 9)): bad = k == 2; out += [C(X(k), Y(v), 5, fill=Rd if bad else B, stroke=Rd if bad else B), lab(X(k) + (12 if bad else -11), Y(v) + (4 if bad else -5), str(v), Rd if bad else B, size=15)]
+    out += [C(X(2), Y(7), 5, fill="white", stroke=Rd, sw=1.6, dash=True), arrow(X(2), Y(1) - 8, X(2), Y(7) + 8, Rd), lab(X(2) - 12, Y(7) - 4, "7", Rd, size=15)]
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- Simulated Annealing
+def sa_hills():
+    # the seven heights; from place 2 up over place 4 and down to 6
+    v = [5, 3, 4, 6, 2, 1, 4]; X = lambda k: 18 + k * 30.5; Y = lambda h: 100 - h * 14
+    out = [P([(X(k), Y(h)) for k, h in enumerate(v)], color="black", w=2)]
+    for k, h in enumerate(v): out.append(lab(X(k), 118, str(k + 1), Gy, size=13))
+    out += [C(X(1), Y(3), 5.5, fill=Rd, stroke=Rd), lab(X(1), Y(3) + 20, "stuck", Rd), C(X(5), Y(1), 5.5, fill=B, stroke=B), P([(X(1) + 8, Y(3) - 14), (X(2), Y(4) - 16), (X(3), Y(6) - 9), (X(4) + 4, Y(2) - 22)], color=B, w=1.8, dash=True), arrow(X(4) + 4, Y(2) - 22, X(5) - 3, Y(1) - 10, B, w=1.8)]
+    return pic(*out, h=124)
+
+
 CUES = {
 "catalan-numbers": [
     ("intuition", cat_arm(), "Person $1$ takes the hand of person $4$. Two people are left on one side and four on the other, so there are $1 \\cdot 2$ ways to go on."),
@@ -397,8 +415,8 @@ CUES = {
     ("finite-precision", ac_scale(), "The piece lies in the upper half, so the first bit is a $1$. Send it, and double the piece.", "Send what is certain."),
 ],
 "lz77-deflate": [
-    ("intuition", lz_copy(), "$abcabcabcd$: after $abc$, the pair $(3, 6)$ copies six characters from three back, overlapping itself."),
-    ("the-deflate-format", lz_canonical(), "Lengths $1, 2, 3, 3$ alone fix the canonical code $0, 10, 110, 111$.", "A dynamic block sends its two Huffman codes"),
+    ("intuition", lz_self(), "One note makes seven letters. Each $a$ is copied from the one just before it."),
+    ("the-deflate-format", lz_canonical(), "If you know the lengths, you can work out the codes by counting upwards.", "Of course the other side must know the codes."),
 ],
 "hamming-codes": [
     ("intuition", hm_xor(), "The places of the ones that arrived, in binary. Columns with an odd number of ones give a $1$. Place $5$ is wrong."),
@@ -406,8 +424,9 @@ CUES = {
     ("what-to-watch-out-for", hm_burst(), "Four mistakes in a row. If the blocks are mixed, each gets only one of them.", "Mistakes often come together."),
 ],
 "reed-solomon": [
-    ("evaluating-a-polynomial", rs_poly(), "A message of $k = 3$ coefficients sent as $5$ values; any $3$ of them recover the parabola, so two can be lost."),
-    ("erasures", rs_erasure(), "A byte known to be missing costs one check byte; an error at an unknown place costs two.", "When the bad positions are already known"),
+    ("intuition", rs_line(), "Four points arrive. Three lie on one line, so the red one is wrong, and it should be $7$."),
+    ("how-many-errors", rs_poly(), "Five points of a curve that is fixed by three. Any two may be lost.", "For longer messages take a curve."),
+    ("how-many-errors", rs_erasure(), "A lost byte costs one extra byte, a wrong one two.", "So the rule is simple."),
 ],
 "coloured-noise": [
     ("intuition", cn_dice(), "The sum of three dice jumps a little all the time and changes its level when the third die is thrown."),
@@ -427,6 +446,7 @@ CUES = {
     ("colouring", ie_colour(), "A $3$-colouring is three independent sets covering the vertices: $\\{a, c, d\\}$, $\\{b\\}$, $\\{e\\}$.", "Can the vertices of a graph be coloured"),
 ],
 "simulated-annealing": [
-    ("the-acceptance-rule", sa_accept(), "Chance $e^{-\\Delta/T}$ of accepting a move that is worse by $\\Delta$: at $T = 2$ often, at $T = 0.1$ almost never.", "compute"),
+    ("intuition", sa_hills(), "If you only go down, you are stuck at place $2$. The way to the lowest place goes over the hill."),
+    ("the-acceptance-rule", sa_accept(), "The chance of a step that is worse by $\\Delta$. At $T = 2$ it is taken often, at $T = 0.1$ hardly ever.", "$T$ is the temperature."),
 ],
 }

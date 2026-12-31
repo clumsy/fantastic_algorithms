@@ -37,4 +37,9 @@ module.exports = (C, { R }) => {
     const Hs = C.convexHull(sq);
     ok(Math.abs(C.width(Hs).height - 3) < 1e-9 && Math.abs(C.minRectangle(Hs).area - 12) < 1e-9, 'rotated rectangle');
     return cases + ' random hulls: every edge\'s height and length match a scan of all corners, and width, least-area and least-perimeter rectangles beat 2000 scanned directions, with every point inside';
+    {
+    // the post's piece of cheese and its shape with six corners
+    const cheese = C.calipers([[0, 0], [4, 0], [0, 3]]).map(e => e.height.toFixed(1)).sort().join(), six = C.calipers([[0, 7], [3, 3], [8, 2], [11, 7], [7, 9], [1, 9]]).map(e => e.height.toFixed(2) + '/' + e.area.toFixed(1));
+    ok(cheese === '2.4,3.0,4.0' && six.join() === '8.80/86.2,6.67/71.9,9.60/72.5,7.16/70.4,7.00/77.0,9.84/70.4', 'cheese ' + cheese + ' ' + six);
+    }
 };

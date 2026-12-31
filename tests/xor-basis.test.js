@@ -24,5 +24,10 @@ module.exports = (C, { R }) => {
         }
     }
     ok(Math.abs(solvable / 4000 - 0.25) < 0.03, 'a quarter solvable: ' + solvable);
+    {
+    // the post's four switches: 5 and 9 stay, 12 is useless, 6 stays as 3; all four lamps are possible, the first alone isn't
+    const S4 = new C.XorBasis(4); ok([5, 9, 12, 6].map(x => S4.insert(x)).join() === 'true,true,false,true', 'which switches stay');
+    ok(S4.b.join() === '0,3,5,9' && S4.count() === 8 && S4.maxXor() === 15 && S4.represents(15) && !S4.represents(8) && (9 ^ 6) === 15, 'four switches ' + S4.b);
+    }
     return '1500 random sets: the number of distinct subset XORs, the maximum, every k-th smallest and membership match all 2^n subsets; Lights Out 5 x 5 has rank 23: ' + solvable + ' of 4000 random boards solvable, every solution checked by pressing';
 };

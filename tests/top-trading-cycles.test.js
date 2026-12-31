@@ -36,5 +36,13 @@ module.exports = (C, { R }) => {
     // a large market runs fast and gives a permutation
     const n = 2000, prefs = Array.from({ length: n }, () => shuffle([...Array(n).keys()])), t0 = Date.now(), big = C.topTradingCycles(prefs), ms = Date.now() - t0;
     ok(new Set(big.got).size === n, 'large');
+    {
+    // the post's six rooms: Ann and Cleo swap and Eve stays, then Bob, Dan and Finn in a ring
+    const who = 'Ann Bob Cleo Dan Eve Finn'.split(' '), lists = ['Cleo Bob Ann Dan Eve Finn', 'Ann Dan Cleo Bob Eve Finn', 'Ann Finn Cleo Bob Dan Eve', 'Cleo Finn Eve Bob Dan Ann', 'Eve Ann Bob Cleo Dan Finn', 'Ann Bob Cleo Eve Dan Finn'].map(l => l.split(' ').map(x => who.indexOf(x)));
+    const res = C.topTradingCycles(lists);
+    ok(res.got.map(i => who[i]).join(' ') === 'Cleo Dan Ann Finn Eve Bob' && res.rounds.length === 2, 'six rooms ' + res.got);
+    // whatever Finn says, Ann and Cleo swap
+    for (let k = 0; k < 6; k++) { const L = lists.slice(); L[5] = [k, ...lists[5].filter(x => x !== k)]; const g = C.topTradingCycles(L).got; ok(g[0] === 2 && g[2] === 0 && lists[5].indexOf(g[5]) >= 1, 'Finn says ' + k); }
+    }
     return 'on ' + count + ' random markets of up to 5 agents: a permutation, individually rational, and the unique allocation in the core by brute force over all coalitions; no agent gained by any of ' + lies + ' misreports; 2,000 agents in ' + ms + ' ms, ' + big.rounds.length + ' rounds';
 };

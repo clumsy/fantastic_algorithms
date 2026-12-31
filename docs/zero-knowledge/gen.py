@@ -1,21 +1,25 @@
-"""protocol: the three moves of Schnorr's proof between prover and verifier: the commitment t = g^r, the random
-challenge c, and the answer s = r + c x, which the verifier checks as g^s = t y^c."""
+"""protocol: the three moves of the proof with small numbers, powers of 4 on a clock with 23 hours: Peggy's secret is 7, she
+thinks of 5 and sends 12, Victor asks 3, she answers 4, and he checks that both ways lead to 3."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-s = SVG(620, 250)
-s.rect(20, 20, 170, 210, stroke="blue", fill="#e8eeff", sw=1.5)
-s.rect(430, 20, 170, 210, stroke="darkgreen", fill="#e6f4e6", sw=1.5)
-s.text(105, 46, "prover", size=18, color="blue"); s.text(105, 70, "knows x, y = gˣ", size=15, color="blue")
-s.text(515, 46, "verifier", size=18, color="darkgreen"); s.text(515, 70, "knows y", size=15, color="darkgreen")
-rows = [(108, "random r, t = gʳ", "t", True, ""), (156, "", "c", False, "random c"), (204, "s = r + c·x mod q", "s", True, "check gˢ = t·yᶜ")]
+x, r, c = 7, 5, 3
+L = [pow(4, k, 23) for k in range(1, 12)]; y, first, answer = L[x - 1], L[r - 1], (r + c * x) % 11
+assert L == [4, 16, 18, 3, 12, 2, 8, 9, 13, 6, 1] and (y, first, answer) == (8, 12, 4) and pow(4, answer, 23) == first * y ** c % 23 == 3
+s = SVG(660, 290)
+s.rect(10, 14, 210, 262, stroke="blue", fill="#e8eeff", sw=1.5)
+s.rect(440, 14, 210, 262, stroke="darkgreen", fill="#e6f4e6", sw=1.5)
+s.text(115, 44, Plain("Peggy, secret 7"), size=19, color="blue")
+s.text(545, 44, Plain("Victor, knows 8"), size=19, color="darkgreen")
+rows = [(110, "thinks of 5", "12", True, ""), (170, "", "question 3", False, "asks at random"), (230, "5 + 3 \u00b7 7 = 26, so 4", "answer 4", True, "number 4 is 3,")]
 for y, left, label, right, after in rows:
-    if left: s.text(105, y + 5, left, size=15, color="blue")
-    if after: s.text(515, y + 5, after, size=15, color="darkgreen")
-    if right: s.line(195, y, 425, y, color="gray", sw=1.5)
-    else: s.line(425, y, 195, y, color="gray", sw=1.5)
-    s.text(310, y - 7, label, size=17, color="black", italic=True)
+    if left: s.text(115, y + 6, Plain(left), size=18, color="blue")
+    if after: s.text(545, y + 6 - (12 if y == 230 else 0), Plain(after), size=18, color="darkgreen")
+    if y == 230: s.text(545, y + 18, Plain("12 \u00b7 8 \u00b7 8 \u00b7 8 is 3"), size=18, color="darkgreen")
+    if right: s.line(226, y, 434, y, color="gray", sw=1.5)
+    else: s.line(434, y, 226, y, color="gray", sw=1.5)
+    s.text(330, y - 9, Plain(label), size=19, color="black")
 s.save("img/protocol.svg")
 
 # the ali baba cave: a ring-shaped cave with one entrance and a locked door at the back. Peggy goes in by a path
@@ -43,5 +47,5 @@ s.parts.append(f'<path d="{arcpath(100, -math.pi / 2 - 0.05, -math.pi - 0.6)}" f
 s.text(cx - 140, cy + 86, "Peggy went", size=17, color="blue", anchor="end"); s.text(cx - 140, cy + 108, "in by A", size=17, color="blue", anchor="end")
 s.circle(cx, cy + R1 + 30, 9, stroke="darkgreen", fill="white", sw=2)
 s.text(cx + 34, cy + R1 + 26, "Victor at the mouth:", size=17, color="darkgreen", anchor="start"); s.text(cx + 34, cy + R1 + 48, "“come out of B!”", size=17, color="darkgreen", anchor="start")
-s.text(cx, 368, "without the password she can obey only", size=16, color="gray"); s.text(cx, 390, "if she went in by B: a 1/2 chance per round", size=16, color="gray")
+s.text(cx, 368, "without the password she can obey only", size=16, color="gray"); s.text(cx, 390, "if she went in by B, so half the time", size=16, color="gray")
 s.save("img/cave.svg")

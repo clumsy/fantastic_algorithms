@@ -2,88 +2,84 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A public key for classic Diffie-Hellman takes $768$ hexadecimal digits,
-about ten lines. One for X25519 takes $64$, a single line, and is just as hard to
-break. The trick is to replace the numbers by points on a curve.</p>
-<p>This post describes X25519, Diffie-Hellman key exchange on the
-elliptic curve Curve25519, which Daniel J. Bernstein designed in 2006 and
-RFC 7748 standardised in 2016. It does the same job as
-<a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>, but in
-the group of points of an elliptic curve, where no sub-exponential attack
-is known, so $32$-byte keys give about the security of $3072$-bit
-classic keys. It is the default key exchange of TLS 1.3, SSH, Signal,
-WireGuard and many others.</p>
-<p>I like it because the curve was designed so
-that the simplest way to implement it is also the safe one: one formula
-for every key bit, no special cases, no check of the received point
-needed. The code here is for learning only: its BigInt arithmetic takes
-time that depends on the secret, which a real implementation must not.</p>
+<p>You open the page of your bank in a café. Your computer and the bank have never met before. Everybody in the café can listen. Still, after two short messages both of them know a secret that nobody else knows.</p>
+<p>The classic way to do this is <a href="../diffie-hellman/index.html">the exchange of Diffie and Hellman</a>. It works with very large numbers. Today each message would have $768$ letters and digits, about ten lines.</p>
+<p>With X25519 it is a single line of $64$, and it is just as hard to break. The numbers are replaced by places on a curve.</p>
+<p>Your browser does it all day long. So do Signal, WhatsApp, WireGuard and the program with which people log in to servers.</p>
+<p>I like it because everybody can see where you begin and where you land. They only don't know how often you hopped.</p>
 
-<h3 id="the-curve">The Curve</h3>
-<p>Curve25519 is the set of points $(x, y)$ with
-$$y^2 = x^3 + 486662\,x^2 + x \pmod{p}, \quad p = 2^{255} - 19,$$
-together with a "point at infinity" $O$. Points can be added: the line
-through two points meets the curve in a third, and its reflection is the
-sum, with $O$ as the identity; formulas turn this geometry into field
-arithmetic. Adding a point $P$ to itself $k$ times gives $[k]P$, the
-scalar multiple. Starting from a fixed base point $B$, with $x = 9$, the
-multiples $B, [2]B, [3]B, \dots$ cycle through a subgroup of prime order
-about $2^{252}$, in an order that looks random. A toy curve of the same
-shape:</p>
-<img src="img/curve.svg" alt="the 91 points of y squared = x cubed + 5 x squared + x over the integers mod 101 scattered in gray, and the first 25 multiples of a point P of order 46 joined in order by red lines that jump all over the plane" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>A secret key is a scalar $a$; the public key is $[a]B$. Alice and Bob
-exchange $[a]B$ and $[b]B$, and both compute $[ab]B$. Recovering $a$ from
-$[a]B$ is the elliptic-curve discrete logarithm problem, for which the best
-known attacks take about $\sqrt{2^{252}} = 2^{126}$ steps.</p>
+<h3 id="the-curve">Eleven Places</h3>
+<p>Begin with a very small one. There are eleven places, and one of them is called home. The others have a number from $1$ to $10$. A hop from place $1$ takes you to $2$, then to $3$ and so on. After $10$ comes home, and you start again.</p>
+<p>In truth nobody sees these numbers. They only see where a place lies, two coordinates. On the right are the ten places of a small curve, with the numbers written beside them:</p>
+<img src="img/curve.svg" alt="left: a smooth curve with a line through two of its points P and Q, which meets it at a third point, and the mirror image of that one below, called P + Q; right: ten places scattered over a square of 43 by 43, numbered 1 to 10 in the order of the hops, which looks random"/>
+<p>Alice thinks of a number, $5$. She hops five times and lands at $(41, 10)$. Bob thinks of $3$ and lands at $(16, 31)$. They tell each other these two places, and everybody may listen.</p>
+<p>Now each takes the place of the other as the size of a hop:</p>
+<table class="steps">
+<thead><tr><th></th><th>hops</th><th>size</th><th>on the way</th><th>lands at</th></tr></thead>
+<tbody>
+<tr><td>Alice</td><td>5</td><td>Bob's, 3</td><td>3, 6, 9, 1</td><td class="result">4</td></tr>
+<tr><td>Bob</td><td>3</td><td>Alice's, 5</td><td>5, 10</td><td class="result">4</td></tr>
+</tbody>
+</table>
+<p>Both land at place $4$, which is $(15, 28)$. That is their secret. It has to be the same place, because $5$ hops of size $3$ are as far as $3$ hops of size $5$.</p>
+<p>And the listener? He knows $(41, 10)$ and $(16, 31)$. To get any further he would have to find out how many hops lead there. With eleven places he simply tries. The real curve has about as many places as a number with $76$ digits, and nobody can try that.</p>
 
-<h3 id="the-montgomery-ladder">The Montgomery Ladder</h3>
-<p>Curves of this form, $By^2 = x^3 + Ax^2 + x$, have a remarkable
-property found by Peter Montgomery in 1987: the $x$-coordinate of $P + Q$
-can be computed from the $x$-coordinates of $P$, $Q$ and $P - Q$ alone,
-without any $y$. The ladder keeps two points $R_0 = [m]P$ and
-$R_1 = [m + 1]P$, whose difference is always $P$, and reads the scalar
-from its top bit down: for a $0$ bit it sets $(R_0, R_1) \to ([2]R_0,\ R_0 + R_1)$,
-for a $1$ bit $(R_0 + R_1,\ [2]R_1)$. Each step is one doubling and one
-addition whatever the bit, and a conditional swap chooses which is which,
-so a careful implementation runs in the same time for every key.</p>
-<p>Take the scalar $6$, which is $110$ in binary. The pair starts at
-$(O, P)$. The first $1$ makes it $(P, [2]P)$, the second $1$ makes it
-$([3]P, [4]P)$, and the $0$ makes it $([6]P, [7]P)$. The left one is the
-answer.</p>
-<p>Working
-in projective coordinates $(X : Z)$ avoids division until a single
-inversion at the end, by Fermat's little theorem.</p>
-<p>The rest of X25519's design serves the same goal. Clamping the secret,
-clearing its lowest three bits and setting bit $254$, makes every scalar
-a multiple of the curve's cofactor $8$, so a malicious point in a small
-subgroup gives away nothing, and gives every scalar the same length, so the
-ladder always runs $255$ steps. Using only $x$ means any $32$ bytes is a
-valid public key, on this curve or on its "twist", which was also chosen
-to be secure.</p>
-<p>The demo's code matched both test vectors of RFC 7748, its iterated
-test after $1$ and $1{,}000$ rounds, and its Alice-Bob example, and agreed
-with Node's built-in X25519 on $20$ random key pairs.</p>
+<h3 id="how-to-hop">How to Hop</h3>
+<p>How do you get from two places to the next, if you don't see the numbers? Look at the left picture. Draw a line through $P$ and $Q$. It meets the curve in exactly one more point. Take its mirror image below, and that is $P + Q$.</p>
+<p>It looks like a game, but it follows the rules of adding. The order doesn't matter, and you can put brackets where you like. So it is the same if you hop one by one or in large steps.</p>
+<p>The small curve does the same on a <a href="../modular-inverse/index.html">clock with $43$ hours</a>. The formulas are those of the line, only the smooth shape is gone. That is good, because in a smooth picture you could see how far somebody has gone.</p>
+
+<h3 id="the-montgomery-ladder">Many Hops at Once</h3>
+<p>The real secret is a number with $76$ digits. Alice can't hop that often either. She doubles. From place $1$ she gets to $2$, then to $4$, to $8$ and so on, and with $255$ steps she is there. The way back has no such shortcut, as far as anybody knows.</p>
+<p>There is one danger left. Somebody with a stopwatch could notice that some steps take longer than others, and read the secret from that. So you do the same work in each step. You always remember two places, one right after the other. In each step you double one of them and add the two.</p>
+<p>Take $6$, which is $110$ in bits. Begin at home and at $1$:</p>
+<table class="steps">
+<thead><tr><th>bit</th><th>first</th><th>second</th></tr></thead>
+<tbody>
+<tr><td></td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0 + 1 = 1</td><td>1 + 1 = 2</td></tr>
+<tr><td>1</td><td>1 + 2 = 3</td><td>2 + 2 = 4</td></tr>
+<tr><td>0</td><td class="result">3 + 3 = 6</td><td>3 + 4 = 7</td></tr>
+</tbody>
+</table>
+<p>For a $1$ the second is doubled, for a $0$ the first. It is one doubling and one sum each time, so from outside all steps look the same. You don't even need both coordinates. The first one is enough, and that is why the key is so short.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to do:</p>
+<ul>
+<li><b>Two computers need a common secret.</b> Take this. It is the usual choice today.</li>
+<li><b>You want to sign something.</b> The same curve is used for that too, but the method is a different one, Ed25519.</li>
+<li><b>The secret must be safe for decades.</b> A large quantum computer could count the hops one day. So browsers now combine X25519 with <a href="../learning-with-errors/index.html">a method from lattices</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't write it yourself.</b> The code here is for learning only. It takes a different time for different secrets, which is exactly what must not happen. Every system has a tested library for it.</p>
+<p><b>You don't know who you are talking to.</b> Somebody in the middle can do the exchange with both of you. So the bank also has to prove who it is, with a certificate.</p>
+<p><b>The place isn't the key yet.</b> Put it through <a href="../sha-256/index.html">a hash</a> first, together with both messages. What comes out is the key for the <a href="../chacha20/index.html">encryption</a>.</p>
+<p><b>A new secret each time.</b> Then nobody can read old messages, even if your computer is stolen later.</p>
+<p>In books the curve is $y^2 = x^3 + 486662 x^2 + x$, on a clock with $2^{255} - 19$ hours. Daniel J. Bernstein proposed it in 2006 and called it Curve25519. The two places at once are the Montgomery ladder, after Peter Montgomery, who described it in 1987.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>x25519(k, u) {              # mod p = 2^255 - 19
-  k <- clamp(k)             # clear bits 0, 1, 2 and 255, set bit 254
-  (x2, z2) <- (1, 0); (x3, z3) <- (u, 1)
-  for t = 254 down to 0 {
-    b <- bit t of k
-    cswap(b): (x2,z2) <-> (x3,z3)
-    A <- x2+z2; B <- x2-z2; C <- x3+z3; D <- x3-z3
-    E <- A^2 - B^2
-    x3 <- (D * A + C * B)^2;  z3 <- u * (D * A - C * B)^2
-    x2 <- A^2 * B^2;      z2 <- E * (A^2 + 121665 * E)
-    cswap(b)
+<pre><code># places without numbers, only add and double
+hop(secret, place) {
+  a <- home; b <- place      # b is one ahead of a
+  for each bit of secret, the highest first {
+    if the bit is 1: a <- a + b; b <- b + b
+    else:            b <- a + b; a <- a + a
   }
-  return x2 / z2
+  return a
+}
+
+exchange() {
+  Alice sends A = hop(her secret, start)
+  Bob sends   B = hop(his secret, start)
+  Alice has hop(her secret, B)
+  Bob has   hop(his secret, A)     # the same place
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can run an X25519 exchange with fresh random keys, or paste
-your own hexadecimal keys, and check the first RFC 7748 test vector.</p>
+<p>This is the real curve. Change one digit in Alice's secret and look at what she sends. Nothing of the old place is left, and still both arrive at the same secret.</p>
 '''
 demo_js = ESC + r'''
 
@@ -92,22 +88,22 @@ const fromHex32 = h => { h = h.trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(
 function ecNew() { document.getElementById('eca').value = hex(rand32()); document.getElementById('ecb').value = hex(rand32()); ecRun(); }
 function ecRun() {
     const a = fromHex32(document.getElementById('eca').value), b = fromHex32(document.getElementById('ecb').value), out = document.getElementById('ecout');
-    if (!a || !b) { out.textContent = 'Each secret key should be 64 hexadecimal digits.'; return; }
+    if (!a || !b) { out.textContent = 'A secret has 64 characters, digits and the letters a to f.'; return; }
     const t0 = performance.now(), A = x25519Base(a), B = x25519Base(b), sa = x25519(a, B), sb = x25519(b, A), ms = performance.now() - t0;
-    out.innerHTML = '<p style="font-family: monospace; font-size: 0.8em; word-break: break-all;">Alice public: ' + hex(A) + '<br/>Bob public: ' + hex(B) + '<br/>Alice computes: ' + hex(sa) + '<br/>Bob computes: ' + hex(sb) + '</p><p>' +
-        (hex(sa) === hex(sb) ? 'Same shared secret' : 'Different (!)') + '; four scalar multiplications in ' + ms.toFixed(0) + ' ms.</p>';
+    out.innerHTML = '<p style="font-family: monospace; font-size: 0.8em; word-break: break-all;">Alice sends: ' + hex(A) + '<br/>Bob sends: ' + hex(B) + '<br/>Alice gets: ' + hex(sa) + '<br/>Bob gets: ' + hex(sb) + '</p><p>' +
+        (hex(sa) === hex(sb) ? 'Both have the same secret' : 'They differ (!)') + ', after four long hops in ' + ms.toFixed(0) + ' ms.</p>';
 }
 function ecVector() {
     const r = x25519(fromHex32('a546e36bf0527c9d3b16154b82465edd62144c0ac1fc5a18506a2244ba449ac4'), fromHex32('e6db6867583030db3594c1a424b15f7c726624ec26b3353b10a903a6d0ab1c4c'));
-    document.getElementById('ecvec').textContent = 'RFC 7748 vector 1: ' + hex(r) + (hex(r) === 'c3da55379de9c6908e94ea4df28d084f32eccf03491c71f754b4075577a28552' ? ', as expected.' : ', which is wrong.');
+    document.getElementById('ecvec').textContent = 'The example in the standard should give c3da5537… and gives ' + hex(r) + (hex(r) === 'c3da55379de9c6908e94ea4df28d084f32eccf03491c71f754b4075577a28552' ? ', as expected.' : ', which is wrong.');
 }
 '''
 demo_html = r'''
 <div id="demo">
   <label style="display: block;">Alice's secret <input id="eca" size="66" style="font-family: monospace; font-size: 0.75em;" oninput="ecRun()"/></label>
   <label style="display: block;">Bob's secret <input id="ecb" size="66" style="font-family: monospace; font-size: 0.75em;" oninput="ecRun()"/></label>
-  <button onClick="ecNew()">New keys</button>
-  <button onClick="ecVector()">Test vector</button>
+  <button onClick="ecNew()">New secrets</button>
+  <button onClick="ecVector()">Example from the standard</button>
   <div id="ecout"></div>
   <p id="ecvec" style="font-family: monospace; font-size: 0.8em; word-break: break-all;"></p>
 </div>'''

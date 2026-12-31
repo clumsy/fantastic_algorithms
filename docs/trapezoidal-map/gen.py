@@ -66,9 +66,9 @@ print("trapezoids", spans)
 assert spans == {"A": (0, 2), "B": (2, 4), "C": (2, 9), "D": (4, 9), "E": (4, 12), "F": (9, 12), "G": (12, 14)}
 E = next(t for t in leaves if names[id(t)] == "E"); assert E.top == S2 and E.bot[0][1] == Y0   # below s2, under q1
 
-K, OX, OY = 34, 30, 30
+K, OX, OY = 40, 20, 20
 X = lambda x: OX + x * K; Y = lambda y: OY + (Y1 - y) * K
-s = SVG(X(X1) + 30, Y(Y0) + 40)
+s = SVG(X(X1) + 20, Y(Y0) + 20)
 fills = {"A": "#eeeeee", "B": "#dde6ff", "C": "#ffe5e5", "D": "#eeeeee", "E": "#dde6ff", "F": "#ffe5e5", "G": "#eeeeee"}
 for t in leaves:
     a, b = t.l[0], t.r[0]
@@ -83,10 +83,10 @@ for a, y0, y1 in set(walls): s.line(X(a), Y(y0), X(a), Y(y1), color="gray", dash
 for nm, sg in (("s₁", S1), ("s₂", S2)):
     s.line(X(sg[0][0]), Y(sg[0][1]), X(sg[1][0]), Y(sg[1][1]), arrow=False, sw=2.5)
     for c in sg: s.circle(X(c[0]), Y(c[1]), 4, fill="black")
-s.text(X(5.4), Y(7.4) - 6, "s₁", size=17); s.text(X(8.2), Y(3.6) + 22, "s₂", size=17)
+s.text(X(5.4), Y(7.4) - 6, "s₁", size=21); s.text(X(8.2), Y(3.6) + 26, "s₂", size=21)
 for t in leaves:
     m = (t.l[0] + t.r[0]) / 2; y = (ya(t.top, m) + ya(t.bot, m)) / 2
-    s.text(X(m), Y(y) + 6, names[id(t)], size=18, color="blue")
+    s.text(X(m), Y(y) + 8, names[id(t)], size=22, color="blue")
 s.save("img/map.svg")
 
 # the DAG, for dot

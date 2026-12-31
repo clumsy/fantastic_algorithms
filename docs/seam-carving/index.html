@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Seam Carving</title>
     <!-- preview -->
-    <meta name="description" content="Resizing an image by removing the connected top-to-bottom path of least detail, again and again: gradient energy, the O(WH) dynamic program for the cheapest seam, carving and enlarging, and where it…"/>
+    <meta name="description" content="A photo is too wide, but nobody should get thin and nobody should be cut off. So take away thin wiggly lines of sky, one after the other. It looks like magic, and it is only the cheapest way down…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/seam-carving/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Seam Carving"/>
-    <meta property="og:description" content="Resizing an image by removing the connected top-to-bottom path of least detail, again and again: gradient energy, the O(WH) dynamic program for the cheapest seam, carving and enlarging, and where it…"/>
+    <meta property="og:description" content="A photo is too wide, but nobody should get thin and nobody should be cut off. So take away thin wiggly lines of sky, one after the other. It looks like magic, and it is only the cheapest way down…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/seam-carving/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,53 +37,82 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A photo is too wide for its frame. If you squeeze it, everybody gets thin. If you
-cut off the edge, somebody is missing. But between the people there is a lot of sky.
-Couldn't you take away just that, a thin wiggly strip at a time, and push the rest
-together?</p>
-<p>This post describes seam carving, Shai Avidan and Ariel Shamir's 2007 way of resizing an image without squashing what is in it. Instead of
-scaling every column, it removes, one at a time, the connected path of pixels from top to bottom that runs through the least detail: across
-sky, sea or blank wall rather than through faces and buildings. Each removal narrows the image by one pixel, and the important parts keep
-their shape. It made "content-aware scale" in Photoshop, and it is a nice example of an image problem that is really a shortest-path problem.</p>
-<p>I like it because the whole method is one dynamic program, and it can be watched working.</p>
+<p>A photo is too wide for its frame. If you squeeze it, everybody gets thin. If you cut off the edge, somebody is missing. But between the people there is a lot of sky. Couldn't you take away just that?</p>
+<p>You can. Take away a thin wiggly line of pixels from top to bottom, where nothing is going on. Push the two sides together. Then take away the next one. After a hundred lines the picture is narrower, and everybody still looks as before.</p>
+<p>Shai Avidan and Ariel Shamir showed this at a conference in 2007. Their film went round the world within days, and soon it was in Photoshop.</p>
+<p>I like it because it looks like magic, and it is really the same as finding the cheapest way through a table of numbers.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">To make a picture narrower without squashing the people in it, remove one pixel from every row, choosing pixels where nothing much happens, like the middle of a blue sky. The chosen pixels must form a wiggly line from top to bottom so the picture stays in one piece. The best line ending at any pixel is that pixel's cost plus the best line ending just above it, so a single sweep down the picture finds the best one.</p>
+<p data-cue="0">Take one pixel from every row, where nothing much is going on, like in the middle of the sky. The pixels must hang together in a wiggly line from top to bottom, so that the picture stays in one piece. The cheapest line to any pixel is that pixel plus the cheapest line to one of the three above it. So one walk down the picture finds the best line of all. Take it out, and begin again.</p>
 
-<h3 id="energy-and-seams">Energy and Seams</h3>
-<p>Give every pixel an <em>energy</em>, how much the image changes there: here the absolute differences of brightness between its left and right
-neighbours and between its upper and lower ones. A vertical <em>seam</em> takes one pixel from every row, each in the same column as the one
-above or next to it, so that removing it leaves a connected image. The best seam is the one with the least total energy.</p>
-<p>There are about $3^H$ seams in an image $H$ pixels tall, but the cheapest one ending at a pixel is that pixel's energy plus the cheapest one
-ending at one of the three pixels above it:
-$$M[i][j] = e[i][j] + \min(M[i-1][j-1],\ M[i-1][j],\ M[i-1][j+1]).$$
-Fill $M$ row by row, take the smallest entry of the last row, and walk back up through the choices: $O(WH)$ for the whole image, the same
-shape of <a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> as edit distance. The demo's tests check it against every seam of
-$300$ small tables:</p>
-<img src="img/table.svg" alt="left: a 5 by 6 grid of pixel energies; right: the table M where each entry is the pixel's energy plus the smallest of the three entries above it; the cheapest seam, with total 10, is traced in red from the bottom-left corner up through the entries 8, 5, 3 and 2" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="energy-and-seams">Three Rows of Pixels</h3>
+<p>First give every pixel a number that says how much is going on there. In the middle of a blue sky it is almost zero. At the edge of a face it is large. You get it by comparing a pixel with its neighbours. How different are left and right? And above and below?</p>
+<p>Then look for a line from top to bottom that costs as little as possible. In every row it takes one pixel. From one row to the next it may go straight down or one step to the side. Here are three rows:</p>
+<table class="steps">
+<thead><tr><th colspan="4">what each pixel costs</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>8</td><td class="result">2</td><td>9</td></tr>
+<tr><td>7</td><td class="result">1</td><td>6</td><td>3</td></tr>
+<tr><td>4</td><td>9</td><td class="result">2</td><td>7</td></tr>
+</tbody>
+</table>
+<p>With so few pixels you see it at once. $2 + 1 + 2 = 5$. But a photo has thousands of rows, and there are more lines than atoms in the universe.</p>
 
-<h3 id="carving">Carving</h3>
-<p>To make an image $k$ pixels narrower, remove the cheapest seam, recompute the energy along it, and repeat $k$ times. To make it shorter,
-do the same on the transposed image. In the tests, removing $40$ seams from a $100 \times 60$ scene kept all $249$ pixels of the bright disc in
-it, while scaling the width kept only $148$. Enlarging works the other way: find the $k$ cheapest seams and duplicate each of them, averaging with
-its neighbours.</p>
-<p>The method fails when the image has no unimportant regions: removing seams from a crowd or a dense texture has to cut through something,
-and the cuts show as bent lines and broken shapes.</p>
-<p>The energy can be changed to protect or remove things, by adding a large value over a face
-to keep it, or a large negative value over an object to make the seams eat it first, which removes objects from photos. Rubinstein, Shamir and
-Avidan's <em>forward energy</em> of 2008 counts the new edges a removal would create instead of the energy removed, which avoids many artefacts.</p>
+<h3 id="the-cheapest-line">Row by Row</h3>
+<p>So don't look at whole lines. <b>For each pixel, ask what the cheapest line costs that ends there.</b> In the first row that is the pixel itself. In every other row it is the pixel plus the cheapest of the three above it:</p>
+<table class="steps">
+<thead><tr><th colspan="4">the cheapest line that ends here</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>8</td><td class="result">2</td><td>9</td></tr>
+<tr><td>12</td><td class="result">3</td><td>8</td><td>5</td></tr>
+<tr><td>7</td><td>12</td><td class="result">5</td><td>12</td></tr>
+</tbody>
+</table>
+<p>Take the second row. The $1$ has $5$, $8$ and $2$ above it. The cheapest is $2$, so $1 + 2 = 3$.</p>
+<p>In the last row look for the smallest number. It is $5$. Then go back up. Which of the three above did it come from? From the $3$, and that came from the $2$. That is the line.</p>
+<p>Every pixel costs one addition and a look at three numbers. For a photo with ten million pixels that is a fraction of a second. Here is a larger table, worked out in the same way:</p>
+<img src="img/table.svg" alt="left: a table of five rows and six columns with what each pixel costs; right: the cheapest line that ends at each pixel; the cheapest line of all costs 10 and is red, from the bottom left corner up to the top"/>
+<p>This way of thinking is called <a href="../dynamic-programming/index.html">dynamic programming</a>. It is also a shortest way through a map, where you can only go down.</p>
+
+<h3 id="carving">Again and Again</h3>
+<p>Take the line out, and the picture is one pixel narrower. Now work out the costs again near the line, because there are new neighbours, and look for the next one.</p>
+<p><b>To make it lower</b>, lay the picture on its side and do the same.</p>
+<p><b>To make it wider</b>, find the hundred cheapest lines and double each of them. Don't take the same one a hundred times, or you get an ugly smear.</p>
+<p><b>To protect a face</b>, make all its pixels very expensive. No line will go through it.</p>
+<p><b>To make somebody disappear</b>, make his pixels cheaper than free. All lines will rush through him, and after a while he is gone. This works, and it is a little spooky.</p>
+<p>In our test we took $40$ lines out of a picture with a bright ball. All $249$ pixels of the ball were still there. When we squeezed the picture, only $148$ were left.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>It needs something boring.</b> In a crowd or a wood, something is going on everywhere. Then every line cuts through somebody, and you see it. Look at the cost of the cheapest line. When it jumps up, stop.</p>
+<p><b>Straight lines get bent.</b> A house or a railing doesn't forgive that. People see a crooked window at once, while a changed cloud bothers nobody.</p>
+<p><b>Smooth skin looks cheap.</b> A cheek has hardly any detail, so lines like to go through faces. Find the faces first and protect them.</p>
+<p><b>A cut makes new edges.</b> A pixel may be cheap, but its two neighbours don't fit together. A better version from 2008 asks what the cut will look like, and not what it takes away.</p>
+<p><b>For a small change, mix.</b> Squeeze a little, cut a little, and take a few lines. Nobody will notice any of the three.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">cheapest_seam</span>(e[<span class="tk-num">0</span>..H-<span class="tk-num">1</span>][<span class="tk-num">0</span>..W-<span class="tk-num">1</span>]) {
-  M[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> e[<span class="tk-num">0</span>]
-  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. H-<span class="tk-num">1</span>, j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. W-<span class="tk-num">1</span>:
-    M[i][j] <span class="tk-op">&lt;-</span> e[i][j] + <span class="tk-fn">min</span>(M[i-<span class="tk-num">1</span>][j-<span class="tk-num">1</span>], M[i-<span class="tk-num">1</span>][j], M[i-<span class="tk-num">1</span>][j+<span class="tk-num">1</span>])    <span class="tk-com"># skipping columns outside</span>
-  j <span class="tk-op">&lt;-</span> the column of the smallest M[H-<span class="tk-num">1</span>][j]
-  <span class="tk-kw">for</span> i from H-<span class="tk-num">1</span> down to <span class="tk-num">0</span>: seam[i] <span class="tk-op">&lt;-</span> j; j <span class="tk-op">&lt;-</span> the column above that gave the minimum
+<pre><code><span class="tk-fn">cheapest_line</span>(cost) {            <span class="tk-com"># rows 0..H-1</span>
+  best[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> cost[<span class="tk-num">0</span>]
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row i from <span class="tk-num">1</span> on, <span class="tk-kw">each</span> column j {
+    k <span class="tk-op">&lt;-</span> the cheapest of best[i-<span class="tk-num">1</span>] at
+         j - <span class="tk-num">1</span>, j <span class="tk-kw">and</span> j + <span class="tk-num">1</span>
+    best[i][j] <span class="tk-op">&lt;-</span> cost[i][j] + best[i-<span class="tk-num">1</span>][k]
+    from[i][j] <span class="tk-op">&lt;-</span> k
+  }
+  j <span class="tk-op">&lt;-</span> the cheapest column <span class="tk-kw">in</span> the last row
+  <span class="tk-kw">for</span> i from H - <span class="tk-num">1</span> down to <span class="tk-num">0</span> {
+    line[i] <span class="tk-op">&lt;-</span> j
+    j <span class="tk-op">&lt;-</span> from[i][j]
+  }
+  <span class="tk-kw">return</span> line
 }
 
-<span class="tk-fn">carve</span>(img, k) {
-  <span class="tk-kw">repeat</span> k times: remove <span class="tk-fn">cheapest_seam</span>(<span class="tk-fn">energy</span>(img)) from img
+<span class="tk-fn">narrower</span>(picture, n) {
+  <span class="tk-kw">repeat</span> n times {
+    cost <span class="tk-op">&lt;-</span> <span class="tk-kw">for</span> <span class="tk-kw">each</span> pixel: how different its
+            left <span class="tk-kw">and</span> right neighbours are,
+            plus those above <span class="tk-kw">and</span> below
+    take <span class="tk-fn">cheapest_line</span>(cost) out of picture
+  }
 }
 </code></pre>
 
@@ -94,9 +123,7 @@ Avidan's <em>forward energy</em> of 2008 counts the new edges a removal would cr
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Move the slider to narrow the picture. The top shows the seams removed so far in red on the original, the bottom left the carved picture,
-and the bottom right the same width by plain scaling. The house is brick, so it has energy everywhere; a house painted in one flat colour
-would have none inside its walls, and the seams would cut straight through it.</p>
+<p>Move the slider to make the picture narrower. Above you see in red which lines were taken out. Below on the left is the result, and on the right the same picture simply squeezed. Look at the ball, and then at the house.</p>
 
 <script>
 
@@ -175,12 +202,12 @@ function scRun() {
     const W = scImg[0].length, H = scImg.length, idx = Array.from({ length: H }, () => Array.from({ length: W }, (_, j) => j)), orig = [];
     for (let t = 0; t < k; t++) { const s = scSeams[t]; orig.push(s.map((j, i) => idx[i][j])); for (let i = 0; i < H; i++) idx[i].splice(s[i], 1); }
     scPaint('scorig', scImg, orig); scPaint('sccarve', scCarved[k]); scPaint('scscale', scaleWidth(scImg, W - k));
-    document.getElementById('scnote').textContent = 'Width ' + (W - k) + ' of ' + W + ': ' + k + ' seams removed.';
+    document.getElementById('scnote').textContent = k + ' lines taken out, ' + (W - k) + ' of ' + W + ' columns are left.';
 }
 
 </script>
 <div id="demo">
-  remove <input id="sck" type="range" min="0" max="100" value="40" oninput="scRun()"/> seams
+  take out <input id="sck" type="range" min="0" max="100" value="40" oninput="scRun()"/> lines
   <div><canvas id="scorig" style="image-rendering: pixelated;"></canvas></div>
   <div style="display: flex; gap: 1em; flex-wrap: wrap;"><canvas id="sccarve" style="image-rendering: pixelated;"></canvas><canvas id="scscale" style="image-rendering: pixelated;"></canvas></div>
   <p id="scnote"></p>
@@ -200,10 +227,10 @@ scRun();
 
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Take one pixel from every row, all in one connected line, where the least is going on.</p>
-<details class="recall"><summary>Why may the line move by at most one pixel per row?</summary>
+<details class="recall"><summary>Why may the line move by at most one pixel from row to row?</summary>
 <p>Otherwise neighbouring rows would be shifted against each other, and straight edges would break.</p></details>
-<details class="recall"><summary>How do you find the best of about $3^H$ lines?</summary>
-<p>Row by row. The best line to a pixel comes from one of the three above it, so one addition and one comparison of three numbers per pixel are enough.</p></details>
+<details class="recall"><summary>How do you find the best of so many lines?</summary>
+<p>Row by row. The cheapest line to a pixel comes from one of the three above it, so one addition and a look at three numbers are enough.</p></details>
 <details class="recall"><summary>When does it look bad?</summary>
 <p>When something is going on everywhere, as in a crowd. Then every line has to go through somebody.</p></details>
 
@@ -217,7 +244,7 @@ scRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="30.0" y="8.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(38.39,24.30) scale(0.012)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="54.0" y="8.0" width="24.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(62.39,24.30) scale(0.012)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="78.0" y="8.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(86.39,24.30) scale(0.012)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="102.0" y="8.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(110.39,24.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="126.0" y="8.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(134.39,24.30) scale(0.012)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="30.0" y="32.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(38.39,48.30) scale(0.012)" fill="black" d="M291-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><rect x="54.0" y="32.0" width="24.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(62.39,48.30) scale(0.012)" fill="red" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="78.0" y="32.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(86.39,48.30) scale(0.012)" fill="black" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="102.0" y="32.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(110.39,48.30) scale(0.012)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="126.0" y="32.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(134.39,48.30) scale(0.012)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="30.0" y="56.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(38.39,72.30) scale(0.012)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="54.0" y="56.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(62.39,72.30) scale(0.012)" fill="black" d="M301-346q-66 0-102 37q-36 37-36 104q0 67 36 105q37 37 102 37q66 0 102-37q36-37 36-105q0-67-36-104q-37-37-102-37zm-86-41q-63-16-99-60q-35-44-35-106q0-87 59-138q59-51 161-51q102 0 161 51q59 51 59 138q0 62-35 106q-36 44-99 60q73 16 112 65q39 49 39 126q0 99-63 154q-63 56-174 56q-112 0-174-55q-63-56-63-154q0-78 39-127q39-49 112-65zm-36-157q0 59 31 89q32 31 91 31q59 0 91-31q31-30 31-89q0-60-31-91q-31-31-91-31q-59 0-91 31q-31 32-31 91z"/><rect x="78.0" y="56.0" width="24.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(86.39,72.30) scale(0.012)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="102.0" y="56.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(110.39,72.30) scale(0.012)" fill="black" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="126.0" y="56.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(134.39,72.30) scale(0.012)" fill="black" d="M291-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><rect x="30.0" y="80.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(38.39,96.30) scale(0.012)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="54.0" y="80.0" width="24.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(62.39,96.30) scale(0.012)" fill="red" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="78.0" y="80.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(86.39,96.30) scale(0.012)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="102.0" y="80.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(110.39,96.30) scale(0.012)" fill="black" d="M301-346q-66 0-102 37q-36 37-36 104q0 67 36 105q37 37 102 37q66 0 102-37q36-37 36-105q0-67-36-104q-37-37-102-37zm-86-41q-63-16-99-60q-35-44-35-106q0-87 59-138q59-51 161-51q102 0 161 51q59 51 59 138q0 62-35 106q-36 44-99 60q73 16 112 65q39 49 39 126q0 99-63 154q-63 56-174 56q-112 0-174-55q-63-56-63-154q0-78 39-127q39-49 112-65zm-36-157q0 59 31 89q32 31 91 31q59 0 91-31q31-30 31-89q0-60-31-91q-31-31-91-31q-59 0-91 31q-31 32-31 91z"/><rect x="126.0" y="80.0" width="24.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(134.39,96.30) scale(0.012)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><path transform="translate(158.00,60.00) scale(0.012)" fill="red" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM616 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1209-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1479 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1976-728l0 728l-88 0l0-728zM2649 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/></svg><figcaption>Pixel energies; the cheapest top-to-bottom path with each step to a neighbour below (red) is the seam to remove.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="10.0" y="10.0" width="200.0" height="96.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><rect x="10.0" y="88.0" width="200.0" height="18.0" fill="#dff2dd" stroke="none" stroke-width="0" rx="0"/><circle cx="52.0" cy="48.0" r="10.0" fill="white" stroke="black" stroke-width="1.4"/><line x1="52.0" y1="58.0" x2="52.0" y2="82.0" stroke="black" stroke-width="2"/><line x1="41.0" y1="68.0" x2="63.0" y2="68.0" stroke="black" stroke-width="2"/><line x1="52.0" y1="82.0" x2="44.0" y2="98.0" stroke="black" stroke-width="2"/><line x1="52.0" y1="82.0" x2="60.0" y2="98.0" stroke="black" stroke-width="2"/><circle cx="168.0" cy="48.0" r="10.0" fill="white" stroke="black" stroke-width="1.4"/><line x1="168.0" y1="58.0" x2="168.0" y2="82.0" stroke="black" stroke-width="2"/><line x1="157.0" y1="68.0" x2="179.0" y2="68.0" stroke="black" stroke-width="2"/><line x1="168.0" y1="82.0" x2="160.0" y2="98.0" stroke="black" stroke-width="2"/><line x1="168.0" y1="82.0" x2="176.0" y2="98.0" stroke="black" stroke-width="2"/><polyline points="104.0,10.0 110.0,20.0 104.0,32.0 112.0,44.0 120.0,54.0 113.0,66.0 108.0,78.0 114.0,90.0 110.0,106.0" fill="none" stroke="red" stroke-width="2.6"/></svg><figcaption>The line goes where the least is going on. Take it out, and the two people move closer together.</figcaption></figure>
 </aside>
 </article>
       </div>

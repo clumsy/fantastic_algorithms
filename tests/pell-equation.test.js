@@ -26,6 +26,11 @@ module.exports = (C, { R }) => {
         if (any) ok(neg !== null, 'negative Pell found when brute force finds one, n = ' + n);
     }
     ok(C.sqrtCF(2).period.join() === '2' && C.sqrtCF(7).period.join() === '1,1,1,4' && C.sqrtCF(61).period.length === 11, 'periods');
+    {
+    // the post's terraces: 2, 7, 60 and 61, the pattern of the root of 7, and the way to the next answer
+    ok([2, 7, 60, 61].map(n => C.pell(n).join('/')).join() === '3/2,8/3,31/4,1766319049/226153980' && 12 * 12 * 2 + 1 === 17 * 17, 'terraces');
+    let xy = [8n, 3n]; const nx = () => (xy = [8n * xy[0] + 21n * xy[1], 3n * xy[0] + 8n * xy[1]]).join('/'); ok(nx() === '127/48' && nx() === '2024/765' && C.pellPower(7, C.pell(7), 3).join('/') === '2024/765' && C.pell(991)[0].toString().length === 30, 'the others');
+    }
     return 'Pell solved for ' + pells +
         ' n up to 200, ' + minimal + ' checked smallest by search; n = 61 gives x = 1766319049; for n up to 60, every solution with y up to 3000 is a power of the smallest, and x^2 - n y^2 = -1 is solvable exactly when the period is odd';
 };

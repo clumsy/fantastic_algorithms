@@ -2,96 +2,87 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You want to fit as many nuts as possible into a jar. You shake it hard,
-then less and less, and they settle closer than you could have laid them by
-hand. If you only ever pushed them down, they would jam. A little disorder at
-the right time helps.</p>
-<p>This post describes simulated annealing, a random local search for hard optimisation
-problems that sometimes takes a step that makes things worse. Plain local search, always
-moving to a better neighbour, stops at the first local minimum it reaches. Annealing
-accepts a move that raises the cost by $\Delta$ with probability $e^{-\Delta/T}$. The temperature $T$
-starts high, so it wanders freely, and falls slowly, so it settles into a deep minimum.</p>
-<p>Kirkpatrick, Gelatt and Vecchi (1983) and, independently, Černý (1985) took the idea from metallurgy,
-where a metal cooled slowly forms larger crystals with less stored energy. It is used for chip placement
-and routing, timetables, and protein and molecule configurations. It is
-also popular in contest "heuristic" rounds, because it needs only a cost function and a
-way to make small changes. Each fixed temperature runs <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>, and that is why it
-works.</p>
-<p>I like it because the whole method is one line of acceptance rule and a
-cooling schedule, and it often comes within a few percent of the best answer on
-problems that have no good exact algorithm.</p>
+<p>You want to fit as many nuts as possible into a jar. You shake it hard, then less and less. The nuts settle closer together than you could have laid them by hand. If you had only pushed them down, they would have jammed.</p>
+<p>A little disorder at the right time helps. That is true for nuts, and it is true for a computer that looks for a good answer.</p>
+<p>A smith knows it too. If he lets hot metal cool down slowly, it gets even and tough. If he throws it into water, it gets brittle. Scott Kirkpatrick and his colleagues at IBM had this in mind in 1983 when they tried to place thousands of parts on a chip.</p>
+<p>Since then people have used it for timetables, for the routes of lorries, for folding molecules, and for everything where you can say how good an answer is but not how to find the best one.</p>
+<p>I like it because the rule is one line long, and it says that you should sometimes do the wrong thing.</p>
 
-<h3 id="the-acceptance-rule">The Acceptance Rule</h3>
-<p>Pick a random neighbour of the current state, a small change, and compute
-$\Delta = \text{cost(new)} - \text{cost(old)}$. If $\Delta \le 0$, move. Otherwise move
-with probability $e^{-\Delta / T}$. A step that costs $1$ more is taken
-$37\%$ of the time at $T = 1$, $14\%$ at $T = 0.5$, and once in $22{,}000$
-tries at $T = 0.1$.</p>
-<p>At a fixed $T$ this is exactly the Metropolis
-rule, and the chain spends time in each state in proportion to the Boltzmann weight
-$$\pi_T(x) \propto e^{-\text{cost}(x)/T}.$$
-At high $T$ all states are almost equally likely. As $T \to 0$ the weight of every state
-but the cheapest goes to zero relative to the cheapest: a state $\Delta$ above the
-minimum is $e^{-\Delta/T}$ times as likely. With six states and energies
-$0, 1, 1, 2, 3, 0.5$ at $T = 0.8$, the demo's code visited each in the predicted
-share to within $0.005$. At $T = 0.05$ it spent over $99\%$ of its time in the minimum.</p>
-<p>Annealing exploits that: start where the chain mixes quickly, then lower $T$ so slowly
-that the chain keeps up with its changing target. If it keeps up, it ends near the
-global minimum. Uphill moves are what carry it out of local minima on the way. In the
-runs below, $43\%$ of the accepted moves went uphill.</p>
+<h3 id="seven-places">Seven Places in the Hills</h3>
+<p>You walk along a path and look for the lowest place. These are the heights:</p>
+<table class="steps">
+<thead><tr><th>place</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+<tbody>
+<tr><td>height</td><td>5</td><td>3</td><td>4</td><td>6</td><td>2</td><td class="result">1</td><td>4</td></tr>
+</tbody>
+</table>
+<p>You begin at place $1$. If you only ever go down, you come to place $2$, with the height $3$. On both sides it goes up, so you stay there. The lowest place is $6$, but between you and it there is a hill.</p>
+<p><b>To get there you must go up first</b>, by $1$ and then by $2$. So let us allow that now and then. How often? That depends on two things, how much it goes up and how hot it is:</p>
+<table class="steps">
+<thead><tr><th>temperature</th><th>up by 1</th><th>up by 2</th><th>over the hill</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>61%</td><td>37%</td><td class="result">22%</td></tr>
+<tr><td>1</td><td>37%</td><td>14%</td><td>5%</td></tr>
+<tr><td>0.5</td><td>14%</td><td>2%</td><td>0.2%</td></tr>
+<tr><td>0.1</td><td>1 in 22,000</td><td>never, really</td><td>never</td></tr>
+</tbody>
+</table>
+<p>When it is hot, you wander about, up and down. When it is cold, you only go down. <b>So begin hot and cool down slowly.</b> At first you get over every hill. Later only over small ones. In the end you settle in the deepest valley that you have found.</p>
 
-<h3 id="a-travelling-salesman">A Travelling Salesman</h3>
-<p>For the travelling salesman, a state is a tour of the cities. A move reverses a random
-stretch of it, a 2-opt move, which swaps two edges for two others. The cost change needs
-only those four edges, $O(1)$ per move however long the tour is. With geometric cooling
-from $0.3$ times the average edge of the random start to $1/1000$ of it:</p>
-<img src="img/cooling.svg" alt="left, the tour length of one annealing run on 120 random cities falling from about 29 to 8.8 as the temperature, a straight dashed line on a log scale, falls; right, the final tour of length 8.77, from a random start of length 61.4" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>On $200$ random cities in the unit square, two million moves took about a quarter of a
-second. The tours averaged $11.06$, against $11.83$ for 2-opt descent stopped at its first
-local minimum. The best of $5$ annealing runs was $10.90$, against $11.51$ for the best of
-$5$ descents. On $60$ small instances of $5$ to $10$ cities annealing found the optimal tour every time,
-checked against <a href="../held-karp/index.html">Held-Karp</a>.</p>
+<h3 id="the-acceptance-rule">The Rule</h3>
+<p>Make a small random change. If the result is better, take it. If it is worse by $\Delta$, take it with the chance
+$$e^{-\Delta / T}.$$</p>
+<p>$T$ is the temperature. That is all. A program needs three lines for it.</p>
+<p><b>Why this formula?</b> Physicists use it for atoms in a hot metal. If you keep the temperature the same for a long time, you spend more time in low places than in high ones, and exactly as much more as the formula says. The colder it is, the more time you spend in the lowest place of all. See <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a> for that.</p>
 
-<h3 id="cooling-schedules">Cooling Schedules</h3>
+<h3 id="a-travelling-salesman">A Round Trip</h3>
+<p>A salesman wants to visit $120$ cities and come home, with as little driving as possible. A small change is to take a piece of the trip and drive it backwards. Only two roads are different after that, so you know at once how much longer or shorter it is.</p>
+<img src="img/cooling.svg" alt="left: the length of the trip falls from about 29 to 8.8 while the temperature, a dashed line, falls; right: the trip in the end, without crossings, 8.77 long"/>
+<p>The random trip at the beginning had the length $61$. In the end it is $8.8$. It took $400{,}000$ tries, and that is less than a second.</p>
+<p>Then we took $200$ cities and compared. If you only ever accept what is better, you end at $11.83$ on average. With cooling you end at $11.06$. That is $7\%$ less driving, for one more line of code. For small trips, where the best one can be worked out, it found the best one every time.</p>
+
+<h3 id="cooling-schedules">How to Cool</h3>
+<p>These rules work for most problems:</p>
 <ul>
-<li><em>Geometric</em>, $T \leftarrow \alpha T$ with $\alpha$ just below $1$, is the
-usual choice. The demo uses it, with $\alpha$ set so that $T$ goes from $T_0$ to $T_1$ in the
-given number of moves.</li>
-<li><em>The guarantee</em>: Hajek (1988) proved that $T_k = c / \log k$ reaches a global
-minimum with probability tending to $1$, if $c$ is at least the depth of the deepest local
-minimum that is not global. That is far too slow to use, but it explains why slower cooling helps.</li>
-<li><em>Choosing $T_0$ and $T_1$</em>: start where a good share, say half, of uphill moves are accepted, and stop where
-almost none are. Measure the typical $\Delta$ of a move and pick temperatures relative to it.
-Tuning on $200$ cities: $400{,}000$ moves gave $11.45$, two million gave $11.10$,
-and starting at a third of the temperature as well gave $10.99$. Doubling the moves again bought only
-$0.05$ more.</li>
-<li><em>Restarts and reheating</em>: several independent runs, or raising $T$ again when the search
-stalls, use the same time differently. Parallel tempering runs chains at several temperatures and
-swaps states between them.</li>
+<li><b>Where to begin.</b> Try a few hundred changes and see how much worse they usually are. Begin so hot that about half of the bad ones are accepted.</li>
+<li><b>Where to stop.</b> When hardly any bad change is accepted any more.</li>
+<li><b>In between</b>, multiply the temperature again and again by a number just below $1$, such as $0.99999$.</li>
+<li><b>More time is better, but not much.</b> With $400{,}000$ tries it was $11.45$, with two million $11.10$. Twice as many as that saved only $0.05$ more.</li>
 </ul>
-<p>Annealing is a heuristic. It gives no bound on how far it is from the optimum, unlike <a href="../approximation-algorithms/index.html">Set Cover and Vertex Cover Approximations</a>. For a
-problem with good structure, such as linear programs or matchings, an exact algorithm wins. It
-earns its place on the messy problems in between.</p>
+<p><b>Is it sure to find the best?</b> If you cool slowly enough, yes. That has been proved. But "slowly enough" means longer than anybody wants to wait.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Look at your problem first:</p>
+<ul>
+<li><b>There is a method that is exact and fast</b>, as for shortest ways or for matching. Take that one.</li>
+<li><b>You know the slope</b>, and there are few valleys. Go down the slope.</li>
+<li><b>It is messy, you can judge an answer quickly, and you can change it a little.</b> Take this one.</li>
+</ul>
+<p><b>Everything depends on the small change.</b> It should really be small, and it should be quick to say what it costs. If you have to work out the whole trip again after each try, you get a thousand times fewer tries.</p>
+<p><b>Remember the best that you have seen.</b> At the end you may be somewhere else.</p>
+<p><b>The temperature must fit your numbers.</b> If a usual change costs $1{,}000$ and not $1$, then $T = 1$ is icy cold.</p>
+<p><b>You never know how good it is.</b> It may be the best answer or $5\%$ worse. Run it a few times from different beginnings. If the results are nearly the same, that is a good sign. If you need a promise, look at <a href="../approximation-algorithms/index.html">approximation algorithms</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>anneal(x, T0, T1, moves) {
-  alpha <- (T1 / T0)^(1 / moves); T <- T0
+<pre><code>cool_down(x, hot, cold, tries) {
+  shrink <- (cold / hot)^(1 / tries)
+  T <- hot
   best <- x
-  repeat moves times {
-    y <- random neighbour of x
-    delta <- cost(y) - cost(x)
-    if delta <= 0 or random() < exp(-delta / T)
+  repeat tries times {
+    y <- x with a small random change
+    d <- cost(y) - cost(x)
+    if d &lt;= 0 or random() &lt; e^(-d / T):
       x <- y
-    if cost(x) < cost(best): best <- x
-    T <- alpha * T
+    if cost(x) &lt; cost(best):
+      best <- x
+    T <- T * shrink
   }
   return best
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can anneal a tour through random cities and watch it cool, or run plain 2-opt
-descent from a random start for comparison.</p>
+<p>Let the trip cool down and watch. At first it is a tangle, then the long roads disappear, and in the end only small corners change. "Only better" is the same without ever accepting anything worse. Compare the two lengths.</p>
 '''
 demo_js = ESC + r'''
 
@@ -118,18 +109,18 @@ function saDraw(mode, tour, len) {
     let svg = '<svg viewBox="0 0 ' + W + ' ' + W + '" width="60%" xmlns="http://www.w3.org/2000/svg"><polyline points="' + t.concat(t.slice(0, 1)).map(v => (10 + saP[v][0] * S).toFixed(1) + ',' + (10 + saP[v][1] * S).toFixed(1)).join(' ') + '" fill="none" stroke="red" stroke-width="1.5"/>';
     saP.forEach(([x, y]) => svg += '<circle cx="' + (10 + x * S) + '" cy="' + (10 + y * S) + '" r="2.5" fill="currentColor"/>');
     svg += '</svg>';
-    const msg = live ? (mode === 'annealing' ? 'Annealing: ' : 'Annealed: ') + saSt.done.toLocaleString('en-US') + ' of ' + saSt.moves.toLocaleString('en-US') + ' moves, temperature ' + saSt.T.toPrecision(3) + ', length ' + L.toFixed(3) + ', ' + (saSt.accepted ? Math.round(100 * saSt.uphill / saSt.accepted) : 0) + '% of accepted moves uphill.'
+    const msg = live ? (mode === 'annealing' ? 'Cooling: ' : 'Cold: ') + saSt.done.toLocaleString('en-US') + ' of ' + saSt.moves.toLocaleString('en-US') + ' tries, temperature ' + saSt.T.toPrecision(3) + ', length ' + L.toFixed(3) + ', ' + (saSt.accepted ? Math.round(100 * saSt.uphill / saSt.accepted) : 0) + '% of the accepted changes made it longer.'
         : '2-opt descent stopped at a local minimum: length ' + L.toFixed(3) + '.';
-    document.getElementById('saout').innerHTML = svg + '<p>' + saP.length + ' cities. ' + msg + ' For many random cities in the unit square the optimum approaches 0.7124 √n = ' + (0.7124 * Math.sqrt(saP.length)).toFixed(2) + '; the edges of the square make small instances longer.</p>';
+    document.getElementById('saout').innerHTML = svg + '<p>' + saP.length + ' cities. ' + msg + ' For very many cities the best trip would be about ' + (0.7124 * Math.sqrt(saP.length)).toFixed(2) + ' long, for few it is a little longer.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  cities <input id="san" value="150" size="5"/> moves <input id="samoves" value="1000000" size="9"/>
+  cities <input id="san" value="150" size="5"/> tries <input id="samoves" value="1000000" size="9"/>
   <button onClick="saNew()">New cities</button>
-  <button onClick="saStart(true)">Anneal</button>
-  <button onClick="saFinish()">Finish</button>
-  <button onClick="saDescent()">Descent only</button>
+  <button onClick="saStart(true)">Cool down</button>
+  <button onClick="saFinish()">To the end</button>
+  <button onClick="saDescent()">Only better</button>
   <div id="saout"></div>
 </div>'''
 further = [

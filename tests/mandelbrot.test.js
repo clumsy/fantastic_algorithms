@@ -27,5 +27,10 @@ module.exports = C => {
     const W = 200, H = 150, view = { x0: -2.2, y0: -1.2, w: 3.2 }, full = C.renderAll(W, H, view, 300), ms = C.renderMS(W, H, view, 300);
     let diff = 0; for (let k = 0; k < W * H; k++) if (full[k] !== ms.counts[k]) diff++;
     ok(diff / (W * H) < 0.002 && ms.computed < 0.6 * W * H, 'Mariani-Silver differs on ' + diff + ' pixels, computed ' + ms.computed);
+    {
+    // the post's five numbers and how many steps they take to pass 2
+    const past = c => { let z = 0, n = 0; while (Math.abs(z) <= 2 && n < 1000) { z = z * z + c; n++; } return n < 1000 ? n : 'never'; };
+    ok([1, 0.5, 0.3, 0.25, -1].map(past).join() === '3,5,12,never,never', 'five numbers ' + [1, 0.5, 0.3, 0.25, -1].map(past));
+    }
     return 'known points in and out of M; the cardioid and bulb test skipped ' + skipped + ' of 20,000 random points, all truly inside; smooth counts change by under ' + jump.toFixed(4) + ' between neighbours 1e-7 apart away from the boundary; the distance estimate within the Koebe factor on the real axis; Mariani-Silver on 200 x 150 computes ' + (100 * ms.computed / (W * H)).toFixed(0) + '% of the pixels and differs on ' + diff;
 };

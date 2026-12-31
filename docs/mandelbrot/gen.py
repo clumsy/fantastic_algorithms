@@ -43,7 +43,7 @@ def rect(i0, j0, i1, j1):
 rect(0, 0, W - 1, H - 1)
 computed = len(out)
 P = 4
-s = SVG(W * P + 20, H * P + 34)
+s = SVG(W * P + 20, H * P + 42)
 grid = dict(out)
 for i0, j0, i1, j1, v in filled:                # the interiors filled from their borders
     for j in range(j0 + 1, j1):
@@ -59,6 +59,6 @@ for j in range(H):                              # one rectangle per run of equal
 for col, inside in (("red", True), ("blue", False)):  # one path per colour for the outlines
     d = "".join(f"M{10 + i0 * P},{10 + j0 * P}h{(i1 - i0 + 1) * P}v{(j1 - j0 + 1) * P}h{-(i1 - i0 + 1) * P}z" for i0, j0, i1, j1, v in filled if (v == MAXIT) == inside and i1 - i0 >= 4 and j1 - j0 >= 4)
     s.parts.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="0.8"/>')
-s.text(10 + W * P / 2, H * P + 28, f"{computed:,} of {W * H:,} pixels computed; outlined: filled from the border (red inside, blue outside)", size=10, color="gray")
+s.text(10 + W * P / 2, H * P + 32, f"{W * H - computed:,} of {W * H:,} pixels were filled in", size=17, color="gray")
 s.save("img/subdivision.svg")
 print(computed, W * H)

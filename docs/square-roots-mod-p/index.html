@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Square Roots Modulo a Prime</title>
     <!-- preview -->
-    <meta name="description" content="Which residues are squares, by Euler&#x27;s criterion or the Jacobi symbol, and their roots: one power when p ≡ 3 (mod 4), Tonelli-Shanks removing the error&#x27;s order bit by bit, and Cipolla&#x27;s method in the…"/>
+    <meta name="description" content="On a clock with 13 hours, which number times itself gives 10? You can try them all. On the clocks of secret codes there are more hours than atoms in the universe. So make a wrong guess, measure…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/square-roots-mod-p/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Square Roots Modulo a Prime"/>
-    <meta property="og:description" content="Which residues are squares, by Euler&#x27;s criterion or the Jacobi symbol, and their roots: one power when p ≡ 3 (mod 4), Tonelli-Shanks removing the error&#x27;s order bit by bit, and Cipolla&#x27;s method in the…"/>
+    <meta property="og:description" content="On a clock with 13 hours, which number times itself gives 10? You can try them all. On the clocks of secret codes there are more hours than atoms in the universe. So make a wrong guess, measure…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/square-roots-mod-p/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,102 +37,83 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>On a clock with $13$ hours, which number times itself gives $10$? You try them:
-$6 \cdot 6 = 36$, that is twice round and $10$ more. So $6$ is a square root of $10$,
-and $7$ is another one. For $5$ you search in vain. On a clock with as many hours as
-there are atoms in the universe, trying is no longer possible.</p>
-<p>This post describes how to take square roots <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> an odd prime $p$: given $a$, find $x$ with
-$x^2 \equiv a \pmod p$, or show that there is none. Half of the nonzero <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residues</span> have two roots and the
-other half have none, and <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a> tells them apart
-with one exponentiation. When $p \equiv 3 \pmod 4$, the root is a single power of $a$. For the other primes,
-Alberto Tonelli's method of 1891, rediscovered by Daniel Shanks in 1973, and Michele Cipolla's of 1903 take
-$O(\log p)$ multiplications for most primes and $O(\log^2 p)$ at worst.</p>
-<p>Square roots modulo a prime recover an elliptic-curve point from its
-$x$-coordinate, which halves the size of a public key; they decrypt the Rabin cryptosystem; and the quadratic
-sieve needs one for every prime in its factor base.</p>
-<p>I like Tonelli-Shanks because it starts from a wrong
-answer whose error it can measure, and then removes the error one bit at a time.</p>
+<p>On a clock with $13$ hours, which number times itself gives $10$? Try them. $6 \cdot 6 = 36$, and that is twice round and $10$ more. So $6$ is a square root of $10$. And $7$ is another one, because $49$ is three times round and $10$.</p>
+<p>Now try $5$. You search in vain. No number on this clock gives $5$.</p>
+<p>With $13$ hours you can try them all. On the clocks of secret codes there are more hours than atoms in the universe. There you need an idea.</p>
+<p>Your phone does this many times a day. A key for a secure connection is a point on a curve, with two numbers. To save room only one of them is sent, and the other is worked out with a square root on a clock.</p>
+<p>Alberto Tonelli found a method in 1891. Nobody noticed, and Daniel Shanks found it again eighty years later.</p>
+<p>I like it because you begin with a wrong answer and then repair it, step by step, until it is right.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Modulo a prime, $x$ and $p - x$ have the same square, so half the nonzero numbers are squares and half are not, and raising a number to the power $(p - 1)/2$ says which: 1 for a square, −1 otherwise. To find a root, start from a guess whose square is off by a known factor, and measure how far that factor is from 1 by how many squarings it takes to reach 1. Multiplying the guess by a suitable power of a non-square cuts that number every time, so a few dozen steps reach an exact root.</p>
+<p data-cue="0">On a clock, a number and its counterpart going backwards have the same square. So half of all numbers have two roots, and the other half have none. One large power tells you which. To find a root, begin with a guess and work out its error exactly. Then see how many times you must square the error until it is 1. A suitable factor makes it one step nearer each time, and when the error is 1, the guess is right.</p>
 
-<h3 id="which-numbers-are-squares">Which Numbers Are Squares</h3>
-<p>The squares of $1, \dots, p - 1$ come in pairs, $x^2 = (p - x)^2$, and no residue is the square of more than two
-numbers, since $x^2 - a$ has at most two roots modulo a prime. So exactly $(p - 1)/2$ nonzero residues are
-squares, the <em>quadratic residues</em>. <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span></em> tells them apart:
-$a^{(p-1)/2} \equiv 1$ for a square and $-1$ for a non-square. For a square $a = x^2$ that is $x^{p-1} \equiv 1$,
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s little theorem">Fermat's theorem</span>. The $(p - 1)/2$ squares are also all the roots of $y^{(p-1)/2} - 1$, which has no other roots,
-so the non-squares give $-1$, the only other square root of $1$.</p>
-<p>The value is the <em>Legendre symbol</em>
-$(a \mid p)$. <a href="../fermat-euler/index.html#squares-and-reciprocity">Fermat's Little Theorem and Euler's Theorem</a> shows quadratic
-reciprocity, which relates $(p \mid q)$ to $(q \mid p)$. Applied repeatedly, as in Euclid's algorithm, it gives
-the <em>Jacobi symbol</em>, which computes $(a \mid p)$ without any exponentiation. It is defined for odd
-composite moduli too, though there a value of $1$ no longer proves that $a$ is a square. Modulo $13$ the squares are $1, 3, 4, 9, 10, 12$:</p>
-<img src="img/squares.svg" alt="the residues 1 to 12 modulo 13 in a row, each joined to its square below; x and 13 - x reach the same square, so the squares 1, 3, 4, 9, 10 and 12 are hit twice and the other six never; a to the 6th is +1 under the squares and -1 under the others" style="display: block; width: 90%; margin: 2em auto;"/>
+<h3 id="which-numbers-are-squares">All the Squares</h3>
+<p>Square every number on the clock with $13$ hours:</p>
+<table class="steps">
+<thead><tr><th>x</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+<tbody>
+<tr><td>x&sup2;</td><td>1</td><td>4</td><td>9</td><td>3</td><td>12</td><td class="result">10</td><td class="result">10</td><td>12</td><td>3</td><td>9</td><td>4</td><td>1</td></tr>
+</tbody>
+</table>
+<p><b>Read it backwards, and it is the same.</b> $6$ and $7$ have the same square, and so have $5$ and $8$. If you go $6$ hours forward or $6$ hours back, you come to $6$ or to $7$, and the minus sign disappears when you square. So if there is one root, there are two.</p>
+<p><b>So half of all numbers have no root.</b> Only $1, 3, 4, 9, 10$ and $12$ appear.</p>
+<img src="img/squares.svg" alt="the numbers 1 to 12 on a clock with 13 hours, each joined to its square below; the squares 1, 3, 4, 9, 10 and 12 are hit twice and are blue, the others never; below, the sixth power is plus 1 for the squares and minus 1 for the others"/>
+<p><b>Is there a root at all?</b> You can find out without searching. Take the number to the power $6$, half of $12$. For squares you get $1$, and for all others $12$, which is $-1$ on this clock. This works on every clock with a prime number of hours, and even a huge power takes only a few hundred steps. See <a href="../fermat-euler/index.html">Fermat's Little Theorem</a>.</p>
 
-<h3 id="the-easy-primes">The Easy Primes</h3>
-<p>If $p \equiv 3 \pmod 4$, then $(p + 1)/4$ is a whole number, and $x = a^{(p+1)/4}$ is a root of any square
-$a$: $x^2 = a^{(p+1)/2} = a \cdot a^{(p-1)/2} \equiv a$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>. Modulo $7$, the root of $2$ is
-$2^2 = 4$, and indeed $4^2 = 16 \equiv 2$. That covers half of all primes,
-including the Mersenne primes $2^{127} - 1$ and $2^{61} - 1$. For $p \equiv 5 \pmod 8$ there is a similar
-formula with one correction, which Ed25519 uses for $2^{255} - 19$. The remaining primes, $p \equiv 1 \pmod 8$,
-are the ones that need an algorithm, and they include the primes used for the number-theoretic transform, such
-as $998244353 = 119 \cdot 2^{23} + 1$.</p>
+<h3 id="the-easy-primes">Half of the Clocks Are Easy</h3>
+<p>Take a clock with $23$ hours. Add one and divide by four, and you get $6$. <b>Now the sixth power of a number is its root.</b> Look for the root of $13$. $13^6$ is $6$ on this clock. And $6 \cdot 6 = 36$, which is $13$. Done.</p>
+<p>Why? If you square $13^6$, you get $13^{12}$, and that is $13 \cdot 13^{11}$. But $11$ is half of $22$, so $13^{11}$ is $1$ for a square. What is left is $13$.</p>
+<p>It works whenever the number of hours leaves the remainder $3$ after dividing by $4$. That is true for half of all primes. So people who design secret codes like to take such a clock.</p>
 
-<h3 id="tonelli-shanks">Tonelli-Shanks</h3>
-<p>Write $p - 1 = q \cdot 2^s$ with $q$ odd. The first guess $x = a^{(q+1)/2}$ has $x^2 = a^{q+1} = a \cdot a^q$,
-so with $t = a^q$
-$$x^2 \equiv a \cdot t. \tag{1}$$
-The error $t$ is $1$ when the guess is right, and in any case its order divides $2^{s-1}$, because
-$t^{2^{s-1}} = a^{q 2^{s-1}} = a^{(p-1)/2} = 1$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>.</p>
-<p>Now find a non-square $z$ by trying
-$2, 3, 4, \dots$. Half of all residues are non-squares, so this almost always ends after a few tries. Its power
-$c = z^q$ has order exactly $2^s$, the largest possible: $c^{2^s} = z^{p-1} = 1$, while
-$c^{2^{s-1}} = z^{(p-1)/2} = -1$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>.</p>
-<p>If $t$ has order $2^i$ and $c$ has order $2^m$, starting
-with $m = s$, multiply $x$ by $b = c^{2^{m - i - 1}}$ and replace $c$ by $b^2$. Squaring the new $x$ gives
-$(x b)^2 = a \cdot t b^2$, so (1) still holds with $t$ multiplied by $b^2$. That $b^2$ has order $2^i$ too, and two
-elements of order $2^i$ in a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A group made of the powers of one element $g$, its generator: $1, g, g^2, \dots$.">cyclic group</span> multiply to an element of smaller order. So the order of $t$ goes down
-at every step, and after at most $s$ steps $t = 1$ and $x^2 = a$:</p>
-<img src="img/steps.svg" alt="Tonelli-Shanks for a = 5 modulo 41, where 40 = 5 times 2 cubed: the guess x = 2 has x squared = 5 times 9 with the error 9 of order 4; multiplying x by 38 gives x = 35 with error 40 of order 2; multiplying by 9 gives x = 28 with error 1, and 28 squared = 784 = 5 mod 41" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Each step costs up to $s$ squarings to find the order of $t$, so the method costs $O(\log p + s^2)$
-multiplications. For most primes $s$ is small. For $998244353$, with $s = 23$, the squares of $1$ to $20{,}000$ took
-$11$ rounds on average and $22$ at most. Daniel Bernstein's table-based variant of 2001 brings the $s^2$ term down when $s$ is large.</p>
+<h3 id="tonelli-shanks">Repairing a Wrong Answer</h3>
+<p>Now a clock with $41$ hours. Look for the root of $5$. $42$ can't be divided by $4$. So make a guess with the odd part of $40$. $40 = 8 \cdot 5$, and the guess is $5^3 = 125$, which is $2$.</p>
+<p>Is it right? $2 \cdot 2 = 4$ and not $5$. But you can say exactly how wrong it is. $4 = 5 \cdot 9$ on this clock, because $45$ is once round and $4$. <b>So the error is $9$.</b> If the error were $1$, you would be done.</p>
+<p><b>How far is $9$ from $1$?</b> Square it, and you get $81$, which is $40$. Square that, and you get $1$. So it takes two squarings. Now multiply the guess by a suitable number, and it takes only one. Then once more:</p>
+<table class="steps">
+<thead><tr><th>guess</th><th>its square</th><th>error</th><th>squarings to 1</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>4 = 5 &middot; 9</td><td>9</td><td>2</td></tr>
+<tr><td>2 &middot; 38 = 35</td><td>36 = 5 &middot; 40</td><td>40</td><td>1</td></tr>
+<tr><td>35 &middot; 9 = 28</td><td class="result">5</td><td>1</td><td class="result">0</td></tr>
+</tbody>
+</table>
+<p>$28 \cdot 28 = 784$, and that is $19$ times round and $5$. So $28$ is a root of $5$, and $41 - 28 = 13$ is the other.</p>
+<img src="img/steps.svg" alt="the three steps on the clock with 41 hours: the guess 2 with the error 9, then 35 with the error 40, then 28 with the error 1; the squarings to 1 fall from 2 to 1 to 0"/>
+<p><b>Where do $38$ and $9$ come from?</b> Take any number that has no root, here $3$. You find one after a few tries, because half of all numbers are like that. Raise it to the odd part, $3^5 = 38$. This number takes the longest way to $1$ that is possible. From it you can always make one that is just as far from $1$ as the error. If you multiply two such numbers, the result is closer to $1$.</p>
+<p>So the error can only shrink, and it takes at most as many steps as $40$ has factors of two.</p>
 
-<h3 id="cipolla">Cipolla</h3>
-<p>Cipolla's method has no $s^2$ term. Find an $r$ for which $r^2 - a$ is a non-square, again by trying, and
-calculate with pairs $u + v\omega$, where $\omega$ is a new symbol with $\omega^2 = r^2 - a$. These pairs form a
-field of $p^2$ elements, and in it every residue has a square root. Raising to the power $p$ fixes the ordinary
-residues and sends $\omega$ to $-\omega$, because $\omega^{p-1} = (r^2 - a)^{(p-1)/2} = -1$. So
-$(r + \omega)^{p+1} = (r + \omega)(r - \omega) = r^2 - \omega^2 = a$, and $x = (r + \omega)^{(p+1)/2}$ is a square
-root of $a$. Its $\omega$ part always comes out $0$, so it is an ordinary residue. That is one exponentiation
-with pairs, about $\log_2 p$ squarings, each costing a few ordinary multiplications. Modulo $13$, $a = 10$ and
-$r = 2$ give $\omega^2 = 7$, and $(2 + \omega)^7 = 6$, with $6^2 = 36 \equiv 10$.</p>
-<p>The demo's code checked all three methods and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span> against squaring every residue modulo every
-odd prime below $1{,}500$, $165{,}038$ residues in all. It checked the Jacobi symbol against products of
-Legendre symbols for odd moduli below $600$. Roots of random squares modulo $2^{127} - 1$, $2^{255} - 19$,
-$998244353$, $10^9 + 7$ and $2^{61} - 1$ all squared back to the input.</p>
+<h3 id="cipolla">Another Way</h3>
+<p>For some clocks this takes long, because the number has very many factors of two. Then there is a trick from Michele Cipolla, from 1903. Invent a new number whose square is something that has no root on the clock, just as people once invented $i$ for the root of $-1$. Calculate with it as with any other. In the end the invented part falls away, and a normal root is left.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Ask first whether there is a root.</b> Without that, the repair runs for ever, or you get nonsense.</p>
+<p><b>Only for a prime number of hours.</b> If the clock has $15$ hours, a number can have four roots. If it is the product of two huge primes, nobody can find roots without knowing the two. A whole secret code is built on that.</p>
+<p><b>Always check.</b> Square your answer. It costs one multiplication.</p>
+<p><b>Two roots.</b> Which one do you want? People agree on something, such as the even one, or they send one extra bit.</p>
+<p>In books the numbers with a root are quadratic <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residues</span>. The test with the power is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>, and the repair is the algorithm of Tonelli and Shanks.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">legendre</span>(a, p) = <a href="../binary-exponentiation/index.html">pow</a>(a, (p - <span class="tk-num">1</span>) / <span class="tk-num">2</span>, p)       <span class="tk-com"># 1, p - 1 (that is -1), or 0</span>
+<pre><code><span class="tk-com"># all on a clock with p hours, p an odd prime</span>
+<span class="tk-fn">has_root</span>(a):  a^((p - <span class="tk-num">1</span>) / <span class="tk-num">2</span>) = <span class="tk-num">1</span>
 
-<span class="tk-fn">sqrt_mod</span>(a, p) {                     <span class="tk-com"># p an odd prime; a root x with x * x = a (mod p), or none</span>
-  <span class="tk-kw">if</span> a = <span class="tk-num">0</span>: <span class="tk-kw">return</span> <span class="tk-num">0</span>
-  <span class="tk-kw">if</span> <span class="tk-fn">legendre</span>(a, p) <span class="tk-op">!=</span> <span class="tk-num">1</span>: <span class="tk-kw">return</span> none
-  <span class="tk-kw">if</span> p mod <span class="tk-num">4</span> = <span class="tk-num">3</span>: <span class="tk-kw">return</span> <span class="tk-fn">pow</span>(a, (p + <span class="tk-num">1</span>) / <span class="tk-num">4</span>, p)
-  q <span class="tk-op">&lt;-</span> p - <span class="tk-num">1</span>; s <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
-  <span class="tk-kw">while</span> q is even: q <span class="tk-op">&lt;-</span> q / <span class="tk-num">2</span>; s <span class="tk-op">&lt;-</span> s + <span class="tk-num">1</span>
-  z <span class="tk-op">&lt;-</span> <span class="tk-num">2</span>
-  <span class="tk-kw">while</span> <span class="tk-fn">legendre</span>(z, p) <span class="tk-op">!=</span> p - <span class="tk-num">1</span>: z <span class="tk-op">&lt;-</span> z + <span class="tk-num">1</span>     <span class="tk-com"># a non-square</span>
-  m <span class="tk-op">&lt;-</span> s; c <span class="tk-op">&lt;-</span> <span class="tk-fn">pow</span>(z, q, p); t <span class="tk-op">&lt;-</span> <span class="tk-fn">pow</span>(a, q, p); x <span class="tk-op">&lt;-</span> <span class="tk-fn">pow</span>(a, (q + <span class="tk-num">1</span>) / <span class="tk-num">2</span>, p)
-  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> <span class="tk-num">1</span> {                     <span class="tk-com"># invariant: x * x = a * t, and t has order 2^i &lt; 2^m</span>
-    i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; u <span class="tk-op">&lt;-</span> t
-    <span class="tk-kw">while</span> u <span class="tk-op">!=</span> <span class="tk-num">1</span>: u <span class="tk-op">&lt;-</span> u * u mod p; i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>
-    b <span class="tk-op">&lt;-</span> c
-    <span class="tk-kw">repeat</span> m - i - <span class="tk-num">1</span> times: b <span class="tk-op">&lt;-</span> b * b mod p
-    x <span class="tk-op">&lt;-</span> x * b mod p; c <span class="tk-op">&lt;-</span> b * b mod p; t <span class="tk-op">&lt;-</span> t * c mod p; m <span class="tk-op">&lt;-</span> i
+<span class="tk-fn">root</span>(a) {
+  <span class="tk-kw">if</span> a has no root: <span class="tk-kw">return</span> none
+  <span class="tk-kw">if</span> p mod <span class="tk-num">4</span> = <span class="tk-num">3</span>: <span class="tk-kw">return</span> a^((p + <span class="tk-num">1</span>) / <span class="tk-num">4</span>)
+
+  split p - <span class="tk-num">1</span> into <span class="tk-num">2</span>^s * q, q odd
+  z <span class="tk-op">&lt;-</span> a number that has no root
+  c <span class="tk-op">&lt;-</span> z^q                  <span class="tk-com"># s squarings from 1</span>
+  x <span class="tk-op">&lt;-</span> a^((q + <span class="tk-num">1</span>) / <span class="tk-num">2</span>)      <span class="tk-com"># the guess</span>
+  t <span class="tk-op">&lt;-</span> a^q                  <span class="tk-com"># its error</span>
+  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> <span class="tk-num">1</span> {
+    i <span class="tk-op">&lt;-</span> how many squarings take t to <span class="tk-num">1</span>
+    b <span class="tk-op">&lt;-</span> c, squared s - i - <span class="tk-num">1</span> times
+    x <span class="tk-op">&lt;-</span> x * b
+    c <span class="tk-op">&lt;-</span> b * b
+    t <span class="tk-op">&lt;-</span> t * c              <span class="tk-com"># now nearer to 1</span>
+    s <span class="tk-op">&lt;-</span> i
   }
-  <span class="tk-kw">return</span> x                           <span class="tk-com"># the other root is p - x</span>
+  <span class="tk-kw">return</span> x                  <span class="tk-com"># and p - x</span>
 }
 </code></pre>
 
@@ -143,8 +124,7 @@ $998244353$, $10^9 + 7$ and $2^{61} - 1$ all squared back to the input.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can take a square root modulo a prime and watch the Tonelli-Shanks steps, with the order of the
-error falling each time, and compare Cipolla's answer.</p>
+<p>Enter a number and the hours of the clock. You see the guess, its error, and how many squarings the error is away from $1$ after each repair. Then take one of the large clocks. It has the same few steps.</p>
 
 <script>
 
@@ -253,12 +233,12 @@ function sqRun() {
     const out = document.getElementById('sqout');
     let a, p;
     try { a = BigInt(document.getElementById('sqa').value.trim()); p = BigInt(document.getElementById('sqp').value.trim()); }
-    catch (e) { out.textContent = 'Whole numbers only.'; return; }
-    if (p < 3n || p % 2n === 0n || !sqIsPrime(p)) { out.textContent = p + ' is not an odd prime.'; return; }
+    catch (e) { out.textContent = 'Write whole numbers.'; return; }
+    if (p < 3n || p % 2n === 0n || !sqIsPrime(p)) { out.textContent = p + ' is not an odd prime, and this works only for those.'; return; }
     a = ((a % p) + p) % p;
     const L = legendre(a, p), J = jacobi(a, p);
     let html = '<p>(' + a + ' | ' + p + ') = ' + L + ' by Euler\'s criterion, ' + J + ' by the Jacobi symbol. ';
-    if (L !== 1) { out.innerHTML = html + (a === 0n ? 'The only root of 0 is 0.' : escapeHtml(String(a)) + ' is not a square modulo ' + p + ': it has no root.') + '</p>'; return; }
+    if (L !== 1) { out.innerHTML = html + (a === 0n ? 'The only root of 0 is 0.' : escapeHtml(String(a)) + ' has no root on a clock with ' + p + ' hours.') + '</p>'; return; }
     const roots = sqrtMod(a, p);
     html += 'Roots: ' + roots.join(' and ') + '.</p>';
     if ((p & 3n) === 3n) html += '<p>p ≡ 3 (mod 4): x = a<sup>(p+1)/4</sup> directly.</p>';
@@ -274,12 +254,12 @@ function sqSet(a, p) { document.getElementById('sqa').value = a; document.getEle
 </script>
 <style>.sqtab { border-collapse: collapse; font-size: 0.8em; margin: 0.5em 0; } .sqtab td, .sqtab th { padding: 0.1em 0.7em; text-align: right; }</style>
 <div id="demo">
-  <p><label>a <input id="sqa" value="5" size="24" onchange="sqRun()" /></label>
-  <label>p <input id="sqp" value="41" size="24" onchange="sqRun()" /></label>
-  <button onClick="sqRun()">Square root</button>
-  <button onClick="sqSet('7', '998244353')">mod 998244353</button>
-  <button onClick="sqSet('2', '1000000007')">mod 10^9 + 7</button>
-  <button onClick="sqSet('5', '13')">a non-square</button></p>
+  <p><label>root of <input id="sqa" value="5" size="24" onchange="sqRun()" /></label>
+  <label>hours <input id="sqp" value="41" size="24" onchange="sqRun()" /></label>
+  <button onClick="sqRun()">Find it</button>
+  <button onClick="sqSet('7', '998244353')">998,244,353 hours</button>
+  <button onClick="sqSet('2', '1000000007')">1,000,000,007 hours</button>
+  <button onClick="sqSet('5', '13')">no root</button></p>
   <div id="sqout"></div>
 </div>
 <script>
@@ -296,13 +276,13 @@ sqRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Make a guess whose mistake you can measure, and then halve the mistake until it is gone.</p>
+<p class="remember">Make a guess whose error you can measure, and bring the error nearer to $1$ until it is gone.</p>
 <details class="recall"><summary>You have found one root. What is the other?</summary>
-<p>$p$ minus the first. $6$ and $13 - 6 = 7$ have the same square, because the minus sign disappears when you square.</p></details>
+<p>The number of hours minus the first. $6$ and $13 - 6 = 7$ have the same square, because the minus sign disappears.</p></details>
 <details class="recall"><summary>How do you know whether there is a root at all?</summary>
-<p>Raise $a$ to the power $(p-1)/2$. If you get $1$, there is one, and if you get $-1$, there is none.</p></details>
-<details class="recall"><summary>Why does the algorithm need a number that is not a square?</summary>
-<p>Its powers have the longest circle. From them one can always pick exactly the factor that halves the order of the mistake.</p></details>
+<p>Raise the number to the power $(p-1)/2$. If you get $1$, there is one, and if you get $-1$, there is none.</p></details>
+<details class="recall"><summary>Why does the repair need a number that has no root?</summary>
+<p>It takes the longest way to $1$. From it you can always make a factor that is just as far away as the error, and the two together are nearer.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -317,7 +297,7 @@ sqRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(26.22,16.00) scale(0.012)" fill="gray" d="M57-318q8-46 60-107t127-61q39 0 71 20t47 49q46-69 111-69q41 0 70 24t31 65q0 32-15 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 55-69q-13-14-44-14q-15 0-21 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 80-36t54-89q4-11 7-12t18-2h4q16 0 16 8q0 2-2 13q-17 62-68 111t-118 48q-77 0-116-69q-45 68-104 68h-6q-54 0-77-29t-25-60q0-35 21-57t50-22q47 0 47 46q0 22-13 38t-25 22t-15 6l-3 1q0 1 7 4t17 8t21 3q40 0 68-49q10-18 26-75t31-119t17-72q6-30 6-43q0-31-17-44t-37-13q-44 0-83 35t-54 90q-2 10-5 11t-18 2h-15q-7-6-7-12z"/><path transform="translate(82.07,16.00) scale(0.012)" fill="gray" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM660 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1052 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1633 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2011 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2620-424q-8-7-8-11q0-4 3-17t6-16q2-5 10-5t56-1h58l21-88q3-12 8-32t7-29t7-22t9-18t11-13t15-10t20-3q20 1 27 13t8 20q0 8-10 52t-22 87l-11 41q0 2 55 2h56q8 8 8 12q0 24-14 38h-118l-40 160q-42 176-42 189q0 46 29 46q39 0 75-37t58-92q2-7 6-8t16-2h5q16 0 16 8q0 4-3 14q-6 17-20 41t-37 52t-56 46t-67 19q-34 0-63-16t-43-58q-2-8-2-29v-20l38-154q39-155 40-156q0-3-56-3h-56z"/><path transform="translate(160.82,16.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM677 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1241 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM1878 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2231 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(25.73,42.00) scale(0.014)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(95.66,42.00) scale(0.014)" fill="blue" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><path transform="translate(171.48,42.00) scale(0.014)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(21.52,70.00) scale(0.014)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM909 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(91.06,70.00) scale(0.014)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM961 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(171.73,70.00) scale(0.014)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(21.40,98.00) scale(0.014)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM919 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(97.15,98.00) scale(0.014)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(173.15,98.00) scale(0.014)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>$\sqrt 5$ modulo $41$: the guess $2$ has $2^2 = 5 \cdot 9$, an error $9$ of order $4$; two corrections reach $28$, with $28^2 \equiv 5$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 132" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="76.0" cy="66.0" r="52.0" fill="none" stroke="#cccccc" stroke-width="1.2"/><line x1="88.4" y1="116.5" x2="63.6" y2="116.5" stroke="blue" stroke-width="2"/><line x1="110.5" y1="104.9" x2="41.5" y2="104.9" stroke="#bbbbbb" stroke-width="1.2"/><line x1="124.6" y1="84.4" x2="27.4" y2="84.4" stroke="#bbbbbb" stroke-width="1.2"/><circle cx="76.0" cy="14.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(72.21,18.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="100.2" cy="20.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(97.76,24.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="118.8" cy="36.5" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(115.14,40.80) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="127.6" cy="59.7" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(123.89,64.10) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="124.6" cy="84.4" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(120.72,88.80) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="110.5" cy="104.9" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(106.94,109.20) scale(0.012)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="88.4" cy="116.5" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(84.68,120.80) scale(0.012)" fill="blue" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="63.6" cy="116.5" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(60.20,120.80) scale(0.012)" fill="blue" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><circle cx="41.5" cy="104.9" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(37.79,109.20) scale(0.012)" fill="black" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><circle cx="27.4" cy="84.4" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(23.68,88.80) scale(0.012)" fill="black" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><circle cx="24.4" cy="59.7" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(18.17,64.10) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM722 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="33.2" cy="36.5" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(28.32,40.80) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM726-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="51.8" cy="20.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(45.70,24.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM482 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(146.00,52.00) scale(0.012)" fill="blue" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM1406-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM2159 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM2855-350l0-81l442 0l0 81zm0 212l0-81l442 0l0 81zM4007-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM4410 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(146.00,76.00) scale(0.012)" fill="blue" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM1352-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM1888 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM2747-350l0-81l442 0l0 81zm0 212l0-81l442 0l0 81zM3899-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM4302 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>A clock with $13$ hours. $6$ forward and $6$ back have the same square.</figcaption></figure>
 </aside>
 </article>
       </div>

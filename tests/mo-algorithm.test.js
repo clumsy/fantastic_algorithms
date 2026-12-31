@@ -18,5 +18,10 @@ module.exports = (C, { R }) => {
     const { moves } = C.distinctInRanges(a, Q);
     let naive = 0, L = 0, Rr = -1; for (const [l, r] of Q) { naive += Math.abs(l - L) + Math.abs(r - Rr); L = l; Rr = r; }
     ok(moves <= 3 * n * Math.sqrt(q), 'moves ' + moves);
+    {
+    // the post's nine cars: four questions, 33 steps in the given order and 17 in the good one; and the 16 numbers in blocks
+    const cars = [...'rbrgbyggr'], asks = [[0, 4], [5, 8], [1, 3], [6, 8]], walk = ord => { let l = 0, r = -1, s = 0; for (const k of ord) { s += Math.abs(asks[k][0] - l) + Math.abs(asks[k][1] - r); [l, r] = asks[k]; } return s; };
+    const got = C.distinctInRanges(cars, asks); ok(got.ans.join() === '3,3,3,2' && got.moves === 17 && walk([0, 1, 2, 3]) === 33 && C.moOrder(asks, 9).join() === '2,0,1,3', 'nine cars ' + JSON.stringify(got) + ' ' + walk([0, 1, 2, 3]));
+    }
     return 'block sums and distinct counts match brute force; 20000 queries on 20000 elements: the window moved ' + (moves / 1e6).toFixed(1) + ' million steps in Mo order, ' + (naive / 1e6).toFixed(0) + ' million in the given order';
 };

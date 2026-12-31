@@ -40,5 +40,10 @@ module.exports = (C, { R }) => {
     // two 4-sets with the same pairwise sums (found by search)
     const a = [0, 2, 3, 3], b = [1, 1, 2, 4];
     ok(C.pairSums(a).join() === C.pairSums(b).join() && C.fromPairSums(C.pairSums(a)).length === 2, 'ambiguous 4-set');
+    {
+    // the post's five parcels and four villages, and the slip with two answers
+    ok(C.pairSums([3, 5, 8, 14, 20]).join() === '8,11,13,17,19,22,23,25,28,34' && JSON.stringify(C.fromPairSums(C.pairSums([3, 5, 8, 14, 20]))) === '[[3,5,8,14,20]]', 'five parcels');
+    ok(C.turnpike([2, 3, 5, 7, 8, 10]).length === 1 && C.distances([0, 2, 7, 10]).join() === '2,3,5,7,8,10' && C.fromPairSums([2, 3, 3, 5, 5, 6]).length === 2, 'villages');
+    }
     return 'pairwise sums of all ' + groups + ' small multisets were inverted exactly, ' + ambiguous + ' of them with two answers, all for n = 4 or 8; random sets of up to 42 values were recovered; turnpike recovered ' + tp + ' random point sets up to mirror image, and found both homometric sets 0,1,4,10,12,17 and 0,1,8,11,13,17';
 };

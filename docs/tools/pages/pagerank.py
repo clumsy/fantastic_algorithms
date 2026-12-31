@@ -2,64 +2,79 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Who is important? Someone whom important people listen to. That sounds like a
-circle, but you can calculate it. Let somebody wander from page to page, always
-following a random link. Where he is most often, there it is important.</p>
-<p>This post describes PageRank, Sergey Brin and Larry Page's 1998 measure of a web page's importance: the share of time a random
-surfer spends on it, who keeps following a random link and now and then jumps to a random page. A page ranks high when pages that
-rank high link to it, which is exactly an eigenvector equation, solved by letting the surfer walk.</p>
-<p>The same
-idea ranks scientific papers by citations, people in social networks, genes in interaction networks and the importance of
-functions in a call graph, and its personalised form recommends whatever is close to what someone already likes.</p>
-<p>I like it because
-a definition that refers to itself turns into a fixed point that simple repetition finds.</p>
+<p>Who is important in a village? Somebody to whom important people listen. That sounds like a circle. To know who is important, you must already know who is important.</p>
+<p>But you can work it out, and quite easily. Let somebody wander through the web. On every page he clicks on a random link, and then again, for ever. Where he spends most of his time, there it is important.</p>
+<p>Two students, Larry Page and Sergey Brin, tried this in 1998 with $24$ million pages. The results were so much better than everything before that they founded a company, Google.</p>
+<p>Today search engines look at hundreds of things. But the idea is used everywhere else. Which paper has changed a field? Which gene matters? Whom should you follow? What else could you like?</p>
+<p>I like it because it answers a question that goes round in circles by going round in circles.</p>
 
-<h3 id="the-random-surfer">The Random Surfer</h3>
-<p>Let a page with $k$ outgoing links pass $1/k$ of its rank along each. With probability $d = 0.85$ the surfer follows a link, and
-otherwise it jumps to a page chosen uniformly, so
-$$r_j = \frac{1 - d}{n} + d \sum_{i \to j} \frac{r_i}{\text{out}(i)}.$$
-Leave out the jumps for a moment and take three pages: $A$ links to $B$ and $C$, $B$ links to $C$, and $C$ links to $A$.
-The ranks are $0.4$, $0.2$ and $0.4$. $A$ gives $0.2$ to each of its two, $B$ passes its $0.2$ on to $C$, and $C$ gives its
-$0.4$ back to $A$. Everyone gets what they had.</p>
-<p>
-A page with no outgoing links, a <em>dangling</em> page, would leak rank; the surfer there jumps anywhere, so its rank is spread over
-all pages. The ranks are the stationary distribution of this Markov chain, and they add up to $1$:</p>
-<img src="img/ranks.svg" alt="eight pages drawn as circles whose areas show their PageRank; C, linked from four pages, has 0.22; F, linked only from C, has 0.20; B, linked from A and D, has 0.11; G, with no incoming links, has 0.02" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>The jump is what makes the chain well behaved. Without it, a group of pages that links only among itself would trap the surfer and
-absorb all the rank, and pages no link reaches would get none; with it, every page is reachable from every other in one step, the
-chain has a unique stationary distribution, and every page gets at least $(1 - d)/n$.</p>
+<h3 id="the-random-surfer">Three Pages</h3>
+<p>There are three pages. $A$ links to $B$ and to $C$. $B$ links to $C$. $C$ links to $A$. In the beginning a third of all readers are on each page. Now everybody clicks once, then once more, and so on:</p>
+<table class="steps">
+<thead><tr><th>clicks</th><th>A</th><th>B</th><th>C</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0.33</td><td>0.33</td><td>0.33</td></tr>
+<tr><td>1</td><td>0.33</td><td>0.17</td><td>0.50</td></tr>
+<tr><td>2</td><td>0.50</td><td>0.17</td><td>0.33</td></tr>
+<tr><td>3</td><td>0.33</td><td>0.25</td><td>0.42</td></tr>
+<tr><td>10</td><td>0.41</td><td>0.20</td><td>0.40</td></tr>
+<tr><td>in the end</td><td class="result">0.40</td><td class="result">0.20</td><td class="result">0.40</td></tr>
+</tbody>
+</table>
+<p>Look at the first click. The readers on $A$ divide, half to $B$ and half to $C$. All readers on $B$ go to $C$. All on $C$ go to $A$. So $C$ gets $0.17 + 0.33 = 0.50$.</p>
+<p><b>After a while nothing changes any more.</b> Check it. $A$ gives $0.2$ to $B$ and $0.2$ to $C$. $B$ passes its $0.2$ on to $C$, which then has $0.4$. And $C$ gives its $0.4$ to $A$. Everybody has what he had before.</p>
+<p>These numbers are the rank. $A$ has only one link to it, but it comes from $C$, and $C$ is important. $B$ has only half of the attention of $A$.</p>
 
-<h3 id="power-iteration">Power Iteration</h3>
-<p>Start with every page at $1/n$ and apply one step of the surfer to the whole distribution, over and over. Each step costs one pass over
-the links, and the error shrinks at least by a factor $d$ per step, because the jump mixes a fraction $1 - d$ of the mass perfectly every
-time.</p>
-<p>That bound does not depend on the size of the web: about $170$ steps reach an error of $10^{-12}$, and the original crawl of $322$
-million links needed about $50$ to rank pages usefully. On random graphs the walk mixes faster still; the demo's tests needed $33$ steps on
-$2{,}000$ random pages and found the worst case $0.85$ per step on two communities joined by one link. The results matched the exact
-solution of the linear system $(I - d M)\,r = (1 - d)/n$ on $200$ small graphs, and a simulated surfer's visit counts.</p>
+<h3 id="the-bored-reader">The Bored Reader</h3>
+<p>Two things can go wrong.</p>
+<p><b>A dead end.</b> Some pages have no links at all. A reader who comes there would never get away.</p>
+<p><b>A trap.</b> Two pages that link only to each other catch everybody who comes near. In the end they have all the readers.</p>
+<p>So give him a bit of boredom. Out of $100$ clicks, $85$ follow a link. In the other $15$ he closes the page and types a random address. From a dead end he always does that. Then nobody is ever stuck, and every page gets at least a small visit.</p>
+<img src="img/ranks.svg" alt="eight pages as circles whose size shows their rank; C with four links to it has 0.22, F with only one link, from C, has 0.20, B with two links from small pages has 0.11, and G without any link to it has 0.02"/>
+<p>Look at $F$. It has a single link, but from $C$. So it is nearly as large as $C$ and much larger than $B$, which has two. <b>It counts who links to you, and not only how many.</b></p>
 
-<h3 id="personalised-pagerank">Personalised PageRank</h3>
-<p>If the surfer always jumps back to one page, or a set of pages, instead of to a uniform page, the stationary distribution ranks pages by
-how easily the walk reaches them from there: a notion of proximity that accounts for all paths, not only the shortest. Twitter's "who to
-follow" and many recommendation and graph-learning methods use it, and it can be approximated locally, touching only pages near the
-source. Ranks can also be gamed, by link farms that point many pages at one; much of the history of search ranking after 1998 is about
-discounting such links.</p>
+<h3 id="power-iteration">How Many Clicks?</h3>
+<p>You don't have to follow one reader for years. Take shares, as in the table, and let all of them click at once. For each click you go through all links one time.</p>
+<p><b>The boredom also makes it fast.</b> At each click a part of the readers is spread out evenly, and so the beginning is soon forgotten. The error gets at least $15\%$ smaller each time. After $50$ clicks the order is good enough, and after $170$ you have twelve correct digits. <b>That doesn't depend on how large the web is.</b></p>
+
+<h3 id="personalised-pagerank">What Could I Like?</h3>
+<p>Change one thing. When the reader gets bored, he doesn't go to a random page. He always goes back to the one <em>you</em> like. Then he spends his time around it, and the rank says how close each page is to yours.</p>
+<p>It is better than counting steps. A page that you reach in many ways gets more than one that you reach in only one way. In a shop this gives you "people who bought this also bought". In a social network it tells you whom you may know.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>People cheat.</b> Somebody makes a thousand empty pages that all link to his own. Each of them has a little rank from the bored readers, and together that adds up. Search engines have fought against this for twenty-five years.</p>
+<p><b>Old pages win.</b> A new page has no links yet, however good it is. For news you need something else.</p>
+<p><b>A link isn't always praise.</b> "Never buy there" is a link, too.</p>
+<p><b>Links divide the rank.</b> If a page has a hundred links, each gets a hundredth. So a link from a small page with only one link can be worth more than one from a large page with thousands.</p>
+<p><b>If there is no direction</b>, as between friends, the rank is nearly the same as the number of friends. Then just count.</p>
+<p>In books the shares are called a stationary distribution, and to click again and again is power iteration. With $d = 0.85$ and $n$ pages, the rank of page $j$ is
+$$r_j = \frac{1 - d}{n} + d \sum_{i \to j} \frac{r_i}{\text{links of } i}.$$</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>pagerank(graph, d = 0.85) {
-  r <- 1/n for every page
-  repeat until the change is tiny {
-    next <- (1 - d)/n for every page
-    for each page i with links: for each link i -> j: next[j] += d * r[i] / out(i)
-    spread d * (rank of dangling pages) evenly over all pages
-    r <- next
+<pre><code>rank(pages, links) {
+  n <- how many pages there are
+  r[p] <- 1 / n for every page p
+  repeat 50 times {
+    new[p] <- 0.15 / n for every page p
+    for each page p {
+      if p has links:
+        for each link p -> q:
+          new[q] <- new[q]
+                    + 0.85 * r[p] / links of p
+      else:
+        spread 0.85 * r[p] evenly over all pages
+    }
+    r <- new
   }
+  return r
 }
+
+# close to one page: the bored readers
+# (the 0.15) all go back to that page
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>A random web of pages; each circle's area shows its rank. Step the power iteration from the uniform start, or click a page to
-personalise the ranks to it.</p>
+<p>Here is a small web. Let everybody begin on a random page, and then click step by step. The larger a circle, the more readers are there. Click on a page, and the bored readers always go back to it.</p>
 '''
 demo_js = ESC + r'''
 
@@ -79,12 +94,12 @@ function prDraw() {
     pos.forEach(([x, y], i) => svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad(i).toFixed(1) + '" fill="' + (i === prSrc ? '#ffe0c0' : '#e8eeff') + '" stroke="' + (i === prSrc ? 'darkorange' : '#2962ff') + '" style="cursor: pointer;" onclick="prPick(' + i + ')"/><text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#2962ff" pointer-events="none">' + String.fromCharCode(65 + i) + '</text>');
     document.getElementById('prfig').innerHTML = svg + '</svg>';
     const top = prR.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3);
-    document.getElementById('prnote').textContent = (prSrc < 0 ? 'PageRank' : 'Personalised to ' + String.fromCharCode(65 + prSrc)) + ' after ' + prIt + (prIt === 1 ? ' step' : ' steps') + '. Highest: ' + top.map(([v, i]) => String.fromCharCode(65 + i) + ' ' + v.toFixed(3)).join(', ') + '.';
+    document.getElementById('prnote').textContent = (prSrc < 0 ? 'After ' : 'Bored readers go back to ' + String.fromCharCode(65 + prSrc) + '. After ') + prIt + (prIt === 1 ? ' click' : ' clicks') + ' the most readers are on ' + top.map(([v, i]) => String.fromCharCode(65 + i) + ' ' + v.toFixed(3)).join(', ') + '.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <button onClick="prNew()">New web</button> <button onClick="prReset()">Uniform start</button> <button onClick="prStep(1)">One step</button> <button onClick="prStep(50)">50 steps</button>
+  <button onClick="prNew()">New web</button> <button onClick="prReset()">Begin again</button> <button onClick="prStep(1)">One click</button> <button onClick="prStep(50)">50 clicks</button>
   <div id="prfig"></div>
   <p id="prnote"></p>
 </div>'''

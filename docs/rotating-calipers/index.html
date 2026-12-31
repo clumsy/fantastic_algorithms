@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Rotating Calipers: Width and Bounding Rectangles</title>
     <!-- preview -->
-    <meta name="description" content="Turning two parallel lines or a rectangle around a convex polygon: the width, the least-area and the least-perimeter bounding rectangles are each flush with an edge, and three pointers that only move…"/>
+    <meta name="description" content="Will the sofa fit through the door? There are endless ways to turn it, but the best one always has a side flat against the frame. So a computer goes round the shape once and finds the narrowest slot…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/rotating-calipers/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Rotating Calipers: Width and Bounding Rectangles"/>
-    <meta property="og:description" content="Turning two parallel lines or a rectangle around a convex polygon: the width, the least-area and the least-perimeter bounding rectangles are each flush with an edge, and three pointers that only move…"/>
+    <meta property="og:description" content="Will the sofa fit through the door? There are endless ways to turn it, but the best one always has a side flat against the frame. So a computer goes round the shape once and finds the narrowest slot…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/rotating-calipers/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,83 +37,97 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Will the sofa fit through the door? You turn it this way and that. Infinitely many
-positions are possible, but the narrowest is always one where a side of the sofa lies flat
-against the door frame. So you need to try only as many positions as the sofa has
-sides.</p>
-<p>This post describes rotating calipers on a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon: turn two parallel lines, or a rectangle, around the
-polygon, always touching it, and read off the narrowest strip that holds it, its width, and the bounding rectangle
-of least area or least perimeter. Each takes $O(h)$ time for a polygon of $h$ corners, after
-<a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> reduces a set of points to its hull in
-$O(n \log n)$.</p>
-<p>Michael Shamos described the method in 1978 for the diameter, which that post computes, and Godfried
-Toussaint named it in 1983 and showed how many problems it solves. The smallest box around a part decides how it is
-packed or cut, the width of a shape is the narrowest gap it fits through, and collision checks often start with
-an oriented bounding rectangle.</p>
-<p>I like it because a continuous rotation, which seems to need infinitely many
-positions, comes down to one position per edge.</p>
+<p>Will the sofa fit through the door? You turn it this way and that way. There are endless positions, but you don't have to try them all. The best one always has a side of the sofa flat against the door frame. So you need only as many tries as the sofa has sides.</p>
+<p>The same thought helps when you wrap a present. The smallest box around it always has one side flat against the present. A factory that cuts parts from sheet metal saves a lot of money with that, and so does anyone who packs a lorry.</p>
+<p>The method turns round a shape once, like a pair of calipers that a mechanic holds. Michael Shamos described it in 1978, and Godfried Toussaint gave it its name.</p>
+<p>I like it because endless positions shrink to a handful, and you can feel with your hands why.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Squeeze a convex shape between two parallel rulers and turn them: the gap only reaches its narrowest when one ruler lies flat along a side, so you only need to try each side once. As the side turns, the corner farthest from it moves round the shape in the same direction and never comes back, so one walk round finds every side's opposite corner. A box around the shape works the same way, with two more pointers for its ends.</p>
+<p data-cue="0">Lay a piece of cheese on the table. If it stands on a corner, you can tip it to one side or the other, and one of the two makes it lower. So the lowest position always has a side flat on the table, and you need to try each side only once. When you go from one side to the next, the highest corner moves on in the same direction and never comes back. So one walk round the shape finds everything.</p>
 
-<h3 id="flush-with-an-edge">Flush with an Edge</h3>
-<p>Turn a pair of parallel lines around a convex polygon, each line touching it. As long as both lines touch the
-polygon at a single corner each, the distance between them changes smoothly with the angle, as
-$d(\theta) = |q - p| \cdot |\sin(\theta - \phi)|$ for the two touching corners $p$ and $q$ and the direction $\phi$
-from one to the other. That is a concave function of $\theta$ on the interval in which the same two corners touch,
-so its minimum over the interval is at an end, where one of the lines lies along an edge. The width is therefore
-the smallest, over the edges, of the distance from the edge to the corner farthest from it.</p>
-<p>Freeman and Shapira
-showed in 1975 that the least-area bounding rectangle also has a side along an edge, and the same holds for the
-least perimeter. So every edge needs only three numbers: the corner farthest from its line, and the corners
-farthest forward and backward along it.</p>
-<img src="img/calipers.svg" alt="a convex hexagon twice: on the left, the narrowest strip between two parallel lines, flush with the edge from (3, 3) to (8, 2) and touching the corner (7, 9) opposite, width 6.67; on the right, the least-area bounding rectangle, flush with the edge from (11, 7) to (7, 9), area 70.4" style="display: block; width: 90%; margin: 2em auto;"/>
+<h3 id="flush-with-an-edge">A Piece of Cheese</h3>
+<p>A piece of cheese is a triangle with sides of $3$, $4$ and $5$ centimetres, and with a right angle between the $3$ and the $4$. Through which slot does it just fit? Lay it on each side in turn and measure how high it is:</p>
+<table class="steps">
+<thead><tr><th>lies on the side</th><th>how high</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>4</td></tr>
+<tr><td>4</td><td>3</td></tr>
+<tr><td>5</td><td class="result">2.4</td></tr>
+</tbody>
+</table>
+<p>The area is $6$. If it lies on the $5$, the height must be $2 \cdot 6 / 5 = 2.4$. So a slot of $2.4$ cm is enough.</p>
+<p><b>Couldn't it be even lower if you tilt it?</b> No. Try it with a real one. If it stands on a corner, you can tip it over to one side or to the other. One of the two makes it lower. You can go on until a side lies flat, and then it is stable. So the lowest position is always one with a side on the table.</p>
 
-<h3 id="the-pointers">The Pointers</h3>
-<p>For the edge from corner $a_i$ to $a_{i+1}$, with direction $e = a_{i+1} - a_i$, the distance of a corner $p$
-from the edge's line is $e \times (p - a_i) / |e|$, and its position along the edge is $e \cdot (p - a_i) / |e|$.
-As $i$ goes round the polygon, $e$ turns steadily one way, and the corner that maximises each of these moves round
-the polygon the same way: it never has to go back.</p>
-<p>So keep three pointers, the top corner and the rightmost and
-leftmost corners along the edge, and for each edge advance each pointer while the next corner does better. Each
-pointer goes round the polygon once, so all the edges together cost $O(h)$, and each edge gives a strip as wide
-as the top corner's height, and a rectangle of that height times the spread between the leftmost and rightmost
-corners. The demo's code
-checks every edge's three numbers against scanning all the corners, on $1{,}500$ random hulls.</p>
-<p>For the hexagon above the width is $6.67$, against the edge from $(3, 3)$ to $(8, 2)$, and the best rectangle,
-$70.4$, lies against a different edge, from $(11, 7)$ to $(7, 9)$. The axis-parallel box of the same hexagon is
-$11 \times 7 = 77$. The best rectangle is never more than twice the polygon's area, and the axis-parallel box
-can be twice the best one, as for a square turned by $45°$.</p>
+<h3 id="six-corners">A Shape With Six Corners</h3>
+<p>Here is a larger one. For each side you need the corner that is farthest from it, and how long the shape is along that side:</p>
+<table class="steps">
+<thead><tr><th>side</th><th>height</th><th>length</th><th>box</th></tr></thead>
+<tbody>
+<tr><td>(0,7) to (3,3)</td><td>8.80</td><td>9.80</td><td>86.2</td></tr>
+<tr><td>(3,3) to (8,2)</td><td class="result">6.67</td><td>10.79</td><td>71.9</td></tr>
+<tr><td>(8,2) to (11,7)</td><td>9.60</td><td>7.55</td><td>72.5</td></tr>
+<tr><td>(11,7) to (7,9)</td><td>7.16</td><td>9.84</td><td class="result">70.4</td></tr>
+<tr><td>(7,9) to (1,9)</td><td>7.00</td><td>11.00</td><td>77.0</td></tr>
+<tr><td>(1,9) to (0,7)</td><td>9.84</td><td>7.16</td><td class="result">70.4</td></tr>
+</tbody>
+</table>
+<img src="img/calipers.svg" alt="the shape with six corners twice; on the left between two parallel lines that lie flat on one side, 6.67 apart; on the right in its smallest box, which lies flat on another side, with the area 70.4"/>
+<p>It fits through a slot of $6.67$, and its smallest box has the area $70.4$. <b>These are two different sides.</b> So you must look at both columns.</p>
+<p>The usual upright box is the one with the side from $(7,9)$ to $(1,9)$. It has $77$, almost a tenth more than it needs.</p>
+
+<h3 id="the-pointers">Go Round Only Once</h3>
+<p>For six corners you can look at every corner for every side. For a million corners that would be a million times a million.</p>
+<p><b>But the far corner never goes back.</b> Think of a clock hand. When you go from one side to the next, the shape turns a little, always in the same direction. So the corner that is farthest away can only move on in this direction, too.</p>
+<p>So keep a finger on it. For the next side, move the finger on as long as the next corner is farther away. When you have been round all sides, your finger has also been round once. That makes about two million steps, and not a million million.</p>
+<p>For the box you need two more fingers, for the ends on the left and on the right. They never go back either.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>It answers questions about slots and boxes:</p>
+<ul>
+<li><b>Does it fit through?</b> For a sofa, a pipe or a parcel on a belt.</li>
+<li><b>The smallest box.</b> For packing, for cutting, or for a picture that was scanned crookedly. The box around the text tells you how far to turn it.</li>
+<li><b>The two corners that are farthest apart.</b> With two fingers on opposite sides you find them, too. It is in <a href="../convex-hull/index.html">Convex Hull</a>.</li>
+<li><b>A first test for collisions.</b> If the slanted boxes of two things don't touch, the things don't either.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>First wrap it.</b> A star or a cloud of points has dents. Take the <a href="../convex-hull/index.html">hull</a> around it. The box and the slot are the same for both.</p>
+<p><b>A real sofa has three dimensions.</b> For a box in space it isn't true that one of its faces must lie flat. There you need something harder. And a sofa that must go round a corner in the hall is another famous riddle.</p>
+<p><b>Smallest in what?</b> The least area and the least edge length can belong to different sides. Decide what you pay for.</p>
+<p><b>Compare without roots.</b> The height is a <a href="../dot-and-cross/index.html">cross product</a> divided by the length of the side. While the finger moves, the side is the same, so compare only the cross products. With whole numbers that is exact.</p>
+<p><b>Three corners in a line</b> confuse the finger, because the next corner is exactly as far. Take out the middle one first.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
-<span class="tk-fn">dot</span>(u, v) = u.x * v.x + u.y * v.y
-<span class="tk-fn">cross</span>(u, v) = u.x * v.y - u.y * v.x
-<span class="tk-fn">calipers</span>(a[<span class="tk-num">0</span>..h-<span class="tk-num">1</span>]) {                <span class="tk-com"># a convex polygon, counter-clockwise</span>
-  top <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; right <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; left <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. h - <span class="tk-num">1</span> {
-    e <span class="tk-op">&lt;-</span> a[i+<span class="tk-num">1</span>] - a[i]               <span class="tk-com"># indices mod h</span>
-    <span class="tk-kw">while</span> <span class="tk-fn">cross</span>(e, a[top+<span class="tk-num">1</span>] - a[i]) &gt; <span class="tk-fn">cross</span>(e, a[top] - a[i]): top <span class="tk-op">&lt;-</span> top + <span class="tk-num">1</span>
-    <span class="tk-kw">while</span> <span class="tk-fn">dot</span>(e, a[right+<span class="tk-num">1</span>] - a[i]) &gt; <span class="tk-fn">dot</span>(e, a[right] - a[i]): right <span class="tk-op">&lt;-</span> right + <span class="tk-num">1</span>
-    <span class="tk-kw">if</span> i = <span class="tk-num">0</span>: left <span class="tk-op">&lt;-</span> top
-    <span class="tk-kw">while</span> <span class="tk-fn">dot</span>(e, a[left+<span class="tk-num">1</span>] - a[i]) &lt; <span class="tk-fn">dot</span>(e, a[left] - a[i]): left <span class="tk-op">&lt;-</span> left + <span class="tk-num">1</span>
-    height <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(e, a[top] - a[i]) / |e|
-    length <span class="tk-op">&lt;-</span> (<span class="tk-fn">dot</span>(e, a[right] - a[i]) - <span class="tk-fn">dot</span>(e, a[left] - a[i])) / |e|
-    report edge i: strip height, rectangle height * length, perimeter <span class="tk-num">2</span> * (height + length)
+<pre><code><span class="tk-com"># corners c[0..h-1], against the clock, no dents</span>
+<span class="tk-fn">go_round</span>(c) {
+  far <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  right <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> side i, from c[i] to c[i+<span class="tk-num">1</span>] {
+    e <span class="tk-op">&lt;-</span> c[i+<span class="tk-num">1</span>] - c[i]
+    move far on <span class="tk-kw">while</span> the next corner is higher
+      above the side:       <span class="tk-fn">cross</span>(e, p - c[i])
+    move right on <span class="tk-kw">while</span> the next corner is
+      further along e:      <span class="tk-fn">dot</span>(e, p - c[i])
+    <span class="tk-kw">if</span> i = <span class="tk-num">0</span>: left <span class="tk-op">&lt;-</span> far
+    move left on <span class="tk-kw">while</span> the next corner is
+      further back along e
+
+    height <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(e, c[far] - c[i]) / |e|
+    length <span class="tk-op">&lt;-</span> <span class="tk-fn">dot</span>(e, c[right] - c[left]) / |e|
+    remember the smallest height,
+             the smallest height * length
   }
 }
-width = the smallest height; least-area rectangle = the smallest height * length
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(h)$ after the hull" data-memory="$O(1)$">
-<li><strong>Time:</strong> $O(h)$ for the width and the least-area and least-perimeter rectangles of a convex polygon of $h$ corners, since each of the three pointers goes round once; $O(n \log n)$ first to take the hull of $n$ points.</li>
+<li><strong>Time:</strong> $O(h)$ for the width and the least-area and least-perimeter rectangles of a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon of $h$ corners, since each of the three pointers goes round once; $O(n \log n)$ first to take the hull of $n$ points.</li>
 <li><strong>Memory:</strong> $O(1)$ besides the polygon.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can drag the points around, add one with a click, and see the width, the least-area and the
-least-perimeter rectangles of their hull, each with the edge it lies flush against drawn thick.</p>
+<p>Drag the points, or click to add one. The page shows the narrowest slot or the smallest box, and the side that lies flat is thick. Move a point slowly, and watch the box jump from one side to another.</p>
 
 <script>
 
@@ -192,10 +206,10 @@ function rcDraw() {
             const a = H[W.edge], b = H[(W.edge + 1) % H.length], e = sub(b, a), L = Math.hypot(e[0], e[1]), u = [e[0] / L, e[1] / L], n = [-u[1], u[0]];
             for (const t of [0, W.height]) { const p = [a[0] - 400 * u[0] + t * n[0], a[1] - 400 * u[1] + t * n[1]], q = [a[0] + 400 * u[0] + t * n[0], a[1] + 400 * u[1] + t * n[1]];
                 svg += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="blue" stroke-dasharray="5,3"/>'; }
-            note = 'Width ' + W.height.toFixed(1) + ', flush with the thick edge.';
+            note = 'The narrowest slot is ' + W.height.toFixed(1) + ' wide, and the thick side lies flat.';
         } else {
             svg += '<path d="M' + R.corners.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + ' Z" fill="none" stroke="red" stroke-dasharray="5,3"/>';
-            note = 'Least ' + rcMode + ': ' + (rcMode === 'area' ? R.area.toFixed(0) : R.perimeter.toFixed(1)) + ', flush with the thick edge.';
+            note = 'The box with the least ' + (rcMode === 'area' ? 'area has ' + R.area.toFixed(0) : 'edge has ' + R.perimeter.toFixed(1)) + ', and the thick side lies flat.';
         }
         svg += '<path d="M' + H.map(p => p.join(',')).join(' L') + ' Z" fill="#eef2ff" fill-opacity="0.6" stroke="black" stroke-width="2"/>';
         const k = rcMode === 'width' ? W.edge : R.edge, ea = H[k], eb = H[(k + 1) % H.length];
@@ -203,7 +217,7 @@ function rcDraw() {
     }
     rcP.forEach((p, i) => svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="black" data-i="' + i + '"/>');
     el.innerHTML = svg + '</svg>';
-    document.getElementById('rcout').textContent = rcP.length + ' points, ' + H.length + ' on the hull. ' + note;
+    document.getElementById('rcout').textContent = rcP.length + ' points, and ' + H.length + ' of them are corners. ' + note;
     const s = el.querySelector('svg'), at = ev => { const r = s.getBoundingClientRect(); return [(ev.clientX - r.left) * S / r.width, (ev.clientY - r.top) * 320 / r.height]; };
     s.onpointerdown = ev => { const q = at(ev), i = rcP.findIndex(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 12); if (i >= 0) rcDrag = i; else { rcP.push(q.map(Math.round)); rcDraw(); } };
     s.onpointermove = ev => { if (rcDrag >= 0) { rcP[rcDrag] = at(ev).map(Math.round); rcDraw(); } };
@@ -214,9 +228,9 @@ function rcRandom() { rcP = Array.from({ length: 12 }, () => [30 + Math.round(Ma
 
 </script>
 <div id="demo">
-  <p><button onClick="rcSet('width')">Width</button>
-  <button onClick="rcSet('area')">Least area</button>
-  <button onClick="rcSet('perimeter')">Least perimeter</button>
+  <p><button onClick="rcSet('width')">Narrowest slot</button>
+  <button onClick="rcSet('area')">Smallest box</button>
+  <button onClick="rcSet('perimeter')">Box with the shortest edge</button>
   <button onClick="rcRandom()">Random points</button></p>
   <div id="rcfig"></div>
   <p id="rcout"></p>
@@ -235,12 +249,12 @@ rcDraw();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">The best position always lies flat against a side. Go round once, and let the pointers come along.</p>
-<details class="recall"><summary>Why is the narrowest gap never reached while both rulers touch only a corner?</summary>
-<p>Then you could turn a little, one way or the other, and it would get narrower. That ends only when a side lies flat.</p></details>
-<details class="recall"><summary>Why does it take linear time, although every side needs its furthest corner?</summary>
-<p>When you go to the next side, the furthest corner only moves forwards. Over the whole round it goes round once as well.</p></details>
-<details class="recall"><summary>Is the box along the axes the smallest one?</summary>
+<p class="remember">The best position always has a side lying flat. Go round once, and let your finger come along.</p>
+<details class="recall"><summary>Why is a shape that stands on a corner never at its lowest?</summary>
+<p>You can tip it to one side or the other, and one of the two makes it lower. That ends only when a side lies flat.</p></details>
+<details class="recall"><summary>Every side needs its farthest corner. Why does it still take only one walk round?</summary>
+<p>When you go to the next side, the farthest corner only moves on, never back. Over the whole walk it goes round once as well.</p></details>
+<details class="recall"><summary>Is the upright box the smallest one?</summary>
 <p>Often not. For a square that stands on its corner it is twice as large as it needs to be.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -254,7 +268,7 @@ rcDraw();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="22.0,41.0 70.0,85.0 150.0,96.0 198.0,41.0 134.0,19.0 38.0,19.0" fill="none" stroke="black" stroke-width="1.4"/><line x1="38.0" y1="80.6" x2="142.0" y2="94.9" stroke="blue" stroke-width="1.6"/><line x1="102.0" y1="14.6" x2="206.0" y2="28.9" stroke="blue" stroke-width="1.6"/><circle cx="134.0" cy="19.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(112.02,11.00) scale(0.012)" fill="red" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM584 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM993 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1600-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1800-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2533 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3072 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3629-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(16.00,112.00) scale(0.012)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM895 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1342 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM1979-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2179-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3201 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM3616 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM4050 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM4453 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/></svg><figcaption>The narrowest strip lies flush with the edge from $(3, 3)$ to $(8, 2)$; the corner $(7, 9)$ farthest from it sets the width, $34/\sqrt{26} \approx 6.67$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="8.0" y1="100.0" x2="212.0" y2="100.0" stroke="black" stroke-width="1.4"/><polygon points="14.0,100.0 124.0,100.0 53.6,47.2" fill="#ffe2d9" stroke="black" stroke-width="1.6"/><line x1="53.6" y1="100.0" x2="53.6" y2="47.2" stroke="red" stroke-width="1.8" stroke-dasharray="4 3"/><path transform="translate(61.60,84.00) scale(0.014)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM957-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(64.85,117.00) scale(0.014)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><polygon points="142.0,100.0 208.0,100.0 142.0,12.0" fill="#ffe2d9" stroke="black" stroke-width="1.6"/><path transform="translate(128.48,60.00) scale(0.014)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(170.67,117.00) scale(0.014)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>The same piece of cheese on its longest and on its shortest side. The lowest it can be is $2.4$.</figcaption></figure>
 </aside>
 </article>
       </div>

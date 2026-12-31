@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>XOR Basis: Gaussian Elimination over GF(2)</title>
     <!-- preview -->
-    <meta name="description" content="Every XOR of every subset of a list from at most w basis numbers: insertion by leading bits, the largest XOR, membership, the k-th smallest and how many there are, and Lights Out as a linear system…"/>
+    <meta name="description" content="In an old house each switch works on several lamps at once. Which patterns can you make? Sort out the switches that do nothing new, and a handful remains. They answer it in a few steps, for lamps…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/xor-basis/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="XOR Basis: Gaussian Elimination over GF(2)"/>
-    <meta property="og:description" content="Every XOR of every subset of a list from at most w basis numbers: insertion by leading bits, the largest XOR, membership, the k-th smallest and how many there are, and Lights Out as a linear system…"/>
+    <meta property="og:description" content="In an old house each switch works on several lamps at once. Which patterns can you make? Sort out the switches that do nothing new, and a handful remains. They answer it in a few steps, for lamps…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/xor-basis/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,68 +37,90 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You have the numbers $5$, $9$, $12$ and $6$ and may XOR any of them together. There are $16$
-ways to choose, but only $8$ different results. Why? Because $5 \oplus 9 = 12$. The $12$ brings
-nothing new, and you can throw it away.</p>
-<p>This post describes the XOR basis, Gaussian elimination over the field of two elements, where addition is XOR and
-a $w$-bit number is a vector of $w$ coordinates. A basis of at most $w$ numbers describes every XOR of every subset of
-a list, $2^n$ of them for $n$ numbers, so questions such as "what is the largest XOR of some of these?", "can $x$ be
-made?", "how many different values arise?" or "what is the $k$-th smallest?" take $O(w)$ or $O(w^2)$ steps instead of
-$2^n$.</p>
-<p>The same elimination solves linear systems with bits as unknowns: error-correcting codes, the parity checks of
-<a href="../random-number-generators/index.html">Pseudorandom Number Generators</a> recovered from
-their output, and puzzles like Lights Out.</p>
-<p>I like it because it is the linear algebra of a first-year course, done
-with one machine instruction per row operation.</p>
+<p>In an old house somebody has made a mess of the wiring. Each switch works on several lamps at once. If you press it, the lamps that were on go off, and those that were off go on.</p>
+<p>Can you get all lamps to burn? Can you get only the one in the kitchen? With thirty switches there are a thousand million ways to press them, too many to try.</p>
+<p>But most of the switches bring nothing new. What one of them does, you can do with two others. Throw those away, keep a handful, and every such question takes a few steps.</p>
+<p>The same thing hides in error-correcting codes, in games, and in many tasks where numbers are combined bit by bit.</p>
+<p>I like it because you sort out what is useless and don't lose a single possibility.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Think of every number as a row of switches, and of XOR as flipping. Keep one number for each position where a highest switch can be: a newcomer has its top switch cleared by the kept number for that position, then the next, until it either finds an empty position and stays, or turns into all zeros and was never new. The few kept numbers then make exactly the same results as the whole list.</p>
+<p data-cue="0">Think of switches that each work on several lamps. For every lamp keep one combination of switches that begins with it. A new switch is combined with the one you keep for its first lamp, so that this lamp drops out. Then the same with the next lamp. Either it finds a lamp for which you have nothing yet, and you keep it. Or nothing is left of it, and it was useless. The few you keep can do everything that all of them could.</p>
 
-<h3 id="the-basis">The Basis</h3>
-<p>Keep at most one basis number per bit position, the number whose highest set bit is that position. To insert $x$,
-look at its bits from the top: if bit $i$ is set and the basis has a number $b_i$ with leading bit $i$, replace $x$
-by $x \oplus b_i$, which clears bit $i$ and changes only lower bits. If $x$ reaches a set bit with no basis number,
-it becomes the basis number for that bit; if it reaches $0$, it was already a XOR of basis numbers. Inserting $5$,
-$9$, $12$ and $6$:</p>
-<img src="img/insert.svg" alt="four rows of 4-bit boxes: 5 = 0101 becomes the basis number for bit 2; 9 = 1001 for bit 3; 12 = 1100 xor 9 gives 0101, xor 5 gives 0000, dependent; 6 = 0110 xor 5 gives 0011, the basis number for bit 1" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>The basis $\{9, 5, 3\}$ has rank $3$, so the four numbers make exactly $2^3 = 8$ distinct XORs, $0$ included, and
-$12$ is redundant. The span does not change when one basis number is XORed into another, which is why the reduced
-numbers can replace the originals.</p>
+<h3 id="the-basis">Four Switches</h3>
+<p>There are four lamps, $A$, $B$, $C$ and $D$, and four switches. Each switch works on two lamps:</p>
+<img src="img/switches.svg" alt="four switches above and four lamps below; switch 1 is wired to B and D, switch 2 to A and D, switch 3 in red to A and B, switch 4 to B and C"/>
+<p>Pressing twice changes nothing, and the order doesn't matter either. So each switch is pressed or not, and that makes $16$ ways. Do they give $16$ different patterns?</p>
+<p>Go through the switches one by one. For each lamp keep at most one combination that <em>begins</em> with it. If there is one already, combine the new switch with it. What both have goes out, and what only one has stays:</p>
+<table class="steps words">
+<thead><tr><th>switch</th><th>works on</th><th>combine with</th><th>what remains</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>B D</td><td></td><td class="result">B D, keep it for B</td></tr>
+<tr><td>2</td><td>A D</td><td></td><td class="result">A D, keep it for A</td></tr>
+<tr><td>3</td><td>A B</td><td>A D, then B D</td><td>nothing</td></tr>
+<tr><td>4</td><td>B C</td><td>B D</td><td class="result">C D, keep it for C</td></tr>
+</tbody>
+</table>
+<p>Look at switch 3. Together with $A\,D$ the $A$ goes out and $B\,D$ is left. Together with $B\,D$ nothing is left at all. So switch 3 does the same as 1 and 2 together, and you can do without it.</p>
+<p>Three combinations are kept. Each can be used or not, so there are $2 \cdot 2 \cdot 2 = 8$ patterns, and not $16$.</p>
 
-<h3 id="queries">Queries</h3>
-<ul>
-<li><em>Largest XOR</em>: start from $0$ and go through the basis from the highest bit down, XORing in $b_i$ whenever
-that makes the value larger. A higher bit outweighs all lower ones together, and $b_i$ only touches bit $i$ and lower
-bits, so each choice is final: for $\{9, 5, 3\}$, $0 \to 9 \to 12 \to 15$.</li>
-<li><em>Membership</em>: $x$ is a XOR of the list exactly when reducing it as in an insertion reaches $0$.</li>
-<li><em>The $k$-th smallest</em>: first clear, in every basis number, the bits where a lower basis number leads, so
-each leading bit appears in one number only. Then the binary digits of $k$ say which basis numbers to XOR together,
-in order of leading bit, because the leading bits alone decide the order.</li>
-</ul>
-<p>The demo's code checked the count, the maximum, every $k$-th smallest value and membership against all $2^n$
-subsets of $1{,}500$ random lists.</p>
+<h3 id="queries">Can It Be Done?</h3>
+<p>You want all four lamps on. Look at the first one, $A$. Only the combination for $A$ can switch it on without spoiling it later, so take it:</p>
+<table class="steps words">
+<thead><tr><th>still to do</th><th>take</th><th>then left</th></tr></thead>
+<tbody>
+<tr><td>A B C D</td><td>A D</td><td>B C</td></tr>
+<tr><td>B C</td><td>B D</td><td>C D</td></tr>
+<tr><td>C D</td><td>C D</td><td class="result">nothing</td></tr>
+</tbody>
+</table>
+<p>Nothing is left to do, so it works. If you follow it back, you only have to press switches 2 and 4.</p>
+<p>And lamp $A$ alone? Take $A\,D$, and $D$ is left. But no combination begins with $D$. So it can't be done, whatever you press. You could have guessed it. Each switch changes two lamps, so the number of burning lamps is always even.</p>
+
+<h3 id="the-same-with-numbers">The Same with Numbers</h3>
+<p>Give the lamps the values $8$, $4$, $2$ and $1$. Then the four switches are the numbers $5$, $9$, $12$ and $6$. Combining is what programmers call XOR, and a computer does it in a single step.</p>
+<p>Now you can ask for the <em>largest</em> number you can make from some of them. Begin at the top. Take $9$, because it switches on the $8$. With $5$ it gets $12$, and that is more. With $3$ it gets $15$, more again. <b>You never regret it</b>, because a higher lamp is worth more than all lower ones together.</p>
 
 <h3 id="lights-out">Lights Out</h3>
-<p>In Lights Out, pressing a cell of a $5 \times 5$ board toggles it and its four neighbours, and the aim is to turn
-every light off. Pressing twice undoes itself and the order does not matter, so a solution is a set of buttons: $25$
-unknown bits $p_j$, with one equation per light,
-$$\bigoplus_{j \text{ next to or at } i} p_j = \text{light}_i, \tag{1}$$
-saying that light $i$ is toggled an odd number of times exactly when it is on. Elimination finds that the $25$
-equations (1) have rank $23$, so only $2^{23}$ of the $2^{25}$ boards, a quarter, can be cleared, each in $4$ ways.
-Of $4{,}000$ random boards, the demo's code found $991$ solvable and checked every solution by pressing it.</p>
+<p data-cue="1">There is a game with $25$ lamps in a square. If you press one, it changes, and so do its neighbours above, below, left and right. Can you get all of them dark?</p>
+<p>That is the old house again, with $25$ switches. If you sort them out, $23$ are kept and two are useless. So only one in four boards can be solved. If yours is one of them, there are four ways to do it.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Look at what happens when you combine:</p>
+<ul>
+<li><b>Bits that cancel.</b> Take this. It needs a handful of numbers, however long the list is.</li>
+<li><b>Ordinary numbers with ordinary sums.</b> The idea is the same, and it is called <a href="../gauss-jordan/index.html">elimination</a>.</li>
+<li><b>Exactly two of the numbers, not any number of them.</b> That is a different question. Sort the numbers by their bits in a tree and look for the best partner.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Is "nothing" allowed?</b> Pressing no switch at all is one of the $8$ patterns. If you have to press at least one, it only counts when a switch was useless. Here it does, with 1, 2 and 3.</p>
+<p><b>Remember where it came from.</b> What you keep is often a mixture. If you want to know which switches to press, write down for each combination which ones are in it.</p>
+<p><b>You can't take one out again.</b> Putting in is easy. If switches also disappear, you have to build it anew, or look at the times cleverly and work through <a href="../offline-dynamic-connectivity/index.html">all changes at once</a>.</p>
+<p>In books the kept combinations are a basis, and their number is the rank. It is linear algebra with only two numbers, $0$ and $1$, where $1 + 1 = 0$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">insert</span>(x) {                                   <span class="tk-com"># b[i]: basis number with leading bit i, or 0</span>
-  <span class="tk-kw">for</span> i from w - <span class="tk-num">1</span> down to <span class="tk-num">0</span>:
-    <span class="tk-kw">if</span> bit i of x is set {
-      <span class="tk-kw">if</span> b[i] = <span class="tk-num">0</span> { b[i] <span class="tk-op">&lt;-</span> x; <span class="tk-kw">return</span> <span class="tk-str">"new"</span> }
-      x <span class="tk-op">&lt;-</span> x xor b[i]
+<pre><code><span class="tk-fn">insert</span>(x) {              <span class="tk-com"># keep[i] begins with lamp i</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> lamp i, from the first to the last:
+    <span class="tk-kw">if</span> x has lamp i {
+      <span class="tk-kw">if</span> keep[i] is empty { keep[i] <span class="tk-op">&lt;-</span> x; <span class="tk-kw">return</span> }
+      x <span class="tk-op">&lt;-</span> x xor keep[i]
     }
-  <span class="tk-kw">return</span> <span class="tk-str">"dependent"</span>                          <span class="tk-com"># x was a XOR of basis numbers</span>
+  <span class="tk-com"># nothing left: x was useless</span>
 }
-<span class="tk-fn">max_xor</span>() {
+
+<span class="tk-fn">possible</span>(goal) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> lamp i, from the first to the last:
+    <span class="tk-kw">if</span> goal has lamp i {
+      <span class="tk-kw">if</span> keep[i] is empty: <span class="tk-kw">return</span> no
+      goal <span class="tk-op">&lt;-</span> goal xor keep[i]
+    }
+  <span class="tk-kw">return</span> yes
+}
+
+<span class="tk-fn">largest</span>() {
   x <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
-  <span class="tk-kw">for</span> i from w - <span class="tk-num">1</span> down to <span class="tk-num">0</span>: <span class="tk-kw">if</span> (x xor b[i]) &gt; x: x <span class="tk-op">&lt;-</span> x xor b[i]
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> lamp i, from the first to the last:
+    x <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(x, x xor keep[i])
   <span class="tk-kw">return</span> x
 }
 </code></pre>
@@ -110,8 +132,7 @@ Of $4{,}000$ random boards, the demo's code found $991$ solvable and checked eve
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click the cells of the board to switch lights on and off, then solve it: the buttons to press are outlined.
-Below it, enter numbers to see their basis and largest XOR.</p>
+<p>This is the game with $25$ lamps. Click on them until you have a board you like, and let the page solve it. The ones to press get a thick border. Three of four boards can't be solved, so try a few. Below you can put in your own numbers.</p>
 
 <script>
 
@@ -180,7 +201,7 @@ function loDraw() {
     }
     document.getElementById('lofig').innerHTML = svg + '</svg>';
     document.getElementById('lofig').querySelectorAll('rect').forEach(el => el.onclick = () => { loOn ^= 1 << Number(el.getAttribute('data-i')); loSol = null; loDraw(); });
-    document.getElementById('loout').textContent = loSol === null ? 'Lights on: ' + [...Array(25).keys()].filter(i => loOn >> i & 1).length + '.' : loSol ? 'Press the ' + [...Array(25).keys()].filter(i => loSol.x >> i & 1).length + ' outlined buttons (rank ' + loSol.rank + ' of 25).' : 'This board cannot be cleared: equation (1) has no solution.';
+    document.getElementById('loout').textContent = loSol === null ? 'Lights on: ' + [...Array(25).keys()].filter(i => loOn >> i & 1).length + '.' : loSol ? 'Press the ' + [...Array(25).keys()].filter(i => loSol.x >> i & 1).length + ' lamps with the thick border, in any order.' : 'This board never gets dark, whatever you press.';
 }
 function loSolve() { loSol = lightsOut(5, loOn) || false; loDraw(); }
 function loRandom() { loOn = Math.floor(Math.random() * (1 << 25)); loSol = null; loDraw(); }
@@ -188,12 +209,12 @@ function xbRun() {
     const xs = document.getElementById('xbin').value.split(/[\s,]+/).filter(Boolean).map(Number).filter(v => Number.isInteger(v) && v >= 0 && v < 2 ** 30);
     const B = new XorBasis(30); xs.forEach(x => B.insert(x));
     const basis = B.b.filter(Boolean).reverse();
-    document.getElementById('xbout').textContent = xs.length + ' numbers, rank ' + B.rank + ': basis ' + basis.join(', ') + '; ' + B.count() + ' distinct XORs; the largest is ' + B.maxXor() + '.';
+    document.getElementById('xbout').textContent = 'Of ' + xs.length + (xs.length === 1 ? ' number ' : ' numbers ') + B.rank + (B.rank === 1 ? ' is kept' : ' are kept') + (basis.length ? ' (' + basis.join(', ') + ')' : '') + '. They make ' + B.count() + (B.count() === 1 ? ' result' : ' different results') + ', and the largest is ' + B.maxXor() + '.';
 }
 
 </script>
 <div id="demo">
-  <p><button onClick="loSolve()">Solve</button> <button onClick="loRandom()">Random board</button> <button onClick="loOn = 0; loSol = null; loDraw()">Clear</button></p>
+  <p><button onClick="loSolve()">Solve</button> <button onClick="loRandom()">Another board</button> <button onClick="loOn = 0; loSol = null; loDraw()">All dark</button></p>
   <div id="lofig"></div>
   <p id="loout"></p>
   <p><input id="xbin" type="text" size="30" value="5 9 12 6" oninput="xbRun()"/></p>
@@ -213,24 +234,26 @@ loRandom(); xbRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">At most one number for each highest bit. What turns into zero was nothing new.</p>
-<details class="recall"><summary>$n$ numbers were inserted and $r$ of them stayed. How many different results are there?</summary>
-<p>$2^r$. Each number that stayed can be in or out, and every choice gives another result.</p></details>
-<details class="recall"><summary>Why may you always take the larger value when you look for the maximum, from the top bit down?</summary>
-<p>A higher bit is worth more than all the lower ones together. And the later numbers no longer touch it.</p></details>
-<details class="recall"><summary>In Lights Out, why does it never help to press a button twice?</summary>
-<p>The second time undoes the first. So each button is pressed or not, a single bit, and the order doesn't matter either.</p></details>
+<p class="remember">Keep one combination for each lamp it begins with. What turns into nothing was useless.</p>
+<details class="recall"><summary>You put in $n$ switches and kept $r$ of them. How many different patterns are there?</summary>
+<p>$2^r$. Each kept combination can be used or not, and every choice gives another pattern.</p></details>
+<details class="recall"><summary>Why may you always take the larger value when you look for the largest number, from the top down?</summary>
+<p>A higher lamp is worth more than all lower ones together. And what you take later doesn't touch it any more.</p></details>
+<details class="recall"><summary>In Lights Out, why does it never help to press a lamp twice?</summary>
+<p>The second time undoes the first. So each one is pressed or not, and the order doesn't matter either.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1080/0025570X.1998.11996658">Turning Lights Out with Linear Algebra</a> - Anderson and Feil (1998), Mathematics Magazine.</li>
 <li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/blob/main/content/numerical/SolveLinearBinary.h">SolveLinearBinary.h</a> - KACTL, linear systems over GF(2) with bitsets.</li>
+<li class="related"><a href="../random-number-generators/index.html">Pseudorandom Number Generators</a> - recovering a xorshift state by elimination over GF(2).</li>
 <li class="related"><a href="../walsh-hadamard/index.html">Walsh-Hadamard Transform</a> - XOR convolution and how linear a function of bits is.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(24.28,27.00) scale(0.012)" fill="black" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><rect x="48.0" y="12.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(55.09,27.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="70.0" y="12.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(77.09,27.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="92.0" y="12.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(99.09,27.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="114.0" y="12.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.09,27.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(24.44,57.00) scale(0.012)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="48.0" y="42.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(55.09,57.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="70.0" y="42.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(77.09,57.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="92.0" y="42.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(99.09,57.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="114.0" y="42.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.09,57.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(24.29,87.00) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="48.0" y="72.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(55.09,87.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="70.0" y="72.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(77.09,87.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="92.0" y="72.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(99.09,87.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="114.0" y="72.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.09,87.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(152.14,60.00) scale(0.012)" fill="blue" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM606 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1103-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1689-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM2669 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>The basis of $5, 9, 12, 6$: one number per leading bit (blue); $12 = 9 \oplus 5$ adds nothing, so there are $2^3 = 8$ distinct XORs.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(91.86,16.00) scale(0.012)" fill="gray" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><path transform="translate(124.08,16.00) scale(0.012)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><path transform="translate(155.62,16.00) scale(0.012)" fill="gray" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><path transform="translate(187.67,16.00) scale(0.012)" fill="gray" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><path transform="translate(42.54,45.00) scale(0.012)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM640 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1018 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1623 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="96.0" cy="40.0" r="10.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="128.0" cy="40.0" r="10.0" fill="white" stroke="#999999" stroke-width="1.2"/><circle cx="160.0" cy="40.0" r="10.0" fill="white" stroke="#999999" stroke-width="1.2"/><circle cx="192.0" cy="40.0" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.2"/><path transform="translate(42.98,77.00) scale(0.012)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM640 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1018 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1686 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="96.0" cy="72.0" r="10.0" fill="white" stroke="#999999" stroke-width="1.2"/><circle cx="128.0" cy="72.0" r="10.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="160.0" cy="72.0" r="10.0" fill="white" stroke="#999999" stroke-width="1.2"/><circle cx="192.0" cy="72.0" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.2"/><path transform="translate(42.06,109.00) scale(0.012)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM640 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1018 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1980 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="96.0" cy="104.0" r="10.0" fill="white" stroke="#999999" stroke-width="1.2"/><circle cx="128.0" cy="104.0" r="10.0" fill="white" stroke="#999999" stroke-width="1.2"/><circle cx="160.0" cy="104.0" r="10.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="192.0" cy="104.0" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.2"/></svg><figcaption>What is kept of the four switches. Each row begins with a lamp of its own (dark), so none can replace another.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="lights-out"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="56.0" y="7.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="78.0" y="7.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="100.0" y="7.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="122.0" y="7.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="144.0" y="7.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="56.0" y="29.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="78.0" y="29.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="2"/><rect x="100.0" y="29.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="122.0" y="29.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="144.0" y="29.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="56.0" y="51.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="2"/><rect x="78.0" y="51.0" width="20.0" height="20.0" fill="#dde6ff" stroke="red" stroke-width="2.4" rx="2"/><rect x="100.0" y="51.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="2"/><rect x="122.0" y="51.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="144.0" y="51.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="56.0" y="73.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="78.0" y="73.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="2"/><rect x="100.0" y="73.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="122.0" y="73.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="144.0" y="73.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="56.0" y="95.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="78.0" y="95.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="100.0" y="95.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="122.0" y="95.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="144.0" y="95.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Press the lamp with the thick border, and these five change.</figcaption></figure>
 </aside>
 </article>
       </div>

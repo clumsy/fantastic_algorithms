@@ -243,21 +243,6 @@ def bn_cycles():
 
 
 # ---------------------------------------------------------------- Mo's algorithm
-def mo_order():
-    qs = [(1, 4), (2, 9), (0, 6), (6, 8), (5, 12), (7, 10)]
-    B_ = 4
-    order = sorted(qs, key=lambda q: (q[0] // B_, q[1]))
-    X = lambda v: 14 + v * 15
-    out = []
-    for b in range(4):
-        out.append(R(X(b * B_), 4, B_ * 15, 98, fill=LB if b % 2 == 0 else "white", stroke="none", sw=0))
-    for k, (l, r) in enumerate(order):
-        y = 14 + k * 14
-        out.append(L(X(l), y, X(r), y, color=B, w=3))
-        out.append(lab(X(r) + 6, y + 4, str(k + 1), Gy, anchor="start"))
-    return pic(*out, h=120)
-
-
 def mo_blocks():
     a = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8]
     w = 16; x0 = rowx(12, w)
@@ -365,6 +350,16 @@ def rm_queen():
     return pic(*out, lab(138, 26, Plain("pay: −1"), "black", anchor="start", size=13), lab(138, 50, Plain("give up: −1"), "black", anchor="start", size=13), h=70)
 
 
+# ---------------------------------------------------------------- Mo's Algorithm and Square Root Decomposition
+def mo_cars():
+    # the four questions about nine cars, in the good order, with the steps of the window between them
+    X = lambda v: 34 + v * 18; out = []
+    for k, c in enumerate("rbrgbyggr"): out.append(R(X(k), 8, 18, 18, fill={"r": LR, "b": LB, "g": LG, "y": "#ffe2d9"}[c], stroke={"r": Rd, "b": B, "g": G, "y": O}[c], sw=1.4))
+    for k, (n, l, r, st) in enumerate((("C", 1, 3, "5"), ("A", 0, 4, "+2"), ("B", 5, 8, "+9"), ("D", 6, 8, "+1"))):
+        y = 44 + k * 22; out += [lab(14, y + 5, n, "black", size=14), L(X(l), y, X(r + 1), y, color=B, w=4), lab(214, y + 5, Plain(st), Rd, anchor="end", size=13)]
+    return pic(*out, h=122)
+
+
 CUES = {
 "regret-matching": [
     ("intuition", rm_notes(), "After one round your notes say $0$, $1$ and $2$. So you play paper once in three times and scissors twice."),
@@ -422,8 +417,8 @@ CUES = {
     ("necklaces-and-cubes", bn_cycles(), "Rotating $6$ beads by $2$ steps makes $\\gcd(6, 2) = 2$ cycles; a fixed colouring is constant on each.", "Rotating a necklace of"),
 ],
 "mo-algorithm": [
-    ("intuition", mo_order(), "Queries sorted by the block of their left end, then by right end: the window's right end sweeps forward within each block."),
-    ("blocks", mo_blocks(), "Blocks of $4$: the range $[2, 9]$ is two loose elements at each end and one whole block.", "a range"),
+    ("intuition", mo_cars(), "Four questions about nine cars. The red numbers are how far the window moves, $17$ in all."),
+    ("blocks", mo_blocks(), "Whole blocks have a label. Only the loose ends are read one by one.", "Take $16$ numbers"),
 ],
 "push-relabel": [
     ("intuition", prl_heights(), "Excess runs only to a lower neighbour; $a$ is full with nothing below it, so it is relabelled up."),

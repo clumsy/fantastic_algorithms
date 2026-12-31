@@ -2,81 +2,98 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Cut the outline of your country out of cardboard and balance it on the tip
-of a pencil. The point where it stays level is the centre of the country. A
-computer finds it from the list of corners alone, in one walk around the
-border.</p>
-<p>This post describes three operations on polygons that contest notebooks keep next to <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, each one pass over the edges with cross products:
-cutting a polygon by a line, finding its centroid, and the area of a union of overlapping polygons. Cutting
-is the step inside clipping a drawing to a window and inside the simple $O(n^2)$ way to intersect
-half-planes.</p>
-<p>The centroid is the balance point of a flat plate, where a crane would lift it. The union area
-answers how much of a map a set of overlapping zones covers.</p>
-<p>I like the union method most: it never builds
-the union's outline as a polygon, yet it finds the area exactly by adding up only the pieces of edges that
-nothing covers.</p>
+<p>Cut the outline of your country out of cardboard, and balance it on the tip of a pencil. The point where it stays level is the centre of the country. Museums have really done that.</p>
+<p>A computer doesn't need cardboard. It has a list of corners, walks round the border once, and knows the point exactly.</p>
+<p>With the same short walk you can do two more things. You can cut a shape along a line, as with scissors. And you can say how much ground several shapes cover together, even if they lie on top of each other. That is what you want to know if three radio masts serve a town, or if you draw only what fits into a window.</p>
+<p>I like it because all three use the same small calculation, and it is hardly longer than a line.</p>
 
-<h3 id="cutting-by-a-line">Cutting by a Line</h3>
-<p>Walk around the polygon and keep the corners on the left of the directed line $s \to e$, the sign of
-$(e - s) \times (p - s)$. Whenever an edge crosses the line, add the crossing point, at the fraction
-$t = a / (a - b)$ along the edge where $a$ and $b$ are the cross products at its ends. This is one step of
-Sutherland and Hodgman's clipping algorithm.</p>
-<p>A convex polygon stays convex and in one piece. A concave one
-may fall apart into several pieces, which come back as one polygon joined along the line by edges of zero
-width, so its area is still right. Intersecting $m$ half-planes this way, cutting a large box by each in turn,
-takes $O(m^2)$ time, a simple alternative to the $O(m \log m)$
-<a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>.</p>
-<img src="img/cut-union.svg" alt="left: a polygon with a deep notch cut by a red directed line, the part above the line shaded as one polygon of two lobes; right: three overlapping polygons with the stretches of their edges that no other polygon covers drawn thick in orange" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="the-centroid">An L Out of Cardboard</h3>
+<p>Take an L with the corners $(0,0)$, $(6,0)$, $(6,2)$, $(2,2)$, $(2,6)$ and $(0,6)$. Where does it balance?</p>
+<p>By hand you would cut it into two rectangles. The one that lies has the area $12$ and its middle at $(3, 1)$. The one that stands has the area $8$ and its middle at $(1, 4)$. Now take the average, but let the larger one count more:</p>
+$$x = \frac{12 \cdot 3 + 8 \cdot 1}{20} = 2.2 \qquad y = \frac{12 \cdot 1 + 8 \cdot 4}{20} = 2.2$$
+<p><b>The point $(2.2, 2.2)$ isn't on the cardboard at all.</b> The inner corner is at $(2, 2)$. So you can't balance this L on a pencil. You would have to glue a strip across.</p>
+<p><b>And it isn't the average of the corners.</b> That would be $(2.67, 2.67)$. A border with many small bends has many corners in one place, and they would pull the average there. The cardboard doesn't care about corners. It only cares how much of it lies where.</p>
 
-<h3 id="the-centroid">The Centroid</h3>
-<p>Split the polygon into the triangles from the origin to each edge, as the shoelace formula does. Each
-triangle $0\,p\,q$ has signed area $\tfrac12\, p \times q$ and its centroid at $(p + q)/3$, and the polygon's
-centroid is their average weighted by area. With $a_i = p_i \times p_{i+1}$, twice the area at edge $i$,
-$$c = \frac{\sum_i a_i\,(p_i + p_{i+1})}{3 \sum_i a_i}.$$
-Triangles of the wrong orientation get negative weight and cancel what lies outside, exactly as in the area.
-This is the centroid of the plate, not the average of the corners, which a polygon with many corners
-bunched on one side would pull towards them.</p>
+<h3 id="one-walk">One Walk Round the Border</h3>
+<p>A computer can't see the two rectangles. So it takes triangles. Every side of the shape makes a triangle with the point $(0,0)$. Twice its area is $x_1 y_2 - x_2 y_1$, and its middle is a third of the sum of its corners:</p>
+<table class="steps">
+<thead><tr><th>side</th><th>twice the area</th><th>x&#8321; + x&#8322;</th><th>product</th></tr></thead>
+<tbody>
+<tr><td>(6,0) to (6,2)</td><td>12</td><td>12</td><td>144</td></tr>
+<tr><td>(6,2) to (2,2)</td><td>8</td><td>8</td><td>64</td></tr>
+<tr><td>(2,2) to (2,6)</td><td>8</td><td>4</td><td>32</td></tr>
+<tr><td>(2,6) to (0,6)</td><td>12</td><td>2</td><td>24</td></tr>
+<tr><td>together</td><td class="result">40</td><td></td><td class="result">264</td></tr>
+</tbody>
+</table>
+<p>The other two sides go through $(0,0)$ and give nothing. The area is $40 / 2 = 20$. And $x = 264 / (3 \cdot 40) = 2.2$. For $y$ it is the same with the other numbers.</p>
+<p><b>Triangles outside the shape don't matter.</b> If you walk the other way past $(0,0)$, the area is negative, and it takes away just what was too much. That is why it works for any shape, as for the <a href="../polygon-area/index.html">area</a>.</p>
 
-<h3 id="area-of-a-union">Area of a Union</h3>
-<p>The boundary of the union consists of the stretches of the polygons' edges that lie inside no other
-polygon. The shoelace sum over that boundary is the union's area, and each stretch from $a + t_0 (b - a)$ to
-$a + t_1 (b - a)$ of an edge $a b$ contributes $(t_1 - t_0)\, a \times b$, because $(a + t_0 d) \times (a + t_1 d) = (t_1 - t_0)\, a \times d$ for $d = b - a$, and $a \times d = a \times b$.
-</p>
-<p>So for every edge, find where the other polygons' edges cross it, mark each crossing as entering or leaving
-that polygon, sort the crossings along the edge, and add the fraction that no polygon covers. Edges that lie
-on top of each other along one line, as when two polygons share a side, are counted once, for the polygon
-that comes first. With $N$ edges in all this is $O(N^2 \log N)$. On random overlapping polygons, with
-duplicate polygons and shared sides added, the demo's code matched counting the cells of a fine grid.</p>
+<h3 id="cutting-by-a-line">Cutting With Scissors</h3>
+<p>Cut the L at the height $3$ and keep the lower part. Walk round, and look at which side of the line each corner is:</p>
+<table class="steps">
+<thead><tr><th>corner</th><th>below 3?</th><th>write down</th></tr></thead>
+<tbody>
+<tr><td>(0,0), (6,0), (6,2), (2,2)</td><td>yes</td><td>all four</td></tr>
+<tr><td>on the way to (2,6)</td><td>crosses</td><td class="result">(2,3)</td></tr>
+<tr><td>(2,6), (0,6)</td><td>no</td><td></td></tr>
+<tr><td>on the way back to (0,0)</td><td>crosses</td><td class="result">(0,3)</td></tr>
+</tbody>
+</table>
+<p>The new shape has six corners again and the area $14$. For a slanted line it is the same. The <a href="../dot-and-cross/index.html">cross product</a> tells you the side, and also how far along the crossing is.</p>
+<img src="img/cut-union.svg" alt="left: a shape with a deep notch, cut by a red line, with the upper part shaded; right: three shapes that overlap, with the parts of their borders that lie under no other shape thick and orange"/>
+<p><b>To cut at a window</b>, do it four times, once for each side. What is left is what you see.</p>
+<p><b>A shape with a notch can fall apart</b>, as on the left. Then you get both pieces as one shape, joined by a thin line without any width. The area is still right.</p>
+
+<h3 id="area-of-a-union">How Much Do They Cover?</h3>
+<p>Now several shapes lie on top of each other, as on the right. You can't simply add up their areas, because some ground would count twice.</p>
+<p>So look only at the border of the whole. It is made of the orange pieces. Those are the parts of the sides that lie under no other shape. <b>And you already know what to do with sides.</b> Add up $x_1 y_2 - x_2 y_1$ for them and halve it.</p>
+<p>You needn't put the pieces in order or join them to an outline. If three quarters of a side are free, it gives three quarters of its number. So for each side, find where it goes under another shape and where it comes out again.</p>
+<p>Take two squares of $4 \times 4$, the second moved by $2$ to the right and $2$ up. You get $28$. That is right, because $16 + 16$ counts the common $2 \times 2$ twice.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Always walk the same way round.</b> Against the clock the area is positive. If one shape is listed the other way, turn it round first.</p>
+<p><b>Two shapes share a side.</b> Then both have that piece in the same place. Count it for only one of them.</p>
+<p><b>Far away from zero.</b> If all corners have numbers in the millions, the triangles are huge and their differences tiny, and digits get lost. Move the shape to the middle first, and move the answer back.</p>
+<p><b>Earth isn't flat.</b> For a town all this is fine. For a whole country you must first choose a map, and each kind of map gives a slightly different centre.</p>
+<p><b>For many shapes take a library.</b> If you need the outline of the whole and not only its area, the special cases become many. If all shapes are upright rectangles, see <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a>.</p>
+<p>In books the balance point is called the centroid, and to cut at a window is clipping.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
-cross(u, v) = u.x * v.y - u.y * v.x       # a point p as a vector from the origin
+<pre><code>double(p, q) = p.x * q.y - q.x * p.y
 
-cut(P, s, e) {                           # the part of P left of s -> e
-  for each edge (prev, cur) of P {
-    a <- cross(e - s, cur - s); b <- cross(e - s, prev - s)
-    if a and b have different signs: output cur + (prev - cur) * a / (a - b)
-    if a >= 0: output cur
+balance_point(shape) {
+  A <- 0
+  (X, Y) <- (0, 0)
+  for each side p -> q {
+    a <- double(p, q)
+    A <- A + a
+    X <- X + a * (p.x + q.x)
+    Y <- Y + a * (p.y + q.y)
+  }
+  return X / (3 * A), Y / (3 * A)
+}
+
+cut(shape, line) {              # keep the left side
+  for each corner p with the next one q {
+    a <- how far p is on the left of the line
+    b <- how far q is on the left of the line
+    if a >= 0: output p
+    if a and b have different signs:
+      output p + (q - p) * a / (a - b)
   }
 }
 
-centroid(P) = sum (p_i + p_i+1) * cross(p_i, p_i+1) / (3 * sum cross(p_i, p_i+1))
-
-union_area(polygons) {
-  total <- 0
-  for each edge a b of each polygon i {
-    events <- crossings of a b with the edges of the other polygons, as (t, +1 entering or -1 leaving)
-    sort events by t; free <- the total length of [0, 1] where the count of open polygons is 0
-    total <- total + free * cross(a, b)
-  }
+covered(shapes) {
+  for each side p -> q of each shape:
+    f <- the part of it that is under no other
+    total <- total + f * double(p, q)
   return total / 2
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>The polygons below are random. The first button cuts the first polygon by a random line and shows the
-part on the left of it, the second marks every polygon's centroid, and the third shades the union and draws
-the uncovered edge stretches that its area is computed from.</p>
+<p>Three shapes lie on the table. Cut the blue one with a random line, find where each of them balances, or see how much they cover together. The orange pieces are the only ones that count for that.</p>
 '''
 demo_js = ESC + r'''
 
@@ -100,7 +117,7 @@ function poDraw() {
         const L = polygonCut(poP[0], poLine[0], poLine[1]);
         if (L.length) svg += '<polygon points="' + L.map(f).join(' ') + '" fill="' + cols[0] + '" fill-opacity="0.45" stroke="' + cols[0] + '" stroke-width="2.5"/>';
         svg += '<line x1="' + poLine[0][0] + '" y1="' + (H - poLine[0][1]) + '" x2="' + poLine[1][0] + '" y2="' + (H - poLine[1][1]) + '" stroke="red" stroke-width="2"/>';
-        note = 'The part of the blue polygon left of the red line has area ' + (L.length ? signedArea(L) : 0).toFixed(0) + ' of ' + signedArea(poP[0]).toFixed(0) + '.';
+        note = 'What is left of the blue shape has an area of ' + (L.length ? signedArea(L) : 0).toFixed(0) + ', out of ' + signedArea(poP[0]).toFixed(0) + '.';
     } else if (poMode === 'centroid') {
         poP.forEach((P, k) => { const c = centroid(P); svg += '<circle cx="' + c[0].toFixed(1) + '" cy="' + (H - c[1]).toFixed(1) + '" r="5" fill="' + cols[k] + '"/>'; });
         note = 'Centroids: ' + poP.map(P => centroid(P).map(v => v.toFixed(1)).join(', ')).map(s => '(' + s + ')').join(', ') + '.';
@@ -115,7 +132,7 @@ function poDraw() {
             }
         }));
         const U = polygonUnionArea(poP), S = poP.reduce((s, P) => s + signedArea(P), 0);
-        note = 'Union area ' + U.toFixed(0) + ', against ' + S.toFixed(0) + ' for the sum of the three areas.';
+        note = 'Together they cover ' + U.toFixed(0) + '. If you simply add up the three areas, you get ' + S.toFixed(0) + '.';
     }
     document.getElementById('pofig').innerHTML = svg + '</svg>';
     document.getElementById('ponote').textContent = note;
@@ -124,8 +141,8 @@ function poShow(m) { if (m === 'cut') poLine = null; poMode = m; poDraw(); }
 '''
 demo_html = r'''
 <div id="demo">
-  <button onClick="poNew()">New polygons</button> <button onClick="poShow('cut')">Cut by a line</button>
-  <button onClick="poShow('centroid')">Centroids</button> <button onClick="poShow('union')">Union</button>
+  <button onClick="poNew()">New shapes</button> <button onClick="poShow('cut')">Cut</button>
+  <button onClick="poShow('centroid')">Balance</button> <button onClick="poShow('union')">How much is covered?</button>
   <div id="pofig"></div>
   <p id="ponote"></p>
 </div>'''

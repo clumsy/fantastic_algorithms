@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Trapezoidal Map: Vertical Decomposition and Point Location</title>
     <!-- preview -->
-    <meta name="description" content="Vertical walls from every endpoint cut the plane around n segments into 3n + 1 trapezoids; inserting the segments in random order builds the map and a search DAG in expected O(n log n), with O(n)…"/>
+    <meta name="description" content="You tap on a map, and after about twenty questions your phone knows the country. Left or right of this corner? Above or below this line? The questions come for free if you draw the lines one by one…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/trapezoidal-map/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Trapezoidal Map: Vertical Decomposition and Point Location"/>
-    <meta property="og:description" content="Vertical walls from every endpoint cut the plane around n segments into 3n + 1 trapezoids; inserting the segments in random order builds the map and a search DAG in expected O(n log n), with O(n)…"/>
+    <meta property="og:description" content="You tap on a map, and after about twenty questions your phone knows the country. Left or right of this corner? Above or below this line? The questions come for free if you draw the lines one by one…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/trapezoidal-map/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,115 +37,88 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You tap on a map, and your phone knows at once which country it is. It hasn't tried
-all of them. It asked about twenty simple questions: left or right of this point? Above
-or below this line? Where do such questions come from? From the order in which the lines
-were drawn, as long as you shuffled them first.</p>
-<p>This post describes the trapezoidal map, or vertical decomposition, of a set of segments that do not cross,
-and the search structure built with it. From every endpoint, draw a vertical wall up and down until it hits a
-segment or the bounding box. The walls and the segments cut the plane into trapezoids, $3n + 1$ of them for $n$
-segments. Inserting the segments one at a time in random order builds the map and a search structure together,
-in expected $O(n \log n)$ time and $O(n)$ memory, and the structure then finds the trapezoid holding any point
-in expected $O(\log n)$ steps. That answers point location in a planar subdivision, such as which country or
-which room a point is in, with linear memory, where
-<a href="../planar-faces/index.html">Faces of a Planar Graph and Point Location</a> stores slabs that can take
-quadratic memory.</p>
-<p>Raimund Seidel published the method in 1991, and Ketan Mulmuley found a closely related one
-around the same time. Seidel used the same decomposition to triangulate a simple polygon in expected
-$O(n \log^* n)$ time, and robot motion planning uses it to split free space into cells.</p>
-<p>I like it because a random
-order, which costs nothing to choose, makes a simple insertion as good as a carefully balanced structure.</p>
+<p>You tap on a map, and your phone knows at once which country it is. The map has thousands of border lines. Has it really looked at all of them?</p>
+<p>No, only at about twenty. It asks one short question after the other. Is the point left or right of this corner? Is it above or below this line? After the last answer only one piece of the map is left.</p>
+<p>But where do the questions come from? Somebody has to choose them well, or you need thousands of them. The surprise is that nobody chooses. You draw the lines one by one, and each line you draw leaves two or three questions behind. You only have to shuffle the lines first.</p>
+<p>Maps use it, and so do drawing programs that must know what you clicked on. Robots cut the free floor into such pieces and drive from one to the next.</p>
+<p>I like it because shuffling costs nothing, and it does all the work that you would expect to be hard.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Hang a plumb line up and down from the end of every segment until it hits something. The plane falls apart into trapezoids, each with one segment above it and one below, and a point's trapezoid tells you everything about where it is. Add the segments one by one and keep a record of which old pieces each new one cut: that record is a search structure. In a random order, a new segment cuts only a few pieces on average, so the record stays small and shallow.</p>
+<p data-cue="0">From each end of every fence draw a line up and down until it hits something. Now the field is cut into simple pieces, each with one line above and one below. Put up the fences one by one, and write down for every piece that is cut which question tells the new parts apart. In the end you have a list of questions that leads to every piece. If the fences came in a random order, a new one rarely touches the piece where you are standing, so the way to it stays short.</p>
 
-<h3 id="the-map">The Map</h3>
-<p>Assume that the segments do not touch and that no two endpoints share an $x$-coordinate; ties can be broken by a
-symbolic shear of the plane. Every trapezoid then has a segment, or the box's edge, as its top and as its bottom, and
-an endpoint on each side, its <em>left point</em> and <em>right point</em>, through which its vertical side passes.</p>
-<p>Each new segment adds exactly three trapezoids. Say it crosses $k$ of them. Its left end splits the first into a
-piece to the left and the part it runs through, and its right end does the same with the last. In between, the
-segment crosses $k - 1$ walls, and each wall now stops at the segment, so it survives on one side only: the side
-where its endpoint is. The pieces above the segment and the pieces below it are separated by those walls and by
-nothing else, so together they number $(k - 1) + 2 = k + 1$. The segment removes $k$ trapezoids and creates
-$k + 1 + 2 = k + 3$, a net gain of $3$, and starting from the box alone, $n$ segments make $3n + 1$.</p>
-<img src="img/map.svg" alt="a bounding box with two segments: s1 rising from (2, 6) to (9, 8) and s2 from (4, 2) to (12, 5), and the dashed walls through their endpoints, cutting the box into seven lettered trapezoids A to G; trapezoid E below s2 runs under the right end of s1, whose wall downwards stops at s2" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>Here $s_1$ was inserted first, cutting the box into four trapezoids. Then $s_2$ starts below $s_1$ and crosses
-$k = 2$ of them, through the wall under the right end of $s_1$. That right end is above $s_2$, so the wall stays
-above $s_2$, between $D$ and $F$, and below $s_2$ it is gone: $E$ runs on under it. The two old trapezoids
-become five new ones, $B, D, E, F, G$, so the map has $4 - 2 + 5 = 7 = 3 \cdot 2 + 1$.</p>
+<h3 id="the-map">Two Fences</h3>
+<p>Take a field with two fences, $s_1$ and $s_2$. From each end of a fence draw a line straight up and straight down, until it hits another fence or the edge of the field:</p>
+<img src="img/map.svg" alt="a field with two fences: s1 rises from (2, 6) to (9, 8), and s2 below it from (4, 2) to (12, 5); dashed lines go up and down from their four ends and cut the field into seven pieces A to G; the line down from the right end of s1 stops at s2, so piece E below s2 is not cut there"/>
+<p>Now the field falls into seven pieces. Every piece is simple. It has one line above it, one below it, and straight sides left and right.</p>
+<p>Look at the line down from the right end of $s_1$. It stops at $s_2$. That is why $E$ below it is one long piece and not two.</p>
+<p>How many pieces do you get with more fences? Each new one brings three more, wherever it stands, as long as fences don't cross. So $2$ fences make $7$ pieces and $100$ make $301$.</p>
 
-<h3 id="the-search-structure">The Search Structure</h3>
-<p>The search structure is a directed acyclic graph whose leaves are the trapezoids. An inner node is an
-<em>x-node</em>, holding an endpoint and asking whether the query point is to its left or right, or a
-<em>y-node</em>, holding a segment and asking whether the point is above or below it. A y-node is only reached by
-points whose $x$ lies within its segment, so the question always makes sense.</p>
-<p>To insert a segment, find the
-trapezoid of its left end by a query, then walk right along the segment from trapezoid to trapezoid, each
-time finding the next one by a query for the point of the segment at the right point's $x$. Each crossed
-trapezoid's leaf is then replaced by a small tree: at the left end an x-node for the left end, with the piece to
-its left on one side and a y-node for the segment on the other, whose children are the pieces above and below;
-in the middle, only the y-node; at the right end an x-node for the right end, with the piece to its right. The
-merged pieces above or below the segment keep a single leaf, which several y-nodes now point to, so the structure
-is a graph and not a tree. For the map above:</p>
-<img src="img/dag.svg" alt="the search structure for s1 and then s2: the root is the x-node p1 with A to its left; to its right the x-node q1, whose left child is the y-node s1 with C above and, below, the x-node p2 with B to its left and to its right the y-node s2 with D above and E below; the right child of q1 is the x-node q2, with the y-node s2 to its left, F above and the same leaf E below, and G to its right" style="display: block; width: 42%; margin: 2em auto;"/>
-<p>A point in $E$ left of $q_1$ takes five steps, through $p_1$, $q_1$, $s_1$, $p_2$ and the first y-node of $s_2$;
-one right of $q_1$ takes four, through $p_1$, $q_1$, $q_2$ and the second. Both y-nodes of $s_2$ lead to the same
-leaf $E$.</p>
+<h3 id="the-search-structure">The Questions</h3>
+<p>Put up the fences one after the other, and write down what each one cuts. First $s_1$, from $p_1$ on the left to $q_1$ on the right. The field was one piece, and now three questions are enough. Are you left of $p_1$? Are you right of $q_1$? If not, are you above or below $s_1$?</p>
+<p>Then comes $s_2$, from $p_2$ to $q_2$. It cuts two of the old pieces. Only there you add new questions:</p>
+<img src="img/dag.svg" alt="the questions after two fences: first left or right of p1, with A on the left; then left or right of q1; on its left above or below s1, with C above, then left or right of p2, with B on the left, then above or below s2, with D above and E below; on the right of q1 left or right of q2, with G on the right, then above or below s2, with F above and the same E below"/>
+<p>Where is the point $(6, 3)$? Begin at the top and follow the answers:</p>
+<table class="steps words">
+<thead><tr><th>question</th><th>answer</th><th>what is left</th></tr></thead>
+<tbody>
+<tr><td>left of $p_1$ at $2$?</td><td>no</td><td>B to G</td></tr>
+<tr><td>left of $q_1$ at $9$?</td><td>yes</td><td>B, C, D, E</td></tr>
+<tr><td>above $s_1$?</td><td>no</td><td>B, D, E</td></tr>
+<tr><td>left of $p_2$ at $4$?</td><td>no</td><td>D, E</td></tr>
+<tr><td>above $s_2$?</td><td>yes</td><td class="result">D</td></tr>
+</tbody>
+</table>
+<p>Five questions, and you are in $D$. Two different ways lead to $E$ in the drawing, and that is fine. It was cut by the line at first, and then the two halves became one again.</p>
 
-<h3 id="why-the-order-is-random">Why the Order Is Random</h3>
-<p>The analysis runs backwards. After $i$ insertions the map has $3i + 1$ trapezoids, and each of them is determined
-by at most four segments: its top, its bottom and the segments of its left and right points. The last segment
-inserted is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> one of the $i$, so a given trapezoid was created in the last step with probability
-at most $4/i$. Summing over the trapezoids, the expected number created in step $i$ is at most
-$4(3i + 1)/i \le 16$, a constant, and the nodes added to the search structure are proportional to it. That makes its
-expected size $O(n)$.</p>
-<p>For a fixed query point, its search path grows only in a step that creates the trapezoid
-holding it, and then by at most $3$ nodes, which happens with probability at most $4/i$. The expected path length is
-therefore at most
-$$\sum_{i=1}^{n} 3 \cdot \frac{4}{i} = 12 H_n \approx 12 \ln n, \tag{1}$$
-with $H_n = 1 + \frac12 + \dots + \frac1n$. Each insertion makes an expected $O(\log n)$ query plus $O(1)$ expected
-steps across the map, each again a query, so the build takes expected $O(n \log n)$.</p>
-<p>The demo's code builds maps of $1{,}000$ random segments: over $10{,}000$ random query points the search path
-averages $18.8$ nodes and is at most $32$, where (1) allows $89.8$. A bad order makes queries linear. For $300$ segments stacked one above the other,
-inserted from the bottom up, each new segment lies inside the trapezoid just above the previous one, which sits at
-the end of the longest path, so the depth grows by $3$ each time, to $900$. Shuffled, the same segments give a depth of $26$.
-So the order must be random, not merely arbitrary, which is the same lesson as building a binary search tree
-from keys in random order, and the reason for the random priorities of <a href="../treap/index.html">Treaps</a>.</p>
+<h3 id="why-the-order-is-random">Shuffle First</h3>
+<p>The order decides everything. Take $300$ fences, one above the other, and put them up from the bottom to the top. Each new one cuts the piece that you reach last. So the longest way grows by three questions every time, and in the end it has $900$.</p>
+<p>Shuffle the same fences, and the longest way has about $26$.</p>
+<p><b>Why does it help?</b> Think of one fixed point in the field. Your way to it only gets longer if the new fence changes the piece you are standing in. That piece has at most four fences around it. One above, one below, and one that ends at each side. When ten fences stand, the chance that the last one was among those four is at most $4$ in $10$. With a thousand it is $4$ in $1{,}000$. So it happens less and less often.</p>
+<p>I tried it with $1{,}000$ fences and $10{,}000$ points. A search took $19$ questions on average and never more than $32$. You also don't need much memory, because on average each fence adds only a few pieces and a few questions.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Think about how often you ask, and about what:</p>
+<ul>
+<li><b>Only one or two questions.</b> Don't build anything. Go through all lines, or <a href="../polygon-area/index.html">count how often a ray crosses the border</a>.</li>
+<li><b>Many questions, and the lines stay.</b> Then take this.</li>
+<li><b>You want it as simple as possible.</b> <a href="../planar-faces/index.html">Cut the map into vertical strips</a> and search twice. It is easier to write, but it can need far more memory.</li>
+<li><b>Only shapes without dents.</b> A simple search over the corners is enough.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Fences mustn't cross.</b> If they do, find <a href="../segment-intersection/index.html">the crossings</a> first and cut the lines there.</p>
+<p><b>Two ends exactly one above the other.</b> Then left and right don't tell them apart. Say that the lower one counts as further left. It is as if you had tilted the map a tiny bit. In a real map this happens all the time, because lines meet in corners.</p>
+<p><b>Calculate exactly.</b> Whether a point is above or below a line comes down to one <a href="../dot-and-cross/index.html">cross product</a>. With whole numbers it is exact. With rounding a point can end up on the wrong side, and then the pieces no longer fit together.</p>
+<p>In books the pieces are trapezoids, and the drawing is a trapezoidal map or vertical decomposition. Raimund Seidel published this way of building it in 1991, and Ketan Mulmuley found a similar one at about the same time.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-com"># points are (x, y); a segment s runs from its left end s.p to its right end s.q</span>
-<span class="tk-com"># a trapezoid has top, bottom (segments), leftp, rightp (points) and its leaf in the DAG</span>
-<span class="tk-fn">above</span>(c, s) = (s.q.x - s.p.x) * (c.y - s.p.y) - (s.q.y - s.p.y) * (c.x - s.p.x) &gt; <span class="tk-num">0</span>
-<span class="tk-fn">locate</span>(c) {                                    <span class="tk-com"># c a point; walk the DAG from the root</span>
-  v <span class="tk-op">&lt;-</span> root
-  <span class="tk-kw">while</span> v is <span class="tk-kw">not</span> a leaf:
-    <span class="tk-kw">if</span> v is an x-node: v <span class="tk-op">&lt;-</span> v.left <span class="tk-kw">if</span> c.x &lt; v.p.x <span class="tk-kw">else</span> v.right     <span class="tk-com"># equal x goes right</span>
-    <span class="tk-kw">else</span>: v <span class="tk-op">&lt;-</span> v.above <span class="tk-kw">if</span> <span class="tk-fn">above</span>(c, v.s) <span class="tk-kw">else</span> v.below
-  <span class="tk-kw">return</span> the trapezoid of v
-}
-<span class="tk-fn">insert</span>(s) {
-  D <span class="tk-op">&lt;-</span> [<span class="tk-fn">locate</span>(s.p)]
-  <span class="tk-kw">while</span> s.q.x &gt; <span class="tk-fn">last</span>(D).rightp.x:
-    D.<span class="tk-fn">append</span>(<span class="tk-fn">locate</span>(the point of s at x = <span class="tk-fn">last</span>(D).rightp.x))
-  u <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(top = D[<span class="tk-num">0</span>].top, bottom = s, leftp = s.p)       <span class="tk-com"># the piece above s</span>
-  w <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(top = s, bottom = D[<span class="tk-num">0</span>].bottom, leftp = s.p)    <span class="tk-com"># the piece below s</span>
-  <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span> {
-    U[j] <span class="tk-op">&lt;-</span> u; W[j] <span class="tk-op">&lt;-</span> w
-    <span class="tk-kw">if</span> j &lt; <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span>:
-      r <span class="tk-op">&lt;-</span> D[j].rightp                         <span class="tk-com"># the wall at r survives only on r's side of s</span>
-      <span class="tk-kw">if</span> <span class="tk-fn">above</span>(r, s): u.rightp <span class="tk-op">&lt;-</span> r; u <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(D[j+<span class="tk-num">1</span>].top, s, leftp = r)
-      <span class="tk-kw">else</span>: w.rightp <span class="tk-op">&lt;-</span> r; w <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(s, D[j+<span class="tk-num">1</span>].bottom, leftp = r)
+<pre><code><span class="tk-com"># a question is about a corner or about a line</span>
+<span class="tk-fn">find</span>(point) {
+  start at the first question
+  <span class="tk-kw">while</span> it is a question {
+    a corner: go left <span class="tk-kw">if</span> the point is left of it,
+              <span class="tk-kw">else</span> right
+    a line:   go up <span class="tk-kw">if</span> the point is above it,
+              <span class="tk-kw">else</span> down
   }
-  u.rightp <span class="tk-op">&lt;-</span> s.q; w.rightp <span class="tk-op">&lt;-</span> s.q
-  <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span> {                   <span class="tk-com"># the old leaf becomes an inner node</span>
-    node <span class="tk-op">&lt;-</span> y-<span class="tk-fn">node</span>(s, above: U[j], below: W[j])
-    <span class="tk-kw">if</span> j = <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span>: node <span class="tk-op">&lt;-</span> x-<span class="tk-fn">node</span>(s.q, left: node, right: <span class="tk-fn">trapezoid</span>(D[j].top, D[j].bottom, s.q, D[j].rightp))
-    <span class="tk-kw">if</span> j = <span class="tk-num">0</span>: node <span class="tk-op">&lt;-</span> x-<span class="tk-fn">node</span>(s.p, left: <span class="tk-fn">trapezoid</span>(D[j].top, D[j].bottom, D[j].leftp, s.p), right: node)
-    replace the leaf of D[j] by node
-  }
+  <span class="tk-kw">return</span> the piece you have reached
 }
-<span class="tk-fn">build</span>(segments) { root <span class="tk-op">&lt;-</span> the leaf of the bounding box; insert <span class="tk-kw">each</span> segment, <span class="tk-kw">in</span> random order }
+
+<span class="tk-fn">add</span>(line) {
+  P <span class="tk-op">&lt;-</span> the pieces on its way, from left to right
+  cut <span class="tk-kw">each</span> piece <span class="tk-kw">in</span> P into above <span class="tk-kw">and</span> below
+  join neighbours above the line <span class="tk-kw">if</span> no wall
+    is left between them, <span class="tk-kw">and</span> the same below
+  the first piece also keeps a part left of the line,
+    the last piece a part right of it
+  replace <span class="tk-kw">each</span> piece <span class="tk-kw">in</span> P by the new questions
+}
+
+<span class="tk-fn">build</span>(lines) {
+  the whole map is one piece
+  shuffle the lines
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> line: <span class="tk-fn">add</span>(line)
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -155,9 +128,7 @@ from keys in random order, and the reason for the random priorities of <a href="
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can add segments one at a time, new trapezoids in red, and point at the drawing to locate a point:
-its trapezoid turns blue and the length of its search path is shown. The stacked segments show what a bad
-order does to the depth.</p>
+<p>Move over the drawing, and the page finds the piece you are in and says how many questions it needed. New pieces are red. Then put up the stacked fences, once from the bottom up and once shuffled, and compare the longest way.</p>
 
 <script>
 
@@ -348,8 +319,7 @@ function tmDraw() {
     });
     if (tmQ) svg += '<circle cx="' + X(tmQ[0]) + '" cy="' + Y(tmQ[1]) + '" r="4" fill="blue"/>';
     el.innerHTML = svg + '</svg>';
-    document.getElementById('tmout').textContent = tmDone + ' of ' + tmAll.length + ' segments, ' + T.length + ' trapezoids (3n + 1 = ' + (3 * tmDone + 1) + '), ' +
-        dagSize(tmMap) + ' nodes in the search structure, depth ' + depth(tmMap) + '.' + (tmQ ? ' The point was found in ' + path.length + ' steps.' : '');
+    document.getElementById('tmout').textContent = tmDone + ' of ' + tmAll.length + ' fences make ' + T.length + ' pieces. The longest way has ' + depth(tmMap) + (depth(tmMap) === 1 ? ' question.' : ' questions.') + (tmQ ? ' Your point needed ' + path.length + '.' : '');
     const s = el.querySelector('svg');
     s.onpointermove = ev => { const r = s.getBoundingClientRect(), x = (ev.clientX - r.left) * 382 / r.width - 10, y = 290 - (ev.clientY - r.top) * 300 / r.height;
         if (x > -1 && x < 361 && y > -1 && y < 281) { tmQ = [Math.floor(x) + 0.5, Math.floor(y) + 0.25]; tmDraw(); } };
@@ -359,8 +329,8 @@ function tmDraw() {
 <div id="demo">
   <p><button onClick="tmAdd(false)">Add one</button>
   <button onClick="tmAdd(true)">Add all</button>
-  <button onClick="tmReset('random')">Random segments</button>
-  <button onClick="tmReset('stack')">Stacked, bottom up</button>
+  <button onClick="tmReset('random')">Other fences</button>
+  <button onClick="tmReset('stack')">Stacked, from the bottom up</button>
   <button onClick="tmReset('shuffled')">Stacked, shuffled</button></p>
   <div id="tmfig"></div>
   <p id="tmout"></p>
@@ -379,24 +349,24 @@ tmReset('random'); tmAdd(true); tmNew.clear(); tmDraw();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Drop walls from every endpoint, add the lines in random order, and keep every question you had to ask.</p>
+<p class="remember">Draw a wall up and down from every end, shuffle the lines, and keep the questions each one leaves behind.</p>
 <details class="recall"><summary>The search asks only two kinds of question. Which?</summary>
-<p>Is the point left or right of this endpoint? Is it above or below this segment?</p></details>
+<p>Is the point left or right of this corner? Is it above or below this line?</p></details>
 <details class="recall"><summary>Why does shuffling help so much?</summary>
-<p>A bad order puts every new segment at the end of the longest path. In a random order it is very unlikely that one point is affected again and again.</p></details>
-<details class="recall"><summary>How many trapezoids do $100$ segments make?</summary>
-<p>$3 \cdot 100 + 1 = 301$, whatever their positions, as long as they don't cross. Every new one adds three.</p></details>
+<p>A bad order cuts the last piece again and again, so one way gets longer each time. In a random order it is unlikely that the same place is hit so often.</p></details>
+<details class="recall"><summary>How many pieces do $100$ fences make?</summary>
+<p>$3 \cdot 100 + 1 = 301$, wherever they stand, as long as they don't cross. Every new one brings three.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1016/0925-7721(91)90012-4">A Simple and Fast Incremental Randomized Algorithm for Computing Trapezoidal Decompositions and for Triangulating Polygons</a> - Seidel (1991), Computational Geometry: Theory and Applications 1(1).</li>
 <li><a rel="external" href="https://doi.org/10.1007/978-3-540-77974-2">Computational Geometry: Algorithms and Applications</a> - de Berg, Cheong, van Kreveld and Overmars (2008), chapter 6, Point Location.</li>
-<li class="related"><a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> - segments that cross, found by a sweep.</li>
+<li class="related"><a href="../treap/index.html">Treaps</a> - another structure kept shallow by randomness.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="14.0,112.0 210.0,112.0 210.0,12.0 14.0,12.0" fill="none" stroke="black" stroke-width="1"/><line x1="42.0" y1="112.0" x2="42.0" y2="12.0" stroke="#999999" stroke-width="1"/><line x1="70.0" y1="112.0" x2="70.0" y2="46.3" stroke="#999999" stroke-width="1"/><line x1="140.0" y1="73.2" x2="140.0" y2="12.0" stroke="#999999" stroke-width="1"/><line x1="182.0" y1="112.0" x2="182.0" y2="12.0" stroke="#999999" stroke-width="1"/><line x1="42.0" y1="52.0" x2="140.0" y2="32.0" stroke="black" stroke-width="2"/><line x1="70.0" y1="92.0" x2="182.0" y2="62.0" stroke="black" stroke-width="2"/><path transform="translate(23.86,66.00) scale(0.012)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><path transform="translate(52.08,86.00) scale(0.012)" fill="blue" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><path transform="translate(86.62,26.00) scale(0.012)" fill="blue" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><path transform="translate(100.67,60.00) scale(0.012)" fill="blue" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><path transform="translate(122.39,101.00) scale(0.012)" fill="blue" d="M88 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82z"/><path transform="translate(157.46,41.00) scale(0.012)" fill="blue" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314z"/><path transform="translate(191.52,66.00) scale(0.012)" fill="blue" d="M385 10q-97 0-170-46q-73-45-114-129q-41-84-41-198q0-116 41-200q41-83 113-129q72-45 165-45q58 0 108 17q50 17 90 49q39 31 65 75q26 44 36 96l-95 0q-12-35-30-62q-19-28-44-48q-26-20-58-31q-33-10-71-10q-64 0-116 33q-53 33-83 97q-31 64-31 158q0 92 31 156q31 64 84 98q53 33 120 33q62 0 109-26q47-26 73-75q26-48 26-113l28 5l-217 0l0-81l280 0l0 80q0 90-39 157q-39 66-106 102q-67 37-154 37z"/></svg><figcaption>Walls up and down from the four endpoints cut the box around $s_1$ and $s_2$ into $3 \cdot 2 + 1 = 7$ trapezoids, $A$ to $G$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="10.0,10.0 210.0,10.0 210.0,112.0 10.0,112.0" fill="none" stroke="black" stroke-width="1"/><line x1="54.0" y1="10.0" x2="54.0" y2="112.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="150.0" y1="10.0" x2="150.0" y2="112.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="54.0" y1="72.0" x2="150.0" y2="50.0" stroke="black" stroke-width="2.4"/><circle cx="54.0" cy="72.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="150.0" cy="50.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><path transform="translate(28.95,66.00) scale(0.015)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(97.42,40.00) scale(0.015)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(97.36,92.00) scale(0.015)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(175.16,66.00) scale(0.015)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>One fence makes four pieces. Left of it, above it, below it, right of it. The next one adds three more.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -1,30 +1,25 @@
-"""A four-vertex graph and its Tutte matrix: an x for each edge above the diagonal, -x below,
-0 elsewhere; its determinant is the square of a sum with one term per perfect matching."""
+"""Four guests in a ring, each knowing the next, with a random number on every line, and their table: the number above
+the diagonal, minus the number below it, 0 for those who don't know each other."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-E = [(0, 1), (1, 2), (2, 3), (3, 0), (1, 3)]
-n = 4
-P = {0: (60, 60), 1: (170, 60), 2: (170, 170), 3: (60, 170)}
-s = SVG(480, 250)
-for u, v in E:
-    s.line(*P[u], *P[v], color="black", arrow=False, sw=1.5)
-    mx, my = (P[u][0] + P[v][0]) / 2, (P[u][1] + P[v][1]) / 2
-    a, b = min(u, v), max(u, v)
-    off = {(0, 1): (0, -8), (1, 2): (16, 4), (2, 3): (0, -8), (0, 3): (-18, 4), (1, 3): (14, 14)}[(a, b)]
-    s.text(mx + off[0], my + off[1], f"x{a}{b}", size=11, color="blue", italic=True)
+E = {(0, 1): 2, (1, 2): 3, (2, 3): 5, (0, 3): 7}
+P = {0: (60, 70), 1: (200, 70), 2: (200, 210), 3: (60, 210)}
+assert (E[0, 1] * E[2, 3] + E[0, 3] * E[1, 2]) == 31      # one term for each way to pair them up
+s = SVG(600, 270)
+for (u, v), x in E.items():
+    s.line(*P[u], *P[v], color="black", arrow=False, sw=1.8)
+    dx, dy = {(0, 1): (0, -10), (1, 2): (16, 6), (2, 3): (0, 26), (0, 3): (-16, 6)}[u, v]
+    s.text((P[u][0] + P[v][0]) / 2 + dx, (P[u][1] + P[v][1]) / 2 + dy, x, size=20, color="blue")
 for v, (x, y) in P.items():
-    s.circle(x, y, 13, stroke="black", fill="white"); s.text(x, y + 5, v, size=13)
-C, X0, Y0 = 44, 250, 30
-for i in range(n):
-    s.text(X0 - 14, Y0 + i * C + C / 2 + 4, i, size=11, color="gray")
-    s.text(X0 + i * C + C / 2, Y0 - 8, i, size=11, color="gray")
-    for j in range(n):
-        e = (i, j) in E or (j, i) in E
-        txt = "0" if not e else (f"x{min(i, j)}{max(i, j)}" if i < j else f"-x{min(i, j)}{max(i, j)}")
+    s.circle(x, y, 20, stroke="black", fill="white"); s.text(x, y + 7, Plain("ABCD"[v]), size=20)
+C, X0, Y0 = 54, 340, 40
+for i in range(4):
+    s.text(X0 - 20, Y0 + i * C + C / 2 + 7, Plain("ABCD"[i]), size=19, color="gray")
+    s.text(X0 + i * C + C / 2, Y0 - 12, Plain("ABCD"[i]), size=19, color="gray")
+    for j in range(4):
+        x = E.get((min(i, j), max(i, j)), 0)
         s.rect(X0 + j * C, Y0 + i * C, C, C, stroke="#bbbbbb")
-        s.text(X0 + j * C + C / 2, Y0 + i * C + C / 2 + 5, txt, size=11 if e else 12, color="blue" if e and i < j else ("red" if e else "#bbbbbb"), italic=e)
-s.text(14, 228, "det = (x01 x23 + x03 x12)^2; its square root is the Pfaffian, one term per perfect matching:", size=11, color="gray", anchor="start")
-s.text(14, 244, "{01, 23} and {03, 12}. Random numbers for the x's leave it nonzero with high probability", size=11, color="gray", anchor="start")
+        s.text(X0 + j * C + C / 2, Y0 + i * C + C / 2 + 7, Plain("0" if not x else str(x) if i < j else f"\u2212{x}"), size=20, color="#999999" if not x else "blue" if i < j else "red")
 s.save("img/matrix.svg")

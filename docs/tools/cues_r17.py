@@ -9,16 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- zero knowledge (Schnorr)
-def zk_moves():
-    out = [lab(30, 14, "prover", B), lab(190, 14, "verifier", G)]
-    msgs = [("t = gʳ", 34, B, True), ("c", 64, G, False), (Tex("$s = r + cx$"), 94, B, True)]
-    for t, y, col, right in msgs:
-        out.append(arrow(50 if right else 170, y, 170 if right else 50, y, col)); out.append(lab(110, y - 6, t, col))
-    out.append(lab(110, 124, "gˢ = t · yᶜ ?", Rd))
-    return pic(*out, h=130)
-
-
 # ---------------------------------------------------------------- garbled circuits
 def gc_gate():
     # two passwords open one box, and in it lies the next password
@@ -27,29 +17,6 @@ def gc_gate():
     out += [R(98, 27, 44, 30, fill=LB, stroke=B, sw=1.4), lab(120, 47, "box", B), arrow(144, 42, 162, 42, Gy)]
     out.append(boxes(164, 31, [Plain("sand")], w=48, h=22, size=12, mono=False, hi={0: Rd}))
     return pic(*out, h=80)
-
-
-# ---------------------------------------------------------------- PSI
-def psi_locks():
-    out = [lab(50, 14, "Alice: x", B), lab(170, 14, "Bob: x", G)]
-    out.append(boxes(20, 24, ["H(x)ᵃ"], w=60, h=22, size=12, mono=False, hi={0: B})); out.append(boxes(140, 24, ["H(x)ᵇ"], w=60, h=22, size=12, mono=False, hi={0: G}))
-    out.append(arrow(84, 35, 136, 64, B)); out.append(arrow(136, 35, 84, 64, G))
-    out.append(boxes(20, 66, ["H(x)ᵇᵃ"], w=60, h=22, size=12, mono=False, hi={0: Rd})); out.append(boxes(140, 66, ["H(x)ᵃᵇ"], w=60, h=22, size=12, mono=False, hi={0: Rd}))
-    out.append(lab(110, 108, "equal", Rd))
-    return pic(*out, h=114)
-
-
-# ---------------------------------------------------------------- NTT
-def ntt_roots():
-    p, w_ = 17, 9   # 9 has order 8 mod 17 (3^2)
-    pw = [pow(w_, k, p) for k in range(8)]
-    cx, cy, r = 64, 60, 42; out = []
-    for k, v in enumerate(pw):
-        t = 2 * math.pi * k / 8 - math.pi / 2
-        out.append(node(cx + r * math.cos(t), cy + r * math.sin(t), str(v), r=11, size=12, stroke=B if k % 2 == 0 else "black"))
-    sq = [pow(w_ * w_, k, p) for k in range(4)]
-    out.append(lab(170, 30, "ω = 9 mod 17", Gy)); out.append(lab(170, 54, "ω² = 13", B)); out.append(lab(170, 78, " ".join(map(str, sq)), B))
-    return pic(*out, h=116)
 
 
 # ---------------------------------------------------------------- CRDTs
@@ -62,40 +29,6 @@ def crdt_merge():
         out.append(lab(x0 + i * w + w / 2, 112, nm, Gy))
     out.append(lab(x0 + 3 * w + 8, 89, "sum 8", Rd, anchor="start"))
     return pic(*out, h=116)
-
-
-# ---------------------------------------------------------------- Raft
-def raft_log():
-    logs = [[1, 1, 2, 3, 3], [1, 1, 2, 3, 3], [1, 1, 2, 3], [1, 1, 2], [1, 1]]
-    w = 22; x0 = 60; out = []
-    for k, lg in enumerate(logs):
-        y = 6 + k * 22
-        out.append(lab(x0 - 6, y + 15, "leader" if k == 0 else f"s{k + 1}", B if k == 0 else Gy, anchor="end"))
-        out.append(boxes(x0, y, [str(t) for t in lg], w=w, h=20, size=12, fills={i: (LG if i < 4 else "white") for i in range(len(lg))}))
-    out.append(L(x0 + 4 * w, 2, x0 + 4 * w, 116, color=G, w=1.6, dash=True));     out.append(lab(212, 40, "3 of 5", G, anchor="end"))
-    return pic(*out, h=120)
-
-
-# ---------------------------------------------------------------- PageRank
-def pr_graph():
-    links = {"A": "BC", "B": "C", "C": "A", "D": "C"}
-    n = 4; d = 0.85
-    r = {k: 1 / n for k in links}
-    for _ in range(60):
-        nr = {k: (1 - d) / n for k in links}
-        for k, outs in links.items():
-            for o in outs:
-                nr[o] += d * r[k] / len(outs)
-        r = nr
-    p = {"A": (40, 26), "B": (180, 26), "C": (110, 96), "D": (196, 96)}
-    out = []
-    for k, outs in links.items():
-        for o in outs:
-            out.append(edge(*p[k], *p[o], r=14, color="#999999", arrow=True))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, f"{r[k]:.2f}", r=14, size=12, stroke=B if r[k] > 0.3 else "black"))
-        out.append(lab(x, y - 18 if y < 60 else y + 26, k, Gy))
-    return pic(*out, h=128)
 
 
 # ---------------------------------------------------------------- Runge-Kutta
@@ -125,23 +58,6 @@ def rk_stiff():
                 labels=[(1.1, -22, Plain("\u22124"), Rd), (2, 24, "16", Rd), (2.55, -64, Plain("\u221264"), Rd)])
 
 
-# ---------------------------------------------------------------- Nelder-Mead
-def nm_flip():
-    tri = [(60, 90), (120, 96), (90, 40)]
-    worst = tri[2]
-    cen = ((tri[0][0] + tri[1][0]) / 2, (tri[0][1] + tri[1][1]) / 2)
-    refl = (2 * cen[0] - worst[0], 2 * cen[1] - worst[1])
-    out = []
-    for r_ in (20, 40, 60, 80):
-        out.append(C(150, 120, r_, fill="none", stroke="#e4e4e4", sw=1))
-    out.append(P(tri, color=Gy, w=1.4, close=True))
-    out.append(P([tri[0], tri[1], refl], color=B, w=1.6, close=True, fill=LB))
-    out.append(L(*worst, *refl, color=Rd, w=1.2, dash=True, arrow=True))
-    out.append(C(*worst, 4, fill=Rd, stroke=Rd)); out.append(lab(worst[0] - 6, worst[1] - 6, "worst", Rd, anchor="end"))
-    out.append(lab(206, 20, "valley ↘", Gy, anchor="end"))
-    return pic(*out, h=150)
-
-
 # ---------------------------------------------------------------- dithering
 def dith_fs():
     s_ = 34; x0 = 59; y0 = 14
@@ -155,23 +71,6 @@ def dith_fs():
                 out.append(T(x0 + c * s_ + s_ / 2, y0 + r_ * s_ + 21, t, size=12, color=col))
     out.append(lab(110, y0 + 2 * s_ + 18, "0.4 → black", Rd))
     return pic(*out, h=y0 + 2 * s_ + 24)
-
-
-# ---------------------------------------------------------------- seam carving
-def seam():
-    E = [[3, 1, 4, 1, 5], [9, 2, 6, 5, 3], [5, 8, 1, 7, 9], [3, 2, 3, 8, 4]]
-    M = [E[0][:]]
-    for i in range(1, 4):
-        M.append([E[i][j] + min(M[i - 1][max(0, j - 1):j + 2]) for j in range(5)])
-    j = min(range(5), key=lambda c: M[3][c]); path = [j]
-    for i in range(3, 0, -1):
-        j = min(range(max(0, j - 1), min(5, j + 2)), key=lambda c: M[i - 1][c]); path.append(j)
-    path = path[::-1]
-    s = 24; x0 = 30; out = []
-    for i in range(4):
-        out.append(boxes(x0, 8 + i * s, [str(v) for v in E[i]], w=s, h=s, size=12, hi={path[i]: Rd}))
-    out.append(lab(x0 + 5 * s + 8, 60, f"total {M[3][path[-1]]}", Rd, anchor="start"))
-    return pic(*out, h=8 + 4 * s + 6)
 
 
 # ---------------------------------------------------------------- flood fill
@@ -209,66 +108,6 @@ def h3_visible():
     return pic(*out, h=128)
 
 
-# ---------------------------------------------------------------- union of intervals
-def ui_sweep():
-    ivs = [(1, 4), (3, 6), (8, 10)]
-    X = lambda v: 14 + v * 18
-    out = []
-    for k, (a, b) in enumerate(ivs):
-        out.append(L(X(a), 12 + k * 12, X(b), 12 + k * 12, color=B, w=3))
-    ev = sorted([(a, 1) for a, _ in ivs] + [(b, -1) for _, b in ivs])
-    c = 0; pts = [(X(0), 96)]
-    for x, d in ev:
-        pts.append((X(x), 96 - c * 16)); c += d; pts.append((X(x), 96 - c * 16))
-    pts.append((X(11), 96))
-    out.append(P(pts, color=Rd, w=1.6))
-    out.append(L(X(0), 96, X(11), 96, color="#999999", w=1))
-    out.append(lab(X(3.5), 112, "1-6", B)); out.append(lab(X(9), 112, "8-10", B))
-    out.append(lab(206, 64, "count", Rd, anchor="end"))
-    return pic(*out, h=116)
-
-
-
-# ---------------------------------------------------------------- square roots modulo a prime
-def sq_tonelli():
-    p, a, rows = 41, 5, [(2, 9, 4), (35, 40, 2), (28, 1, 1)]
-    assert all(x * x % p == a * t % p and pow(t, o, p) == 1 for x, t, o in rows) and 28 * 28 % p == a
-    out = [lab(30, 16, "x", Gy), lab(100, 16, "error t", Gy), lab(176, 16, "order", Gy)]
-    for k, (x, t, o) in enumerate(rows):
-        y = 42 + k * 28; col = Rd if t == 1 else B
-        out += [lab(30, y, str(x), col, size=14), lab(100, y, str(t), col, size=14), lab(176, y, str(o), col, size=14)]
-    return pic(*out, h=124)
-
-# ---------------------------------------------------------------- rotating calipers
-def rc_width():
-    H = [(0, 7), (3, 3), (8, 2), (11, 7), (7, 9), (1, 9)]
-    X = lambda p: (22 + p[0] * 16, 118 - p[1] * 11)
-    a, b, top = H[1], H[2], H[4]
-    e = (b[0] - a[0], b[1] - a[1]); w = (e[0] * (top[1] - a[1]) - e[1] * (top[0] - a[0])) / math.hypot(*e)
-    assert abs(w - 6.67) < 0.01
-    out = [P([X(p) for p in H], color="black", w=1.4, close=True)]
-    for q in (a, top):
-        p0, p1 = (q[0] - 0.4 * e[0], q[1] - 0.4 * e[1]), (q[0] + 0.9 * e[0], q[1] + 0.9 * e[1])
-        out.append(L(*X(p0), *X(p1), color=B, w=1.6))
-    out.append(C(*X(top), 4.5, fill=Rd, stroke=Rd))
-    out.append(lab(X(top)[0], X(top)[1] - 8, "farthest", Rd))
-    out.append(lab(16, 112, "width 6.67", B, anchor="start"))
-    return pic(*out, h=122)
-
-# ---------------------------------------------------------------- trapezoidal map
-def tm_walls():
-    X = lambda x: 14 + x * 14; Y = lambda y: 112 - y * 10
-    s1, s2 = ((2, 6), (9, 8)), ((4, 2), (12, 5))
-    out = [P([(X(0), Y(0)), (X(14), Y(0)), (X(14), Y(10)), (X(0), Y(10))], color="black", w=1, close=True)]
-    ya = lambda s, x: s[0][1] + (s[1][1] - s[0][1]) * (x - s[0][0]) / (s[1][0] - s[0][0])
-    for x, lo, hi in ((2, 0, 10), (4, 0, ya(s1, 4)), (9, ya(s2, 9), 10), (12, 0, 10)):
-        out.append(L(X(x), Y(lo), X(x), Y(hi), color="#999999", w=1))
-    for sg in (s1, s2):
-        out.append(L(X(sg[0][0]), Y(sg[0][1]), X(sg[1][0]), Y(sg[1][1]), color="black", w=2))
-    for nm, x, y in (("A", 1, 5), ("B", 3, 3), ("C", 5.5, 9), ("D", 6.5, 5.6), ("E", 8, 1.5), ("F", 10.5, 7.5), ("G", 13, 5)):
-        out.append(lab(X(x), Y(y) + 4, nm, B))
-    return pic(*out, h=122)
-
 # ---------------------------------------------------------------- edge colouring
 def ec_fan():
     u, fan = (30, 60), [(120, 100), (150, 60), (120, 20)]
@@ -276,50 +115,6 @@ def ec_fan():
     out += [node(*u, "u", r=12), node(*fan[0], "v", r=12), node(*fan[1], "f1", r=12, size=12), node(*fan[2], "f2", r=12, size=12)]
     out += [lab(185, 104, "red free", Rd), lab(190, 64, "blue free", B)]
     return pic(*out, h=120)
-
-
-# ---------------------------------------------------------------- XOR basis
-def xb_basis():
-    rows = [("9", "1001"), ("5", "0101"), ("3", "0011")]
-    out = []
-    for k, (v, bits) in enumerate(rows):
-        y = 12 + k * 30
-        out.append(lab(28, y + 15, v, "black"))
-        out.append(boxes(48, y, list(bits), w=22, h=22, hi={k: B}))
-    out.append(lab(170, 60, "rank 3", B))
-    return pic(*out, h=104)
-
-
-# ---------------------------------------------------------------- offline dynamic connectivity
-def od_spans():
-    X = lambda t: 16 + t * 27
-    out = [L(X(t), 8, X(t), 100, color="#999999", w=0.8, dash=True) for t in range(8)]
-    for k, (name, ps) in enumerate((("1-2", [(0, 3)]), ("2-3", [(1, 3), (3, 7)]), ("1-3", [(5, 7)]))):
-        y = 14 + k * 28
-        for a, b in ps: out.append(R(X(a) + 2, y, X(b) - X(a) - 4, 18, fill=LB, stroke=B))
-        out.append(lab(X(ps[0][0]) + 14, y + 13, name, B))
-    out += [lab(X(2) + 13, 116, "yes", Rd), lab(X(4) + 13, 116, "no", Rd), lab(X(6) + 13, 116, "yes", Rd)]
-    return pic(*out, h=124)
-
-
-# ---------------------------------------------------------------- Pell
-def pe_sqrt7():
-    terms = ["2", "1", "1", "1", "4"]
-    vals = ["−3", "2", "−3", "1", "−3"]
-    out = [boxes(20, 12, terms, w=36, h=24, size=14), boxes(20, 60, vals, w=36, h=24, size=14, hi={3: B})]
-    out += [lab(110, 50, "p² − 7q²", Gy)]
-    return pic(*out, h=98)
-
-
-# ---------------------------------------------------------------- virtual tree
-def vt_compress():
-    pos = {0: (110, 16), 1: (60, 50), 2: (160, 50), 4: (30, 90), 7: (90, 90), 9: (140, 90), 12: (190, 90)}
-    keys = {4, 7, 9, 12}
-    out = []
-    for v, p in ((1, 0), (2, 0), (4, 1), (7, 1), (9, 2), (12, 2)): out.append(L(*pos[p], *pos[v], color="black", w=1.4))
-    out += [lab(68, 76, "3", Gy), lab(176, 76, "3", Gy)]
-    out += [node(x, y, str(v), stroke=B if v in keys else Rd, r=12, size=12) for v, (x, y) in pos.items()]
-    return pic(*out, h=110)
 
 
 # ---------------------------------------------------------------- Lamport Clocks and Vector Clocks
@@ -506,7 +301,237 @@ def lcp_hill():
     return pic(*out, lab(26, Y(16) - 6, "line", Rd), h=124)
 
 
+# ---------------------------------------------------------------- Nelder-Mead Method
+def nm_three():
+    # the triangles of the first three steps for (x - 4)^2 + (y - 2)^2
+    X = lambda p: (16 + p[0] * 42, 104 - p[1] * 40)
+    tr = [((0, 0), (1, 0), (0, 1)), ((1, 0), (0, 1), (1.5, 1.5)), ((1, 0), (1.5, 1.5), (3.75, 0.25)), ((1.5, 1.5), (3.75, 0.25), (4.25, 1.75))]
+    out = [P([X(p) for p in t], color=c, w=1.6, fill=f, close=True) for t, c, f in zip(tr, ("#999999", "#7f9cff", "#5577ff", B), ("#eeeeee", LB, LB, LB))]
+    for p, col in (((0, 0), Rd), ((1.5, 1.5), B), ((3.75, 0.25), B), ((4.25, 1.75), B)): out.append(C(*X(p), 3.6, fill=col, stroke=col))
+    x, y = X((4, 2)); out += [L(x - 5, y - 5, x + 5, y + 5, color=G, w=2.4), L(x - 5, y + 5, x + 5, y - 5, color=G, w=2.4), lab(x - 10, y - 2, "valley", G, anchor="end"), lab(16, 120, "start", Rd, anchor="start")]
+    return pic(*out, h=126)
+
+
+# ---------------------------------------------------------------- Number-Theoretic Transform
+def ntt_ring():
+    # 1, 4, 16, 13 on the clock of 17: always times 4
+    at = {"1": (70, 20), "4": (112, 62), "16": (70, 104), "13": (28, 62)}; ks = list(at); out = []
+    for k in range(4): out.append(edge(*at[ks[k]], *at[ks[(k + 1) % 4]], r=15, color=B, arrow=True))
+    for k, (x, y) in at.items(): out.append(node(x, y, k, r=14, stroke=B, size=14))
+    return pic(*out, lab(70, 67, Plain("× 4"), Gy, size=14), lab(140, 50, "squared:", Gy, anchor="start"), lab(140, 74, Plain("1, 16, 1, 16"), Rd, anchor="start", size=13), h=124)
+
+
+# ---------------------------------------------------------------- Offline Dynamic Connectivity: Union-Find with Rollback
+def od_layers():
+    # the coat comes off first: roads as layers at moment 2 and what must go at moment 3
+    out = []
+    for k, (t, col, sub) in enumerate((("2-3", B, "until 6"), ("1-2", Rd, "until 3"))):
+        q = 0 if k == 0 else 1; out += [R(14 + q * 14, 14 + q * 14, 92 - q * 28, 84 - q * 28, fill=LB if k == 0 else LR, stroke=col, sw=2, rx=8)]
+    out += [lab(60, 61, "1-2", Rd, size=15), lab(60, 26, "2-3", B, size=13)]
+    for k, (t, col, sub) in enumerate((("2-3", B, "until 6"), ("1-2", Rd, "until 3"))):
+        q = k; out += [R(130 + (1 - q) * 14, 14 + (1 - q) * 14, 76 - (1 - q) * 28, 84 - (1 - q) * 28, fill=LB if k == 0 else "none", stroke=col, sw=2, rx=8)]
+    out += [lab(168, 61, "2-3", B, size=15), lab(168, 26, "1-2", Rd, size=13)]
+    return pic(*out, lab(60, 116, "hard", Gy), lab(168, 116, "easy", Gy), h=122)
+
+
+# ---------------------------------------------------------------- PageRank
+def pr_three():
+    # A, B, C with their final shares and what flows along each link
+    p = {"A": (36, 60), "B": (118, 20), "C": (184, 88)}
+    out = [edge(*p["A"], *p["B"], r=17, color=B, arrow=True, label=".2", off=-10), edge(*p["A"], *p["C"], r=17, color=B, arrow=True, label=".2", off=-10), edge(*p["B"], *p["C"], r=17, color=B, arrow=True, label=".2", off=-12)]
+    out += [P([(174, 103), (120, 122), (60, 112), (44, 80)], color=Rd, w=2), arrow(47, 85, 43, 78, Rd, w=2), lab(112, 114, ".4", Rd)]
+    for k, (x, y) in p.items(): out.append(node(x, y, {"A": ".40", "B": ".20", "C": ".40"}[k], r=16, stroke="black", size=13)); out.append(lab(x + (0 if k != "A" else -2), y - 21 if k != "B" else y + 30, k, Gy, size=14))
+    return pic(*out, h=128)
+
+
+# ---------------------------------------------------------------- Pell's Equation by Continued Fractions
+def pe_stones():
+    # seven 3x3 squares and one stone make 8x8
+    out = []; s = 7
+    for k in range(7):
+        x0, y0 = 8 + (k % 3) * 28, 12 + (k // 3) * 28
+        for i in range(3):
+            for j in range(3): out.append(R(x0 + j * s, y0 + i * s, s, s, fill=LB, stroke=B, sw=0.8))
+    out += [R(8 + 2 * 28, 12 + 2 * 28, s, s, fill=Rd, stroke=Rd, sw=0.8), arrow(98, 50, 122, 50, "black")]
+    q = 9.5
+    for i in range(8):
+        for j in range(8): out.append(R(134 + j * q, 12 + i * q, q, q, fill=Rd if i == j == 7 else LB, stroke=B, sw=0.8))
+    return pic(*out, lab(48, 112, "7 × 9 + 1", Gy), lab(172, 112, "8 × 8", Gy), h=118)
+
+
+# ---------------------------------------------------------------- Private Set Intersection
+def psi_two():
+    # Dave with both locks: 4 -> 18 -> 3 one way, 4 -> 12 -> 3 the other
+    out = [node(24, 58, "4", r=15, stroke="black", size=15), node(106, 24, "18", r=15, stroke=B, size=14), node(106, 92, "12", r=15, stroke=O, size=14), node(188, 58, "3", r=15, stroke=Rd, size=15)]
+    out += [arrow(37, 50, 91, 28, B, w=2), arrow(37, 66, 91, 88, O, w=2), arrow(121, 28, 174, 50, O, w=2), arrow(121, 88, 174, 66, B, w=2)]
+    out += [lab(58, 26, "Alice", B), lab(58, 100, "Bob", O), lab(156, 26, "Bob", O), lab(156, 100, "Alice", B), lab(24, 90, "Dave", "black")]
+    return pic(*out, h=114)
+
+
+# ---------------------------------------------------------------- Raft Consensus
+def raft_share():
+    # five people: three wrote, three voted, one did both
+    out = []
+    for k, n in enumerate("ABCDE"):
+        x = 26 + k * 42; out.append(node(x, 58, n, r=14, stroke=Rd if n == "C" else "black", size=15))
+    out += [P([(8, 36), (128, 36), (128, 30), (8, 30)], color=B, fill=LB, close=True, w=1.6), lab(68, 22, "wrote it down", B), P([(92, 84), (212, 84), (212, 90), (92, 90)], color=G, fill=LG, close=True, w=1.6), lab(152, 108, "voted", G)]
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- Rotating Calipers: Width and Bounding Rectangles
+def rc_cheese():
+    # the 3-4-5 triangle lying on the 5 (height 2.4) and standing on the 3 (height 4)
+    k = 22; y = 100; out = [L(8, y, 212, y, color="black", w=1.4)]
+    x = 14; out += [P([(x, y), (x + 5 * k, y), (x + 1.8 * k, y - 2.4 * k)], color="black", w=1.6, fill="#ffe2d9", close=True), L(x + 1.8 * k, y, x + 1.8 * k, y - 2.4 * k, color=Rd, w=1.8, dash=True), lab(x + 1.8 * k + 8, y - 16, "2.4", Rd, anchor="start", size=14), lab(x + 2.5 * k, y + 17, "5", Gy, size=14)]
+    x = 142; out += [P([(x, y), (x + 3 * k, y), (x, y - 4 * k)], color="black", w=1.6, fill="#ffe2d9", close=True), lab(x - 9, y - 40, "4", Rd, size=14), lab(x + 1.5 * k, y + 17, "3", Gy, size=14)]
+    return pic(*out, h=124)
+
+
+# ---------------------------------------------------------------- Seam Carving
+def seam_three():
+    # two people, sky between them, and a line that wiggles through the sky
+    out = [R(10, 10, 200, 96, fill=LB, stroke=B, sw=1.2), R(10, 88, 200, 18, fill=LG, stroke="none", sw=0)]
+    for x in (52, 168): out += [C(x, 48, 10, fill="white", stroke="black", sw=1.4), L(x, 58, x, 82, color="black", w=2), L(x - 11, 68, x + 11, 68, color="black", w=2), L(x, 82, x - 8, 98, color="black", w=2), L(x, 82, x + 8, 98, color="black", w=2)]
+    pts = [(104, 10), (110, 20), (104, 32), (112, 44), (120, 54), (113, 66), (108, 78), (114, 90), (110, 106)]
+    return pic(*out, P(pts, color=Rd, w=2.6), h=114)
+
+
+# ---------------------------------------------------------------- Square Roots Modulo a Prime
+def sq_pairs():
+    # the clock with 13 hours: 6 and 7 both square to 10
+    cx, cy, q = 76, 66, 52; out = [C(cx, cy, q, fill="none", stroke="#cccccc", sw=1.2)]; at = {}
+    for k in range(13): a = 2 * math.pi * k / 13; at[k] = (cx + q * math.sin(a), cy - q * math.cos(a))
+    out += [L(*at[6], *at[7], color=B, w=2), L(*at[5], *at[8], color="#bbbbbb", w=1.2), L(*at[4], *at[9], color="#bbbbbb", w=1.2)]
+    for k, (x, y) in at.items(): out.append(node(x, y, k, r=9, size=12, stroke=B if k in (6, 7) else Rd if k == 10 else "black"))
+    return pic(*out, lab(146, 52, Plain("6 × 6 = 10"), B, anchor="start"), lab(146, 76, Plain("7 × 7 = 10"), B, anchor="start"), h=132)
+
+
+# ---------------------------------------------------------------- Trapezoidal Map: Vertical Decomposition and Point Location
+def tm_first():
+    # the first fence alone: four pieces, three questions
+    out = [P([(10, 10), (210, 10), (210, 112), (10, 112)], color="black", w=1, close=True)]
+    for x in (54, 150): out.append(L(x, 10, x, 112, color="#999999", w=1, dash=True))
+    out.append(L(54, 72, 150, 50, color="black", w=2.4)); out += [C(54, 72, 3, fill="black"), C(150, 50, 3, fill="black")]
+    out += [lab(32, 66, "1", B, size=15), lab(102, 40, "2", B, size=15), lab(102, 92, "3", B, size=15), lab(180, 66, "4", B, size=15)]
+    return pic(*out, h=122)
+
+
+# ---------------------------------------------------------------- Unions of Intervals
+def ui_door():
+    # Ann 10 to 13, Bob 11 to 15, Cleo 17 to 18, and the counter below
+    X = lambda v: 12 + (v - 9) * 19; out = []; v = [("Ann", 10, 13), ("Bob", 11, 15), ("Cleo", 17, 18)]
+    for k, (who, a, b) in enumerate(v):
+        y = (24, 44, 24)[k]; out += [L(X(a), y, X(b), y, color=B, w=3.4), lab((X(a) + X(b)) / 2, y - 6, who, B)]
+    c = 0; pts = [(X(9), 104)]
+    for x, d in sorted([(a, 1) for _, a, _ in v] + [(b, -1) for _, _, b in v]): pts.append((X(x), 104 - c * 20)); c += d; pts.append((X(x), 104 - c * 20))
+    out += [L(X(9), 104, X(19), 104, color="#999999", w=1), P(pts + [(X(19), 104)], color=Rd, w=2)]
+    out += [lab(X(x), 120, str(x), Gy) for x in (10, 13, 15, 17)] + [lab(X(12), 78, "2", Rd, anchor="middle")]
+    return pic(*out, h=124)
+
+
+def ui_guard():
+    # the first round when Ann leaves, the second when Cleo does
+    X = lambda v: 12 + (v - 9) * 19; out = []
+    for x in (13, 18): out.append(L(X(x), 12, X(x), 92, color=Rd, w=1.6, dash=True))
+    for who, a, b, y in (("Ann", 10, 13, 32), ("Bob", 11, 15, 58), ("Cleo", 17, 18, 84)): out += [L(X(a), y, X(b), y, color=B, w=3.4), lab(X(a) - 4, y + 5, who, B, anchor="end")]
+    return pic(*out, lab(X(13), 110, "round 1", Rd), lab(X(18), 110, "round 2", Rd), h=114)
+
+
+# ---------------------------------------------------------------- Virtual Trees: A Tree Compressed to k Vertices
+def vt_neighbours():
+    # each village and the next bring one junction
+    p = {"R": (110, 20), "P": (62, 58), "Q": (158, 58), "A": (34, 104), "B": (86, 104), "C": (134, 104), "D": (186, 104)}; out = []
+    for a, b in (("R", "P"), ("R", "Q"), ("P", "A"), ("P", "B"), ("Q", "C"), ("Q", "D")): out.append(edge(*p[a], *p[b], r=13, color="black", w=1.4))
+    for k, (x, y) in p.items(): out.append(node(x, y, Plain(k), r=13, stroke=B if k in "ABCD" else Rd, size=14))
+    return pic(*out, h=124)
+
+
+# ---------------------------------------------------------------- XOR Basis: Gaussian Elimination over GF(2)
+def xb_lamps():
+    # what is kept of the four switches: one combination for each lamp it begins with
+    out = [lab(96 + 32 * i, 16, Plain(c), Gy) for i, c in enumerate("ABCD")]
+    for r, (first, on) in enumerate((("A", "AD"), ("B", "BD"), ("C", "CD"))):
+        y = 40 + r * 32; out.append(lab(70, y + 5, Plain("for " + first), anchor="end"))
+        out += [C(96 + 32 * i, y, 10, fill=B if c == first else LB if c in on else "white", stroke=B if c in on else "#999999") for i, c in enumerate("ABCD")]
+    return pic(*out, h=120)
+
+
+def xb_press():
+    # one press in Lights Out: the lamp itself and its neighbours
+    out = []; w = 22; x0, y0 = 55, 6
+    for r in range(5):
+        for c in range(5):
+            d = abs(r - 2) + abs(c - 1); out.append(R(x0 + c * w + 1, y0 + r * w + 1, w - 2, w - 2, fill=LB if d < 2 else "white", stroke=Rd if d == 0 else B if d < 2 else "#999999", sw=2.4 if d == 0 else 1, rx=2))
+    return pic(*out, h=122)
+
+
+# ---------------------------------------------------------------- Zero-Knowledge Proofs and Schnorr Signatures
+def zk_luck():
+    # the chance to get through by luck, halved in each round
+    out = [L(20, 100, 204, 100, color="#999999", w=1)]
+    for k in range(6):
+        h = 84 / 2 ** k; out.append(R(26 + k * 30, 100 - h, 22, h, fill=LR, stroke=Rd))
+        out.append(lab(37 + k * 30, 116, str(k), Gy))
+    return pic(*out, lab(204, 26, "by luck", Rd, anchor="end"), h=122)
+
+
+def zk_two():
+    # two answers after the same first message give the secret away
+    out = [lab(66, 18, "question 3", Gy), lab(154, 18, "question 4", Gy)]
+    out += [boxes(48, 26, ["4"], w=36, h=26, size=15, hi={0: B}), boxes(136, 26, ["0"], w=36, h=26, size=15, hi={0: B})]
+    out += [arrow(70, 56, 98, 74, Gy), arrow(150, 56, 122, 74, Gy), boxes(92, 78, ["7"], w=36, h=26, size=15, hi={0: Rd})]
+    return pic(*out, lab(136, 97, "the secret", Rd, anchor="start"), h=112)
+
+
 CUES = {
+"zero-knowledge": [
+    ("intuition", zk_luck(), "The chance to get through by luck, after each round. It is halved every time, and after twenty it is one in a million."),
+    ("why-it-convinces", zk_two(), "Whoever can answer two questions after the same first message can calculate the secret.", "So whoever can answer two different questions"),
+],
+"xor-basis": [
+    ("intuition", xb_lamps(), "What is kept of the four switches. Each row begins with a lamp of its own (dark), so none can replace another."),
+    ("lights-out", xb_press(), "Press the lamp with the thick border, and these five change.", "There is a game with $25$ lamps in a square."),
+],
+"virtual-tree": [
+    ("intuition", vt_neighbours(), "The walk comes past $A$, $B$, $C$, $D$. $A$ and $B$ part at $P$, $B$ and $C$ at $R$, $C$ and $D$ at $Q$. That's all."),
+],
+"union-of-intervals": [
+    ("intuition", ui_door(), "Three visits, and the counter at the door below them. Above zero, somebody is there."),
+    ("the-fewest-stabbing-points", ui_guard(), "Each round is just before somebody leaves who hasn't been seen yet. Two are enough.", "At $13$ she sees Ann and Bob."),
+],
+"trapezoidal-map": [
+    ("intuition", tm_first(), "One fence makes four pieces. Left of it, above it, below it, right of it. The next one adds three more."),
+],
+"square-roots-mod-p": [
+    ("intuition", sq_pairs(), "A clock with $13$ hours. $6$ forward and $6$ back have the same square."),
+],
+"seam-carving": [
+    ("intuition", seam_three(), "The line goes where the least is going on. Take it out, and the two people move closer together."),
+],
+"rotating-calipers": [
+    ("intuition", rc_cheese(), "The same piece of cheese on its longest and on its shortest side. The lowest it can be is $2.4$."),
+],
+"raft": [
+    ("intuition", raft_share(), "Three wrote it down and three voted. With only five people, somebody (red) did both."),
+],
+"private-set-intersection": [
+    ("intuition", psi_two(), "Dave's number $4$ gets both locks, once in this order and once in the other. It is $3$ both times."),
+],
+"pell-equation": [
+    ("intuition", pe_stones(), "Seven small terraces and one more stone (red) make a square of $8 \\times 8$."),
+],
+"pagerank": [
+    ("intuition", pr_three(), "Three pages in the end. What flows in is what flows out, so nothing changes any more."),
+],
+"offline-dynamic-connectivity": [
+    ("intuition", od_layers(), "Road $1$-$2$ must go first. If it is the inner layer, that is hard. Put it on last, and it is easy."),
+],
+"number-theoretic-transform": [
+    ("intuition", ntt_ring(), "Always times $4$ on a clock with $17$ hours. After four steps you are back, and the squares make a ring of only two."),
+],
+"nelder-mead": [
+    ("intuition", nm_three(), "The first three steps. The triangle gets longer while the slope is even."),
+],
 "line-convex-polygon": [
     ("intuition", lcp_hill(), "Once round the table, beginning at corner $1$. The height goes up once and down once."),
 ],
@@ -555,41 +580,20 @@ CUES = {
 "vector-clocks": [
     ("intuition", vc_two(), "Bob's answer beside the messages of the two others. Whoever is ahead is coloured."),
 ],
-"zero-knowledge": [
-    ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
-],
 "garbled-circuits": [
     ("intuition", gc_gate(), "One password from Alice and one from Bob open one box. What lies in it is again a password."),
 ],
-"private-set-intersection": [
-    ("intuition", psi_locks(), "Each side raises the hash to its own secret power and the other adds theirs: $H(x)^{ab} = H(x)^{ba}$, so common items match."),
-],
-"number-theoretic-transform": [
-    ("intuition", ntt_roots(), "Modulo $17$, $\\omega = 9$ has order $8$: its powers are $1, 9, 13, 15, 16, 8, 4, 2$, and its square $13$ has order $4$ (blue)."),
-],
 "crdts": [
     ("intuition", crdt_merge(), "Three doors, and the larger number for each. Whoever calls whom, the sum is $8$."),
-],
-"raft": [
-    ("intuition", raft_log(), "Terms in each server's log: entry $4$ is on the leader and two others, $3$ of $5$, a majority, so it is committed (green)."),
-],
-"pagerank": [
-    ("intuition", pr_graph(), "Four pages with damping $0.85$: $C$, linked from three pages, ranks highest, and $A$, linked only by $C$, inherits much of it."),
 ],
 "runge-kutta": [
     ("intuition", rk_hour(), "One hour from $1$ gram. The first speed leads to $2$, the speed at half-time to $2.5$. The truth is the grey curve."),
     ("one-hour-in-one-step", rk_half(), "Walk half an hour (dashed) and read the speed there, $1.5$. Then go back and use it for the whole hour.", "A speed from the middle of the hour"),
     ("when-it-goes-wrong", rk_stiff(), "Each step should bring the number closer to $0$. Instead it jumps to the other side, four times as far away.", "Something dies out quickly"),
 ],
-"nelder-mead": [
-    ("intuition", nm_flip(), "The worst corner flips through the midpoint of the other two, down into the valley (blue)."),
-],
 "dithering": [
     ("intuition", dith_row(), "Five pixels that should be $40\\%$ white. The red numbers are what each one hands to the next."),
     ("floyd-steinberg", dith_fs(), "This pixel owes $40\\%$. The four that come after it share the debt, in sixteenths."),
-],
-"seam-carving": [
-    ("intuition", seam(), "Pixel energies; the cheapest top-to-bottom path with each step to a neighbour below (red) is the seam to remove."),
 ],
 "flood-fill": [
     ("intuition", ff_grid(), "From the red pixel the paint comes to every open pixel that touches it, and stops at the walls."),
@@ -597,31 +601,7 @@ CUES = {
 "convex-hull-3d": [
     ("intuition", h3_visible(), "The lamp $p$ lights two faces (red). They go, and new faces run from the rim to $p$."),
 ],
-"union-of-intervals": [
-    ("intuition", ui_sweep(), "$[1, 4]$, $[3, 6]$, $[8, 10]$: the counter (red) goes up at starts and down at ends; where it is above zero lies the union, $[1, 6]$ and $[8, 10]$."),
-],
-"square-roots-mod-p": [
-    ("intuition", sq_tonelli(), "$\\sqrt 5$ modulo $41$: the guess $2$ has $2^2 = 5 \\cdot 9$, an error $9$ of order $4$; two corrections reach $28$, with $28^2 \\equiv 5$."),
-],
-"rotating-calipers": [
-    ("intuition", rc_width(), "The narrowest strip lies flush with the edge from $(3, 3)$ to $(8, 2)$; the corner $(7, 9)$ farthest from it sets the width, $34/\\sqrt{26} \\approx 6.67$."),
-],
-"trapezoidal-map": [
-    ("intuition", tm_walls(), "Walls up and down from the four endpoints cut the box around $s_1$ and $s_2$ into $3 \\cdot 2 + 1 = 7$ trapezoids, $A$ to $G$."),
-],
 'edge-colouring': [
     ("intuition", ec_fan(), 'A fan of $u$: the uncoloured edge $uv$ (dashed), then $f_1$, whose red edge is free at $v$, and $f_2$, whose blue edge is free at $f_1$.'),
-],
-'xor-basis': [
-    ("intuition", xb_basis(), 'The basis of $5, 9, 12, 6$: one number per leading bit (blue); $12 = 9 \\oplus 5$ adds nothing, so there are $2^3 = 8$ distinct XORs.'),
-],
-'offline-dynamic-connectivity': [
-    ("intuition", od_spans(), 'When each edge is present over seven steps, cut into segment-tree nodes; the three queries of $1$ and $3$ answer yes, no, yes (red).'),
-],
-'pell-equation': [
-    ("intuition", pe_sqrt7(), '$\\sqrt 7 = [2; 1, 1, 1, 4, \\dots]$ and $p^2 - 7q^2$ for its convergents: at the end of the period, $8/3$ gives $1$ (blue), so $8^2 - 7 \\cdot 3^2 = 1$.'),
-],
-'virtual-tree': [
-    ("intuition", vt_compress(), 'The virtual tree of $4, 7, 9, 12$: the keys (blue), their pairwise ancestors $0, 1, 2$ (red), and paths of length $3$ shrunk to one edge.'),
 ],
 }

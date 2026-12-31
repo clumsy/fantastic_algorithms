@@ -27,5 +27,13 @@ module.exports = (C, { R }) => {
     const p = C.P25519, x = 9n, rhs = (x ** 3n + 486662n * x * x + x) % p;
     ok(C.modPow(rhs, (p - 1n) / 2n, p) === 1n, 'x = 9 on the curve');
     for (let t = 0; t < 10; t++) { const s1 = bytes(32), s2 = bytes(32); ok(C.hex(C.x25519(s1, C.x25519Base(s2))) === C.hex(C.x25519(s2, C.x25519Base(s1))), 'commutes'); }
+    {
+    // the post's curve with eleven places, modulo 43: Alice 5, Bob 3, both at place 4
+    const add = (P, Q) => { if (!P) return Q; if (!Q) return P; const p = 43, m = x => ((x % p) + p) % p, inv = a => { for (let i = 1; i < p; i++) if (m(a * i) === 1) return i; }; if (P[0] === Q[0] && m(P[1] + Q[1]) === 0) return null; const l = P[0] === Q[0] ? m((3 * P[0] * P[0] + 12 * P[0] + 1) * inv(m(2 * P[1]))) : m((Q[1] - P[1]) * inv(m(Q[0] - P[0]))), x = m(l * l - 6 - P[0] - Q[0]); return [x, m(l * (P[0] - x) - P[1])]; };
+    const hops = (k, P) => { let r = null; for (let i = 0; i < k; i++) r = add(r, P); return r; }, start = [4, 11];
+    ok(hops(11, start) === null && hops(5, start).join() === '41,10' && hops(3, start).join() === '16,31', 'eleven places');
+    ok(hops(5, hops(3, start)).join() === '15,28' && hops(3, hops(5, start)).join() === '15,28', 'the same place');
+    ok(C.smallCurvePoints(43, 6).length === 43, 'all points');
+    }
     return 'RFC 7748 vectors 1 and 2, the iterated test after 1 and 1,000 rounds, and the Alice-Bob exchange of section 6.1; equal to Node X25519 on 20 random key pairs; x = 9 is on the curve and the shared secrets commute on 10 random pairs';
 };

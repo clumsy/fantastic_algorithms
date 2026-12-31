@@ -16,13 +16,13 @@ for i in range(1, H):
 j = min(range(W), key=lambda k: M[H - 1][k]); seam = [0] * H
 for i in range(H - 1, -1, -1): seam[i] = j; j = F[i][j]
 s = SVG(620, 250)
-for k, (T, title) in enumerate(((E, "energy e"), (M, "M = e + min of the three above"))):
+for k, (T, title) in enumerate(((E, "what it costs"), (M, "cheapest line to here"))):
     x0 = 20 + k * 320
     for i in range(H):
         for j in range(W):
             on = seam[i] == j
             s.rect(x0 + j * 44, 20 + i * 40, 42, 38, stroke="#d63031" if on else "#bbbbbb", fill="#ffe0e0" if on else "white", sw=2 if on else 0.8)
-            s.text(x0 + j * 44 + 21, 20 + i * 40 + 25, str(T[i][j]), size=16, color="#d63031" if on else "black")
-    s.text(x0 + 132, 242, title, size=15, color="gray")
+            s.text(x0 + j * 44 + 21, 20 + i * 40 + 25, str(T[i][j]), size=18, color="#d63031" if on else "black")
+    s.text(x0 + 132, 242, title, size=18, color="gray")
 s.save("img/table.svg")
 print(seam, M[-1])

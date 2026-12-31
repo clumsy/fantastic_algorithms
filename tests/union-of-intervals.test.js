@@ -22,5 +22,10 @@ module.exports = (C, { R }) => {
     }
     // speed: a million intervals
     const big = Array.from({ length: 2e5 }, () => { const l = Math.random() * 2e8; return [l, l + Math.random() * 1e3]; }), t0 = Date.now(), L = C.unionLength(big);
+    {
+    // the post's three visitors
+    const V = [[10, 13], [11, 15], [17, 18]], m = C.maxOverlap(V);
+    ok(C.unionLength(V) === 6 && m.depth === 2 && m.at === 11 && C.mergeIntervals(V).join('|') === '10,15|17,18' && C.stabbingPoints(V).join() === '13,18', 'three visitors');
+    }
     return 'union lengths, maximum overlaps, merged pieces and stabbing points matched brute force on ' + sets.toLocaleString('en-US') + ' random sets of up to 11 intervals, the stabbing points being as few as possible; 200,000 intervals took ' + (Date.now() - t0) + ' ms, covering ' + (100 * L / 2e8).toFixed(1) + '% of the line';
 };

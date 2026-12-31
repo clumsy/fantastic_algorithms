@@ -13,9 +13,9 @@ for _ in range(q):
 B = round(n / math.sqrt(q))
 mo = sorted(range(q), key=lambda i: (Q[i][0] // B, Q[i][1] if (Q[i][0] // B) % 2 == 0 else -Q[i][1]))
 cost = lambda order: sum(abs(Q[a][0] - Q[b][0]) + abs(Q[a][1] - Q[b][1]) for a, b in zip(order, order[1:]))
-s = SVG(480, 270)
+s = SVG(480, 254)
 S = 200
-for k, (order, name) in enumerate(((list(range(q)), "given order"), (mo, "Mo's order"))):
+for k, (order, name) in enumerate(((list(range(q)), "given order"), (mo, "good order"))):
     x0, y0 = 20 + k * 240, 20
     X = lambda l: x0 + l / n * S
     Y = lambda r: y0 + (1 - r / n) * S
@@ -26,7 +26,6 @@ for k, (order, name) in enumerate(((list(range(q)), "given order"), (mo, "Mo's o
     s.path("M" + " L".join(f"{X(Q[i][0]):.1f},{Y(Q[i][1]):.1f}" for i in order), color="red" if not k else "blue", arrow=False, sw=1.2)
     for l, r in Q:
         s.circle(X(l), Y(r), 2.5, stroke="black", fill="black")
-    s.text(x0 + S / 2, y0 + S + 18, f"{name}: the window moves {cost(order)}", size=12)
-s.text(14, 262, f"each dot is a query [l, r] (l across, r up); dashed: blocks of l, {B} wide", size=11, color="gray", anchor="start")
+    s.text(x0 + S / 2, y0 + S + 24, f"{name}: {cost(order):,}", size=17)
 s.save("img/order.svg")
 print(cost(list(range(q))), cost(mo))

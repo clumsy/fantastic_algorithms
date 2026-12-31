@@ -23,5 +23,9 @@ module.exports = (C, { R }) => {
     // a larger case: 20,000 points
     const big = pts(20000, 1e6), t0 = Date.now(), M = C.manhattanMST(big), ms = Date.now() - t0;
     ok(M.tree.length === 19999 && M.candidates <= 80000, 'big');
+    {
+    // the post's four corners: C and D are the farthest apart
+    const four = [[1, 1], [4, 5], [2, 6], [6, 2]], far4 = C.farthestPair(four); ok(four.map(p => C.rotate45(p).join('/')).join() === '2/0,9/-1,8/-4,8/4' && far4.d === 8 && [far4.i, far4.j].sort().join() === '2,3' && C.manhattan(four[0], four[1]) === 7, 'four corners');
+    }
     return 'the 45° rotation matched Chebyshev distance on 20,000 pairs; the O(n) farthest pair matched all pairs on 2,000 sets; the sweep MST matched Prim on ' + trials + ' sets with ties and repeats, using at most ' + maxRatio.toFixed(2) + 'n candidate edges; 20,000 points took ' + ms + ' ms with ' + M.candidates + ' candidates';
 };

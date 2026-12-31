@@ -30,5 +30,10 @@ module.exports = (C, { R }) => {
     bad[0] ^= 0x55; bad[5] ^= 0x10; bad[11] ^= 0xff; bad[18] ^= 1; bad[21] ^= 7;
     const d = C.rsDecode(bad, 10);
     ok(d.ok && String.fromCharCode(...d.msg) === 'Reed-Solomon' && d.errors.join() === '0,5,11,18,21', 'five of ten');
+    {
+    // the post's four points: only the line 3, 5, 7, 9 has three of the points 3, 5, 1, 9
+    const pts4 = [3, 5, 1, 9], best = []; for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { const st = (pts4[b] - pts4[a]) / (b - a), h = [0, 1, 2, 3].map(x => pts4[a] + st * (x - a)); best.push((a + 1) + '' + (b + 1) + ':' + h.filter((v, i) => Math.abs(v - pts4[i]) < 1e-9).length); }
+    ok(best.join() === '12:3,13:2,14:3,23:2,24:3,34:2', 'four points ' + best);
+    }
     return 'GF(256) checks passed; on ' + corrected + ' random blocks with 2 to 32 check bytes every pattern of up to half that many byte errors was corrected, at the right positions; with more errors the decoder reported failure ' + detected + ' times out of ' + over + ' and returned a wrong message ' + miscorrected + ' times; up to as many erasures as check bytes were always filled in; 5 errors in "Reed-Solomon" with 10 check bytes were found and fixed';
 };

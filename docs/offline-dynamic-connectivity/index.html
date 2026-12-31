@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Offline Dynamic Connectivity: Union-Find with Rollback</title>
     <!-- preview -->
-    <meta name="description" content="Edges added and removed, connectivity asked in between, all known in advance: each edge lives on O(log q) segment-tree nodes over time, and a union-find that undoes instead of deleting answers…"/>
+    <meta name="description" content="You can take off your coat but not the shirt under it. Programs have the same problem with everything that they did long ago. If you know the weather of the whole day, you can dress so that it never…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/offline-dynamic-connectivity/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Offline Dynamic Connectivity: Union-Find with Rollback"/>
-    <meta property="og:description" content="Edges added and removed, connectivity asked in between, all known in advance: each edge lives on O(log q) segment-tree nodes over time, and a union-find that undoes instead of deleting answers…"/>
+    <meta property="og:description" content="You can take off your coat but not the shirt under it. Programs have the same problem with everything that they did long ago. If you know the weather of the whole day, you can dress so that it never…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/offline-dynamic-connectivity/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,56 +37,92 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Every text editor has "undo". It takes back the last change, and that is easy. Taking back a
-change from an hour ago, and keeping everything since, is hard. Union-find has the same problem:
-it can undo the last union, but not remove an old one. But if you know the whole future, you can
-arrange the work so that the only one to go is always the last.</p>
-<p>This post describes offline dynamic connectivity: a graph changes by edges being added and removed, and questions
-ask whether two vertices are connected, or how many components there are, at given moments. When the whole sequence is
-known in advance, a segment tree over time and a union-find that can undo its last unions answer $q$ operations in
-$O(q \log q \log n)$.</p>
-<p><a href="../union-find/index.html">Union-Find</a> alone handles additions but cannot remove an edge;
-fully dynamic structures that answer online in polylogarithmic time exist, by Holm, de Lichtenberg and Thorup in 2001,
-but are much more complicated. The offline trick applies to any structure that can undo its last change: a knapsack
-whose items come and go, or a linear basis of numbers that are inserted and deleted.</p>
-<p>I like it because deleting, which
-union-find cannot do, is replaced by undoing, which is easy.</p>
+<p>You wear a shirt, a pullover and a coat. To take off the coat is easy. To take off the shirt and keep the coat on is not. You can only take off what you put on last.</p>
+<p>Many programs are like that. "Undo" takes back the last step. But try to take back a step from an hour ago and keep everything that you did since.</p>
+<p>Now suppose that you know today's weather, hour by hour. Then you can plan. What you need all day goes on first, and what you need only for an hour goes on last. So the next thing to take off is always the outer one.</p>
+<p>This post does that with roads. Roads are opened and closed, and in between somebody asks whether you can get from one town to another. If you know the whole calendar beforehand, it becomes quite easy.</p>
+<p>I like it because it never learns to take something away. It arranges things so that it never has to.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Union-find can join groups but never split them. If you know the whole future, you never need to: write down when each connection exists, and walk through time like a tree, joining a connection when you enter a stretch of time where it exists and undoing exactly that join when you leave. Undoing the last change is easy, which is all the walk ever asks for.</p>
+<p data-cue="0">You can only take off the clothes that you put on last. But if you know the weather of the whole day, put on first what you need the longest, and you will never have to take off anything from underneath. Do the same with roads that open and close. Find out for each road how long it is open. Then walk through the day so that a road which was opened last is always closed first. Now undo is enough, and undo is easy.</p>
 
-<h3 id="lifetimes-on-a-segment-tree">Lifetimes on a Segment Tree</h3>
-<p>Number the operations $0, 1, \dots, q - 1$. Each edge is present during an interval of time, from the operation
-that adds it up to the one that removes it, or to the end. Build a segment tree over the $q$ moments and store each
-edge at the $O(\log q)$ nodes whose ranges together make up exactly its interval, as in
-<a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a>. Then every moment's leaf lies below exactly the nodes holding
-the edges present at that moment. In this example, with seven operations, the edge $2$-$3$ is present during
-$[1, 7)$, which the tree splits into $[1, 3)$ and $[3, 7)$:</p>
-<img src="img/timeline.svg" alt="a timeline of seven operations, add 1-2, add 2-3, query 1~3, remove 1-2, query 1~3, add 1-3, query 1~3; below each, boxes showing when each edge is present: 1-2 during the first three steps, 2-3 from step 1 to the end in two boxes, 1-3 during the last two; the queries answer yes, no, yes" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="seven-moments">Three Towns, Seven Moments</h3>
+<p>There are three towns, and this is the calendar. "Ask" always means: can you get from $1$ to $3$?</p>
+<table class="steps">
+<thead><tr><th>moment</th><th>what happens</th><th>open roads</th><th>answer</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>open 1-2</td><td>1-2</td><td></td></tr>
+<tr><td>1</td><td>open 2-3</td><td>1-2, 2-3</td><td></td></tr>
+<tr><td>2</td><td>ask</td><td>1-2, 2-3</td><td class="result">yes</td></tr>
+<tr><td>3</td><td>close 1-2</td><td>2-3</td><td></td></tr>
+<tr><td>4</td><td>ask</td><td>2-3</td><td class="result">no</td></tr>
+<tr><td>5</td><td>open 1-3</td><td>2-3, 1-3</td><td></td></tr>
+<tr><td>6</td><td>ask</td><td>2-3, 1-3</td><td class="result">yes</td></tr>
+</tbody>
+</table>
+<p>When roads are only opened, <a href="../union-find/index.html">union-find</a> tells you at once which towns hang together. But at moment $3$ the road $1$-$2$ closes, although $2$-$3$ was opened after it. That is the shirt under the coat.</p>
 
-<h3 id="undoing-instead-of-deleting">Undoing Instead of Deleting</h3>
-<p>Walk the tree depth first. Entering a node, unite the ends of its edges; at a leaf, answer that moment's query;
-leaving the node, undo exactly the unions made on entering it. Undoing works if the union-find never changes anything
-it cannot put back: link by size, so that every tree stays at most $\log_2 n$ deep, and do not compress paths, so that a
-find changes nothing at all. A union then changes one parent pointer and one size, which a stack of the changed
-roots records.</p>
-<p>Each edge is united at $O(\log q)$ nodes, and each union or find costs $O(\log n)$, which gives
-$O(q \log q \log n)$ in total. The demo's code compared every answer with a search of the current graph after each
-change, on $600$ random sequences of additions, removals and queries; $200{,}000$ operations on $10{,}000$ vertices
-took $148$ milliseconds.</p>
+<h3 id="lifetimes-on-a-segment-tree">When Is Each Road Open?</h3>
+<p>Because you know the calendar, you can turn it round. Don't ask which roads are open at a moment. Ask at which moments a road is open:</p>
+<img src="img/timeline.svg" alt="the seven moments from left to right; below them the road 1-2 is open during the first three, the road 2-3 from moment 1 to the end in two pieces, and the road 1-3 during the last two; the answers are yes, no, yes"/>
+<p>$2$-$3$ is open from moment $1$ to moment $6$. In the picture it has two pieces, $1$ to $2$ and $3$ to $6$. Why?</p>
+<p><b>Cut the day in halves.</b> The whole day is the first piece. Cut it into two halves, each half in two again, and so on down to single moments. This is a tree of pieces. A road that is open all morning belongs to the piece "morning". One that is open a bit longer belongs to "morning" and to a small piece after it.</p>
+<p>So every road is a few pieces of the day, even if it is open for thousands of moments. For a million moments it is never more than about $40$.</p>
+
+<h3 id="undoing-instead-of-deleting">Walk Through the Day</h3>
+<p>Now walk through this tree. Begin with the whole day and go into the first half, then into its first half, and so on. There are three rules:</p>
+<ul>
+<li><b>You enter a piece.</b> Open all roads that belong to it.</li>
+<li><b>You come to a single moment.</b> Exactly the right roads are open now. If somebody asks, answer.</li>
+<li><b>You leave a piece.</b> Close the roads that you opened when you came in.</li>
+</ul>
+<p><b>What you opened last, you close first.</b> That is always true, because you leave the small piece before you leave the large one around it. So you only need "undo", and never a real "close".</p>
+<p><b>Undo is easy for union-find.</b> To join two groups, one arrow is changed and one number for the size. Write both down on a pile. To undo, take them from the pile and put the old values back.</p>
+<p>There is one thing that you must leave out. Usually union-find shortens its ways while it searches. That changes many arrows at once, and you would have to write them all down. So don't do it here. If you always hang the smaller group under the larger one, the ways stay short enough.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>The trick works with everything that can undo its last step:</p>
+<ul>
+<li><b>Networks.</b> A thousand cables were cut and mended last year. When was the network in one piece?</li>
+<li><b>How many groups are there?</b> Union-find counts that along the way.</li>
+<li><b>A rucksack.</b> Things are added to a list and taken off again. What is the best way to fill the rucksack at each moment? Adding a thing is easy, and taking it away is not.</li>
+<li><b>Can the towns be divided into two teams</b> so that every road joins different teams? That can also be undone.</li>
+</ul>
+<p>$200{,}000$ openings, closings and questions about $10{,}000$ towns took about $150$ milliseconds.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>You must know the future.</b> If the next question depends on your last answer, this doesn't work. There are methods that need no calendar, but they are much longer and slower.</p>
+<p><b>The same road twice.</b> A road can be opened, closed and opened again. Then it has two separate times. And if there are two roads between the same towns, the first closing ends only one of them.</p>
+<p><b>Roads that never close</b> are open until the end of the calendar. Don't forget them.</p>
+<p><b>If roads are only closed and never opened</b>, there is a simpler trick. Run the calendar backwards. Then they are only opened, and plain union-find is enough.</p>
+<p>In books knowing everything beforehand is called offline, and undoing is a rollback. For $q$ moments and $n$ towns it takes $O(q \log q \log n)$ steps.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">offline_connectivity</span>(ops[<span class="tk-num">0</span> .. q-<span class="tk-num">1</span>]) {
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge: [start, <span class="tk-kw">end</span>) <span class="tk-op">&lt;-</span> the moments it is present
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge: put it at the segment-tree nodes covering [start, <span class="tk-kw">end</span>)
-  <span class="tk-fn">walk</span>(root)
+<pre><code><span class="tk-fn">answer_all</span>(calendar) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> road: find from when to when it is open
+  cut that time into pieces of the tree,
+    <span class="tk-kw">and</span> note the road at <span class="tk-kw">each</span> piece
+  <span class="tk-fn">walk</span>(the whole day)
 }
-<span class="tk-fn">walk</span>(node) {
-  mark <span class="tk-op">&lt;-</span> the size of the union-find's undo stack
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v) at node: <span class="tk-fn">union</span>(u, v)       <span class="tk-com"># by size, no path compression</span>
-  <span class="tk-kw">if</span> node is a leaf: answer its query with find
-  <span class="tk-kw">else</span>: <span class="tk-fn">walk</span>(left child); <span class="tk-fn">walk</span>(right child)
-  undo unions <span class="tk-kw">until</span> the stack is back to mark
+
+<span class="tk-fn">walk</span>(piece) {
+  mark <span class="tk-op">&lt;-</span> the height of the undo pile
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> road noted at piece:
+    join its two towns
+  <span class="tk-kw">if</span> piece is a single moment:
+    answer what is asked there
+  <span class="tk-kw">else</span> {
+    <span class="tk-fn">walk</span>(first half of piece)
+    <span class="tk-fn">walk</span>(second half of piece)
+  }
+  undo <span class="tk-kw">until</span> the pile is back at mark
+}
+
+<span class="tk-fn">join</span>(a, b) {
+  a, b <span class="tk-op">&lt;-</span> the heads of their groups
+  <span class="tk-kw">if</span> a = b: <span class="tk-kw">return</span>
+  hang the smaller under the larger
+  put that change on the pile
 }
 </code></pre>
 
@@ -97,8 +133,7 @@ took $148$ milliseconds.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type one operation per line: <code>add u v</code>, <code>remove u v</code>, <code>query u v</code> or <code>count</code>, with
-vertices numbered from $0$; the answers appear below.</p>
+<p>Write your own calendar, one line for each moment. <code>add 1 2</code> opens a road, <code>remove 1 2</code> closes it, <code>query 1 3</code> asks, and <code>count</code> says how many groups of towns there are. Towns have numbers from $0$ on.</p>
 
 <script>
 
@@ -170,7 +205,7 @@ function odRun() {
         const ops = lines.map(l => { const w = l.split(/\s+/); if (w[0] === 'count') return ['count']; if (!['add', 'remove', 'query'].includes(w[0]) || w.length !== 3) throw new Error('cannot read "' + l + '"'); return [w[0], Number(w[1]), Number(w[2])]; });
         let n = 1; ops.forEach(op => op.slice(1).forEach(v => { if (!Number.isInteger(v) || v < 0 || v > 999) throw new Error('vertices are 0 to 999'); n = Math.max(n, v + 1); }));
         const ans = offlineConnectivity(n, ops); let k = 0;
-        out.innerHTML = '<ol start="0">' + ops.map(op => '<li><code>' + escapeHtml(op.join(' ')) + '</code>' + (op[0] === 'query' ? ': ' + (ans[k++] ? 'connected' : 'not connected') : op[0] === 'count' ? ': ' + ans[k++] + ' components among ' + n + ' vertices' : '') + '</li>').join('') + '</ol>';
+        out.innerHTML = '<ol start="0">' + ops.map(op => '<li><code>' + escapeHtml(op.join(' ')) + '</code>' + (op[0] === 'query' ? ': ' + (ans[k++] ? 'yes' : 'no') : op[0] === 'count' ? ': ' + ans[k++] + ' groups among ' + n + ' towns' : '') + '</li>').join('') + '</ol>';
     } catch (e) { out.innerHTML = '<p style="color: red;">' + escapeHtml(String(e.message || e)) + '</p>'; }
 }
 
@@ -200,13 +235,13 @@ odRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Never delete, only undo. The tree over time makes sure that the last union is always the first to go.</p>
-<details class="recall"><summary>Why must you know all the operations beforehand?</summary>
-<p>To know how long each edge will exist. Only then can you put it where it is joined once for a whole stretch of time.</p></details>
-<details class="recall"><summary>Why no path compression here?</summary>
-<p>It changes many pointers on every search. All of them would have to be written down and put back. Without it, a union changes only one pointer and one size.</p></details>
-<details class="recall"><summary>An edge exists from moment $1$ to moment $6$. Why isn't it stored at every single moment?</summary>
-<p>Two nodes of the tree are enough, $[1, 3)$ and $[3, 7)$. In general there are about $2\log_2 q$ of them at most.</p></details>
+<p class="remember">Never take away, only undo. The plan for the day makes sure that what came last goes first.</p>
+<details class="recall"><summary>Why must you know the whole calendar beforehand?</summary>
+<p>To know how long each road will be open. Only then can you put it on at the right time, under everything that goes earlier.</p></details>
+<details class="recall"><summary>Why may union-find not shorten its ways here?</summary>
+<p>That changes many arrows in a single search, and you would have to put them all back. Without it, a join changes only one arrow and one size.</p></details>
+<details class="recall"><summary>A road is open from moment $1$ to moment $6$. Why isn't it noted at each of the six moments?</summary>
+<p>Two pieces of the day are enough, $1$ to $2$ and $3$ to $6$. Then you open it only twice and not six times.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -218,7 +253,7 @@ odRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="16.0" y1="8.0" x2="16.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="43.0" y1="8.0" x2="43.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="70.0" y1="8.0" x2="70.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="97.0" y1="8.0" x2="97.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="124.0" y1="8.0" x2="124.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="151.0" y1="8.0" x2="151.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="178.0" y1="8.0" x2="178.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="205.0" y1="8.0" x2="205.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="18.0" y="14.0" width="77.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(21.34,27.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM797-351l0 81l-320 0l0-81zM908 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="45.0" y="42.0" width="50.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><rect x="99.0" y="42.0" width="104.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(46.94,55.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1000-351l0 81l-320 0l0-81zM1369 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="153.0" y="70.0" width="50.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(156.16,83.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM797-351l0 81l-320 0l0-81zM1166 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(73.08,116.00) scale(0.012)" fill="red" d="M68 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM849 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1388 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(129.85,116.00) scale(0.012)" fill="red" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28z"/><path transform="translate(181.08,116.00) scale(0.012)" fill="red" d="M68 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM849 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1388 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>When each edge is present over seven steps, cut into segment-tree nodes; the three queries of $1$ and $3$ answer yes, no, yes (red).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="14.0" width="92.0" height="84.0" fill="#dde6ff" stroke="blue" stroke-width="2" rx="8"/><rect x="28.0" y="28.0" width="64.0" height="56.0" fill="#ffe5e5" stroke="red" stroke-width="2" rx="8"/><path transform="translate(49.18,61.00) scale(0.015)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM797-351l0 81l-320 0l0-81zM908 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(49.10,26.00) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1000-351l0 81l-320 0l0-81zM1369 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="144.0" y="28.0" width="48.0" height="56.0" fill="#dde6ff" stroke="blue" stroke-width="2" rx="8"/><rect x="130.0" y="14.0" width="76.0" height="84.0" fill="none" stroke="red" stroke-width="2" rx="8"/><path transform="translate(155.42,61.00) scale(0.015)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1000-351l0 81l-320 0l0-81zM1369 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(158.62,26.00) scale(0.013)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM797-351l0 81l-320 0l0-81zM908 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(47.26,116.00) scale(0.012)" fill="gray" d="M165-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM821 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1230 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1794 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(154.53,116.00) scale(0.012)" fill="gray" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM823 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1418 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1751 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7z"/></svg><figcaption>Road $1$-$2$ must go first. If it is the inner layer, that is hard. Put it on last, and it is easy.</figcaption></figure>
 </aside>
 </article>
       </div>

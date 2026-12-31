@@ -16,5 +16,12 @@ module.exports = (C, { R }) => {
     // the Petersen graph has a perfect matching; two triangles joined by nothing do not
     const pet = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 5], [1, 6], [2, 7], [3, 8], [4, 9], [5, 7], [7, 9], [9, 6], [6, 8], [8, 5]];
     ok(C.hasPerfectMatching(10, pet) && !C.hasPerfectMatching(6, [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]]), 'Petersen yes, two triangles no');
+    {
+    // the post's two tables with their own numbers: three who know only Ann, and the ring; and the unlucky ring
+    const P = 2147483647n, table = (E) => { const M = Array.from({ length: 4 }, () => new Array(4).fill(0n)); for (const [u, v, x] of E) { M[u][v] = (BigInt(x) + P) % P; M[v][u] = (P - BigInt(x)) % P; } return M; };
+    ok(C.rankModP(table([[0, 1, 2], [0, 2, 3], [0, 3, 5]])) === 2, 'star');
+    ok(C.rankModP(table([[0, 1, 2], [1, 2, 3], [2, 3, 5], [0, 3, 7]])) === 4, 'ring');
+    ok(C.rankModP(table([[0, 1, 2], [1, 2, 3], [2, 3, -6], [0, 3, 4]])) === 2, 'unlucky ring');
+    }
     return 'random Tutte matrices mod 2^31 - 1 give the maximum matching size of all ' + trials + ' random graphs exactly, never overestimating; self-reduction recovers a maximum matching';
 };

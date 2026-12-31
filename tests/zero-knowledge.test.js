@@ -36,5 +36,11 @@ module.exports = (C, { rng }) => {
     const fixed = n => { const rr = rng(99); return Uint8Array.from({ length: n }, () => Math.floor(rr() * 256)); };
     const a = C.schnorrSign(G, x, 'one', fixed), b = C.schnorrSign(G, x, 'two', fixed);
     ok(a.t === b.t && C.zkExtract(G, C.zkChallenge(G, a.t, y, 'one'), a.s, C.zkChallenge(G, b.t, y, 'two'), b.s) === x, 'nonce reuse leaks the key');
+    {
+    // the post's small numbers: secret 7 behind 8, thought of 5, question 3, answer 4; and what question 4 would give away
+    const T = { p: 23n, q: 11n, g: 4n }, pw = k => C.modPow(4n, BigInt(k), 23n);
+    ok([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => Number(pw(k))).join() === '4,16,18,3,12,2,8,9,13,6,1', 'the list');
+    ok(C.zkRespond(T, 7n, 5n, 3n) === 4n && C.zkRespond(T, 7n, 5n, 4n) === 0n && C.zkVerify(T, 8n, 12n, 3n, 4n) && C.zkExtract(T, 3n, 4n, 4n, 0n) === 7n, 'three moves');
+    }
     return 'honest proofs verify in the 2048-bit group; in a group of order 1,019, simulated transcripts made without the key have exactly the distribution of real ones; two answers to one commitment revealed the key; a cheater with 1-bit challenges lasted ' + (passed / 300).toFixed(2) + ' rounds on average and never 20; Fiat-Shamir signatures verified and rejected changed messages, keys and signatures; two signatures with a reused nonce gave away the key';
 };

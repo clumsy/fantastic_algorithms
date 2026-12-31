@@ -3,103 +3,86 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You have a book of recipes that use twenty ingredients between them. For
-every possible shopping basket, how many of the recipes could you cook?
-There are a million baskets, and each has up to a million smaller baskets
-inside it. Going through all those pairs takes $3.5$ billion steps. Twenty
-passes over the baskets do it in $21$ million.</p>
-<p>This post describes three transforms on functions of the subsets of
-an $n$-element set: the <em>zeta</em> transform, which replaces each
-value $f(S)$ with the sum of $f$ over all subsets of $S$; its inverse,
-the <em>Möbius</em> transform, which is inclusion-exclusion; and
-<em>fast subset convolution</em>,
-$h(S) = \sum_{T \subseteq S} f(T)\, g(S \setminus T)$. Done directly,
-each costs $O(3^n)$, one term for every pair of a set and a subset of it;
-the transforms take $O(n 2^n)$ and the convolution $O(n^2 2^n)$. They come up wherever a
-problem is a dynamic program over subsets (bitmask DP): counting
-colourings, covers and partitions, Steiner trees, "sum over submasks"
-contest problems. Björklund, Husfeldt, Kaski and Koivisto gave the fast
-subset convolution in 2007. I like these because they are the subset
-version of <a href="../fft/index.html">Fast Fourier Transform</a>:
-turn a hard product into a pointwise one, multiply, and turn back.</p>
+<p>You have a book with recipes that use twenty ingredients between them. You go shopping, and you wonder which basket is the best. For every possible basket, how many of the recipes could you cook?</p>
+<p>There are about a million baskets. A recipe fits if everything it needs is in the basket. So for each basket you would look at all smaller ones inside it, and that makes three and a half billion looks.</p>
+<p>It can be done with twenty-one million. You go over all baskets twenty times, once for each ingredient, and each time you make one small addition.</p>
+<p>The same question comes up wherever things are put together from a few parts. Which rights does a user need? Which groups of guests can share a table? How many words can you lay with these letters?</p>
+<p>I like it because you never look at a basket inside a basket, and still nobody is forgotten.</p>
 
-<h3 id="sums-over-subsets">Sums over Subsets</h3>
-<p>The zeta transform $F(S) = \sum_{T \subseteq S} f(T)$ makes one pass
-per element. In pass $i$, every set that contains element $i$ adds the
-current value of the same set without $i$. After all the passes, each
-$T \subseteq S$ has reached $S$ along exactly one route, adding the
-missing elements of $S$ in the order of the passes, so it is counted
-once:</p>
-<img src="img/lattice.svg" alt="the eight subsets of a, b, c arranged by size, with arrows for the three passes: blue for a, red for b, green for c; each set receives from the set without the pass's element" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>With two elements you can follow every step. Let $f$ be $1$ for the empty
-set, $2$ for $a$, $3$ for $b$ and $4$ for $ab$. The pass for $a$ makes $a$
-into $1 + 2 = 3$ and $ab$ into $3 + 4 = 7$. The pass for $b$ makes $b$ into
-$1 + 3 = 4$ and $ab$ into $3 + 7 = 10$, which is $1 + 2 + 3 + 4$.</p>
-<p>That is $n$ passes over $2^n$ sets. The Möbius transform runs the
-same passes but subtracts, undoing each pass in turn, and gives back $f$
-from $F$: $f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|} F(T)$,
-which is inclusion-exclusion over the elements missing from $T$. Swapping
-"subset" for "superset" gives the transforms over supersets.</p>
-<p>The zeta transform turns the <em>OR convolution</em>
-$h(S) = \sum_{A \cup B = S} f(A)\, g(B)$ into a pointwise product: the
-transform of $h$ is $F \cdot G$, since a pair $A, B$ lies inside $S$
-exactly when its union does. Transform both, multiply, transform
-back.</p>
+<h3 id="sums-over-subsets">Eggs and Flour</h3>
+<p>Begin with two ingredients, eggs and flour. In the book there is $1$ recipe that needs neither, $2$ need only eggs, $3$ only flour, and $4$ need both. How many can you cook with each basket?</p>
+<p>Go over all baskets once for the eggs. Every basket <em>with</em> eggs takes over what the same basket <em>without</em> eggs has. Then do it once more for the flour:</p>
+<table class="steps">
+<thead><tr><th>basket</th><th>at first</th><th>after eggs</th><th>after flour</th></tr></thead>
+<tbody>
+<tr><td>empty</td><td>1</td><td>1</td><td class="result">1</td></tr>
+<tr><td>eggs</td><td>2</td><td>2 + 1 = 3</td><td class="result">3</td></tr>
+<tr><td>flour</td><td>3</td><td>3</td><td class="result">3 + 1 = 4</td></tr>
+<tr><td>both</td><td>4</td><td>4 + 3 = 7</td><td class="result">7 + 3 = 10</td></tr>
+</tbody>
+</table>
+<p>With both you can cook $1 + 2 + 3 + 4 = 10$, all of them. And you made only four additions.</p>
+<p><b>Why is nothing counted twice?</b> Take the recipe that needs neither. It comes to the basket with both on exactly one way, first by the eggs and then by the flour. The other way round isn't possible, because the eggs always come first.</p>
+<img src="img/lattice.svg" alt="the eight baskets that can be made from a, b and c, in rows by size; blue arrows for the round of a, red for b, green for c, each from a basket to the same one with one thing more"/>
+<p>With three ingredients there are three rounds, one for each colour. From any basket to any larger one there is exactly one way that goes first blue, then red, then green.</p>
 
-<h3 id="fast-subset-convolution">Fast Subset Convolution</h3>
-<p>The subset convolution needs $A$ and $B$ to be disjoint as well,
-which a union cannot tell. Sizes can: $A \cup B = S$ with
-$|A| + |B| = |S|$ holds exactly when $A$ and $B$ are disjoint. So split
-$f$ by the size of its argument into $f_0, \dots, f_n$, likewise $g$,
-take the zeta transform of every piece, and for each $k$ form
-$\sum_{i} \hat f_i \hat g_{k-i}$ pointwise. After the Möbius transform,
-its value at a set of size $k$ is the subset convolution there. That is
-$O(n)$ transforms of $O(n 2^n)$ and $O(n^2 2^n)$ products. Values
-modulo a prime keep the numbers small; the demo uses $998{,}244{,}353$.
-For $n = 16$, one convolution took $0.6$ seconds in Node, and $2.8$ for
-$n = 18$.</p>
-<p>A classic use counts partitions. Let $f(S) = 1$ when $S$ is a
-nonempty independent set of a graph (no edge inside it). The subset
-convolution power $f^{*j}$ at the full vertex set counts ordered
-sequences of $j$ disjoint independent sets covering all vertices, so
-$f^{*j}(V) / j!$ is the number of ways to colour the graph with exactly
-$j$ colours up to renaming them. The smallest $j$ with a nonzero count
-is the chromatic number. Björklund, Husfeldt and Koivisto used this idea,
-with inclusion-exclusion, to find the chromatic number in $O^*(2^n)$
-time.</p>
+<h3 id="going-back">Going Back</h3>
+<p>Now the other way. Somebody tells you how many recipes you can cook with each basket, $1, 3, 4, 10$. How many need <em>exactly</em> both?</p>
+<p>Do the same rounds and subtract where you added. After the eggs you have $1, 2, 4, 6$, and after the flour $1, 2, 3, 4$. There they are.</p>
+<p>In one line it is $10 - 3 - 4 + 1 = 4$. You take away those that need no flour and those that need no eggs. The one that needs neither was taken away twice, so add it again. This is known as <a href="../inclusion-exclusion/index.html">inclusion and exclusion</a>.</p>
 
-<h3 id="implementation">Implementation</h3>
-<p>The demo's code checked the zeta, Möbius, OR and subset convolution
-against the direct sums for random functions on up to $10$ elements,
-and its partition counts against a brute-force enumeration of set
-partitions on $150$ random graphs; with no edges they are the Stirling
-numbers of the second kind.</p>
+<h3 id="fast-subset-convolution">Two Who Share a Basket</h3>
+<p>A harder question. Ann and Ben divide a basket between them. Every ingredient goes to exactly one of the two. Ann can do $f$ things with her part, and Ben $g$ things with his. In how many ways can they do something, over all ways of dividing it?</p>
+<p>The trick is the size. Suppose that Ann's part and Ben's part together make the whole basket. If the basket has $6$ things and their parts have $3$ and $4$, then one thing was counted twice, and they overlap. <b>If the sizes add up exactly, there is no overlap.</b></p>
+<p>So sort everything by size first. Do the rounds from above for each size alone. Then multiply, but only sizes that add up to the size of the basket. In the end go back. That takes a few seconds for eighteen things, where dividing every basket by hand would take much longer.</p>
+
+<h3 id="guests-at-tables">Guests Who Quarrel</h3>
+<p>Ten guests are coming, and some of them can't stand each other. How many tables do you need, so that nobody sits with an enemy?</p>
+<p>Write down for each group of guests whether it can share a table, $1$ for yes and $0$ for no. Then divide the whole party into two such groups, as Ann and Ben divided the basket, then into three, and so on. As soon as you get something other than $0$, you have enough tables. You also know in how many ways it can be done.</p>
+<p>The demo does this for ten guests with fifteen quarrels, a famous picture called the Petersen graph. Two tables aren't enough, but three are.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Think of it when something is made of up to twenty parts:</p>
+<ul>
+<li><b>Rights.</b> A user has a set of rights. Which programs may he start? That is the question with the basket.</li>
+<li><b>Which numbers share a bit?</b> Write each number in bits. The bits that are $1$ are the ingredients.</li>
+<li><b>Teams.</b> Divide twenty people into teams, and each team has a value. What is the best division?</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Only for few things.</b> With every new ingredient there are twice as many baskets. Up to about twenty-five it works. With forty there are a million million, and nothing helps.</p>
+<p><b>One loop inside the other, in the right order.</b> The ingredients must be outside and the baskets inside. If you swap the two loops, things are counted twice. It is the most common mistake.</p>
+<p><b>The numbers get large.</b> Calculate on a clock with a large prime number of hours, if you only need to know whether something is zero, or take a type for large numbers.</p>
+<p><b>Looking for the largest and not for the sum?</b> The rounds work as well. But you can't go back, because from the largest you can't take anything away.</p>
+<p>In books going forward is the zeta transform, and going back is the Möbius transform. The sharing is the subset convolution. Andreas Björklund and three colleagues made it fast in 2007. For numbers in a row and not for baskets, the <a href="../fft/index.html">Fourier transform</a> plays the same part.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>zeta(f) {                  # sum over subsets
-  for i = 0 .. n - 1
-    for S with bit i set
-      f[S] += f[S without i]
+<pre><code># a basket is a number, bit i says if i is in it
+forward(f) {                 # sum over all inside
+  for each ingredient i:
+    for each basket S with i:
+      f[S] <- f[S] + f[S without i]
 }
-mobius(f): the same with -=
 
-subset_convolution(f, g) {
-  for k = 0 .. n:
-    F_k <- zeta(f on sets of size k)
-    G_k <- zeta(g on sets of size k)
-  for k = 0 .. n {
-    H <- mobius(sum_i F_i * G_(k-i))
-    h[S] <- H[S] for |S| = k
+back(f) {
+  the same with - where + was
+}
+
+shared(f, g) {               # each thing to one
+  for each size k {
+    F[k] <- forward(f, only baskets of size k)
+    G[k] <- forward(g, only baskets of size k)
   }
+  for each size k {
+    H <- back(sum of F[i] * G[k - i] over i)
+    h[S] <- H[S] for the baskets S of size k
+  }
+  return h
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit a graph's edges (one "u v" pair per line or
-comma-separated, up to $14$ vertices). The demo counts the ways to split
-its vertices into $j$ independent sets, for every $j$, with subset
-convolution; the first nonzero count gives the chromatic number. The
-default is the Petersen graph.</p>
+<p>Each pair is a quarrel between two guests. The page says for every number of tables in how many ways the guests can sit down in peace. Take away a few quarrels and see how the numbers grow.</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
@@ -111,8 +94,8 @@ function scRandom() {
 }
 function scRun() {
     const { names, E } = gdParse(document.getElementById('scedges').value, false), out = document.getElementById('scout'), n = names.length;
-    if (n > 14) { out.textContent = 'At most 14 vertices for the demo (2^n sets).'; return; }
-    if (E.some(([u, v]) => u === v)) { out.textContent = 'A vertex with an edge to itself is in no independent set, so there are no partitions.'; return; }
+    if (n > 14) { out.textContent = 'Take at most 14 guests.'; return; }
+    if (E.some(([u, v]) => u === v)) { out.textContent = 'Somebody quarrels with himself, so he can sit nowhere.'; return; }
     const t0 = performance.now(), counts = independentPartitions(n, E), ms = performance.now() - t0, chi = counts.findIndex((c, j) => j > 0 && c > 0);
     // a colouring with chi colours, found greedily over the independent sets for the picture: the counts are exact, the colouring is one example
     const colour = new Array(n).fill(-1), adj = names.map(() => new Set());
@@ -129,7 +112,7 @@ demo_html = r'''
 <div id="demo">
   <textarea id="scedges" rows="3" cols="60">0 1, 1 2, 2 3, 3 4, 4 0, 0 5, 1 6, 2 7, 3 8, 4 9, 5 7, 7 9, 9 6, 6 8, 8 5</textarea><br/>
   <button onClick="scRun()">Count</button>
-  <button onClick="scRandom()">Random graph</button>
+  <button onClick="scRandom()">Other quarrels</button>
   <div id="scout"></div>
 </div>'''
 further = [

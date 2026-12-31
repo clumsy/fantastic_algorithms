@@ -32,5 +32,9 @@ module.exports = C => {
         if (C.C4.winner(s) === side) wins++;
     }
     ok(wins >= G - 1, 'beats random: ' + wins + '/' + G);
+    {
+    // the post's two moves after 100 random games: share, bonus and sum
+    const sums = [[42, 70], [12, 30]].map(([w, n]) => [w / n, Math.SQRT2 * Math.sqrt(Math.log(100) / n)].concat(w / n + Math.SQRT2 * Math.sqrt(Math.log(100) / n)).map(v => v.toFixed(2)).join('/')); ok(sums.join() === '0.60/0.36/0.96,0.40/0.55/0.95', 'two moves ' + sums);
+    }
     return 'tic-tac-toe with 3,000 iterations against perfect play: no losses in 20 games (' + draws + ' draws); Connect Four: takes a win, blocks a column and makes an open three; beats a random player in ' + wins + ' of ' + G + ' games with 500 iterations';
 };

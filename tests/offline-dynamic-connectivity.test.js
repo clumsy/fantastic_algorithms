@@ -37,5 +37,9 @@ module.exports = (C, { R }) => {
         else ops.push(['query', R(n), R(n)]);
     }
     const t0 = Date.now(), A = C.offlineConnectivity(n, ops), ms = Date.now() - t0;
+    {
+    // the post's calendar: yes, no, yes
+    ok(C.offlineConnectivity(4, [['add', 1, 2], ['add', 2, 3], ['query', 1, 3], ['remove', 1, 2], ['query', 1, 3], ['add', 1, 3], ['query', 1, 3]]).map(v => v ? 'yes' : 'no').join() === 'yes,no,yes', 'calendar');
+    }
     return '600 random sequences of additions, removals and queries match a search after every change (' + queries + ' answers); 200,000 operations on 10,000 vertices, ' + A.length + ' queries, in ' + ms + ' ms';
 };

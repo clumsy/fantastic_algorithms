@@ -27,5 +27,11 @@ module.exports = (C, { R }) => {
     for (let t = 0; t < 40; t++) { const k = R(3999); let s = 0n; for (let i = Math.max(0, k - 1999); i <= Math.min(k, 1999); i++) s += BigInt(f[i]) * BigInt(g[k - i]); ok(ex[k] === s, 'exact ' + k); }
     // speed: two polynomials of 2^17 terms
     const big = Array.from({ length: 1 << 17 }, () => R(P)), t0 = Date.now(); C.polyMul(big, big); const ms = Date.now() - t0;
+    {
+    // the post's 21 times 13 on a clock with 17 hours: the values at 1, 4, 16, 13, their products, and the way back
+    const ring = [1, 4, 16, 13], at = f => ring.map(x => (f[0] + f[1] * x) % 17), pr = at([1, 2]).map((v, i) => v * at([3, 1])[i] % 17);
+    const back = [0, 1, 2, 3].map(k => pr.reduce((s, v, j) => s + v * ring[(16 - j * k) % 4], 0) * 13 % 17);
+    ok(at([1, 2]).join() === '3,9,16,10' && at([3, 1]).join() === '4,7,2,16' && pr.join() === '12,12,15,7' && back.join() === '3,7,2,0' && C.polyMul([1, 2], [3, 1]).slice(0, 3).join() === '3,7,2', '21 times 13: ' + pr + ' ' + back);
+    }
     return 'products modulo 998244353 matched the double loop on 300 random pairs; the transform evaluates at the powers of a root of order 16 and inverts exactly; power-series inverses and division with remainder checked on 100 cases each; three primes and the Chinese remainder theorem gave exact products of length-2,000 polynomials with coefficients up to a million; two polynomials of 131,072 terms multiplied in ' + ms + ' ms';
 };

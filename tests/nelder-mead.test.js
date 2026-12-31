@@ -17,5 +17,10 @@ module.exports = C => {
     const tr = [], M = C.nelderMead(C.mckinnon, [0, 0], { simplex: [[0, 0], [l1, l2], [1, 1]], maxIter: 200, trace: tr }), best = M.x, last = tr[tr.length - 1];
     const diam = Math.max(...last.flatMap(a => last.map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))));
     ok(Math.hypot(best[0], best[1]) < 1e-3 && diam < 1e-4 && C.mckinnon([0, -0.5]) < C.mckinnon(best) - 0.2, 'McKinnon: stuck at the origin ' + best);
+    {
+    // the post's three friends: the first three steps for a round valley at (4, 2)
+    const hill = p => (p[0] - 4) ** 2 + (p[1] - 2) ** 2, seen = []; C.nelderMead(hill, [0, 0], { trace: seen, simplex: [[0, 0], [1, 0], [0, 1]] });
+    ok(seen.slice(1, 4).map(s => s[0].join('/') + ' ' + hill(s[0]).toFixed(1)).join() === '1.5/1.5 6.5,3.75/0.25 3.1,4.25/1.75 0.1', 'three friends ' + JSON.stringify(seen.slice(0, 4)));
+    }
     return 'Nelder-Mead found the minimum of convex quadratics in ' + runs.map(([n, e]) => n + ' dimensions with ' + e + ' evaluations').join(', ') + '; Rosenbrock\'s valley from (-1.2, 1) took ' + R.evals + ' evaluations; from McKinnon\'s starting simplex its simplex shrank to width ' + diam.toExponential(0) + ' around the origin, which is not a minimum: f there is ' + C.mckinnon(best).toFixed(4) + ' against ' + C.mckinnon([0, -0.5]) + ' at (0, -0.5)';
 };

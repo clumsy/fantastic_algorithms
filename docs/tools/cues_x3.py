@@ -110,19 +110,6 @@ def nt_reciprocal():
 
 
 # ---------------------------------------------------------------- simulated annealing
-def sa_landscape():
-    f = lambda x: 1.6 + 0.6 * math.sin(3 * x) + 0.3 * math.sin(7 * x) + 0.25 * (x - 1.7) ** 2
-    xs = [i / 100 * 3.4 for i in range(101)]
-    out = inner(plot([f], 0, 3.4, h=96, colors=(Gy,), axis=False))
-    X = lambda v: 12 + v / 3.4 * 196
-    lo, hi = min(f(x) for x in xs), max(f(x) for x in xs)
-    Y = lambda v: 86 - (v - lo) / (hi - lo) * 76
-    a, b = 0.55, 1.6
-    pa, pb = (X(a), Y(f(a))), (X(b), Y(f(b)))
-    return pic(out, C(*pa, 4, fill=Rd, stroke=Rd), lab(pa[0], pa[1] + 16, "stuck", Rd), C(*pb, 4, fill=B, stroke=B), lab(pb[0], pb[1] + 16, "deep", B),
-               f'<path d="M{pa[0]:.0f},{pa[1] - 6:.0f} Q{(pa[0] + pb[0]) / 2:.0f},10 {pb[0]:.0f},{pb[1] - 6:.0f}" fill="none" stroke="darkorange" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#cue-ar-darkorange)"/>', h=104)
-
-
 def sa_cooling():
     n = 100
     geo = [(k, 2 * 0.96 ** k) for k in range(n)]
@@ -196,15 +183,14 @@ CUES = {
     ("what-amortised-does-not-promise", am_spike(), "Cheap in the long run, but one step still copies everything."),
 ],
 "reed-solomon": [
-    ("bytes-as-a-field", rs_field(), "In GF$(256)$ every nonzero byte is a power of $\\alpha = 2$: $1, 2, 4, \\ldots, 64$, then reduction by $x^8 + x^4 + x^3 + x^2 + 1$ takes over; addition is XOR."),
+    ("bytes-as-a-field", rs_field(), "Always times $2$. When the byte would get too large, it is folded back. All $255$ bytes except $0$ appear.", "There is one."),
 ],
 "newtons-method": [
     ("intuition", nt_digits(), "Newton for $\\sqrt 2$ from $1$: correct digits (blue) roughly double each step, $1, 3, 6, 12$."),
     ("newton-in-arithmetic", nt_reciprocal(), "$1/0.7$ by $x \\leftarrow x(2 - dx)$ from $\\frac{48}{17} - \\frac{32}{17} d$: the error squares each step.", "Division"),
 ],
 "simulated-annealing": [
-    ("intuition", sa_landscape(), "Downhill-only search stays in the first hollow (red); an occasional uphill step lets it climb out and reach the deeper one."),
-    ("cooling-schedules", sa_cooling(), "Geometric cooling $T_0 \\alpha^k$ (blue) against Hajek's $c / \\log k$ (red), which is provably correct but far too slow."),
+    ("cooling-schedules", sa_cooling(), "The usual way of cooling (blue), and the one that is sure to work (red). It takes for ever.", "Is it sure to find the best?"),
 ],
 "random-number-generators": [
     ("intuition", rng_lcg(), "Times $5$ plus $3$, sixteen times. Then you are back at the start."),

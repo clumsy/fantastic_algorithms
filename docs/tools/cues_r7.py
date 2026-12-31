@@ -127,22 +127,6 @@ def gj_pivot():
     return pic(*out, h=84)
 
 
-# ---------------------------------------------------------------- permutation rank
-def prank():
-    perm = [2, 0, 3, 1]
-    used = []; digits = []
-    for v in perm:
-        digits.append(sum(1 for u in range(v) if u not in used)); used.append(v)
-    facts = [6, 2, 1, 1]
-    w = 34; x0 = 60
-    out = [lab(x0 - 6, 23, "perm", anchor="end"), boxes(x0, 8, [str(v) for v in perm], w=w),
-           lab(x0 - 6, 53, "smaller", anchor="end"), boxes(x0, 38, [str(d) for d in digits], w=w, hi={0: B, 2: B, 1: B}),
-           lab(x0 - 6, 83, "× k!", anchor="end"), boxes(x0, 68, [str(f) for f in facts], w=w, size=12, stroke="#dddddd")]
-    rank = sum(d * f for d, f in zip(digits, facts))
-    out.append(lab(110, 112, f"rank {rank}", B))
-    return pic(*out, h=118)
-
-
 # ---------------------------------------------------------------- next permutation
 def nextperm():
     a = [1, 3, 5, 4, 2]
@@ -238,7 +222,22 @@ def seg_blocks():
     return pic(*out, h=120)
 
 
+# ---------------------------------------------------------------- Ranking Permutations
+def prank_book():
+    # four chapters of six lines; line 13 is in Cat's chapter
+    out = []
+    for k, n in enumerate(("Ann", "Bob", "Cat", "Dan")):
+        x = 10 + k * 51; col = Rd if k == 2 else Gy
+        out += [R(x, 24, 46, 74, fill="#eeeeee" if k < 2 else "white", stroke=col, sw=1.8 if k == 2 else 1), lab(x + 23, 17, n, Rd if k == 2 else "black")]
+        for i in range(6):
+            hot = k == 2 and i == 1; out.append(L(x + 7, 34 + i * 11, x + 39, 34 + i * 11, color=Rd if hot else "#bbbbbb", w=3 if hot else 1.4))
+    return pic(*out, brace(10, 107, 104, "skip 12", Gy), lab(135, 122, "then 1", Rd), h=136)
+
+
 CUES = {
+"permutation-rank": [
+    ("intuition", prank_book(), "Four chapters with six lines each. Cat, Ann, Dan, Bob is the second line of Cat's chapter."),
+],
 "rectangle-union": [
     ("the-covered-length", ru_tree(), "Elementary intervals $0$-$1$, $1$-$3$, $3$-$4$, $4$-$6$ with cover counts $1, 0, 1, 0$: the covered length is $1 + 1 = 2$."),
 ],
@@ -257,9 +256,6 @@ CUES = {
 "gauss-jordan": [
     ("intuition", gj_identity(), "$2x + y = 5$, $x + 3y = 10$: divide by the pivot, clear its column, repeat, until $x = 1$, $y = 3$ can be read off."),
     ("pivoting-and-rank", gj_pivot(), "Partial pivoting: in the first column row $2$ has the largest $|{-3}|$, so it becomes the pivot row.", "In floating point, dividing by a tiny pivot"),
-],
-"permutation-rank": [
-    ("intuition", prank(), "$2, 0, 3, 1$: count unused smaller values at each place, $2, 0, 1, 0$, and weight them by $3!, 2!, 1!, 0!$: rank $13$."),
 ],
 "next-permutation": [
     ("intuition", nextperm(), "$1, 3, 5, 4, 2$: the tail $5, 4, 2$ falls; swap the $3$ with $4$, the next larger in the tail, and reverse the tail: $1, 4, 2, 3, 5$."),

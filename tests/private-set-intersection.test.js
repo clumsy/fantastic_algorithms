@@ -26,5 +26,10 @@ module.exports = (C, { rng, R }) => {
     // the naive exchange of hashes falls to a dictionary of phone numbers
     const phones = Array.from({ length: 5 }, () => 5550000 + R(10000)), dict = Array.from({ length: 10000 }, (_, i) => 5550000 + i);
     ok(C.dictionaryAttack(C.naiveHashes(phones), dict).join() === phones.join(), 'naive hashes leak');
+    {
+    // the post's address books on a clock with 23 hours: Alice's secret is 3, Bob's is 5
+    const on23 = (v, k) => Number(C.modPow(BigInt(v), BigInt(k), 23n)), al = [2, 4, 9].map(v => [on23(v, 3), on23(on23(v, 3), 5)].join('/')), bo = [4, 13, 9].map(v => [on23(v, 5), on23(on23(v, 5), 3)].join('/'));
+    ok(al.join() === '8/16,18/3,16/6' && bo.join() === '12/3,4/18,8/6' && on23(4, 15) === 3, 'padlocks ' + al + ' ' + bo);
+    }
     return 'hashes land in the order-q subgroup and blinding commutes; 8 random pairs of sets gave the exact intersection (' + total + ' common items in all) and its size; blinded values matched no hash of a guessed item; exchanging plain hashes of 5 phone numbers let a 10,000-entry dictionary recover all of them';
 };

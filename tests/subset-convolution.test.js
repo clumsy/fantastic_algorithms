@@ -39,5 +39,10 @@ module.exports = (C, { R }) => {
     ok(JSON.stringify(C.independentPartitions(5, [])) === '[0,1,15,25,10,1]', 'Stirling');
     const c5 = C.independentPartitions(5, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]]);
     ok(c5[2] === 0 && c5[3] === 5, 'C5 ' + c5);
+    {
+    // the post's eggs and flour, there and back; and the party with fifteen quarrels needs three tables
+    const kitchen = C.zeta([1, 2, 3, 4], 2) || null, z = [1, 2, 3, 4]; C.zeta(z, 2); ok(z.join() === '1,3,4,10', 'eggs and flour ' + z); C.mobius(z, 2); ok(z.join() === '1,2,3,4', 'back');
+    const pet = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 5], [1, 6], [2, 7], [3, 8], [4, 9], [5, 7], [7, 9], [9, 6], [6, 8], [8, 5]], tb = C.independentPartitions(10, pet); ok(!tb[1] && !tb[2] && tb[3] > 0, 'tables ' + tb);
+    }
     return 'zeta, Moebius, OR and subset convolution equal to the direct sums on ' + count + ' random functions on up to 10 elements; partitions into independent sets equal to brute force on ' + graphs + ' random graphs; Stirling numbers; the 5-cycle';
 };

@@ -2,63 +2,89 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You want to visit four friends in different towns. The map of the whole country has a hundred
-thousand places on it. You sketch your own: the four towns, the junctions where the ways to them
-part, and lines in between with the kilometres. It has at most seven points, and it tells you
-everything you need for this trip.</p>
-<p>This post describes the virtual tree, also called the auxiliary or compressed tree, of $k$ chosen vertices in a
-large rooted tree: the chosen vertices together with the lowest common ancestors of every pair of them, joined by
-edges that stand for the paths between them. It has at most $2k - 1$ vertices, whatever the size of the tree, and is
-built in $O(k \log k)$ after preparing the tree once for <a href="../lowest-common-ancestor/index.html">Lowest Common
-Ancestor</a> queries.</p>
-<p>A problem that asks the same question about many small sets of vertices, such as "how many
-edges connect these $k$ cities?" or "which roads must be cut to separate these from the capital?", can then run a
-dynamic program on a tree of size $O(k)$ for each set instead of on the whole tree, so the total work is
-proportional to the total size of the sets.</p>
-<p>I like it because it throws away every vertex that cannot matter and keeps
-the shape of everything that can.</p>
+<p>You want to visit four friends who live in four different villages. The map of the whole country has a hundred thousand places on it. You need seven of them.</p>
+<p>So you sketch your own map. The four villages are on it, and the junctions where the roads to them part. In between are lines with the kilometres. All the places you only drive through are left out.</p>
+<p>Next week you visit five others, and you make a new sketch. If each one takes only a moment, you can do it thousands of times, however large the country is.</p>
+<p>It works wherever everything hangs together like a tree, with exactly one way between any two places. A family tree is like that. So are the folders on a computer, or a water network that begins at one spring.</p>
+<p>I like it because it throws away everything that can't matter and keeps the shape of the rest.</p>
 
-<h3 id="which-vertices">Which Vertices</h3>
-<p>Every branching point of the paths between chosen vertices is the lowest common ancestor of two of them, and every
-other vertex on those paths has exactly one way down towards the chosen ones, so it can be replaced by an edge of the
-right length.</p>
-<p>The pairs needed are few. Sort the chosen vertices by their entry time in a depth-first search,
-$v_1, v_2, \dots, v_k$. Then every pairwise lowest common ancestor is already the ancestor of some neighbouring pair,
-$\operatorname{lca}(v_i, v_{i+1})$: the subtrees of a depth-first order are contiguous, so if $\operatorname{lca}(v_i,
-v_j)$ is the meeting point of a pair, some neighbours in between meet there too. That gives at most $k - 1$ new
-vertices. Here the chosen vertices are $4, 7, 9, 12$, in that order, and their neighbours meet at $1$, $0$ and $2$:</p>
-<img src="img/tree.svg" alt="left: a tree of 13 vertices rooted at 0, with 4, 7, 9 and 12 in blue and their lowest common ancestors 0, 1 and 2 in red; right: the virtual tree 0 with children 1 and 2, 1 with children 4 and 7, 2 with children 9 and 12, edges labelled with path lengths 1, 1, 1, 3, 1, 3" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="which-vertices">Four Villages</h3>
+<p>Here is a small country with thirteen places. The four friends live in $A$, $B$, $C$ and $D$. On the right is the sketch:</p>
+<img src="img/tree.svg" alt="left: a tree of thirteen places with the villages A, B, C and D in blue and the junctions P, Q and R in red, R at the top; right: the sketch with these seven places only, R above P and Q, P above A and B, Q above C and D, and the lengths 1 and 1, 3 and 1, 3 and 1 on the lines"/>
+<p>How do you find the junctions? Comparing all pairs of villages takes long. Walk once around the whole tree, always keeping to the left. You come past the villages in the order $A$, $B$, $C$, $D$. Now it is enough to ask for each one and the next: <b>where do the ways to these two part?</b></p>
+<table class="steps">
+<thead><tr><th>neighbours</th><th>part at</th></tr></thead>
+<tbody>
+<tr><td>A and B</td><td class="result">P</td></tr>
+<tr><td>B and C</td><td class="result">R</td></tr>
+<tr><td>C and D</td><td class="result">Q</td></tr>
+</tbody>
+</table>
+<p>What about $A$ and $D$? They part at $R$, and you have that already. It is always so. Between $A$ and $D$ the walk must cross from the left side of $R$ to the right side at some point, and the two neighbours there part at $R$ too.</p>
+<p>Four villages have three pairs of neighbours, so there are at most three junctions. With fifty villages your sketch has at most $99$ places.</p>
 
-<h3 id="linking-with-a-stack">Linking with a Stack</h3>
-<p>Sort all the vertices of the virtual tree by entry time and keep a stack of the current root path. Before pushing a
-vertex $v$, pop every vertex that is not an ancestor of $v$, which an entry and exit time test answers in $O(1)$;
-the top of the stack is then $v$'s nearest ancestor in the virtual tree, its parent, and the edge between them has
-length $\operatorname{depth}(v) - \operatorname{depth}(\text{parent})$. Each vertex is pushed and popped once, so after
-sorting and the $O(k)$ lowest-common-ancestor queries the linking is linear. In the example, $7$'s parent is $1$ at
-distance $3$, through $3$ and $6$. The edge lengths add up to the size of the smallest subtree connecting the chosen
-vertices, here $1 + 1 + 1 + 3 + 1 + 3 = 10$ edges.</p>
-<p>The demo's code checked on $1{,}200$ random trees that the
-vertices are exactly the chosen ones and their pairwise ancestors, that every parent and edge length is right, and that
-the edge lengths add up to the subtree found by pruning leaves that were not chosen; $2{,}000$ sets of $50$ vertices
-in a tree of $100{,}000$ took $85$ milliseconds.</p>
+<h3 id="linking-with-a-stack">Drawing the Lines</h3>
+<p>Now you have seven places. What hangs on what? Go through them in the order of the walk, $R, P, A, B, Q, C, D$, and always remember the way from the top to where you are. If the next place isn't further down on that way, go back up until it is:</p>
+<table class="steps words">
+<thead><tr><th>next</th><th>way so far</th><th>go back from</th><th>hangs on</th><th>length</th></tr></thead>
+<tbody>
+<tr><td>P</td><td>R</td><td></td><td class="result">R</td><td>1</td></tr>
+<tr><td>A</td><td>R, P</td><td></td><td class="result">P</td><td>3</td></tr>
+<tr><td>B</td><td>R, P, A</td><td>A</td><td class="result">P</td><td>1</td></tr>
+<tr><td>Q</td><td>R, P, B</td><td>B, P</td><td class="result">R</td><td>1</td></tr>
+<tr><td>C</td><td>R, Q</td><td></td><td class="result">Q</td><td>3</td></tr>
+<tr><td>D</td><td>R, Q, C</td><td>C</td><td class="result">Q</td><td>1</td></tr>
+</tbody>
+</table>
+<p>The length is easy. Every place knows how far it is from the top. $A$ is $4$ away and $P$ is $1$, so there are $3$ between them.</p>
+<p>And how do you know that $B$ isn't below $A$? Before you begin, look at the clock during one walk around the country. Write down for each place when you came and when you left it for good. $B$ is below $A$ only if you came to $B$ between those two times.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Whatever you would do on the large map, do it on the sketch:</p>
+<ul>
+<li><b>How much cable connects these houses?</b> Add up the lines. For the four villages it is $3 + 1 + 3 + 1 + 1 + 1 = 10$.</li>
+<li><b>Which roads must be closed to cut off these villages from the capital?</b> Each line stands for a stretch of road, and only its cheapest piece matters.</li>
+<li><b>How are these people related?</b> The junctions are their common ancestors.</li>
+<li><b>Which folder contains all these files?</b> It is the topmost place of the sketch.</li>
+</ul>
+<p>It pays off when there are many such questions. In a country with $100{,}000$ places I made $2{,}000$ sketches of $50$ villages each. All together took less than a tenth of a second.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Sometimes a sketch is more than you need:</p>
+<ul>
+<li><b>Only one question.</b> Walk through the whole tree once. That is simpler.</li>
+<li><b>Only the distance between two places.</b> Then you need <a href="../lowest-common-ancestor/index.html">where their ways part</a>, and nothing else.</li>
+<li><b>Values on the roads change all the time.</b> Look at <a href="../heavy-light/index.html">cutting the tree into long roads</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Sort by the walk.</b> The number or the name of a village says nothing about where it lies. Many mistakes come from sorting by the number.</p>
+<p><b>A junction can come up twice.</b> With three roads from one junction two pairs of neighbours part there. A village can be a junction too. Put each place on the sketch only once.</p>
+<p><b>There mustn't be two ways.</b> In a real road network you can usually drive around in a circle, and then this doesn't work.</p>
+<p>In books the sketch is a virtual tree, an auxiliary tree or a compressed tree. A junction is the lowest common ancestor of two places. The order comes from a depth-first search.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>virtual_tree(keys) {                          # entry times, depths and LCA prepared once
-  sort keys by entry time
-  V <- keys plus lca(keys[i], keys[i + 1]) for every neighbouring pair
-  sort V by entry time, removing repeats
-  S <- empty stack
-  for v in V {
-    while S is not empty and top(S) is not an ancestor of v: pop S
-    if S is not empty: parent(v) <- top(S); length(v) <- depth(v) - depth(top(S))
-    push v
+<pre><code>sketch(villages) {
+  sort the villages by the order of the walk
+  P <- the villages, and for each one and the next
+       the place where their ways part
+  sort P by the walk, and take each place only once
+
+  way <- empty
+  for place in P {
+    while way isn't empty
+      and place isn't below the last one on it:
+        take the last one off
+    if way isn't empty:
+      hang place on the last one of the way,
+        length depth(place) - depth(that one)
+    put place on the way
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a random tree of $40$ vertices; click vertices to choose them, and their virtual tree is drawn in colour,
-chosen vertices in blue and added ancestors in red.</p>
+<p>This country has forty places. Click on the ones you want to visit. They turn blue, the junctions you need turn red, and the thick lines are your sketch. Choose two places next to each other, and then one far away.</p>
 '''
 demo_js = ESC + r'''
 
@@ -81,12 +107,12 @@ function vtDraw() {
     vtPos.forEach(([x, y], v) => { const c = vtKeys.has(v) ? 'blue' : inV.has(v) ? 'red' : '#999999'; svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7" fill="' + (vtKeys.has(v) ? '#dde6ff' : inV.has(v) ? '#ffe5e5' : 'white') + '" stroke="' + c + '" data-v="' + v + '" style="cursor: pointer"/>'; });
     document.getElementById('vtfig').innerHTML = svg + '</svg>';
     document.getElementById('vtfig').querySelectorAll('circle').forEach(el => el.onclick = () => { const v = Number(el.getAttribute('data-v')); if (vtKeys.has(v)) vtKeys.delete(v); else vtKeys.add(v); vtDraw(); });
-    document.getElementById('vtout').textContent = vtKeys.size + ' chosen, ' + (V.vertices.length - vtKeys.size) + (V.vertices.length - vtKeys.size === 1 ? ' ancestor added, ' : ' ancestors added, ') + V.vertices.length + ' vertices in the virtual tree; the chosen vertices are connected by ' + (vtKeys.size > 1 ? steinerSize(vtT, [...vtKeys]) : 0) + ' edges of the tree.';
+    const more = V.vertices.length - vtKeys.size; document.getElementById('vtout').textContent = vtKeys.size + ' chosen and ' + more + (more === 1 ? ' junction' : ' junctions') + ' added, so your sketch has ' + V.vertices.length + (V.vertices.length === 1 ? ' place' : ' places') + '. All its lines together are ' + (vtKeys.size > 1 ? steinerSize(vtT, [...vtKeys]) : 0) + ' long.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <p><button onClick="vtNew()">New tree</button> <button onClick="vtKeys.clear(); vtDraw()">Clear</button></p>
+  <p><button onClick="vtNew()">New country</button> <button onClick="vtKeys.clear(); vtDraw()">Clear</button></p>
   <div id="vtfig"></div>
   <p id="vtout"></p>
 </div>'''

@@ -18,8 +18,8 @@ for i in range(len(p)):
         a, b = X(p[i]), X(p[j]); h = (b - a) * 0.42
         col = "red" if p[j] - p[i] == 8 else "#999999"
         s.path(f"M{a},{y} C{a},{y - h} {b},{y - h} {b},{y}", color=col, arrow=False, sw=2 if col == "red" else 1.2)
-        s.text((a + b) / 2, y - h * 0.75 - 4, str(p[j] - p[i]), size=15, color=col)
+        s.text((a + b) / 2, y - h * 0.75 - 4, str(p[j] - p[i]), size=18, color=col)
 for v in p:
     s.circle(X(v), y, 6, stroke="black" if v != 2 else "red", fill="black" if v != 2 else "red")
-    s.text(X(v), y + 26, str(v), size=16)
+    s.text(X(v), y + 26, str(v), size=18)
 s.save("img/turnpike.svg")

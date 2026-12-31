@@ -12,14 +12,13 @@ terms = [a0] + period * 2
 p2, p1, q2, q1, rows = 0, 1, 1, 0, []
 for t in terms: p, q = t * p1 + p2, t * q1 + q2; rows.append((t, p, q, p * p - n * q * q)); p2, p1, q2, q1 = p1, p, q1, q
 assert rows[3][1:] == (8, 3, 1) and rows[7][1:] == (127, 48, 1)
-S = SVG(660, 180)
+S = SVG(660, 156)
 W = 61
-for k, lab in enumerate(["term", "p / q", "p² − 7q²"]): S.text(70, 52 + k * 45, lab, size=14, anchor="end", color="gray")
+for k, lab in enumerate(["whole part", "fraction", "difference"]): S.text(92, 52 + k * 45, lab, size=17, anchor="end", color="gray")
 for i, (t, p, q, v) in enumerate(rows):
-    x = 90 + i * W; col = "blue" if v == 1 else "black"
-    S.rect(x, 32, W - 6, 28, stroke="gray", fill="#eeeeee" if i == 0 else "white"); S.text(x + (W - 6) / 2, 52, str(t), size=15)
-    S.text(x + (W - 6) / 2, 97, f"{p}/{q}", size=15, color=col)
-    S.text(x + (W - 6) / 2, 142, str(v).replace("-", "−"), size=16, color=col)
-S.text(90 + 4.5 * W, 175, "one period: 1, 1, 1, 4", size=14, color="gray")
+    x = 104 + i * W; col = "blue" if v == 1 else "black"
+    S.rect(x, 32, W - 6, 28, stroke="gray", fill="#eeeeee" if i == 0 else "white"); S.text(x + (W - 6) / 2, 52, str(t), size=18)
+    S.text(x + (W - 6) / 2, 97, f"{p}/{q}", size=17, color=col)
+    S.text(x + (W - 6) / 2, 142, str(v).replace("-", "−"), size=18, color=col)
 S.save("img/sqrt7.svg")
 print(rows)

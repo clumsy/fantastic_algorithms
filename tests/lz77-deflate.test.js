@@ -33,5 +33,10 @@ module.exports = (C, { R }) => {
     }
     // text compresses about as well as zlib's default; an English-like sample shrinks to a third
     const txt = C.bytesOf(sample(20000)), c = C.deflate(txt).bytes;
+    {
+    // the post's abracadabra: 12 notes with copies of 4 from 7 back and 11 from 13 back; and the overlapping copy
+    const notes = s => C.lz77(C.bytesOf(s), { lazy: false }), show = ts => ts.map(t => Array.isArray(t) ? t.join('/') : t.len ? t.len + '/' + t.dist : typeof t === 'number' ? '.' : '.').join(' ');
+    const ab = notes('abracadabra, abracadabra!'), ba = notes('baaaaaaaa!'); ok(ab.length === 12 && ba.length === 4, 'abracadabra: ' + JSON.stringify(ab) + ' ' + JSON.stringify(ba));
+    }
     return 'LZ77 tokens expanded back to the input and DEFLATE output was read by Node\'s zlib, and zlib\'s output at levels 1, 6 and 9 was read back, on ' + cases + ' random, low-entropy, text and patterned inputs up to 20,000 bytes; package-merge gave complete length-limited codes on 300 frequency tables; on the text cases our streams were ' + (100 * ours / theirs).toFixed(1) + '% the size of zlib level 6, and 20,000 random common words shrank from ' + txt.length.toLocaleString('en-US') + ' to ' + c.length.toLocaleString('en-US') + ' bytes';
 };

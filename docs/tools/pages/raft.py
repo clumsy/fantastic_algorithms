@@ -2,67 +2,89 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A committee of five has one rule: a decision counts as soon as three have
-written it down. Later two of them fall ill, and it might be any two. Is the
-decision lost? No. At least one of the three is still there. This is the whole
-secret of five servers that must never forget anything.</p>
-<p>This post describes Raft, the consensus algorithm of Diego Ongaro and John Ousterhout (2014), which keeps a log of
-commands identical on a group of servers so that they behave as one reliable machine, as long as a majority of them is
-up and can talk. etcd and therefore Kubernetes, Consul, CockroachDB, TiKV and many other systems store their critical state
-this way.</p>
-<p>Raft does the same job as Lamport's Paxos, but it was designed to be understood: one leader at a time, elected for
-a numbered term, decides the order of everything, and two rules about votes and commits make every server agree on the past
-even when leaders crash and the network splits.</p>
-<p>I like it because the safety argument rests on one counting fact: any two
-majorities share a server.</p>
+<p>A committee of five has one rule. A decision counts as soon as three of them have written it down. Later two of them fall ill, and it could be any two. Is the decision lost?</p>
+<p>No. At least one of the three is still there. This is the whole secret of five computers that must never forget anything.</p>
+<p>Your bank needs that, and so does every large website. One computer alone isn't safe, because it can fail at any moment. So you take five and keep the same list on all of them. But then a new question comes up. What if they don't agree?</p>
+<p>Diego Ongaro and John Ousterhout published Raft in 2014. There was a method before, called Paxos, but hardly anybody understood it. They wanted one that students could explain to each other. Today it runs inside Kubernetes and many databases.</p>
+<p>I like it because everything hangs on something that you can count on your fingers.</p>
 
-<h3 id="terms-and-elections">Terms and Elections</h3>
-<p>Time is divided into numbered <em>terms</em>, each with at most one leader. A follower that hears nothing from a leader for
-a random <em>election timeout</em>, $150$ to $300$ ms here, increments the term, votes for itself and asks the others for votes.
-A server grants at most one vote per term, so a candidate that collects a majority is the only leader of its term; the random
-timeouts make it likely that one candidate starts well before the others.</p>
-<p>Any server that sees a larger term in any message
-adopts it and becomes a follower, so a deposed leader steps down as soon as it hears from the new term.</p>
-<p>The leader sends heartbeats, empty append messages, every $50$ ms to keep its followers from starting elections.</p>
+<h3 id="five-notebooks">Five Notebooks</h3>
+<p>Ann, Bob, Cem, Dora and Emil each have a notebook. Ann is in charge. Somebody proposes to paint the door green.</p>
+<p>Ann writes it down and tells the others. Bob and Cem write it down as well. Now it is in three notebooks, so it counts. Dora and Emil haven't heard of it yet.</p>
+<p>At this moment Ann and Bob fall ill. The other three need somebody new in charge. For that you need three votes out of five, and there is one more rule. <b>Never vote for somebody who knows less than you.</b></p>
+<table class="steps words">
+<thead><tr><th></th><th>notebook</th><th>vote for Emil?</th><th>vote for Cem?</th></tr></thead>
+<tbody>
+<tr><td>Cem</td><td>green door</td><td class="result">no</td><td>yes, himself</td></tr>
+<tr><td>Dora</td><td>empty</td><td>yes</td><td>yes</td></tr>
+<tr><td>Emil</td><td>empty</td><td>yes, himself</td><td>yes</td></tr>
+<tr><td>votes</td><td></td><td>2, not enough</td><td class="result">3</td></tr>
+</tbody>
+</table>
+<p>Emil can't win, because Cem refuses. Cem can. He has the green door in his notebook and tells Dora and Emil about it. Nothing is lost.</p>
 
-<h3 id="replicating-the-log">Replicating the Log</h3>
-<p>Clients send commands to the leader, which appends them to its log, each entry tagged with the current term, and sends them
-to the followers together with the index and term of the entry just before them. A follower accepts only if it has that previous
-entry; otherwise the leader steps back and retries with earlier entries, and once they match, the follower deletes anything
-after that point that disagrees and takes the leader's entries.</p>
-<p>This keeps the <em>log matching</em> property: if two logs have
-an entry with the same index and term, they are identical up to it. An entry is <em>committed</em> once the leader has stored it
-on a majority, and then every server applies it to its state machine:</p>
-<img src="img/logs.svg" alt="the logs of five servers, entries labelled by term; the leader S1 has six entries, S2 and S3 have the first five, so entry 5 is on a majority and committed; S4 holds a stale entry of term 2 at index 4, and S5 has only two entries" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="why-committed-entries-survive">Why It Always Works</h3>
+<p>Three people wrote it down, and three people voted. There are only five in all. So at least one of them did both. <b>That one person makes sure</b> that nobody wins who doesn't know about the decision.</p>
+<p>So whoever is in charge next knows everything that counted. And the one in charge never crosses out anything in his own notebook. That is the whole proof.</p>
+<p>With seven you need four, and three may be ill. With four you also need three, so only one may be ill. That is why people take an odd number.</p>
 
-<h3 id="why-committed-entries-survive">Why Committed Entries Survive</h3>
-<p>A server votes only for a candidate whose log is at least as up to date as its own: a later last term, or the same last term and
-at least as long. A committed entry is on a majority, and a winning candidate got votes from a majority; the two majorities share a
-server, which holds the entry and would only have voted for a candidate that holds it too. So every future leader has every
-committed entry, and since leaders never delete their own entries, nothing committed is ever lost.</p>
-<p>One more rule closes a gap. A new leader must not count replicas of an entry from an <em>earlier</em> term to commit it,
-because a server with a different entry at that index could still win a later election and overwrite it; Figure 8 of the Raft
-paper shows such a run. A leader commits only entries of its own term, which commits all earlier ones with them, and so it
-appends a no-op entry when it takes over.</p>
-<p>The demo's code checks four of the paper's five safety properties (one leader per term, log matching, leader completeness and
-identical applied commands) at every tick of $120$ random
-runs with crashes, restarts, partitions and lost messages, through $529$ elected terms.</p>
+<h3 id="terms-and-elections">Who Is in Charge?</h3>
+<p>Every $50$ thousandths of a second the leader says "I am still here". If somebody doesn't hear that for a while, he stands for election. He takes a new number for this period, votes for himself, and asks the others.</p>
+<p><b>Each one votes only once in each period.</b> So there can't be two winners with the same number.</p>
+<p><b>What if all stand at once?</b> Then each votes for himself, and nobody wins. So everybody waits for a random time, between $150$ and $300$ thousandths of a second. Usually one is clearly the first. If not, they try again with a new number.</p>
+<p><b>What if the old leader comes back?</b> He still believes that he is in charge. But as soon as he hears a higher number, he knows better and steps down. And without three votes he can't decide anything in the meantime.</p>
+
+<h3 id="replicating-the-log">Putting the Notebooks in Order</h3>
+<p>After a few crashes the notebooks may look like this. Each box is an entry, and the number says in which period it was written:</p>
+<img src="img/logs.svg" alt="the notebooks of five people, each entry with the number of its period; Ann, who leads, has six entries, Bob and Cem have the first five, so entry 5 is in three notebooks and counts; Dora has a wrong fourth entry, and Emil has only two"/>
+<p>Ann leads. When she sends a new entry, she always adds what should stand just before it. If that isn't in Dora's notebook, Dora says so. Then Ann goes one step back and tries again. Once they agree on a place, Dora crosses out everything after it and copies from Ann.</p>
+<p>Dora's red entry never counted, because it was in only one notebook. So it may go.</p>
+<p><b>One small trap.</b> A new leader finds an old entry that is in only two notebooks and sends it to a third. Does it count now? Not yet. In rare cases it could still be crossed out later. So he first writes a new entry of his own. When that is in three notebooks, everything before it counts as well.</p>
+
+<h3 id="which-one-to-take">When to Take It</h3>
+<p>It is made for a few computers that must agree:</p>
+<ul>
+<li><b>Something small that must never be wrong.</b> Who has the key? Which server is the main one? How are the settings? This is what it is for.</li>
+<li><b>Very much data.</b> Cut it into pieces, and let each piece have its own five.</li>
+<li><b>It should go on even without a majority</b>, as in a notes app on a train. Then take <a href="../crdts/index.html">data that merge by themselves</a>.</li>
+<li><b>Somebody may lie.</b> Raft trusts everybody. Against liars you need more computers and more messages.</li>
+</ul>
+<p><b>It takes one round trip.</b> Each decision must go to the others and back. If they stand on different continents, that is a tenth of a second.</p>
+<p><b>Write before you answer.</b> A computer that says "I have written it down" and then loses power before it is on the disk breaks everything.</p>
+<p><b>Don't write your own.</b> Take one that has been tested for years, such as etcd. We let ours crash, cut its lines and lose messages in $120$ random runs with $529$ periods, and it never broke a rule. But real computers have more ways to fail.</p>
+<p>In books a period is a term, the notebook is a log, and an entry that counts is committed.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>on election timeout: term += 1; vote for self; send RequestVote(term, last index, last term)
-on RequestVote: grant if no vote yet this term and the candidate's log is at least as up to date
-on votes from a majority: become leader; append a no-op; send AppendEntries to all
-on any message with a larger term: adopt it and become a follower
+<pre><code>heard nothing from a leader for a while:
+  period <- period + 1
+  vote for myself, ask the others
 
-leader -> follower f: AppendEntries(term, prev = next[f] - 1, term at prev, entries from next[f], commit)
-follower: reject unless log[prev].term matches; else drop conflicting entries, append, advance commit
-leader on success: match[f] <- prev + len; commit the largest N with log[N].term = term on a majority
-leader on failure: next[f] <- next[f] - 1 (or the follower's hint), and retry
+asked for my vote:
+  yes if I haven't voted in this period,
+  and the other notebook is at least
+  as far as mine
+
+three votes out of five:
+  I lead, and write an entry of my own
+
+I lead, and somebody has a wish:
+  write it down, send it to all, together
+  with the entry just before it
+  if one says no: go one entry back, try again
+  if three have it, and it is from my period:
+    it counts, and all before it
+
+I get an entry from the leader:
+  if the one before it fits: cross out what
+    disagrees after it, and copy
+  else: say no
+
+I hear of a higher period:
+  take that number, and stop leading
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Five servers run Raft in simulated time. Crash the leader, cut the cluster in two, and submit commands: the circles show each
-server's role and term, and the rows below show their logs, with committed entries filled in.</p>
+<p>Here are five computers. Submit a command, and see it go to the others. Then crash the leader and wait. Split them into two and three, and only the three go on. When you heal the split, the other two catch up.</p>
 '''
 demo_js = ESC + r'''
 
@@ -93,7 +115,7 @@ function rfDraw() {
     });
     document.getElementById('rffig').innerHTML = svg + '</svg>';
     const L = leaderOf(K);
-    document.getElementById('rfnote').textContent = 't = ' + K.t + ' ms. ' + (L ? 'Leader S' + (L.id + 1) + ' in term ' + L.term : 'No leader') + '; ' + K.committed.size + (K.committed.size === 1 ? ' entry' : ' entries') + ' committed; ' + K.msgs.toLocaleString('en-US') + ' messages sent. Safety violations: ' + (K.violations.length ? K.violations[0] : 'none') + '.';
+    document.getElementById('rfnote').textContent = 't = ' + K.t + ' ms. ' + (L ? 'S' + (L.id + 1) + ' leads in term ' + L.term : 'Nobody leads') + '. ' + K.committed.size + (K.committed.size === 1 ? ' entry counts, ' : ' entries count, ') + 'after ' + K.msgs.toLocaleString('en-US') + ' messages. Rules broken: ' + (K.violations.length ? K.violations[0] : 'none') + '.';
 }
 '''
 demo_html = r'''

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Virtual Trees: A Tree Compressed to k Vertices</title>
     <!-- preview -->
-    <meta name="description" content="The k chosen vertices of a huge tree and their pairwise lowest common ancestors, at most 2k - 1, linked by a stack in entry order in O(k log k), so per-query tree DPs cost O(k) instead of O(n)."/>
+    <meta name="description" content="You visit four friends in a country with a hundred thousand places. Sketch your own map with only the four villages and the junctions where the ways to them part. It takes a moment, however large the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/virtual-tree/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Virtual Trees: A Tree Compressed to k Vertices"/>
-    <meta property="og:description" content="The k chosen vertices of a huge tree and their pairwise lowest common ancestors, at most 2k - 1, linked by a stack in entry order in O(k log k), so per-query tree DPs cost O(k) instead of O(n)."/>
+    <meta property="og:description" content="You visit four friends in a country with a hundred thousand places. Sketch your own map with only the four villages and the junctions where the ways to them part. It takes a moment, however large the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/virtual-tree/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,59 +37,86 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You want to visit four friends in different towns. The map of the whole country has a hundred
-thousand places on it. You sketch your own: the four towns, the junctions where the ways to them
-part, and lines in between with the kilometres. It has at most seven points, and it tells you
-everything you need for this trip.</p>
-<p>This post describes the virtual tree, also called the auxiliary or compressed tree, of $k$ chosen vertices in a
-large rooted tree: the chosen vertices together with the lowest common ancestors of every pair of them, joined by
-edges that stand for the paths between them. It has at most $2k - 1$ vertices, whatever the size of the tree, and is
-built in $O(k \log k)$ after preparing the tree once for <a href="../lowest-common-ancestor/index.html">Lowest Common
-Ancestor</a> queries.</p>
-<p>A problem that asks the same question about many small sets of vertices, such as "how many
-edges connect these $k$ cities?" or "which roads must be cut to separate these from the capital?", can then run a
-dynamic program on a tree of size $O(k)$ for each set instead of on the whole tree, so the total work is
-proportional to the total size of the sets.</p>
-<p>I like it because it throws away every vertex that cannot matter and keeps
-the shape of everything that can.</p>
+<p>You want to visit four friends who live in four different villages. The map of the whole country has a hundred thousand places on it. You need seven of them.</p>
+<p>So you sketch your own map. The four villages are on it, and the junctions where the roads to them part. In between are lines with the kilometres. All the places you only drive through are left out.</p>
+<p>Next week you visit five others, and you make a new sketch. If each one takes only a moment, you can do it thousands of times, however large the country is.</p>
+<p>It works wherever everything hangs together like a tree, with exactly one way between any two places. A family tree is like that. So are the folders on a computer, or a water network that begins at one spring.</p>
+<p>I like it because it throws away everything that can't matter and keeps the shape of the rest.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">When a question only involves a handful of cities on a huge road tree, most of the tree is just long stretches of road leading nowhere useful. Keep the cities and the junctions where their routes split, and replace every stretch in between by a single road marked with its length. The small map answers the same questions, and the junctions turn out to be the meeting points of cities that come next to each other in a walk around the tree.</p>
+<p data-cue="0">On a huge map only a handful of places matter to you. Keep those, and the junctions where the ways to them part. Every stretch in between becomes one line with its length. The junctions are easy to find. Walk once around the whole tree, and you come past your places in some order. Each one and the next give you one junction, and there are no others. The small map answers the same questions as the large one.</p>
 
-<h3 id="which-vertices">Which Vertices</h3>
-<p>Every branching point of the paths between chosen vertices is the lowest common ancestor of two of them, and every
-other vertex on those paths has exactly one way down towards the chosen ones, so it can be replaced by an edge of the
-right length.</p>
-<p>The pairs needed are few. Sort the chosen vertices by their entry time in a depth-first search,
-$v_1, v_2, \dots, v_k$. Then every pairwise lowest common ancestor is already the ancestor of some neighbouring pair,
-$\operatorname{lca}(v_i, v_{i+1})$: the subtrees of a depth-first order are contiguous, so if $\operatorname{lca}(v_i,
-v_j)$ is the meeting point of a pair, some neighbours in between meet there too. That gives at most $k - 1$ new
-vertices. Here the chosen vertices are $4, 7, 9, 12$, in that order, and their neighbours meet at $1$, $0$ and $2$:</p>
-<img src="img/tree.svg" alt="left: a tree of 13 vertices rooted at 0, with 4, 7, 9 and 12 in blue and their lowest common ancestors 0, 1 and 2 in red; right: the virtual tree 0 with children 1 and 2, 1 with children 4 and 7, 2 with children 9 and 12, edges labelled with path lengths 1, 1, 1, 3, 1, 3" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="which-vertices">Four Villages</h3>
+<p>Here is a small country with thirteen places. The four friends live in $A$, $B$, $C$ and $D$. On the right is the sketch:</p>
+<img src="img/tree.svg" alt="left: a tree of thirteen places with the villages A, B, C and D in blue and the junctions P, Q and R in red, R at the top; right: the sketch with these seven places only, R above P and Q, P above A and B, Q above C and D, and the lengths 1 and 1, 3 and 1, 3 and 1 on the lines"/>
+<p>How do you find the junctions? Comparing all pairs of villages takes long. Walk once around the whole tree, always keeping to the left. You come past the villages in the order $A$, $B$, $C$, $D$. Now it is enough to ask for each one and the next: <b>where do the ways to these two part?</b></p>
+<table class="steps">
+<thead><tr><th>neighbours</th><th>part at</th></tr></thead>
+<tbody>
+<tr><td>A and B</td><td class="result">P</td></tr>
+<tr><td>B and C</td><td class="result">R</td></tr>
+<tr><td>C and D</td><td class="result">Q</td></tr>
+</tbody>
+</table>
+<p>What about $A$ and $D$? They part at $R$, and you have that already. It is always so. Between $A$ and $D$ the walk must cross from the left side of $R$ to the right side at some point, and the two neighbours there part at $R$ too.</p>
+<p>Four villages have three pairs of neighbours, so there are at most three junctions. With fifty villages your sketch has at most $99$ places.</p>
 
-<h3 id="linking-with-a-stack">Linking with a Stack</h3>
-<p>Sort all the vertices of the virtual tree by entry time and keep a stack of the current root path. Before pushing a
-vertex $v$, pop every vertex that is not an ancestor of $v$, which an entry and exit time test answers in $O(1)$;
-the top of the stack is then $v$'s nearest ancestor in the virtual tree, its parent, and the edge between them has
-length $\operatorname{depth}(v) - \operatorname{depth}(\text{parent})$. Each vertex is pushed and popped once, so after
-sorting and the $O(k)$ lowest-common-ancestor queries the linking is linear. In the example, $7$'s parent is $1$ at
-distance $3$, through $3$ and $6$. The edge lengths add up to the size of the smallest subtree connecting the chosen
-vertices, here $1 + 1 + 1 + 3 + 1 + 3 = 10$ edges.</p>
-<p>The demo's code checked on $1{,}200$ random trees that the
-vertices are exactly the chosen ones and their pairwise ancestors, that every parent and edge length is right, and that
-the edge lengths add up to the subtree found by pruning leaves that were not chosen; $2{,}000$ sets of $50$ vertices
-in a tree of $100{,}000$ took $85$ milliseconds.</p>
+<h3 id="linking-with-a-stack">Drawing the Lines</h3>
+<p>Now you have seven places. What hangs on what? Go through them in the order of the walk, $R, P, A, B, Q, C, D$, and always remember the way from the top to where you are. If the next place isn't further down on that way, go back up until it is:</p>
+<table class="steps words">
+<thead><tr><th>next</th><th>way so far</th><th>go back from</th><th>hangs on</th><th>length</th></tr></thead>
+<tbody>
+<tr><td>P</td><td>R</td><td></td><td class="result">R</td><td>1</td></tr>
+<tr><td>A</td><td>R, P</td><td></td><td class="result">P</td><td>3</td></tr>
+<tr><td>B</td><td>R, P, A</td><td>A</td><td class="result">P</td><td>1</td></tr>
+<tr><td>Q</td><td>R, P, B</td><td>B, P</td><td class="result">R</td><td>1</td></tr>
+<tr><td>C</td><td>R, Q</td><td></td><td class="result">Q</td><td>3</td></tr>
+<tr><td>D</td><td>R, Q, C</td><td>C</td><td class="result">Q</td><td>1</td></tr>
+</tbody>
+</table>
+<p>The length is easy. Every place knows how far it is from the top. $A$ is $4$ away and $P$ is $1$, so there are $3$ between them.</p>
+<p>And how do you know that $B$ isn't below $A$? Before you begin, look at the clock during one walk around the country. Write down for each place when you came and when you left it for good. $B$ is below $A$ only if you came to $B$ between those two times.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Whatever you would do on the large map, do it on the sketch:</p>
+<ul>
+<li><b>How much cable connects these houses?</b> Add up the lines. For the four villages it is $3 + 1 + 3 + 1 + 1 + 1 = 10$.</li>
+<li><b>Which roads must be closed to cut off these villages from the capital?</b> Each line stands for a stretch of road, and only its cheapest piece matters.</li>
+<li><b>How are these people related?</b> The junctions are their common ancestors.</li>
+<li><b>Which folder contains all these files?</b> It is the topmost place of the sketch.</li>
+</ul>
+<p>It pays off when there are many such questions. In a country with $100{,}000$ places I made $2{,}000$ sketches of $50$ villages each. All together took less than a tenth of a second.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Sometimes a sketch is more than you need:</p>
+<ul>
+<li><b>Only one question.</b> Walk through the whole tree once. That is simpler.</li>
+<li><b>Only the distance between two places.</b> Then you need <a href="../lowest-common-ancestor/index.html">where their ways part</a>, and nothing else.</li>
+<li><b>Values on the roads change all the time.</b> Look at <a href="../heavy-light/index.html">cutting the tree into long roads</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Sort by the walk.</b> The number or the name of a village says nothing about where it lies. Many mistakes come from sorting by the number.</p>
+<p><b>A junction can come up twice.</b> With three roads from one junction two pairs of neighbours part there. A village can be a junction too. Put each place on the sketch only once.</p>
+<p><b>There mustn't be two ways.</b> In a real road network you can usually drive around in a circle, and then this doesn't work.</p>
+<p>In books the sketch is a virtual tree, an auxiliary tree or a compressed tree. A junction is the lowest common ancestor of two places. The order comes from a depth-first search.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">virtual_tree</span>(keys) {                          <span class="tk-com"># entry times, depths and LCA prepared once</span>
-  sort keys by entry time
-  V <span class="tk-op">&lt;-</span> keys plus <span class="tk-fn">lca</span>(keys[i], keys[i + <span class="tk-num">1</span>]) <span class="tk-kw">for</span> every neighbouring pair
-  sort V by entry time, removing repeats
-  S <span class="tk-op">&lt;-</span> empty stack
-  <span class="tk-kw">for</span> v <span class="tk-kw">in</span> V {
-    <span class="tk-kw">while</span> S is <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> <span class="tk-fn">top</span>(S) is <span class="tk-kw">not</span> an ancestor of v: pop S
-    <span class="tk-kw">if</span> S is <span class="tk-kw">not</span> empty: <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">top</span>(S); <span class="tk-fn">length</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">depth</span>(v) - <span class="tk-fn">depth</span>(<span class="tk-fn">top</span>(S))
-    push v
+<pre><code><span class="tk-fn">sketch</span>(villages) {
+  sort the villages by the order of the walk
+  P <span class="tk-op">&lt;-</span> the villages, <span class="tk-kw">and</span> <span class="tk-kw">for</span> <span class="tk-kw">each</span> one <span class="tk-kw">and</span> the next
+       the place where their ways part
+  sort P by the walk, <span class="tk-kw">and</span> take <span class="tk-kw">each</span> place only once
+
+  way <span class="tk-op">&lt;-</span> empty
+  <span class="tk-kw">for</span> place <span class="tk-kw">in</span> P {
+    <span class="tk-kw">while</span> way isn't empty
+      <span class="tk-kw">and</span> place isn't below the last one on it:
+        take the last one off
+    <span class="tk-kw">if</span> way isn't empty:
+      hang place on the last one of the way,
+        length <span class="tk-fn">depth</span>(place) - <span class="tk-fn">depth</span>(that one)
+    put place on the way
   }
 }
 </code></pre>
@@ -101,8 +128,7 @@ in a tree of $100{,}000$ took $85$ milliseconds.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a random tree of $40$ vertices; click vertices to choose them, and their virtual tree is drawn in colour,
-chosen vertices in blue and added ancestors in red.</p>
+<p>This country has forty places. Click on the ones you want to visit. They turn blue, the junctions you need turn red, and the thick lines are your sketch. Choose two places next to each other, and then one far away.</p>
 
 <script>
 
@@ -169,12 +195,12 @@ function vtDraw() {
     vtPos.forEach(([x, y], v) => { const c = vtKeys.has(v) ? 'blue' : inV.has(v) ? 'red' : '#999999'; svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7" fill="' + (vtKeys.has(v) ? '#dde6ff' : inV.has(v) ? '#ffe5e5' : 'white') + '" stroke="' + c + '" data-v="' + v + '" style="cursor: pointer"/>'; });
     document.getElementById('vtfig').innerHTML = svg + '</svg>';
     document.getElementById('vtfig').querySelectorAll('circle').forEach(el => el.onclick = () => { const v = Number(el.getAttribute('data-v')); if (vtKeys.has(v)) vtKeys.delete(v); else vtKeys.add(v); vtDraw(); });
-    document.getElementById('vtout').textContent = vtKeys.size + ' chosen, ' + (V.vertices.length - vtKeys.size) + (V.vertices.length - vtKeys.size === 1 ? ' ancestor added, ' : ' ancestors added, ') + V.vertices.length + ' vertices in the virtual tree; the chosen vertices are connected by ' + (vtKeys.size > 1 ? steinerSize(vtT, [...vtKeys]) : 0) + ' edges of the tree.';
+    const more = V.vertices.length - vtKeys.size; document.getElementById('vtout').textContent = vtKeys.size + ' chosen and ' + more + (more === 1 ? ' junction' : ' junctions') + ' added, so your sketch has ' + V.vertices.length + (V.vertices.length === 1 ? ' place' : ' places') + '. All its lines together are ' + (vtKeys.size > 1 ? steinerSize(vtT, [...vtKeys]) : 0) + ' long.';
 }
 
 </script>
 <div id="demo">
-  <p><button onClick="vtNew()">New tree</button> <button onClick="vtKeys.clear(); vtDraw()">Clear</button></p>
+  <p><button onClick="vtNew()">New country</button> <button onClick="vtKeys.clear(); vtDraw()">Clear</button></p>
   <div id="vtfig"></div>
   <p id="vtout"></p>
 </div>
@@ -192,24 +218,23 @@ vtNew();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Keep the chosen places and the junctions between neighbours, and turn everything else into the length of a line.</p>
-<details class="recall"><summary>Why are there at most $2k - 1$ points for $k$ chosen ones?</summary>
-<p>Only neighbours in the order of the walk bring a junction, and there are $k - 1$ pairs of neighbours. $k + (k - 1) = 2k - 1$.</p></details>
+<p class="remember">Keep the places you visit and the junctions between neighbours. Everything else becomes the length of a line.</p>
+<details class="recall"><summary>You visit $50$ places. How many can there be on the sketch at most?</summary>
+<p>$99$. Only one place and the next in the walk bring a junction, and there are $49$ such pairs.</p></details>
 <details class="recall"><summary>Why is it enough to look at neighbours and not at all pairs?</summary>
-<p>Two places that are far apart in the walk part at a junction. Somewhere between them the walk passes from one of its branches to another, and the two neighbours there meet at the same junction.</p></details>
-<details class="recall"><summary>When you add a point, why do you first take others off the stack?</summary>
-<p>The stack holds the way from the root to the last point. Whatever doesn't lie on the way to the new one is finished. What is on top after that is the parent.</p></details>
+<p>Two places far apart in the walk part at some junction. In between the walk crosses from one of its branches to another, and the two neighbours there part at the same junction.</p></details>
+<details class="recall"><summary>When you add a place, why do you first go back up?</summary>
+<p>You remember the way from the top to the last place. Whatever isn't on the way to the new one is finished. The new place hangs on what remains last.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/blob/main/content/graph/CompressTree.h">CompressTree.h</a> - KACTL, the same construction.</li>
 <li class="related"><a href="../centroid-decomposition/index.html">Centroid Decomposition</a> - another way to answer many path questions on one tree.</li>
-<li class="related"><a href="../heavy-light/index.html">Heavy-Light Decomposition</a> - paths of a tree laid out in an array for range queries.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="110.0" y1="16.0" x2="60.0" y2="50.0" stroke="black" stroke-width="1.4"/><line x1="110.0" y1="16.0" x2="160.0" y2="50.0" stroke="black" stroke-width="1.4"/><line x1="60.0" y1="50.0" x2="30.0" y2="90.0" stroke="black" stroke-width="1.4"/><line x1="60.0" y1="50.0" x2="90.0" y2="90.0" stroke="black" stroke-width="1.4"/><line x1="160.0" y1="50.0" x2="140.0" y2="90.0" stroke="black" stroke-width="1.4"/><line x1="160.0" y1="50.0" x2="190.0" y2="90.0" stroke="black" stroke-width="1.4"/><path transform="translate(64.29,76.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(172.29,76.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="110.0" cy="16.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(106.21,20.30) scale(0.012)" fill="red" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="60.0" cy="50.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(57.56,54.30) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="160.0" cy="50.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(156.34,54.30) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="30.0" cy="90.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(26.12,94.30) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="90.0" cy="90.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(86.60,94.30) scale(0.012)" fill="blue" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><circle cx="140.0" cy="90.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(136.28,94.30) scale(0.012)" fill="blue" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><circle cx="190.0" cy="90.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(183.90,94.30) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM482 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/></svg><figcaption>The virtual tree of $4, 7, 9, 12$: the keys (blue), their pairwise ancestors $0, 1, 2$ (red), and paths of length $3$ shrunk to one edge.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="99.8" y1="28.1" x2="72.2" y2="49.9" stroke="black" stroke-width="1.4"/><line x1="120.2" y1="28.1" x2="147.8" y2="49.9" stroke="black" stroke-width="1.4"/><line x1="55.2" y1="69.1" x2="40.8" y2="92.9" stroke="black" stroke-width="1.4"/><line x1="68.0" y1="69.5" x2="80.0" y2="92.5" stroke="black" stroke-width="1.4"/><line x1="152.0" y1="69.5" x2="140.0" y2="92.5" stroke="black" stroke-width="1.4"/><line x1="164.8" y1="69.1" x2="179.2" y2="92.9" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="20.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(105.49,25.00) scale(0.014)" fill="red" d="M88 0l0-728l249 0q85 0 140 30q55 29 81 79q27 51 27 116q0 65-27 115q-26 50-81 78q-55 28-140 28l-197 0l0-83l193 0q58 0 93-17q34-16 51-47q16-31 16-74q0-43-16-75q-17-32-52-50q-35-18-93-18l-151 0l0 646zm418 0l-176-328l105 0l178 328z"/><circle cx="62.0" cy="58.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(57.53,63.00) scale(0.014)" fill="red" d="M88 0l0-728l249 0q85 0 140 31q55 31 81 84q27 52 27 117q0 65-27 118q-26 52-81 84q-55 31-140 31l-176 0l0-82l172 0q58 0 93-20q35-19 51-54q16-34 16-77q0-43-16-77q-16-34-51-53q-36-20-94-20l-151 0l0 646z"/><circle cx="158.0" cy="58.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(152.65,63.00) scale(0.014)" fill="red" d="M353-228l96 0l81 107l21 28l121 161l-97 0l-79-106l-20-27zm30 238q-93 0-166-45q-73-46-115-129q-42-84-42-199q0-116 42-200q42-83 115-129q73-45 166-45q93 0 166 45q73 46 114 129q42 84 42 200q0 115-42 199q-41 83-114 129q-73 45-166 45zm0-86q65 0 117-33q53-33 84-97q31-65 31-157q0-94-31-158q-31-64-84-97q-52-33-117-33q-66 0-118 33q-53 33-84 97q-31 64-31 158q0 92 31 156q31 64 84 98q52 33 118 33z"/><circle cx="34.0" cy="104.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(29.17,109.00) scale(0.014)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="86.0" cy="104.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(81.42,109.00) scale(0.014)" fill="blue" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="134.0" cy="104.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(128.89,109.00) scale(0.014)" fill="blue" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="186.0" cy="104.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(180.95,109.00) scale(0.014)" fill="blue" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/></svg><figcaption>The walk comes past $A$, $B$, $C$, $D$. $A$ and $B$ part at $P$, $B$ and $C$ at $R$, $C$ and $D$ at $Q$. That's all.</figcaption></figure>
 </aside>
 </article>
       </div>

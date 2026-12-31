@@ -32,4 +32,9 @@ module.exports = (C, { R }) => {
     for (let i = 0; i < 2000; i++) tot += C.virtualTree(T, Array.from({ length: 50 }, () => R(n))).vertices.length;
     const ms = Date.now() - t0;
     return trees + ' random trees: the virtual tree has exactly the keys and their pairwise LCAs, each linked to its nearest such ancestor with the right path length, and its edge lengths add up to the Steiner tree found by pruning; 2,000 queries of 50 keys in a tree of 100,000 vertices took ' + ms + ' ms';
+    {
+    // the post's country: villages A 7, B 4, C 12, D 9, junctions P 1, Q 2, R 0
+    const land = C.prepare(13, [[0, 1], [0, 2], [1, 3], [1, 4], [3, 5], [3, 6], [6, 7], [2, 8], [2, 9], [8, 10], [10, 11], [10, 12]]), sk = C.virtualTree(land, [7, 4, 12, 9]);
+    ok(sk.vertices.length === 7 && C.steinerSize(land, [7, 4, 12, 9]) === 10 && [[7, 1, 3], [4, 1, 1], [12, 2, 3], [9, 2, 1], [1, 0, 1], [2, 0, 1]].every(([v, p, d]) => sk.parent.get(v).join() === p + ',' + d), 'four villages');
+    }
 };

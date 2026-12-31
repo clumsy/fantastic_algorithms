@@ -2,58 +2,73 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>How many visitors were in the museum at the busiest moment? You don't need to look at
-any single one of them. Stand at the door with a counter, add one when somebody comes in
-and take one off when somebody leaves. The highest number is the answer. And whenever the
-counter shows zero, nobody was there.</p>
-<p>This post describes a handful of questions about intervals on a line that one sweep answers: the total length covered by their union, the
-merged list of non-overlapping pieces, the largest number of intervals that share a point, and the fewest points that hit every interval.</p>
-<p>Booking
-systems ask how many rooms a day's meetings need, calendars merge busy times, genome tools merge overlapping reads, and logs add up the time a server
-was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> is the same sweep one dimension up.</p>
-<p>I like these because the same few lines, a sort and a
-counter, solve every one of them.</p>
+<p>You have a list from a museum. For every visitor it says when they came and when they left. How many were inside at the busiest moment? For how many hours was anybody there at all?</p>
+<p>You could take each minute of the day and count who was there. Or you compare every visitor with every other. Both take long, and both are unnecessary.</p>
+<p>Stand at the door in your mind. When somebody comes in, add one. When somebody leaves, take one off. The highest number is the busiest moment. And whenever the counter shows zero, the museum is empty.</p>
+<p>The same few lines tell you how many meeting rooms an office needs, when you are free this week, and for how long a server was down last month.</p>
+<p>I like it because you sort once and count, and a whole handful of questions is answered.</p>
 
-<h3 id="one-sweep">One Sweep</h3>
-<p>Turn every interval $[l, r]$ into two events, $+1$ at $l$ and $-1$ at $r$, and sort them by position, with starts before ends at equal positions so
-that intervals that touch count as overlapping. Sweeping through them keeps a count of the intervals covering the current position. The union is the set
-of positions where the count is positive.</p>
-<p>Take $[1, 4]$, $[2, 6]$ and $[8, 9]$. The count goes $1$ at $1$, $2$ at $2$, $1$ at $4$, $0$ at $6$, then $1$ at $8$
-and $0$ at $9$. So the union is $[1, 6]$ and $[8, 9]$, of length $6$, and at most two overlap.</p>
-<p>Each time the count rises from $0$ a piece starts, and each time it falls back to $0$ the piece ends, which gives
-both the merged pieces and, summed, the length. The largest value of the count is the largest number of intervals that overlap, the number of meeting rooms
-needed:</p>
-<img src="img/sweep.svg" alt="seven intervals above a line, and below them the count of intervals covering each position, a step function rising at left ends and falling at right ends; the three stretches where it is positive form the union, of total length 15, and its maximum, 3, is marked" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Sorting costs $O(n \log n)$ and the sweep $O(n)$. In the demo's tests every answer matched a count over a fine grid on $3{,}000$ random sets of
-intervals, including empty intervals and intervals sharing endpoints.</p>
+<h3 id="one-sweep">Three Visitors</h3>
+<p>Ann is there from $10$ to $13$, Bob from $11$ to $15$, and Cleo from $17$ to $18$. Forget who belongs to which time, and only write down what happens at the door, in order:</p>
+<table class="steps">
+<thead><tr><th>time</th><th>at the door</th><th>inside</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>+1</td><td>1</td></tr>
+<tr><td>11</td><td>+1</td><td class="result">2</td></tr>
+<tr><td>13</td><td>−1</td><td>1</td></tr>
+<tr><td>15</td><td>−1</td><td class="result">0</td></tr>
+<tr><td>17</td><td>+1</td><td>1</td></tr>
+<tr><td>18</td><td>−1</td><td class="result">0</td></tr>
+</tbody>
+</table>
+<p>Everything is in the last column. The largest number is $2$, from $11$ to $13$. The counter leaves zero at $10$ and comes back at $15$. It leaves zero again at $17$ and comes back at $18$. So somebody was there from $10$ to $15$ and from $17$ to $18$, six hours in all.</p>
+<p>If you only add up the visits, you get $3 + 4 + 1 = 8$ hours. That is too much, because from $11$ to $13$ there were two, and those hours were counted twice.</p>
+<p>With more visitors nothing changes. The lines at the top are the visits, and the steps below show how many are inside:</p>
+<img src="img/sweep.svg" alt="seven visits as lines, and below them a staircase that goes up at each beginning and down at each end; three stretches where it is above zero are marked in blue, 15 hours together, and the highest step is 3"/>
 
-<h3 id="the-fewest-stabbing-points">The Fewest Stabbing Points</h3>
-<p>To place the fewest points so that every interval contains one, the rule of <a href="../greedy-exchange/index.html">Greedy Algorithms and Exchange Arguments</a> is to sort the intervals by
-their right ends and, whenever an interval contains no point yet, put a point at its right end. Some optimal solution has a point in the first interval;
-moving that point to the interval's right end still hits it and can only hit more of the later ones, which all end further right; repeating the argument
-shows the greedy choice is optimal. The tests confirm it against all subsets of right ends. The number of points equals the largest number of pairwise
-disjoint intervals, a duality between packing and covering that the same greedy proves.</p>
+<h3 id="the-fewest-stabbing-points">The Guard's Rounds</h3>
+<p>A guard should see every visitor at least once. She wants to walk through the museum as few times as possible. When should she go?</p>
+<p>Think of the visitor who leaves first. That is Ann, at $13$. The guard has to go before that. But why earlier than necessary? <b>The best moment is just before Ann leaves.</b> Nobody else has left by then, and the later she goes, the more of the others have come.</p>
+<p>At $13$ she sees Ann and Bob. Cross out both. Of those who are left, Cleo leaves first, at $18$. So the second round is then, and two rounds are enough.</p>
+<p>Fewer is impossible. Ann and Cleo were never there at the same time, so one round can't be enough for both. It is always like that. For each round there is one visitor who had left before the next one came, and each of those needs a round of their own.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know and what you ask:</p>
+<ul>
+<li><b>One question about all visits.</b> Sort and count, as above. A million visits take about a second.</li>
+<li><b>They come in one after the other, right now.</b> Then you don't even have to sort. A counter at the door is enough.</li>
+<li><b>Who was there at a certain time, asked again and again.</b> Build an <a href="../interval-tree/index.html">interval tree</a>.</li>
+<li><b>Areas and not stretches of time.</b> A sweep works there too. See <a href="../rectangle-union/index.html">the area under many rectangles</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>One leaves at $13$ and another comes at $13$.</b> Did they meet? You have to decide, and it changes the answer. For meeting rooms they didn't, because the second can use the same room. Then sort the one who leaves first. The code here says that they met, and lets the newcomer in first.</p>
+<p><b>Comparing neighbours only isn't enough.</b> If you want to join visits that overlap, don't look only at the one before. A long visit can still go on when the next two are already over. Remember the latest end so far, or use the counter.</p>
+<p><b>Over midnight.</b> Somebody who comes at $23$ and leaves at $1$ has an end before the beginning. Write times with the date, or cut the visit in two at midnight.</p>
+<p>In books the visits are intervals, and all the hours together are their union. Victor Klee asked in 1977 whether there is a faster way than sorting. There isn't, if you may only compare times.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>sweep(intervals) {
-  E <- (l, +1) and (r, -1) for every [l, r], sorted by position, +1 first at ties
-  count <- 0
-  for (x, d) in E {
-    if d = +1 and count = 0: start <- x               # a merged piece begins
-    count <- count + d; depth <- max(depth, count)
-    if d = -1 and count = 0: output [start, x]          # and ends; length += x - start
+<pre><code>at_the_door(visits) {
+  E <- (start, +1) and (end, -1) for each visit
+  sort E by time; if two are equal, +1 first
+  inside <- 0
+  for (time, d) in E {
+    if inside = 0: somebody is there from now on
+    inside <- inside + d
+    most <- max(most, inside)
+    if inside = 0: the museum is empty from now on
   }
 }
 
-stab(intervals) {
-  sort by right end; last <- -infinity
-  for [l, r]: if l > last: last <- r; output r
+rounds(visits) {
+  sort by end; last <- long ago
+  for each visit (start, end):
+    if start > last: last <- end; go at last
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Random meetings during a day, as intervals. The demo merges them, adds up the time covered, finds how many rooms they need and when the busiest moment
-is, and places the fewest checks that see every meeting.</p>
+<p>Each line is one visitor. Below them in blue is the time when somebody was there, the red line is the busiest moment, and the dashed lines are the guard's rounds. Try twice as many visitors. The busiest moment changes a lot, the number of rounds hardly at all.</p>
 '''
 demo_js = ESC + r'''
 
@@ -62,7 +77,7 @@ function ivNew(n) { ivI = Array.from({ length: n }, () => { const l = 8 * 60 + M
 function ivDraw() {
     const W = 520, row = 12, H = 60 + ivI.length * row, X = m => 20 + (m - 480) / 600 * (W - 40), hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const M = mergeIntervals(ivI), mo = maxOverlap(ivI), S = stabbingPoints(ivI);
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="meetings as intervals">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="visits as lines">';
     for (let h = 8; h <= 18; h += 2) svg += '<line x1="' + X(h * 60) + '" y1="10" x2="' + X(h * 60) + '" y2="' + (H - 20) + '" stroke="#999999" stroke-opacity="0.3"/><text x="' + X(h * 60) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="gray">' + h + ':00</text>';
     ivI.forEach(([l, r], k) => svg += '<line x1="' + X(l) + '" y1="' + (20 + k * row) + '" x2="' + X(r) + '" y2="' + (20 + k * row) + '" stroke="currentColor" stroke-width="5"/>');
     M.forEach(([l, r]) => svg += '<line x1="' + X(l) + '" y1="' + (H - 30) + '" x2="' + X(r) + '" y2="' + (H - 30) + '" stroke="#2962ff" stroke-width="6"/>');
@@ -70,12 +85,12 @@ function ivDraw() {
     if (mo.at !== null) svg += '<line x1="' + X(mo.at) + '" y1="12" x2="' + X(mo.at) + '" y2="' + (H - 36) + '" stroke="#d63031" stroke-width="2"/>';
     document.getElementById('ivfig').innerHTML = svg + '</svg>';
     const len = unionLength(ivI);
-    document.getElementById('ivnote').textContent = ivI.length + (ivI.length === 1 ? ' meeting' : ' meetings') + ', merged into ' + M.length + (M.length === 1 ? ' busy stretch' : ' busy stretches') + ' (blue) covering ' + Math.floor(len / 60) + ' h ' + (len % 60) + ' min. They need ' + mo.depth + (mo.depth === 1 ? ' room' : ' rooms') + ', all busy at ' + hm(mo.at) + ' (red); ' + S.length + (S.length === 1 ? ' check (green) sees' : ' checks (green) see') + ' every meeting.';
+    document.getElementById('ivnote').textContent = ivI.length + (ivI.length === 1 ? ' visitor. ' : ' visitors. ') + 'Somebody was there for ' + Math.floor(len / 60) + ' h ' + (len % 60) + ' min, in ' + M.length + (M.length === 1 ? ' stretch' : ' stretches') + ' (blue). At most ' + mo.depth + (mo.depth === 1 ? ' was' : ' were') + ' inside at once, at ' + hm(mo.at) + ' (red). ' + S.length + (S.length === 1 ? ' round of the guard is' : ' rounds of the guard are') + ' enough to see everybody (dashed).';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <button onClick="ivNew(8)">8 meetings</button> <button onClick="ivNew(20)">20 meetings</button> <button onClick="ivNew(40)">40 meetings</button>
+  <button onClick="ivNew(8)">8 visitors</button> <button onClick="ivNew(20)">20 visitors</button> <button onClick="ivNew(40)">40 visitors</button>
   <div id="ivfig"></div>
   <p id="ivnote"></p>
 </div>'''

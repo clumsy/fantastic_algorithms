@@ -12,5 +12,10 @@ module.exports = (C, { R }) => {
     }
     const f = C.factorials(52);
     ok(C.unrankPermutation(52, f[52] - 1n).join() === [...Array(52).keys()].reverse().join(), 'last of 52!');
+    {
+    // the post's four people: Cat, Ann, Dan, Bob is line 13; three people; and how large a deck is
+    ok(C.rankPermutation([2, 0, 3, 1]) === 13n && C.unrankPermutation(4, 13n).join() === '2,0,3,1' && C.rankPermutation([1, 2, 0]) === 3n && C.rankPermutation([3, 2, 1, 0]) === 23n, 'four people');
+    const deck = C.factorials(52)[52]; ok(deck.toString().length === 68 && deck.toString(2).length === 226 && C.factorials(21)[21] > 2n ** 64n, 'a deck');
+    }
     return '52! = ' + f[52].toString().length + '-digit number of deck orders';
 };

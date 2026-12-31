@@ -12,7 +12,7 @@ for k in range(16):
     v = pow(3, k, 17); a = 2 * math.pi * k / 16 - math.pi / 2
     x, y = cx + R * math.cos(a), cy + R * math.sin(a)
     col = "#d63031" if k % 4 == 0 else "#2962ff" if k % 2 == 0 else "#555555"
-    s.circle(x, y, 15, stroke=col, fill="white", sw=2 if k % 2 == 0 else 1)
-    s.text(x, y + 5, str(v), size=14, color=col)
-    s.text(cx + (R - 34) * math.cos(a), cy + (R - 34) * math.sin(a) + 4, f"3^{k}" if k else "1", size=11, color="#999999")
+    s.circle(x, y, 16, stroke=col, fill="white", sw=2 if k % 2 == 0 else 1)
+    s.text(x, y + 5, str(v), size=16, color=col)
+    s.text(cx + (R - 34) * math.cos(a), cy + (R - 34) * math.sin(a) + 4, k, size=14, color="#999999")
 s.save("img/roots.svg")

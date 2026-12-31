@@ -42,4 +42,10 @@ module.exports = (C, { rng }) => {
     C.heal(K); for (let k = 0; k < 2000; k++) C.tick(K);
     ok(K.nodes.every(x => !x.log.some(e => e.cmd === 'lost')) && K.nodes.every(x => x.log.some(e => e.cmd === 'kept')), 'the uncommitted entry is overwritten after healing');
     return runs + ' randomized runs of 3, 5 and 7 servers with crashes (' + crashes + '), partitions (' + splits + ') and lost messages kept one leader per term, leader completeness, log matching and identical applied commands at every step, through ' + elections.toLocaleString('en-US') + ' elected terms and ' + commits.toLocaleString('en-US') + ' committed entries; after healing, every run elected a leader and committed new commands on all servers; a leader cut off in a minority could not commit, and its uncommitted entry was overwritten after healing';
+    {
+    // the post's five notebooks: after the leader and one copy are gone, only somebody with the decision can win
+    const five = C.raftCluster(5, r); for (let i = 0; i < 1500; i++) C.tick(five); const first = C.leaderOf(five); ok(first && C.submit(five, 'green door'), 'a leader');
+    for (let i = 0; i < 400; i++) C.tick(five); const has = x => x.log.some(e => e.cmd === 'green door'), other = five.nodes.find(x => x !== first && has(x)); C.crash(five, first.id); C.crash(five, other.id);
+    for (let i = 0; i < 3000; i++) C.tick(five); const next = C.leaderOf(five); ok(next && has(next) && !five.violations.length, 'the green door survives');
+    }
 };

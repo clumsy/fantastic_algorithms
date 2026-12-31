@@ -23,5 +23,9 @@ module.exports = (C, { R }) => {
     ok(disc(res.img) === before && disc(scaled) < 0.75 * before, 'object kept ' + [before, disc(res.img), disc(scaled)]);
     // horizontal seams shrink the height the same way
     const hz = C.carve(img, 10, true); ok(hz.img.length === 50 && hz.img[0].length === W, 'horizontal');
+    {
+    // the post's three rows of pixels: the line costs 2 + 1 + 2
+    const three = C.cheapestSeam([[5, 8, 2, 9], [7, 1, 6, 3], [4, 9, 2, 7]]); ok(three.cost === 5 && three.seam.join() === '2,1,2', 'three rows ' + JSON.stringify(three));
+    }
     return 'the dynamic program found the cheapest connected seam of every one of 300 small energy tables, checked against all seams; removing 40 seams from a 100 x 60 picture kept all ' + before + ' pixels of its bright disc, while scaling the width kept ' + disc(scaled) + '; horizontal seams shrank the height by 10';
 };
