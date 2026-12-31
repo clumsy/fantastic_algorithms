@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Eulerian Tours</title>
     <!-- preview -->
-    <meta name="description" content="Every edge exactly once: Hierholzer&#x27;s walk-and-splice in linear time, and de Bruijn sequences."/>
+    <meta name="description" content="Draw the little house without lifting the pen. Why does it work from the bottom corners and never from the roof? Count the lines at each corner. Then walk without thinking until you are stuck, go…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/eulerian-tour/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Eulerian Tours"/>
-    <meta property="og:description" content="Every edge exactly once: Hierholzer&#x27;s walk-and-splice in linear time, and de Bruijn sequences."/>
+    <meta property="og:description" content="Draw the little house without lifting the pen. Why does it work from the bottom corners and never from the roof? Count the lines at each corner. Then walk without thinking until you are stuck, go…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/eulerian-tour/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,66 +37,89 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Draw a square with both diagonals and a roof on top, without lifting
-the pen and without drawing a line twice. It works if you start at one
-of the bottom corners. Start anywhere else, and you'll fail however
-clever you are.</p>
-<p>Such a drawing is an Eulerian tour: a walk that uses every edge of a
-graph exactly once. Euler showed in 1736 that the bridges of Königsberg
-admit no such walk, and that the only obstacle is vertex degrees.
-Hierholzer's algorithm, published in 1873, constructs the tour.
-It runs in time linear in the number of edges. Drawing a figure without
-lifting the pen, routing a snowplough, and assembling a genome from
-overlapping reads are all Eulerian tours. I'm fond of it because the
-algorithm is "walk until stuck, then back up and fill in the gaps",
-and that is enough.</p>
+<p>Children all over the world know this puzzle. Draw a little house with a roof and a cross in it, without lifting the pen and without drawing a line twice.</p>
+<p>If you begin at the bottom left, you can do it. If you begin at the top of the roof, you never can, however long you try. Why is that? And is there a way to find such a drawing for <em>any</em> figure, even one with a million lines?</p>
+<p>There is, and it is almost too simple. You walk on until you are stuck. Then you go back a little and fill in what you have missed.</p>
+<p>A snow plough has the same task, because it should clear each street once. So does a program that puts a gene together from thousands of small pieces.</p>
+<p>I like it because you may walk quite thoughtlessly, and it always comes out right.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Start walking along unused edges and you can only get stuck where you started, because every other vertex has a way out for every way in. The loop may miss some edges, so back up along it, and wherever edges remain, walk another loop and splice it in. A stack does the splicing for free.</p>
+<p data-cue="0">Whoever comes into a corner has to leave it again, so every visit uses up two lines. That is why only the beginning and the end may have an odd number. Then walk without thinking until nothing is free any more. If lines are left over, go back along your way to a corner where one of them begins. From there you walk a loop and come back to the same corner. Put it into your way at that place.</p>
 
-<h3 id="the-degree-condition">The Degree Condition</h3>
-<p data-cue="1">A closed tour enters and leaves each vertex the same number of
-times, so in an undirected graph every vertex must have even degree.
-An open tour, starting and ending at different vertices, allows exactly
-two odd vertices, its ends. In the little house three lines meet at each
-bottom corner and an even number everywhere else, so the pen has to
-start at one bottom corner and end at the other. In a directed graph, in-degree must equal
-out-degree everywhere, except that the start may have one extra
-outgoing edge and the end one extra incoming edge. These conditions,
-plus connectivity of the edges, are also sufficient, and the
-construction below proves it.</p>
+<h3 id="the-degree-condition">Count the Lines</h3>
+<p>Look at the corners of the house and count how many lines meet there:</p>
+<table class="steps words">
+<thead><tr><th>corner</th><th>lines</th><th></th></tr></thead>
+<tbody>
+<tr><td>A, bottom left</td><td>3</td><td class="result">odd</td></tr>
+<tr><td>B, bottom right</td><td>3</td><td class="result">odd</td></tr>
+<tr><td>C, top left</td><td>4</td><td>even</td></tr>
+<tr><td>D, top right</td><td>4</td><td>even</td></tr>
+<tr><td>E, the roof</td><td>2</td><td>even</td></tr>
+</tbody>
+</table>
+<p>Whenever the pen comes to a corner and goes on, it uses up two lines. One to come in, one to go out. So a corner that you only pass through needs an even number of lines. <b>An odd corner can only be the beginning or the end.</b></p>
+<p>The house has exactly two of those, $A$ and $B$. So you must begin at one and end at the other. If you begin at the roof, both have to be the end, and that is impossible.</p>
+<p>With no odd corner at all you can begin where you like, and you come back there. With more than two it can't be done. And a figure never has exactly one. Each line has two ends, so the number of odd corners is always even.</p>
 
-<h3 id="splicing-loops">Splicing Loops</h3>
-<p>Start anywhere (at an odd vertex, if there is one) and follow unused
-edges until stuck. With even degrees, being stuck can only happen back
-at the start: every other vertex has an unused edge out for every edge
-in. That first loop may miss edges, so back up along it, and from the
-first vertex that still has unused edges, walk another loop and splice
-it in. Here the first walk from $0$ is $0, 1, 2, 0$ (blue). Backing up
-to $2$, which still has unused edges, gives the loop $2, 4, 3, 1, 4, 5,
-2$ (red), and the numbers show the order of the final tour:</p>
-<img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 35%; margin: 2em auto;"/>
-<p>With a stack, the splicing is implicit. Push the start. Repeatedly
-look at the vertex on top: if it has an unused edge, mark it and push
-the other end; if not, pop it onto the output. The output, reversed, is
-the tour. Each edge is pushed and popped once, so the whole algorithm
-is $O(E)$, with a pointer per vertex to skip edges already used.</p>
-<p>A classic use is the <em>de Bruijn sequence</em>: the shortest
-cyclic string containing every binary word of length $k$ exactly once.
-Make a vertex for each word of length $k - 1$ and an edge for each
-word of length $k$; every vertex has in-degree and out-degree $2$, and
-an Eulerian circuit spells the sequence. For $k = 10$ the demo's code
-finds the circuit of $1{,}024$ edges directly.</p>
+<h3 id="splicing-loops">Walk until You Are Stuck</h3>
+<p>Now draw. Begin at $A$ and take any line that is still free, without thinking about it:</p>
+<table class="steps words">
+<thead><tr><th></th><th>way</th><th>still missing</th></tr></thead>
+<tbody>
+<tr><td>first walk</td><td>A B D A C B</td><td>C to D, D to E, E to C</td></tr>
+<tr><td>back to C, a loop</td><td>C D E C</td><td>nothing</td></tr>
+<tr><td>put together</td><td class="result">A B D A <b>C D E C</b> B</td><td></td></tr>
+</tbody>
+</table>
+<p>In $B$ you are stuck. All three lines there are used up, but the roof is missing. So go back along your way until you come to a corner where something is still free. That is $C$. Walk on from there, and you come back to $C$ after three lines. Put this loop into the first way, at the place where $C$ stands:</p>
+<img src="img/house.svg" alt="the little house with corners A and B below, C and D above and E as the roof; the lines are numbered 1 to 8 in the order of drawing, the first walk in blue and the loop over the roof in red"/>
+<p><b>Why do you always come back?</b> On the loop all corners have an even number of free lines. When you come into one of them, an odd number was free, so at least one is left to go out by. The only place where you can get stuck is where the loop began.</p>
+
+<h3 id="how-to-write-it-down">On a Pile</h3>
+<p>You don't have to cut anything apart and put it together again. Put each corner you come to on a pile. If nothing is free at the topmost one, take it off and write it down. Otherwise walk on from there.</p>
+<p>When the pile is empty, the whole way stands on your paper, only backwards. The loops have found their places all by themselves. Each line is walked once, so with a million lines it takes less than a second.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Whenever each <em>line</em> must be used exactly once:</p>
+<ul>
+<li><b>Streets.</b> Snow ploughs, postmen and cameras that photograph a town.</li>
+<li><b>Genes.</b> A machine reads millions of short pieces. Each piece is a line from its beginning to its end, and the gene is a way that uses all of them.</li>
+<li><b>A lock with a code.</b> What is the shortest row of keys that contains every code with four digits? That is a tour too, called a <a href="../de-bruijn/index.html">de Bruijn sequence</a>.</li>
+<li><b>Machines that cut or draw.</b> The less often the pen is lifted, the sooner it is done.</li>
+</ul>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>A small change in the question makes an enormous difference:</p>
+<ul>
+<li><b>Every line once.</b> Take this. It is quick for any size.</li>
+<li><b>Every <em>corner</em> once.</b> It sounds almost the same, but nobody knows a fast way. See <a href="../held-karp/index.html">the salesman's trip</a>.</li>
+<li><b>Every line at least once, and there are more than two odd corners.</b> Then you have to walk some streets twice. Which ones? See the <a href="../chinese-postman/index.html">postman</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Two figures that don't touch.</b> The corners may all be even, and still it doesn't work. So look at the end if all lines have been used.</p>
+<p><b>One-way streets.</b> Then even isn't enough. As many must lead into each corner as lead out. The beginning may have one more going out, and the end one more coming in.</p>
+<p><b>Cross off a line at both ends.</b> If you walk from $A$ to $B$, it is used up for $B$ as well. This is easy to forget, and then lines are walked twice.</p>
+<p><b>Don't look at used lines again.</b> Remember for each corner how far you have got in its list. Otherwise it becomes slow at corners with many lines.</p>
+<p>Leonhard Euler began it all in 1736. He showed that nobody can walk over the seven bridges of Königsberg exactly once, because all four parts of the town had an odd number of bridges. Carl Hierholzer found the way with the loops. It was published in 1873, after his death.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">hierholzer</span>(start) {
-  stack <span class="tk-op">&lt;-</span> [start]; tour <span class="tk-op">&lt;-</span> []
-  <span class="tk-kw">while</span> stack <span class="tk-kw">not</span> empty {
-    <span class="tk-kw">let</span> v = <span class="tk-fn">top</span>(stack)
-    <span class="tk-kw">if</span> v has an unused edge (v, w) { mark it used; push w }
-    <span class="tk-kw">else</span> { pop v; append v to tour }
+<pre><code><span class="tk-fn">tour</span>(start) {               <span class="tk-com"># at an odd corner, if any</span>
+  pile <span class="tk-op">&lt;-</span> [start]
+  written <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">while</span> pile isn't empty {
+    v <span class="tk-op">&lt;-</span> the topmost on the pile
+    <span class="tk-kw">if</span> a line v - w is still free {
+      cross it off, at both ends
+      put w on the pile
+    } <span class="tk-kw">else</span> {
+      take v off the pile
+      add v to written
+    }
   }
-  <span class="tk-kw">return</span> <span class="tk-fn">reverse</span>(tour)           <span class="tk-com"># an Eulerian tour if it used every edge</span>
+  <span class="tk-com"># not all lines used? then there is no tour</span>
+  <span class="tk-kw">return</span> written, backwards
 }
 </code></pre>
 
@@ -107,11 +130,7 @@ finds the circuit of $1{,}024$ edges directly.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges and find a tour. Edge labels give the
-order in which the tour uses them; an empty result explains which
-condition fails. The player shows Hierholzer's stack at work: edges turn
-blue as the walk uses them, the current one is red, and vertices move
-from the stack to the tour when they run out of edges.</p>
+<p>These are the lines of the little house. The page finds a tour and numbers the lines. Below you can watch the pile grow and shrink. Take away the floor, "A B". Where can you begin now? Then try the bridges of Königsberg.</p>
 
 <script>
 
@@ -211,12 +230,12 @@ function gdDraw(names, E, opts) {                  // opts: { directed, edgeColo
 const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
 
 
-const EU_CODE = ['v <- top of the stack', '  if v has an unused edge (v, w): mark it, push w', '  else: pop v and append it to the tour'];
+const EU_CODE = ['look at the topmost on the pile', '  a line is free there: walk it, put its end on the pile', '  nothing is free: take it off and write it down'];
 let euPlayer = null;
 function euDrawStep(f) {
     const { names, E, directed } = euPlayer;
     return gdDraw(names, E, { directed, edgeColor: i => i === f.edge ? 'red' : f.used[i] ? 'blue' : 'gray', edgeLabel: i => f.used[i] ? f.order[i] : '', nodeStroke: v => v === f.v ? 'red' : 'black' }) +
-        '<p style="font-family: monospace; font-size: 0.8em;">stack: ' + f.stack.map(v => escapeHtml(names[v])).join(' ') + '<br/>tour, reversed: ' + f.tour.map(v => escapeHtml(names[v])).join(' ') + '</p>';
+        '<p style="font-family: monospace; font-size: 0.8em;">pile: ' + f.stack.map(v => escapeHtml(names[v])).join(' ') + '<br/>written down: ' + f.tour.map(v => escapeHtml(names[v])).join(' ') + '</p>';
 }
 
 
@@ -233,11 +252,11 @@ function euRun() {
             const i = E.findIndex(([a, b], j) => !used[j] && ((a === u && b === v) || (!directed && a === v && b === u)));
             used[i] = 1; order[i] = k + 1;
         }
-        msg = (path[0] === path[path.length - 1] ? 'Closed tour: ' : 'Open tour: ') + path.map(v => escapeHtml(names[v])).join(' → ');
+        msg = (path[0] === path[path.length - 1] ? 'It works, and you come back to the beginning: ' : 'It works, but only from one odd corner to the other: ') + path.map(v => escapeHtml(names[v])).join(' → ');
         if (!euPlayer) euPlayer = new Player(document.getElementById('euplayer'), { code: EU_CODE, frames: [], draw: euDrawStep });
         euPlayer.names = names; euPlayer.E = E; euPlayer.directed = directed;      // read by euDrawStep
         const fr = eulerianSteps(n, pairs, directed, path[0]);
-        fr.forEach(f => { f.note = f.line === 0 ? 'walk the edge ' + escapeHtml(names[f.from]) + ' – ' + escapeHtml(names[f.v]) + ' and push ' + escapeHtml(names[f.v]) : escapeHtml(names[f.v]) + ' has no unused edges left: it joins the tour'; f.line += 1; });   // EU_CODE line 0 is the loop head
+        fr.forEach(f => { f.note = f.line === 0 ? 'walk from ' + escapeHtml(names[f.from]) + ' to ' + escapeHtml(names[f.v]) + ', and ' + escapeHtml(names[f.v]) + ' goes on the pile' : 'nothing is free at ' + escapeHtml(names[f.v]) + ', so write it down'; f.line += 1; });   // EU_CODE line 0 is the loop head
         euPlayer.load(fr);
         document.getElementById('euplayer').style.display = '';
     } else {
@@ -245,7 +264,7 @@ function euRun() {
         pairs.forEach(([u, v]) => { deg[u]++; if (directed) ind[v]++; else deg[v]++; });
         const bad = names.filter((_, v) => directed ? deg[v] !== ind[v] : deg[v] % 2).map((s, i) => s);
         if (euPlayer) document.getElementById('euplayer').style.display = 'none';
-        msg = 'No tour. ' + (directed ? 'Vertices with in-degree ≠ out-degree: ' : 'Odd-degree vertices: ') + (bad.length ? bad.map(escapeHtml).join(', ') : 'none, so the edges must be disconnected') + '.';
+        msg = 'It can\'t be done. ' + (bad.length ? (directed ? 'At these corners the ways in and out don\'t match: ' : 'Too many odd corners: ') + bad.map(escapeHtml).join(', ') : 'All corners are fine, so the figure must be in several pieces') + '.';
     }
     document.getElementById('euout').innerHTML = gdDraw(names, E, { directed, edgeColor: i => order[i] ? 'blue' : 'black', edgeLabel: i => order[i] }) + '<p>' + msg + '</p>';
 }
@@ -254,11 +273,11 @@ function euExample(s, d) { document.getElementById('euedges').value = s; documen
 </script>
 <script src="../player.js"></script>
 <div id="demo">
-  <textarea id="euedges" rows="3" cols="60">0 1, 1 2, 2 0, 1 3, 3 4, 4 1, 2 4, 4 5, 5 2</textarea><br/>
-  <label><input type="checkbox" id="eudir" onchange="euRun()" /> directed</label>
-  <button onClick="euRun()">Find tour</button>
+  <textarea id="euedges" rows="3" cols="52">A B, B D, D A, A C, C B, C D, D E, E C</textarea><br/>
+  <label><input type="checkbox" id="eudir" onchange="euRun()" /> one-way</label>
+  <button onClick="euRun()">Draw it</button>
   <button onClick="euExample('A B, A B, A C, A C, A D, B D, C D', false)">Königsberg</button>
-  <button onClick="euExample('00 01, 01 11, 11 11, 11 10, 10 01, 01 10, 10 00, 00 00', true)">de Bruijn, k = 3</button>
+  <button onClick="euExample('00 01, 01 11, 11 11, 11 10, 10 01, 01 10, 10 00, 00 00', true)">All codes with three bits</button>
   <div id="euout"></div>
   <div id="euplayer"></div>
 </div>
@@ -276,28 +295,24 @@ euRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Walk until you're stuck, back up, and fill in the gaps.</p>
-<details class="recall"><summary>All degrees are even. Why can you only get stuck where you started?</summary>
-<p>When you enter any other vertex, you have used an odd number of its edges. It has an even number, so at least one is left to leave by.</p></details>
-<details class="recall"><summary>A connected figure has four corners where an odd number of lines meet. How many strokes does it take?</summary>
-<p>Two. The ends of a stroke can take care of two odd corners, so four of them need two strokes.</p></details>
-<details class="recall"><summary>Why is the output reversed at the end?</summary>
-<p>A vertex is written down when it has run out of edges, so the end of the tour comes out first. With directed edges the order matters, since they can only be walked one way.</p></details>
+<p class="remember">Walk until you are stuck, go back, and fill in the loops.</p>
+<details class="recall"><summary>Every corner has an even number of lines. Why can you only get stuck where you began?</summary>
+<p>When you come into any other corner, an odd number of its lines was still free. So at least one is left to go out by.</p></details>
+<details class="recall"><summary>A figure in one piece has four odd corners. How many strokes do you need?</summary>
+<p>Two. Each stroke has two ends, and only the ends can be odd corners.</p></details>
+<details class="recall"><summary>Why does the way come out backwards from the pile?</summary>
+<p>A corner is written down when nothing is free there any more. So the end of the way comes first. With one-way streets you must turn it round.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1007/BF01442866">Ueber die Möglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren</a> - Hierholzer (1873), the construction, published after his death.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg">Seven Bridges of Königsberg</a> - Wikipedia, on Euler's 1736 problem.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/De_Bruijn_sequence">De Bruijn sequence</a> - Wikipedia.</li>
-<li class="related"><a href="../held-karp/index.html">Held-Karp</a> - visiting every vertex once instead of every edge, which is NP-hard.</li>
-<li class="related"><a href="../chinese-postman/index.html">Chinese Postman Problem</a> - the shortest walk when some degrees are odd.</li>
-<li class="related"><a href="../de-bruijn/index.html">De Bruijn Sequences</a> - an application: de Bruijn sequences as tours of the de Bruijn graph.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 126" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="33.0" y1="53.6" x2="69.4" y2="27.6" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="89.6" y1="25.5" x2="138.7" y2="53.6" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="140.4" y1="65.5" x2="91.3" y2="93.6" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="71.0" y1="93.6" x2="34.6" y2="67.6" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="159.0" y1="53.6" x2="195.4" y2="27.6" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="206.0" y1="31.0" x2="206.0" y2="87.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="197.0" y1="93.6" x2="160.6" y2="67.6" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><circle cx="24.0" cy="60.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(20.35,64.70) scale(0.013)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="80.0" cy="20.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(76.02,24.70) scale(0.013)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="80.0" cy="100.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(76.29,104.70) scale(0.013)" fill="black" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><circle cx="150.0" cy="60.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(146.02,64.70) scale(0.013)" fill="darkorange" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><circle cx="206.0" cy="20.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(202.21,24.70) scale(0.013)" fill="black" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><circle cx="206.0" cy="100.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(203.59,104.70) scale(0.013)" fill="black" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599z"/><path transform="translate(133.33,92.00) scale(0.012)" fill="darkorange" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM605 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1305-728l0 728l-88 0l0-728zM1459 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1923 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2502 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(29.55,116.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1141 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1519 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2654-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(160.33,122.00) scale(0.012)" fill="red" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1141 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1519 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2410 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/></svg><figcaption>The first loop $a, b, d, c$ misses three edges; backing up to $d$, which has spare edges, splices in $d, e, f$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-degree-condition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="40.9" y1="28.6" x2="99.1" y2="21.4" stroke="#999999" stroke-width="1.2"/><line x1="104.5" y1="29.6" x2="75.5" y2="80.4" stroke="#999999" stroke-width="1.2"/><line x1="63.9" y1="80.8" x2="36.1" y2="39.2" stroke="#999999" stroke-width="1.2"/><line x1="120.9" y1="21.4" x2="179.1" y2="28.6" stroke="#999999" stroke-width="1.2"/><line x1="183.9" y1="39.2" x2="156.1" y2="80.8" stroke="#999999" stroke-width="1.2"/><line x1="144.5" y1="80.4" x2="115.5" y2="29.6" stroke="#999999" stroke-width="1.2"/><circle cx="30.0" cy="30.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(26.04,34.70) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="110.0" cy="20.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(105.80,24.70) scale(0.013)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="190.0" cy="30.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(186.03,34.70) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="70.0" cy="90.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(66.03,94.70) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="150.0" cy="90.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(146.03,94.70) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(88.36,118.00) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-728l0 728l-88 0l0-728zM969-728l0 728l-88 0l0-728zM1634 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2125 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM2739 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3180-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>Each degree here is even, so a closed tour exists: every visit enters and leaves.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 134" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="16.0" y1="52.0" x2="43.0" y2="52.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="56.0" y1="39.0" x2="56.0" y2="12.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="96.0" y1="52.0" x2="69.0" y2="52.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="56.0" y1="65.0" x2="56.0" y2="92.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="56.0" cy="52.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(37.32,112.00) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1092-728l0 728l-88 0l0-728zM1246 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1576-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2309 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2848 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><line x1="124.0" y1="52.0" x2="151.0" y2="52.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="173.1" y1="41.6" x2="192.0" y2="20.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="192.0" y1="84.0" x2="173.1" y2="62.4" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><circle cx="164.0" cy="52.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(145.49,112.00) scale(0.012)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1064-728l0 728l-88 0l0-728zM1218 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1548-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2281 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2820 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(148.60,128.00) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM820-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1117 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1745 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2177-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/><path transform="translate(27.93,128.00) scale(0.012)" fill="blue" d="M77 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM407-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1344 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1841-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2549 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM3459 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4022 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM4643-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>With four lines you come in and go out twice. With three you come in the second time and can't leave.</figcaption></figure>
 </aside>
 </article>
       </div>

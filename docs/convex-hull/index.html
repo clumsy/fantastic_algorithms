@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Convex Hull by Monotone Chain</title>
     <!-- preview -->
-    <meta name="description" content="The hull of n points with a sort and a stack, and the farthest pair by rotating calipers."/>
+    <meta name="description" content="Hammer some nails into a board and snap a rubber band around them. Which nails does it touch? Go round from outside, from left to right and back. Wherever you would have to turn right, the last nail…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/convex-hull/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Convex Hull by Monotone Chain"/>
-    <meta property="og:description" content="The hull of n points with a sort and a stack, and the farthest pair by rotating calipers."/>
+    <meta property="og:description" content="Hammer some nails into a board and snap a rubber band around them. Which nails does it touch? Go round from outside, from left to right and back. Wherever you would have to turn right, the last nail…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/convex-hull/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,69 +37,82 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Hammer some nails into a board and snap a rubber band around them. It
-comes to rest on the outermost nails and ignores the rest. The shape it
-takes is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> hull: the smallest convex polygon containing all the
-points.</p>
-<p>A program has no rubber band. Andrew's <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span> chain algorithm sorts the points and
-then makes one pass in each direction with a stack, $O(n \log n)$ in
-total, and handles collinear and duplicate points without special
-cases. The hull is the first step of many geometric computations, such
-as the farthest pair, found here with rotating calipers. I'm fond of it
-because the whole test is the sign of one cross product.</p>
+<p>Hammer some nails into a board and snap a rubber band around them. It comes to rest on the outermost nails and ignores the rest.</p>
+<p>A computer has no rubber band. It only has a list of numbers, two for each nail. How does it find out which ones are on the outside?</p>
+<p>It helps to know what lies outside when you look for the smallest box for a strange shape, or for the area in which a wolf moves around. And in a game two things can only bump into each other if their rubber bands touch.</p>
+<p>I like it because you only have to answer one question, again and again. Do I have to turn left or right here?</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="1">Sort the points from left to right and walk along them, keeping a chain that must always turn the same way. When a new point would make the chain bend inwards, the previous point cannot be on the hull, so drop it. One pass builds the bottom of the hull and a pass back builds the top.</p>
+<p data-cue="0">Walk round all the points from outside and keep close to them. Then you only ever turn left. So sort the points from left to right and take them one after the other. Whenever you would have to turn right at the last one, it lies inside, and you throw it out. Then look at the one before in the same way. One walk there gives the lower half, and one walk back gives the upper half.</p>
 
-<h3 id="turning-left">Turning Left</h3>
-<p>For three points $o$, $a$, $b$, the cross product $(a - o) \times (b
-- o) = (a_x - o_x)(b_y - o_y) - (a_y - o_y)(b_x - o_x)$ is positive when
-the path $o \to a \to b$ turns left, negative when it turns right, and
-zero when the points are collinear. From $(0, 0)$ by way of $(2, 0)$ to
-$(3, 1)$ it is $2 \cdot 1 - 0 \cdot 3 = 2$, a left turn.</p>
-<p>Imagine driving along the bottom of the points from left to right.
-You should only ever have to steer left. If you must steer right to
-reach the next point, the last one was a detour into the inside. Drop
-it, and look again.</p>
-<p>Sort the points by $x$, breaking
-ties by $y$. Walk them left to right, pushing each onto a stack; before
-pushing, pop the top while the last two stack points and the new point
-fail to turn left. What remains is the <em>lower hull</em> (blue). The
-same walk right to left gives the <em>upper hull</em> (red). Step through
-it below; you can also drag the points, click to add one, or double-click
-one to remove it:</p>
-<div id="hullfig"><img src="img/hull.svg" alt="sixteen points with their lower hull in blue and upper hull in red" style="display: block; width: 60%; margin: 2em auto;"/></div>
-<p>Each point is pushed once and popped at most once per half, so after
-sorting the work is linear. Using "at most zero" rather than "below
-zero" as the popping test drops collinear points from the hull, keeping
-only its corners.</p>
+<h3 id="turning-left">Six Nails</h3>
+<p>Imagine that you drive round the nails from below, from left to right, always close to them. If you really stay outside, <b>you only ever turn left.</b> If you have to turn right somewhere, the last nail was a detour into the inside.</p>
+<p>So sort the nails from left to right and take them one after the other. If you have to turn right at the last nail, throw it out and look again at the one before:</p>
+<table class="steps words">
+<thead><tr><th>next nail</th><th>at the last one you turn</th><th>your way</th></tr></thead>
+<tbody>
+<tr><td>B</td><td></td><td>A B</td></tr>
+<tr><td>C</td><td>left at B</td><td>A B C</td></tr>
+<tr><td>D</td><td>left at C</td><td>A B C D</td></tr>
+<tr><td>E</td><td>right at D, so D goes; right at C, so C goes; left at B</td><td class="result">A B E</td></tr>
+<tr><td>F</td><td>left at E</td><td class="result">A B E F</td></tr>
+</tbody>
+</table>
+<p>One new nail can throw out several. When $D$ is gone, the turn at $C$ is suddenly a different one, so you have to ask again.</p>
+<img src="img/six.svg" alt="left the way A, B, C, D and a dashed line on to E, with D and C crossed out; right the finished rubber band, A B E F below in blue and F D A above in red, with C inside"/>
+<p>That was the lower half. For the upper half do the same on the way back, from right to left. $D$ comes back in there, because it is one of the uppermost. Only $C$ is left inside for good.</p>
+<p>Here you can go through it step by step with more nails. You can also drag them, click to add one, or click twice on one to take it out:</p>
+<div id="hullfig"><img src="img/hull.svg" alt="sixteen nails with the lower half of the rubber band in blue and the upper half in red"/></div>
 
-<h3 id="rotating-calipers">Rotating Calipers</h3>
-<p data-cue="0">The farthest pair of points is a pair of hull vertices. Rotate a pair
-of parallel lines around the hull, one touching each side: for each
-hull edge in turn, advance a second pointer to the vertex farthest from
-that edge, which only ever moves forward. Each such antipodal pair is a
-candidate, and both pointers go around once, so the diameter costs
-$O(h)$ for a hull of $h$ vertices. Of $10^6$ random points in a disk,
-$336$ were on the hull, found in $0.65$ seconds in Node; in a square
-only $35$, since the hull of random points in a polygon grows only
-logarithmically. The same turning lines, or a turning
-rectangle, give the width and the least bounding rectangle in
-<a href="../rotating-calipers/index.html">Rotating Calipers: Width and Bounding Rectangles</a>.</p>
+<h3 id="left-or-right">Left or Right?</h3>
+<p>How does a computer know which way you turn? You come from $A$ at $(0, 2)$, stand at $B$ at $(2, 0)$, and want to go to $C$ at $(3, 1)$.</p>
+<p>From $A$ to $B$ it is $2$ to the right and $2$ down. From $A$ to $C$ it is $3$ to the right and $1$ down. Multiply crosswise and take the difference:</p>
+<p>$$2 \cdot (-1) - (-2) \cdot 3 = -2 + 6 = 4$$</p>
+<p>If the result is above zero, you turn left. Below zero it is right, and with zero you go straight on. No angles, no roots, only two multiplications. It is a <a href="../dot-and-cross/index.html">cross product</a>.</p>
+
+<h3 id="how-fast">How Long Does It Take?</h3>
+<p>Every nail is taken once and thrown out at most once. So after sorting it is hardly any work. With a million nails it takes less than a second, and most of that is the sorting.</p>
+<p>By the way, very few lie on the outside. Of a million points scattered in a circle it was only $336$, and in a square only $35$.</p>
+
+<h3 id="rotating-calipers">The Two That Are Farthest Apart</h3>
+<p>Which two nails are farthest from each other? Comparing all pairs takes for ever. But both must be on the outside, so $336$ are left of the million.</p>
+<p data-cue="1">And even those you needn't compare with each other. Take the board between two rulers, as with a pair of calipers, and turn them once round. The two are among those that the rulers touch at the same time. How that works, and what else you can measure with it, is in <a href="../rotating-calipers/index.html">the post about the calipers</a>.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>This one is almost always right. A few cases are different:</p>
+<ul>
+<li><b>Points in space.</b> Then the rubber band becomes a sheet, and you need <a href="../convex-hull-3d/index.html">another way</a>.</li>
+<li><b>The outline should have dents,</b> for example for a lake. The rubber band can't show those.</li>
+<li><b>Is this point inside?</b> If you ask that often, build the outline once and then <a href="../point-in-convex-polygon/index.html">search in it</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Three in a line.</b> Is the one in the middle a corner? Usually you don't want it. So throw it out with zero as well, not only when you turn right.</p>
+<p><b>On a screen left is right.</b> There the second number grows downwards. Then you turn right all the time, and you have to swap the sign.</p>
+<p><b>Rounding.</b> With whole numbers the test is exact. With others a nail that lies almost on the line can be judged one way now and another way later. Then the outline gets a tiny dent.</p>
+<p><b>The ends come twice.</b> $A$ and $F$ are in the lower and in the upper half. Leave one of each out when you put them together.</p>
+<p>In books this is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> hull, and this way of finding it is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span> chain. A. M. Andrew described it in 1979. Ronald Graham had a similar one in 1972, which goes round by angles.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
-<span class="tk-fn">cross</span>(a, b, c) = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)   <span class="tk-com"># &gt; 0: a, b, c turn left</span>
+<pre><code><span class="tk-fn">turn</span>(a, b, c) =            <span class="tk-com"># &gt; 0: left at b</span>
+    (b.x - a.x) * (c.y - a.y)
+  - (b.y - a.y) * (c.x - a.x)
 
-<span class="tk-fn">convex_hull</span>(points) {
-  sort points by (x, y)
-  lower <span class="tk-op">&lt;-</span> []
+<span class="tk-fn">half</span>(points) {
+  way <span class="tk-op">&lt;-</span> []
   <span class="tk-kw">for</span> p <span class="tk-kw">in</span> points {
-    <span class="tk-kw">while</span> |lower| <span class="tk-op">&gt;=</span> <span class="tk-num">2</span> <span class="tk-kw">and</span> <span class="tk-fn">cross</span>(lower[-<span class="tk-num">2</span>], lower[-<span class="tk-num">1</span>], p) <span class="tk-op">&lt;=</span> <span class="tk-num">0</span>: pop lower
-    push p onto lower
+    <span class="tk-kw">while</span> way has two <span class="tk-kw">or</span> more
+      <span class="tk-kw">and</span> <span class="tk-fn">turn</span>(last but one, last, p) <span class="tk-op">&lt;=</span> <span class="tk-num">0</span>:
+        throw out the last
+    add p to way
   }
-  upper <span class="tk-op">&lt;-</span> the same over the points <span class="tk-kw">in</span> reverse order
-  <span class="tk-kw">return</span> lower without its last point, <span class="tk-kw">then</span> upper without its last point
+  <span class="tk-kw">return</span> way without its last point
+}
+
+<span class="tk-fn">rubber_band</span>(points) {
+  sort the points from left to right,
+    those above <span class="tk-kw">each</span> other from bottom to top
+  <span class="tk-kw">return</span> <span class="tk-fn">half</span>(points), <span class="tk-kw">then</span> <span class="tk-fn">half</span>(points backwards)
 }
 </code></pre>
 
@@ -110,8 +123,7 @@ rectangle, give the width and the least bounding rectangle in
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click to add points, or scatter random ones. The hull is blue and its
-diameter red.</p>
+<p>Scatter some points and click to add more. The rubber band is blue, and the two that are farthest apart are joined in red. How many points can you add in the middle without anything changing?</p>
 
 <script>
 
@@ -155,24 +167,24 @@ function diameter(hull) {
 // Points carry their input index so the figure can show which is which.
 function hullSteps(points) {
     const P = points.map((p, i) => [p[0], p[1], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const frames = [{ line: 0, lower: [], upper: [], cur: -1, half: 'lower', note: 'sort the ' + P.length + ' points by x' }];
+    const frames = [{ line: 0, lower: [], upper: [], cur: -1, half: 'lower', note: 'sort the ' + P.length + ' nails from left to right' }];
     const done = { lower: [], upper: [] };
     for (const half of ['lower', 'upper']) {
         const list = half === 'lower' ? P : P.slice().reverse(), h = [];
         const snap = (line, cur, note, popped) => frames.push({ line, half, cur, popped, lower: half === 'lower' ? h.map(p => p[2]) : done.lower, upper: half === 'upper' ? h.map(p => p[2]) : [], note });
         for (const p of list) {
-            snap(1, p[2], 'next point for the ' + half + ' hull');
+            snap(1, p[2], 'the next nail for the ' + half + ' half');
             while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) {
                 const q = h.pop();
-                snap(2, p[2], 'the turn at the last point is not to the left: pop it', q[2]);
+                snap(2, p[2], 'at the last nail you wouldn\'t turn left, so it goes', q[2]);
             }
             h.push(p);
-            snap(3, p[2], 'push it onto the ' + half + ' hull');
+            snap(3, p[2], 'only left turns, so take it');
         }
         h.pop();
         done[half] = h.map(p => p[2]);
     }
-    frames.push({ line: 4, half: 'done', cur: -1, lower: done.lower, upper: done.upper, note: 'the hull: ' + (done.lower.length + done.upper.length) + ' corners' });
+    frames.push({ line: 4, half: 'done', cur: -1, lower: done.lower, upper: done.upper, note: 'the rubber band has ' + (done.lower.length + done.upper.length) + ' corners' });
     return frames;
 }
 // END core
@@ -181,7 +193,7 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const HULL_CODE = ['sort the points by (x, y)', 'for p in the points (then backwards, for the upper hull) {', '  while the last two stack points and p do not turn left: pop', '  push p', 'the hull: the lower half, then the upper half'];
+const HULL_CODE = ['sort the nails from left to right', 'for each nail p, there and then back again {', '  while you would not turn left at the last one: it goes', '  take p', 'both halves together are the rubber band'];
 const hullPts = [[46, 150], [46, 72], [98, 280], [150, 254], [150, 124], [228, 254], [228, 98], [254, 124], [332, 98], [358, 72], [358, 46], [436, 124], [436, 72], [488, 280], [488, 150], [514, 306]];
 let hullPlayer = null;
 function hullDrawStep(f) {
@@ -200,8 +212,8 @@ function hullDrawStep(f) {
 // the question before a step (player.js)
 function hullAsk(f, g) {
     if ((f.line !== 1 && f.line !== 2) || f[f.half].length < 2) return null;
-    return { q: 'Walk over the last two points of the ' + f.half + ' hull and on to the orange one. Do you turn left at the last point?', a: ['yes, so it stays', 'no, so it goes'], right: g.line === 3 ? 0 : 1,
-        why: 'Going round the hull you only ever turn left. ' + (g.line === 3 ? 'That is so here.' : 'Here you don’t, so the last point isn’t a corner.') };
+    return { q: 'Go over the last two nails of the ' + f.half + ' half and on to the orange one. Do you turn left at the last nail?', a: ['yes, so it stays', 'no, so it goes'], right: g.line === 3 ? 0 : 1,
+        why: 'Outside you only ever turn left. ' + (g.line === 3 ? 'That is so here.' : 'Here you don’t, so the last nail isn’t a corner.') };
 }
 
 function hullInit() {
@@ -222,22 +234,22 @@ function chDraw(msg) {
     if (D && D.d > 0) svg += '<line x1="' + D.pair[0][0] * S + '" y1="' + D.pair[0][1] * S + '" x2="' + D.pair[1][0] * S + '" y2="' + D.pair[1][1] * S + '" stroke="red" stroke-width="1.5" stroke-dasharray="4 3"/>';
     const small = chP.length > 2000;
     for (const p of chP) svg += '<circle cx="' + p[0] * S + '" cy="' + p[1] * S + '" r="' + (small ? 0.8 : 3) + '" fill="black"/>';
-    document.getElementById('chout').innerHTML = svg + '</svg><p>' + escapeHtml(msg) + ' ' + chP.length.toLocaleString() + ' points, ' + H.length + ' on the hull, ' + st.pops.toLocaleString() + ' pops' + (D ? ', diameter ' + (D.d * S).toFixed(1) + ' px' : '') + '.</p>';
-    document.getElementById('chsvg').addEventListener('click', ev => { const r = ev.currentTarget.getBoundingClientRect(); chP.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]); chDraw('Added a point.'); });
+    document.getElementById('chout').innerHTML = svg + '</svg><p>' + escapeHtml(msg) + ' ' + chP.length.toLocaleString() + (chP.length === 1 ? ' point, ' : ' points, ') + H.length + ' of them on the outside. ' + st.pops.toLocaleString() + (st.pops === 1 ? ' was' : ' were') + ' thrown out on the way there and back.</p>';
+    document.getElementById('chsvg').addEventListener('click', ev => { const r = ev.currentTarget.getBoundingClientRect(); chP.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]); chDraw('One more.'); });
 }
 function chRandom(n, disk) {
     chP = Array.from({ length: n }, () => { if (!disk) return [0.05 + 0.9 * Math.random(), 0.05 + 0.9 * Math.random()]; const a = Math.random() * 2 * Math.PI, r = 0.45 * Math.sqrt(Math.random()); return [0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a)]; });
-    chDraw('Random points.');
+    chDraw('');
 }
 
 </script>
 <script src="../player.js"></script>
 <script src="../livefig.js"></script>
 <div id="demo">
-  <button onClick="chRandom(30, true)">30 in a disk</button>
-  <button onClick="chRandom(100000, true)">100,000 in a disk</button>
+  <button onClick="chRandom(30, true)">30 in a circle</button>
+  <button onClick="chRandom(100000, true)">100,000 in a circle</button>
   <button onClick="chRandom(100000, false)">100,000 in a square</button>
-  <button onClick="chP = []; chDraw('Cleared.')">Clear</button>
+  <button onClick="chP = []; chDraw('')">Clear</button>
   <div id="chout"></div>
 </div>
 <script>
@@ -254,13 +266,13 @@ chRandom(30, true); hullInit();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Go round and only ever turn left. A right turn means the last point was inside.</p>
-<details class="recall"><summary>The path turns right at $a$. Why can't $a$ be on the lower hull?</summary>
-<p>It then lies above the straight line between its two neighbours, so that line passes below it. The hull runs along the line or lower still.</p></details>
-<details class="recall"><summary>Why does one new point sometimes remove several old ones?</summary>
-<p>Dropping a point changes the last turn. The one before it may now be a right turn too, so the test is repeated until the chain turns left again.</p></details>
+<p class="remember">Go round and only ever turn left. Where you turn right, the last point was inside.</p>
+<details class="recall"><summary>On the lower half you turn right at $D$. Why can't $D$ be on the outside there?</summary>
+<p>It lies above the straight line between its two neighbours. So the rubber band runs below it.</p></details>
+<details class="recall"><summary>Why does one new point sometimes throw out several?</summary>
+<p>When one is gone, the turn at the one before is a different one. So you have to ask again, until you turn left.</p></details>
 <details class="recall"><summary>All the points lie on one straight line. What comes out?</summary>
-<p>Just the two ends. The cross product is $0$ everywhere, and the test drops such points as well.</p></details>
+<p>Only the two ends. You never turn anywhere, and points where you go straight on are thrown out too.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -276,8 +288,8 @@ chRandom(30, true); hullInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="1" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polyline points="21.8,48.8 51.2,85.6 110.0,94.8 168.8,81.0 198.2,53.4" fill="none" stroke="blue" stroke-width="2"/><circle cx="21.8" cy="48.8" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="51.2" cy="85.6" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="80.6" cy="62.6" r="3.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="110.0" cy="94.8" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="139.4" cy="58.0" r="3.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="168.8" cy="81.0" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="198.2" cy="53.4" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(56.66,54.60) scale(0.012)" fill="red" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1270 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1648 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2260 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM3102 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3660 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/></svg><figcaption>The lower chain from left to right: a point that makes the chain turn the wrong way (red) is dropped.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="rotating-calipers"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="38.0,48.0 74.0,18.0 155.0,23.0 185.6,58.0 146.0,98.0 65.0,93.0" fill="none" stroke="black" stroke-width="1.5"/><line x1="44.1" y1="16.2" x2="194.9" y2="25.5" stroke="blue" stroke-width="1.6"/><line x1="66.2" y1="93.1" x2="185.9" y2="100.5" stroke="blue" stroke-width="1.6"/><line x1="38.0" y1="48.0" x2="185.6" y2="58.0" stroke="red" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="38.0" cy="48.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="74.0" cy="18.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="155.0" cy="23.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="185.6" cy="58.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="146.0" cy="98.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="65.0" cy="93.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="146.0" cy="98.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(85.09,58.00) scale(0.012)" fill="red" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1084 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1493 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2599 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3167-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3499 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3852 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>A line along one hull edge and a parallel one through the farthest vertex (blue): the pairs found this way include the diameter (red).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="24.0" y1="92.0" x2="98.8" y2="36.0" stroke="#999999" stroke-width="1.6"/><line x1="98.8" y1="36.0" x2="194.0" y2="88.0" stroke="#999999" stroke-width="1.6"/><line x1="24.0" y1="92.0" x2="194.0" y2="88.0" stroke="blue" stroke-width="2.4"/><circle cx="24.0" cy="92.0" r="4.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="98.8" cy="36.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="194.0" cy="88.0" r="4.0" fill="black" stroke="black" stroke-width="1.2"/><path transform="translate(15.42,112.00) scale(0.014)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><path transform="translate(193.79,108.00) scale(0.014)" fill="black" d="M88 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82z"/><path transform="translate(78.79,27.00) scale(0.012)" fill="red" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17zM1309 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1923 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2531 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3070 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>At $C$ you would turn right. So $C$ lies above the straight way from $B$ to $E$, and the rubber band runs below it.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="rotating-calipers"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="38.0,48.0 74.0,18.0 155.0,23.0 185.6,58.0 146.0,98.0 65.0,93.0" fill="none" stroke="black" stroke-width="1.5"/><line x1="44.1" y1="16.2" x2="194.9" y2="25.5" stroke="blue" stroke-width="1.6"/><line x1="66.2" y1="93.1" x2="185.9" y2="100.5" stroke="blue" stroke-width="1.6"/><line x1="38.0" y1="48.0" x2="185.6" y2="58.0" stroke="red" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="38.0" cy="48.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="74.0" cy="18.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="155.0" cy="23.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="185.6" cy="58.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="146.0" cy="98.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="65.0" cy="93.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="146.0" cy="98.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(85.09,58.00) scale(0.012)" fill="red" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1084 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1493 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2599 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3167-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3499 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3852 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>Two rulers, one along a side and one through the point farthest from it. Turn them round once, and the red pair turns up.</figcaption></figure>
 </aside>
 </article>
       </div>

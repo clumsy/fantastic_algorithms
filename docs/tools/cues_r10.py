@@ -51,19 +51,6 @@ def pd_grid():
     return pic(*out, h=y0 + 5 * c + 6)
 
 
-# ---------------------------------------------------------------- Metropolis-Hastings
-def mh_accept():
-    p = lambda x: math.exp(-(x - 0.5) ** 2 / 0.04) + 0.5 * math.exp(-(x - 0.2) ** 2 / 0.005)
-    X = lambda v: 12 + v * 196
-    out = [inner(plot([p], 0, 1, y0=0, y1=1.2, h=100, colors=(Gy,)))]
-    Y = lambda v: 90 - v / 1.2 * 80
-    x, up, dn = 0.42, 0.5, 0.65
-    out.append(C(X(x), Y(p(x)), 4, fill="black", stroke="black"))
-    out.append(arrow(X(x), Y(p(x)) - 6, X(up), Y(p(up)) - 6, B)); out.append(lab(X(up), Y(p(up)) - 12, "always", B))
-    out.append(arrow(X(x), Y(p(x)) + 8, X(dn), Y(p(dn)) + 8, O)); out.append(lab(X(dn) + 6, Y(p(dn)) + 20, f"p {p(dn) / p(x):.2f}", O, anchor="start"))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- Wilson
 def wilson_walk():
     s = 24; x0, y0 = 30, 10; n = 6
@@ -360,7 +347,21 @@ def mo_cars():
     return pic(*out, h=122)
 
 
+# ---------------------------------------------------------------- Metropolis-Hastings
+def mh_islands():
+    # three islands with 1, 2 and 3 thousand people, and how often she goes
+    p = {"A": (36, 88, 13), "B": (110, 26, 18), "C": (184, 88, 22)}; out = []
+    for a, b, t, x, y in (("B", "A", "1 in 2", 52, 44), ("C", "B", "2 in 3", 170, 44), ("C", "A", "1 in 3", 106, 106)):
+        (x1, y1, r1), (x2, y2, r2) = p[a], p[b]; d = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / d, (y2 - y1) / d
+        out += [arrow(x1 + ux * (r1 + 3), y1 + uy * (r1 + 3), x2 - ux * (r2 + 3), y2 - uy * (r2 + 3), Rd), lab(x, y, t, Rd)]
+    out += [node(x, y, Plain(k), r=r, stroke=B, size=15) for k, (x, y, r) in p.items()]
+    return pic(*out, h=118)
+
+
 CUES = {
+"metropolis-hastings": [
+    ("intuition", mh_islands(), "Towards the smaller island she goes only sometimes, as the red arrows say. The other way round she always goes."),
+],
 "regret-matching": [
     ("intuition", rm_notes(), "After one round your notes say $0$, $1$ and $2$. So you play paper once in three times and scissors twice."),
     ("kuhn-poker", rm_queen(), "I hold the queen, and you bet. On average I lose one coin either way.", "And it bluffs exactly the right amount."),
@@ -382,9 +383,6 @@ CUES = {
 "poisson-disk": [
     ("growing-from-active-points", pd_annulus(), "Candidates around the active point land in the ring from $r$ to $2r$; one too close to an existing point (red) is rejected."),
     ("growing-from-active-points", pd_grid(), "Cells $r/\\sqrt2$ wide hold one point at most; a candidate (red) checks only the $5 \\times 5$ cells around it (blue).", "Checking a candidate against every point"),
-],
-"metropolis-hastings": [
-    ("intuition", mh_accept(), "From the black point a move uphill is always accepted; one downhill is accepted with chance $p(y)/p(x)$."),
 ],
 "wilson": [
     ("intuition", wilson_walk(), "A random walk from the blue vertex goes round a loop before reaching the tree; erasing the loop leaves the blue path, added to the tree."),

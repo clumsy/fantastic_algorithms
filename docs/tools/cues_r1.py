@@ -60,32 +60,6 @@ def dp_digits():
     return pic(*out, h=102)
 
 
-# ---------------------------------------------------------------- reservoir sampling
-def res_intuition():
-    w = 32; x0 = rowx(6, w)
-    probs = ["1", "1", "2/3", "2/4", "2/5", "2/6"]
-    out = [boxes(x0, 8, ["x₁", "x₂", "x₃", "x₄", "x₅", "x₆"], w=w, hi={5: Rd}, mono=False, sub=probs, subcol=Rd)]
-    out.append(lab(x0 - 2, 56, "k = 2", anchor="start"))
-    out.append(boxes(110 - w, 66, ["x₁", "x₄"], w=w, hi={0: B, 1: B}, mono=False))
-    out.append(arrow(x0 + 5.5 * w, 46, 110 + w * 0.7, 64, Rd))
-    out.append(lab(110 + w + 8, 84, "evict", Rd, anchor="start"))
-    return pic(*out, h=94)
-
-
-def res_stream():
-    w = 28; x0 = rowx(7, w)
-    out = [boxes(x0, 10, ["x₁", "x₂", "x₃", "x₄", "x₅", "…", "?"], w=w, hi={6: Rd}, mono=False)]
-    out.append(lab(x0 + 6.5 * w, 54, Tex("$n =$ ?"), Rd)); out.append(arrow(x0, 46, x0 + 4.5 * w, 46, Gy)); out.append(lab(x0 + 2 * w, 60, "one pass"))
-    return pic(*out, h=66)
-
-
-def res_weighted():
-    u = [0.6, 0.3, 0.8, 0.5, 0.9]; wt = [1, 4, 2, 1, 3]
-    keys = [round(x ** (1 / v), 2) for x, v in zip(u, wt)]
-    top = sorted(range(5), key=lambda i: -keys[i])[:2]
-    return vbars(keys, hi={i: B for i in top}, labels=[Tex(f"$w{{=}}{v}$") for v in wt], h=110, top=1.0)
-
-
 # ---------------------------------------------------------------- alias method
 def alias_columns():
     cols = [[("a", .4, B), ("d", .6, Rd)], [("b", .8, G), ("c", .2, O)], [("c", 1.0, O)], [("d", 1.0, Rd)]]
@@ -364,34 +338,65 @@ def cm_conservative():
     return pic(*out, h=104)
 
 
-# ---------------------------------------------------------------- Z algorithm
-def z_box():
-    s = "abacaba"; z = zarr(s); w = 26; x0 = rowx(7, w) + 8
-    out = [lab(x0 - 6, 37, "s", anchor="end"), boxes(x0, 22, list(s), w=w, hi={4: B, 5: B, 6: B, 0: G, 1: G, 2: G}, fills={4: LB, 5: LB, 6: LB, 0: LG, 1: LG, 2: LG}),
-           lab(x0 - 6, 67, "Z", anchor="end"), boxes(x0, 52, [str(v) for v in z], w=w, size=12, hi={6: Rd, 2: G}, sub=[str(i) for i in range(7)])]
-    out.append(arc(x0 + 2.5 * w, x0 + 6.5 * w, 22, h=18, color=Rd, arrow=True)); out.append(lab(x0 + 4.5 * w, 10, "mirror", Rd))
-    return pic(*out, h=94)
+# ---------------------------------------------------------------- Z-Algorithm
+def z_copy():
+    # five letters agree from place 3 on: place 4 is like place 1
+    out = [boxes(12, 34, list("abcabcabd"), w=22, h=24, size=14, mono=False, hi={k: B for k in range(3, 8)})]
+    out += [lab(12 + 22 * k + 11, 74, str(k), Gy) for k in range(9)]
+    out += [arc(12 + 22 * 4 + 11, 12 + 22 * 1 + 11, 32, h=20, color=Rd, arrow=True), lab(12 + 22 * 5.5, 96, "the copy", B)]
+    return pic(*out, h=102)
 
 
-def z_search():
-    p, t = "ab", "xabab"; s = p + "$" + t; z = zarr(s); w = 24; x0 = rowx(len(s), w)
-    hits = {i: Rd for i in range(3, len(s)) if z[i] == len(p)}
-    out = [boxes(x0, 10, list(s), w=w, hi={2: Gy, **hits}), boxes(x0, 38, [str(v) if i else "–" for i, v in enumerate(z)], w=w, size=12, hi=hits)]
-    out.append(lab(110, 82, "Z = 2: a match", Rd))
-    return pic(*out, h=88)
+def z_word():
+    # abc in front of xabcab: 3 at place 5
+    w = 20; out = [boxes(10, 14, list("abc$xabcab"), w=w, h=24, size=14, mono=False, hi={5: Rd, 6: Rd, 7: Rd})]
+    out += [boxes(10, 46, ["", "0", "0", "0", "0", "3", "0", "0", "2", "0"], w=w, h=24, size=13, mono=False, hi={5: Rd})]
+    return pic(*out, lab(120, 90, "found", Rd), h=96)
+
+
+# ---------------------------------------------------------------- Knuth-Morris-Pratt
+def kmp_too_far():
+    # keep three, not one: pushed by four the word is jumped over
+    out = []; w = 21; x0 = 14
+    for y, sh, keep, col, t in ((36, 2, 3, B, "keep 3"), (70, 4, 1, Rd, "keep 1")):
+        for j, ch in enumerate("ananas"): out += [R(x0 + (sh + j) * w, y, w, 24, fill=(LB if col == B else LR) if j < keep else "white", stroke=col if j < keep else "#999999"), lab(x0 + (sh + j) * w + w / 2, y + 17, ch, "black" if sh + j < 8 else Gy, size=14)]
+    out += [R(x0 + j * w, 6, w, 24, fill="white", stroke="black") for j in range(8)] + [lab(x0 + j * w + w / 2, 23, ch, "black", size=14) for j, ch in enumerate("anananas")]
+    return pic(*out, lab(66, 116, "by two: found", B), lab(166, 116, "by four: too far", Rd), h=122)
+
+
+def kmp_self():
+    # the word below itself, one place to the right: from anan to anana
+    out = []; w = 28; x0 = 26
+    out += [boxes(x0, 10, list("anana"), w=w, h=26, size=15, mono=False, hi={2: B, 3: B, 4: Rd}), boxes(x0 + 2 * w, 44, list("ana"), w=w, h=26, size=15, mono=False, hi={0: B, 1: B, 2: Rd})]
+    return pic(*out, lab(x0 + 3 * w, 92, "2 fit, now 3", B), h=98)
+
+
+# ---------------------------------------------------------------- Reservoir Sampling
+def res_die():
+    # number 5 with three chairs: a die with five sides, three of them lead to a chair
+    out = [boxes(40, 14, ["1", "2", "3", "4", "5"], w=28, h=26, size=15, mono=False, hi={0: B, 1: B, 2: B})]
+    out.append(lab(110, 60, "five sides", Gy))
+    out += [boxes(54, 76, ["a", "d", "c"], w=34, h=26, size=15, mono=False), lab(166, 94, "chairs", Gy, anchor="start")]
+    return pic(*out, h=108)
 
 
 CUES = {
+"reservoir-sampling": [
+    ("intuition", res_die(), "The fifth person rolls. With $1$, $2$ or $3$ she takes that chair, with $4$ or $5$ she has to go."),
+],
+"kmp": [
+    ("intuition", kmp_too_far(), "Pushed by two, the word is found. Pushed by four, a letter still fits, but you have jumped over it."),
+    ("computing-pi", kmp_self(), "The word below itself. After anan two letters fit, and with the next a it is three.", "For anan you know that two letters are kept"),
+],
+"z-algorithm": [
+    ("intuition", z_copy(), "The blue letters are a copy of the beginning. So place $4$ is like place $1$, and you needn't look."),
+    ("pattern-search", z_word(), "The word stands in front. Where the number is $3$, all of its letters agree.", "At each place where three letters agree"),
+],
 "dynamic-programming": [
     ("intuition", dp_fib(), "The calls for $f(5)$ ask for $f(3)$ twice and $f(2)$ three times; the table answers each once."),
     ("the-recipe", dp_robber(), "Houses $2, 7, 9, 3, 1$: the state $dp_i$ is the best total so far, $dp_i = \\max(dp_{i-1},\\ dp_{i-2} + a_i)$.", "The first question is the hard one"),
     ("subsets-and-digits", dp_mask(), "$dp[\\text{mask}][v]$: which cities are done, and where we stand; not the order.", "Bitmask DP."),
     ("subsets-and-digits", dp_digits(), "Counting up to $N = 352$: a prefix equal to $N$'s caps the next digit; one below it frees the rest.", "Digit DP."),
-],
-"reservoir-sampling": [
-    ("intuition", res_intuition(), "With $k = 2$, item $x_i$ takes a seat with chance $2/i$ and evicts a random occupant."),
-    ("the-problem", res_stream(), "Items arrive one at a time; when they stop, every $x_i$ should have had chance $k/n$.", "Suppose items"),
-    ("weighted-sampling", res_weighted(), "Keys $u_i^{1/w_i}$ for $u = .6, .3, .8, .5, .9$: the two largest keys win, so heavy items win more often.", "If items carry weights"),
 ],
 "alias-method": [
     ("intuition", alias_columns(), "$p = (.1, .2, .3, .4)$ scaled by $4$: every column of height $1$ holds at most two outcomes."),
@@ -435,9 +440,5 @@ CUES = {
 "count-min": [
     ("intuition", cm_grid(), "Item $x$ reads one counter per row, $7, 5, 9$; collisions only add, so the minimum $5$ is closest to its count."),
     ("conservative-update", cm_conservative(), "Adding $2$ to counters $3, 5, 4$: a plain update gives $5, 7, 6$; a conservative one raises them only to $\\min + 2 = 5$.", "A cheap improvement"),
-],
-"z-algorithm": [
-    ("intuition", z_box(), "In $abacaba$ the Z-box $[4, 6]$ copies $s[0..2]$, so $Z_6$ starts from $Z_2 = 1$ and needs no new comparisons."),
-    ("pattern-search", z_search(), "$ab\\$xabab$: the positions with $Z_i = |p| = 2$ are the occurrences.", "To find a pattern"),
 ],
 }

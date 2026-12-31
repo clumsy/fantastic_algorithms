@@ -12,4 +12,9 @@ module.exports = (C, { R }) => {
     }
     // a 5-cycle with a tail: greedy augmenting without blossoms gets stuck
     ok(C.maxMatching(6, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 5]]).length === 3, 'blossom case');
+    {
+    // the post's climbers: four pairs, with one ring; and without Gus and Cleo's rope only three
+    const climb = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 2], [3, 7]], rings = [], four = C.maxMatching(8, climb, rings);
+    ok(four.map(p => p.slice().sort().join('')).sort().join() === '01,26,37,45' && rings.length >= 1, 'eight climbers ' + four.join('|'));
+    }
 };

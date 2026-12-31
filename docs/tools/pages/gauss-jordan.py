@@ -2,96 +2,112 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A coffee and a cake cost $7$. Two coffees and a cake cost $10$. Take
-the first line away from the second, and you know that a coffee costs
-$3$. You have just solved a system of equations by elimination, and
-larger ones need nothing more.</p>
-<p>Gauss-Jordan elimination solves a system of
-linear equations $Ax = b$ by reducing the augmented matrix $[A \mid b]$
-until the solution can be read off, in $O(n^3)$ operations. The same
-reduction reports when there is no solution or infinitely many, gives
-the rank of $A$, and computes inverses. Chinese mathematicians described
-the method in <em>The Nine Chapters on the Mathematical Art</em> two
-thousand years ago; circuit simulators, least squares and computer
-graphics still rely on it. I'm fond of it because the algorithm is
-exactly what one does by hand, done in the right order.</p>
+<p>A coffee and a cake cost $7$. Two coffees and a cake cost $10$. What does a coffee cost?</p>
+<p>You see it without a pencil. The second bill has one coffee more, and it is $3$ higher. So a coffee costs $3$, and the cake $4$.</p>
+<p>You have just taken one line away from another. That is the whole method. With three receipts you do it three times, and with a thousand unknowns a computer does it a thousand times, always in the same order.</p>
+<p>It is needed everywhere. Which currents flow in a circuit? Which line fits my measurements best? How do you mix three metals to get a certain alloy?</p>
+<p>I like it because a computer does exactly what you would do by hand. It is only more patient.</p>
 
-<h3 id="eliminating-columns">Eliminating Columns</h3>
-<p>Work column by column. Choose a <em>pivot</em> row with a nonzero
-entry in the current column, swap it into place, and divide it so the
-pivot becomes $1$. Then subtract multiples of it from every other row,
-above and below, so the rest of the column becomes $0$. After the last
-column, the left part is the identity (when $A$ is invertible) and the
-right column is $x$. Here is
-$$ 2x + y - z = 8, \quad -3x - y + 2z = -11, \quad -2x + y + 2z = -3: $$</p>
-<img src="img/steps.svg" alt="the augmented matrix after each of three pivot columns, ending with x = 2, y = 3, z = -1" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>The solution is $x = 2$, $y = 3$, $z = -1$. Gaussian elimination
-proper clears only below each pivot and then substitutes backwards,
-which needs about half the operations; Gauss-Jordan clears the whole
-column, which reads more simply and makes inversion direct.</p>
+<h3 id="eliminating-columns">Three Receipts</h3>
+<p>Ann, Bob and Cleo were in the same café. They know what they had and what they paid. Write one line for each, and take lines away from each other until only one thing is left:</p>
+<table class="steps">
+<thead><tr><th></th><th>coffee</th><th>cake</th><th>juice</th><th>price</th></tr></thead>
+<tbody>
+<tr><td>Ann</td><td>1</td><td>1</td><td>1</td><td>9</td></tr>
+<tr><td>Bob</td><td>2</td><td>1</td><td>0</td><td>10</td></tr>
+<tr><td>Cleo</td><td>1</td><td>3</td><td>2</td><td>19</td></tr>
+<tr><td>Bob − 2 · Ann</td><td>0</td><td>−1</td><td>−2</td><td>−8</td></tr>
+<tr><td>Cleo − Ann</td><td>0</td><td>2</td><td>1</td><td>10</td></tr>
+<tr><td>new Cleo + 2 · new Bob</td><td>0</td><td>0</td><td>−3</td><td>−6</td></tr>
+</tbody>
+</table>
+<p>First the coffee had to go. Ann's line has one, so take it away from Bob twice and from Cleo once. After that, only Ann's line has a coffee in it.</p>
+<p>Then the cake. Bob's new line has $-1$ and Cleo's has $2$, so add Bob's twice. Now the last line has only juice, and three juices cost $6$. So one costs $2$.</p>
+<p>The rest is easy. One cake and two juices cost $8$, so the cake costs $4$. And Ann paid $9$, so her coffee costs $3$.</p>
+<p>You can also go on taking away lines until every line has only one thing in it. Then you don't have to calculate back at the end. In this picture each column is cleared above and below:</p>
+<img src="img/steps.svg" alt="four small tables: the three receipts; after the coffee is cleared from the lines of Bob and Cleo; after the cake is cleared from the other two lines; and after the juice is cleared, when the lines say coffee 3, cake 4 and juice 2"/>
 
-<h3 id="pivoting-and-rank">Pivoting and Rank</h3>
-<p>In floating point, dividing by a tiny pivot magnifies rounding error.
-Take $0.0001x + y = 1$ and $x + y = 2$ on a calculator that keeps three
-digits. To remove $x$ from the second equation with the first, subtract
-it $10{,}000$ times. That leaves $-9999y = -9998$, which three digits turn
-into $y = 1$, and the first equation then says $x = 0$. The true values
-are both very close to $1$. Start with the second equation instead, and
-the same calculator finds $x = 1$ and $y = 1$.</p>
-<p><em>Partial pivoting</em> picks, among the remaining rows, the one with
-the largest entry in the column; the first column above took row $2$,
-whose $|-3|$ is largest. It makes the method stable in practice, though
-no pivoting rescues an ill-conditioned matrix. The $10 \times 10$
-Hilbert matrix, with entries $1 / (i + j + 1)$, is invertible, yet
-its last pivots fall below the demo code's tolerance of $10^{-9}$, so
-the code reports infinitely many solutions; with the tolerance lowered
-it finds one, off from the exact all-ones answer by $3.6 \times
-10^{-4}$.</p>
-<p>A column without a usable pivot is a free variable. If any row ends
-up as $0 = c$ with $c \neq 0$, there is no solution; otherwise free
-variables mean infinitely many, and the code sets them to $0$ to give
-one. The number of pivots is the rank. Solving $300 \times 300$ random
-dense systems took $19$ milliseconds in Node.</p>
+<h3 id="pivoting-and-rank">Too Little or Too Much</h3>
+<p>Not every pile of receipts has an answer. Take the first one again, a coffee and a cake for $7$. Dan had two coffees and two cakes and paid $14$. Take Ann's line away twice, and you get $0 = 0$. <b>Dan's receipt says nothing new.</b> The coffee could cost $3$, or $2$, or anything up to $7$. There are infinitely many answers.</p>
+<p>If Dan had paid $15$, you would get $0 = 1$. That is never true. So the receipts contradict each other, and there is no answer at all.</p>
+<p>The number of lines that say something new is what counts. If there are as many as there are unknowns, there is exactly one answer.</p>
+
+<h3 id="small-numbers">Beware of Small Numbers</h3>
+<p>A computer rounds. Imagine a calculator that keeps only three digits, and two lines:</p>
+<p>$$0.0001\,x + y = 1, \qquad x + y = 2$$</p>
+<p>To get rid of $x$ in the second, you take the first away $10{,}000$ times. That leaves $-9999\,y = -9998$. With three digits this becomes $y = 1$, and then the first line says $x = 0$. But the true $x$ is almost $1$.</p>
+<p>Now swap the lines first. Take $x + y = 2$ away $0.0001$ times from the other. The same calculator gets $y = 1$ and $x = 1$, and that is right.</p>
+<p><b>So always begin with the line that has the largest number in the column.</b> Then you never have to multiply a line by something large, and the small mistakes stay small.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Whenever several unknown numbers are tied together by simple sums:</p>
+<ul>
+<li><b>A circuit.</b> At every junction as much current flows in as flows out. That is one line for each junction.</li>
+<li><b>A chemical reaction.</b> Each kind of atom gives one line, because none of them may get lost.</li>
+<li><b>A curve through points.</b> Each point is one line, and the unknowns are the numbers in the formula.</li>
+<li><b>Turning a transformation back.</b> Write the prices for several customers side by side, and all are solved in one go.</li>
+</ul>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what kind of numbers you have:</p>
+<ul>
+<li><b>Up to a few thousand unknowns.</b> Take this. With $300$ it needs about twenty milliseconds.</li>
+<li><b>Only bits.</b> Then it gets even simpler and very fast. See <a href="../xor-basis/index.html">the switches in the old house</a>.</li>
+<li><b>"At most" and not "equal".</b> If you have $100$ euros and want the best for it, you need <a href="../simplex/index.html">linear programming</a>.</li>
+<li><b>Something other than sums,</b> such as $x^2$ or $x \cdot y$. Then <a href="../newtons-method/index.html">Newton's method</a> gets there step by step, and it solves lines like these on the way.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Never ask if something is exactly zero.</b> After rounding it is $0.0000000001$. Decide what counts as zero, and choose it to fit the size of your numbers.</p>
+<p><b>Some lines are almost the same.</b> If two of them differ only in the fifth digit, a tiny mistake in the price changes the answer completely. No method can help there. You need better measurements.</p>
+<p><b>Double the unknowns, eight times the work.</b> With a hundred thousand of them it doesn't work any more. But then most numbers are usually $0$, and there are special methods for that.</p>
+<p>In books each line is a row of a matrix, and the line you take away is the pivot. Clearing only below it is Gaussian elimination, and clearing above it too is Gauss-Jordan. The number of lines that say something new is the rank. Both names are too young by far. The method is in a Chinese book that is about two thousand years old.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>gauss_jordan(M = [A | b]) {
+<pre><code>solve(lines) {         # each: numbers, then the price
   row <- 0
-  for col in 0 .. n-1 {
-    let p = the row >= row with the largest |M[p][col]|
-    if M[p][col] is (nearly) 0 then continue       # free variable
-    swap rows p and row; divide row by M[row][col]
-    for every other row i: row_i <- row_i - M[i][col] * row_row
-    where(col) <- row; row <- row + 1
+  for each unknown c {
+    p <- the line from row on
+      with the largest number in column c
+    if that number is (almost) 0:
+      go on with the next unknown
+    swap lines p and row
+    divide line row by its number in column c
+    for every other line i:
+      take line row away from it, line[i][c] times
+    row <- row + 1
   }
-  if some row below 'row' has a nonzero last entry then no solution
-  x(col) <- M[where(col)][n] for pivot columns, 0 for free ones
+  if some line now says 0 = something else:
+    there is no answer
+  if row &lt; the number of unknowns:
+    there are many answers
+  else: line k says what unknown k is
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter the augmented matrix, one equation per line,
-with the right-hand side last.</p>
+<p>These are the three receipts, one per line, with the price at the end. Change Cleo's price to $20$ and see what happens to all three. Then try the two buttons.</p>
 '''
 demo_js = ESC + r'''
 
 function gjRun() {
     const rows = document.getElementById('gjin').value.trim().split('\n').map(l => l.trim().split(/[\s,]+/).map(Number)).filter(r => r.length > 1 && r.every(Number.isFinite));
     const out = document.getElementById('gjout');
-    if (!rows.length || rows.some(r => r.length !== rows[0].length)) { out.innerHTML = '<p>every line needs the same number of entries</p>'; return; }
+    if (!rows.length || rows.some(r => r.length !== rows[0].length)) { out.innerHTML = '<p>Every line needs the same number of numbers.</p>'; return; }
     const A = rows.map(r => r.slice(0, -1)), b = rows.map(r => r[r.length - 1]), r = gaussJordan(A, b);
     const fmt = v => Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toPrecision(6);
-    out.innerHTML = '<p>' + A.length + ' equations, ' + A[0].length + ' unknowns, rank ' + r.rank + '. ' +
-        (r.status === 'none' ? '<b>No solution</b>: some row reduced to 0 = c with c ≠ 0.' : (r.status === 'unique' ? '<b>Unique solution</b>: ' : '<b>Infinitely many solutions</b>; one of them, with free variables set to 0: ') + r.x.map((v, i) => 'x' + (i + 1) + ' = ' + fmt(v)).join(', ')) + '</p>';
+    out.innerHTML = '<p>' + 'Of ' + A.length + (A.length === 1 ? ' line ' : ' lines ') + r.rank + (r.rank === 1 ? ' says' : ' say') + ' something new. ' +
+        (r.status === 'none' ? 'They contradict each other, so there is <b>no answer</b>.' : (r.status === 'unique' ? 'There is <b>exactly one answer</b>: ' : 'That isn\'t enough, so there are <b>many answers</b>. One of them is ') + r.x.map((v, i) => 'number ' + (i + 1) + ' = ' + fmt(v)).join(', ') + '.') + '</p>';
 }
 function gjExample(s) { document.getElementById('gjin').value = s; gjRun(); }
 '''
 demo_html = r'''
 <div id="demo">
-  <textarea id="gjin" rows="4" cols="40" oninput="gjRun()">2 1 -1 8
--3 -1 2 -11
--2 1 2 -3</textarea><br/>
-  <button onClick="gjExample('1 2 3\n2 4 7')">No solution</button>
-  <button onClick="gjExample('1 1 1 6\n0 1 2 8')">Infinitely many</button>
+  <textarea id="gjin" rows="4" cols="40" oninput="gjRun()">1 1 1 9
+2 1 0 10
+1 3 2 19</textarea><br/>
+  <button onClick="gjExample('1 1 7\n2 2 15')">Two that contradict</button>
+  <button onClick="gjExample('1 1 7\n2 2 14')">One says nothing new</button>
   <div id="gjout"></div>
 </div>'''
 further = [

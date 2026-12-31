@@ -24,5 +24,10 @@ module.exports = (C, { R }) => {
     const big = C.maxWeightMatching(n, edges);
     const used = new Set(); let greedy = 0; for (const [u, v, w] of [...edges].sort((a, b) => b[2] - a[2])) if (!used.has(u) && !used.has(v)) { used.add(u); used.add(v); greedy += w; }
     ok(big.total >= greedy, 'at least greedy');
+    {
+    // the post's four players and the three friends
+    const four = C.maxWeightMatching(4, [[0, 1, 2], [1, 2, 3], [2, 3, 2]]), three = C.maxWeightMatching(3, [[0, 1, 1], [1, 2, 1], [0, 2, 1]]);
+    ok(four.total === 4 && four.pairs.join('|') === '0,1|2,3' && three.total === 1, 'four players');
+    }
     return 'equal to brute force on ' + count + ' random graphs with up to 10 vertices; on n = 60, ' + big.total + ' against greedy ' + greedy;
 };

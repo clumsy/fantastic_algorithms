@@ -51,30 +51,30 @@ function tarjanSteps(n, adj, nm = v => String(v)) {
         if (index[s] >= 0) continue;
         const work = [[s, 0]];
         index[s] = low[s] = counter++; stack.push(s); onStack[s] = true;
-        snap(0, s, -1, 'visit ' + nm(s) + ': index = low = ' + index[s] + ', push it');
+        snap(0, s, -1, 'begin at ' + nm(s) + ', it gets number ' + index[s] + ' and goes on the pile');
         while (work.length) {
             const top = work[work.length - 1], v = top[0];
             if (top[1] < adj[v].length) {
                 const w = adj[v][top[1]++];
                 if (index[w] < 0) {
                     index[w] = low[w] = counter++; stack.push(w); onStack[w] = true; work.push([w, 0]);
-                    snap(1, w, v, 'edge ' + nm(v) + ' → ' + nm(w) + ' leads somewhere new: visit ' + nm(w) + ', index = low = ' + index[w]);
+                    snap(1, w, v, 'from ' + nm(v) + ' to a new place, ' + nm(w) + ' gets number ' + index[w]);
                 } else if (onStack[w]) {
                     low[v] = Math.min(low[v], index[w]);
-                    snap(2, v, w, 'edge ' + nm(v) + ' → ' + nm(w) + ' goes back to the stack: low(' + nm(v) + ') = ' + low[v]);
-                } else snap(3, v, w, 'edge ' + nm(v) + ' → ' + nm(w) + ' leads into a finished component: ignore it');
+                    snap(2, v, w, 'a street from ' + nm(v) + ' to ' + nm(w) + ', which is on the pile: ' + nm(v) + ' gets back to ' + low[v]);
+                } else snap(3, v, w, 'a street from ' + nm(v) + ' to ' + nm(w) + ', whose group is complete: leave it out');
             } else {
                 work.pop();
                 if (low[v] === index[v]) {
                     const c = []; let w;
                     do { w = stack.pop(); onStack[w] = false; comp[w] = nComp; c.push(w); } while (w !== v);
                     nComp++;
-                    snap(5, v, -1, 'low(' + nm(v) + ') = index(' + nm(v) + '): pop the component {' + c.sort((a, b) => a - b).map(nm).join(', ') + '}');
+                    snap(5, v, -1, 'both numbers of ' + nm(v) + ' are the same: take off a group, ' + c.sort((a, b) => a - b).map(nm).join(', '));
                 }
                 if (work.length) {
                     const u = work[work.length - 1][0];
                     low[u] = Math.min(low[u], low[v]);
-                    snap(4, u, v, nm(v) + ' is finished; low(' + nm(u) + ') = min(low(' + nm(u) + '), low(' + nm(v) + ')) = ' + low[u]);
+                    snap(4, u, v, 'back from ' + nm(v) + ' to ' + nm(u) + ', which gets back to ' + low[u]);
                 }
             }
         }

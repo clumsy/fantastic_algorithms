@@ -140,16 +140,6 @@ def nt_fail():
     return pic(*out2, h=100)
 
 
-def nt_jacobian():
-    out = [lab(110, 14, "J Δ = −F")]
-    J = [["2x", "1"], ["1", "−2y"]]
-    for i, r_ in enumerate(J):
-        out.append(boxes(40, 24 + i * 24, r_, w=36, h=22, size=12, mono=False, hi={0: B, 1: B}))
-    out.append(boxes(130, 24, ["Δx"], w=36, h=22, size=12, mono=False)); out.append(boxes(130, 48, ["Δy"], w=36, h=22, size=12, mono=False))
-    out.append(lab(124, 52, "·", Gy))
-    return pic(*out, h=80)
-
-
 # ---------------------------------------------------------------- inclusion-exclusion
 def ie_venn():
     out = [f'<circle cx="80" cy="46" r="34" fill="#dde6ff" fill-opacity="0.6" stroke="blue"/>', f'<circle cx="130" cy="46" r="34" fill="#dff2dd" fill-opacity="0.6" stroke="darkgreen"/>',
@@ -380,6 +370,15 @@ def sa_hills():
     return pic(*out, h=124)
 
 
+# ---------------------------------------------------------------- Newton's Method
+def nt_middle():
+    # one side 1.5, the other 1.333: the middle, and the truth just below it
+    X = lambda v: 20 + (v - 1.25) / 0.3 * 180; out = [L(14, 60, 206, 60, color="#999999", w=1.2)]
+    for v, t, col, dy in ((4 / 3, "1.3333", None, -14), (1.5, "1.5", None, -14), (17 / 12, "middle", B, 26)): out += [C(X(v), 60, 5, fill=col or "black", stroke=col or "black"), lab(X(v) + (6 if col else 0), 60 + dy, t, col or "black", anchor="start" if col else "middle")]
+    out.append(L(X(2 ** 0.5), 44, X(2 ** 0.5), 76, color=Rd, w=2)); out.append(lab(X(2 ** 0.5) - 4, 92, "the truth", Rd, anchor="end"))
+    return pic(*out, h=104)
+
+
 CUES = {
 "catalan-numbers": [
     ("intuition", cat_arm(), "Person $1$ takes the hand of person $4$. Two people are left on one side and four on the other, so there are $1 \\cdot 2$ ways to go on."),
@@ -438,8 +437,8 @@ CUES = {
     ("negative-weights", fw_diag(), "Three roads in a circle, $2 + 1 - 4 = -1$. The loops leave a negative number for every place on it.", "But you must not win"),
 ],
 "newtons-method": [
-    ("when-it-fails", nt_fail(), "Newton on $\\arctan x$ from $x_0 = 1.6$: the tangent is so flat that $x_1 \\approx -2.0$, further from the root at $0$, and it diverges."),
-    ("several-unknowns", nt_jacobian(), "For $x^2 + y = a$, $x - y^2 = b$ each step solves $J \\Delta = -F$ with the $2 \\times 2$ Jacobian.", "the tangent line becomes the Jacobian"),
+    ("intuition", nt_middle(), "One side is too short, the other too long by almost the same. So the middle is much closer than both."),
+    ("when-it-fails", nt_fail(), "Here it is almost flat, so the line hits the ground far away on the other side, and the next guess is worse."),
 ],
 "inclusion-exclusion": [
     ("intuition", ie_venn(), "Each region's count in $|A| + |B| + |C| - |A \\cap B| - \\cdots + |A \\cap B \\cap C|$: every element ends up counted once."),

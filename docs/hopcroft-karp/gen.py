@@ -30,11 +30,11 @@ def phase():
 
 def draw(name, hl):
     with open(f"dot/{name}.dot", "w") as f:
-        f.write('graph g {\n  rankdir=LR; nodesep=0.25; ranksep=1.2;\n  node [fontname="Times", shape=circle, width=0.45, fixedsize=true];\n')
+        f.write('graph g {\n  rankdir=LR; nodesep=0.25; ranksep=1.6;\n  node [fontname="Times", fontsize=17, shape=box, style=rounded, width=0.85, height=0.42, fixedsize=true];\n')
         f.write("  { rank=same; " + " ".join(f"u{u}" for u in ADJ) + " }\n")
         f.write("  { rank=same; " + " ".join(f"v{v}" for v in range(1, 6)) + " }\n")
-        for u in ADJ: f.write(f'  u{u} [label="{"abcde"[u - 1]}"' + ("" if u in mL else ", style=dashed") + "];\n")
-        for v in range(1, 6): f.write(f'  v{v} [label="{v}"' + ("" if v in mR else ", style=dashed") + "];\n")
+        for u in ADJ: f.write(f'  u{u} [label="{['Ann', 'Bob', 'Cleo', 'Dan', 'Eve'][u - 1]}"' + ("" if u in mL else ', style="rounded,dashed"') + "];\n")
+        for v in range(1, 6): f.write(f'  v{v} [label="{['bar', 'grill', 'music', 'door', 'dishes'][v - 1]}"' + ("" if v in mR else ', style="rounded,dashed"') + "];\n")
         for i in range(1, 5): f.write(f"  u{i} -- u{i + 1} [style=invis]; v{i} -- v{i + 1} [style=invis];\n")
         for u, vs in ADJ.items():
             for v in vs:

@@ -2,7 +2,7 @@
 import math, random
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import Plain, C, L, R, P, T, W, plot
 
 
 def inner(s):
@@ -35,29 +35,6 @@ def bcc_low():
     return pic(*out, h=132)
 
 
-# ---------------------------------------------------------------- Eulerian tour
-def euler_splice():
-    p = {"a": (24, 60), "b": (80, 20), "c": (80, 100), "d": (150, 60), "e": (206, 20), "f": (206, 100)}
-    out = []
-    for a, b, col in (("a", "b", B), ("b", "d", B), ("d", "c", B), ("c", "a", B), ("d", "e", Rd), ("e", "f", Rd), ("f", "d", Rd)):
-        out.append(edge(*p[a], *p[b], r=11, color=col, arrow=True))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=11, stroke=O if k == "d" else "black"))
-    out.append(lab(150, 92, "splice", O)); out.append(lab(46, 116, "loop 1", B)); out.append(lab(178, 122, "loop 2", Rd))
-    return pic(*out, h=126)
-
-
-def euler_degree():
-    p = {"a": (30, 30), "b": (110, 20), "c": (190, 30), "d": (70, 90), "e": (150, 90)}
-    e = [("a", "b"), ("b", "d"), ("d", "a"), ("b", "c"), ("c", "e"), ("e", "b")]
-    deg = {k: sum(k in x for x in e) for k in p}
-    out = [edge(*p[a], *p[b], r=11, color="#999999") for a, b in e]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, str(deg[k]), r=11, stroke=B if deg[k] % 2 == 0 else Rd))
-    out.append(lab(110, 118, "all even", B))
-    return pic(*out, h=122)
-
-
 # ---------------------------------------------------------------- min mean cycle
 def mmc_shift():
     w1 = [3, 1, 5]; mu = 3
@@ -67,29 +44,6 @@ def mmc_shift():
         out.append(boxes(120, y, [str(v) if v <= 0 or k == 0 else f"+{v}" for v in ws], w=28, h=22, size=12, hi={i: col for i in range(3)} if k else {}))
     out.append(lab(162, 100, "sum 0", B))
     return pic(*out, h=106)
-
-
-# ---------------------------------------------------------------- Dinic
-def dinic_levels():
-    lv = {"s": (16, 60, "s", None, "0"), "1": (70, 24, "1", None, "1"), "2": (70, 96, "2", None, "1"), "3": (130, 24, "3", None, "2"),
-          "4": (130, 96, "4", None, "2"), "t": (196, 60, "t", None, "3")}
-    e = [("s", "1", None, B, "d"), ("s", "2", None, B, "d"), ("1", "3", None, B, "d"), ("2", "4", None, B, "d"), ("3", "t", None, B, "d"),
-         ("4", "3", None, "#999999", "d-"), ("1", "4", None, B, "d")]
-    g = net(lv, e, 0)
-    out = [inner(g)]
-    return pic(*out, h=112)
-
-
-def dinic_phase():
-    out = [lab(110, 14, "phase 2", B)]
-    path = ["s", "2", "4", "3", "t"]
-    w = 34; x0 = rowx(5, w)
-    for i, v in enumerate(path):
-        out.append(node(x0 + i * w + w / 2, 44, v, r=12, stroke=B))
-        if i:
-            out.append(edge(x0 + (i - 1) * w + w / 2, 44, x0 + i * w + w / 2, 44, r=12, color=B, arrow=True))
-    out.append(lab(110, 80, "length 4, +5", B))
-    return pic(*out, h=86)
 
 
 # ---------------------------------------------------------------- Gale-Shapley
@@ -287,22 +241,60 @@ def ch_calipers():
     return pic(*out, h=118)
 
 
+# ---------------------------------------------------------------- Convex Hull by Monotone Chain
+def ch_right():
+    # the turn at C is to the right when the way goes on to E: C lies above the line from B to E
+    X = lambda p: (24 + p[0] * 34, 92 - p[1] * 40); p = {"B": X((0, 0)), "C": X((2.2, 1.4)), "E": X((5, 0.1))}
+    out = [L(*p["B"], *p["C"], color="#999999", w=1.6), L(*p["C"], *p["E"], color="#999999", w=1.6), L(*p["B"], *p["E"], color=B, w=2.4)]
+    out += [C(*q, 4, fill=Rd if k == "C" else "black", stroke=Rd if k == "C" else "black") for k, q in p.items()]
+    out += [lab(p["B"][0] - 4, p["B"][1] + 20, Plain("B"), "black", size=14), lab(p["E"][0] + 4, p["E"][1] + 20, Plain("E"), "black", size=14), lab(p["C"][0], p["C"][1] - 9, "C goes", Rd)]
+    return pic(*out, h=118)
+
+
+# ---------------------------------------------------------------- Dinic's Maximum Flow
+def dinic_back():
+    # the tiny network: first s A B t (red), then s B, back, A t (blue)
+    p = {"s": (24, 60), "A": (110, 20), "B": (110, 100), "t": (196, 60)}; out = []
+    for a, b, col in (("s", "A", Rd), ("A", "B", Rd), ("B", "t", Rd), ("s", "B", B), ("A", "t", B)): out.append(edge(*p[a], *p[b], r=14, color=col, arrow=True, w=2))
+    out.append(L(122, 82, 122, 40, color=B, w=2, dash=True, arrow=True)); out.append(lab(132, 65, "back", B, anchor="start"))
+    out += [node(x, y, Plain(k), r=13, size=14) for k, (x, y) in p.items()]
+    return pic(*out, h=120)
+
+
+def dinic_line():
+    # s and B can still be reached; two full pipes lead out of them, 10 and 9
+    p = {"s": (34, 28), "B": (34, 92), "A": (150, 28), "D": (150, 92)}; out = [R(8, 6, 52, 110, fill=LB, stroke=B, sw=1.4, rx=16)]
+    out += [edge(*p["s"], *p["A"], r=14, color=Rd, arrow=True, w=2.2), edge(*p["B"], *p["D"], r=14, color=Rd, arrow=True, w=2.2), edge(*p["s"], *p["B"], r=14, color="#999999", arrow=True)]
+    out += [node(x, y, Plain(k), r=13, size=14) for k, (x, y) in p.items()]
+    return pic(*out, lab(96, 21, "10", Rd, size=14), lab(96, 85, "9", Rd, size=14), lab(180, 65, "19", Rd, anchor="start", size=16), h=122)
+
+
+# ---------------------------------------------------------------- Eulerian Tours
+def euler_in_out():
+    # a corner with 4 lines: in, out, in, out; one with 3: in, out, in, stuck
+    out = []
+    for cx, dirs, col, t in ((56, ((-1, 0, 1), (0, -1, 0), (1, 0, 1), (0, 1, 0)), B, "4 lines"), (164, ((-1, 0, 1), (0.7, -0.8, 0), (0.7, 0.8, 1)), Rd, "3 lines")):
+        for dx, dy, inn in dirs:
+            a, b = (cx + dx * 40, 52 + dy * 40), (cx + dx * 13, 52 + dy * 13); a, b = (a, b) if inn else (b, a); out.append(L(*a, *b, color=col, w=2, arrow=True))
+        out += [C(cx, 52, 10, fill="white", stroke="black"), lab(cx, 112, t, col)]
+    return pic(*out, lab(164, 128, "stuck", Rd), lab(56, 128, "in and out", B), h=134)
+
+
 CUES = {
+"eulerian-tour": [
+    ("intuition", euler_in_out(), "With four lines you come in and go out twice. With three you come in the second time and can't leave."),
+],
+"dinic": [
+    ("intuition", dinic_back(), "First red, then blue. $B$ gets its water from $s$ now, so $A$ keeps what went across and sends it on itself."),
+    ("the-narrowest-place", dinic_line(), "Two pipes lead out of $s$ and $B$, and both are full. So more than $19$ is impossible.", "Now draw a line round these two."),
+],
 "biconnected-components": [
     ("intuition", bcc_intuition(), "Two triangles joined by the edge $c$-$d$: it is a bridge, and $c$ and $d$ are cut vertices."),
     ("low-links", bcc_low(), "The back edge from $3$ lifts the low of $3$ and $2$ to $1$; nothing below $4$ climbs above $4$, so $2$-$4$ is a bridge, and so is $4$-$5$.", "Run a depth-first search"),
 ],
-"eulerian-tour": [
-    ("intuition", euler_splice(), "The first loop $a, b, d, c$ misses three edges; backing up to $d$, which has spare edges, splices in $d, e, f$."),
-    ("the-degree-condition", euler_degree(), "Each degree here is even, so a closed tour exists: every visit enters and leaves.", "A closed tour enters and leaves"),
-],
 "min-mean-cycle": [
     ("walks-of-exactly-k-edges", "move:img/graph.svg", "$D_k(v)$: the lightest walk of exactly $k$ edges ending at $v$."),
     ("why-it-works", mmc_shift(), "A cycle with weights $3, 1, 5$ has mean $3$; minus $3$ from every edge, its weights sum to $0$.", "Subtracting the same constant"),
-],
-"dinic": [
-    ("intuition", dinic_levels(), "BFS levels $0..3$: the blocking flow uses only edges that step one level on (blue); $4 \\to 3$ stays in its level and waits."),
-    ("phases", dinic_phase(), "In the second phase the shortest path is $s, 2, 4, 3, t$, of length $4$; it carries $5$ more units.", "After a blocking flow"),
 ],
 "gale-shapley": [
     ("intuition", gs_rounds(), "$p$ and $q$ both propose to $x$, who holds $q$ and rejects $p$; $p$ moves on to $z$. Acceptors only trade up."),
@@ -336,6 +328,7 @@ CUES = {
     ("the-strip", cp_cells(), "A point needs only the $2d \\times d$ box above it, whose eight $d/2$ cells hold at most one point each.", "The strip can still hold every point"),
 ],
 "convex-hull": [
-    ("rotating-calipers", ch_calipers(), "A line along one hull edge and a parallel one through the farthest vertex (blue): the pairs found this way include the diameter (red)."),
+    ("intuition", ch_right(), "At $C$ you would turn right. So $C$ lies above the straight way from $B$ to $E$, and the rubber band runs below it."),
+    ("rotating-calipers", ch_calipers(), "Two rulers, one along a side and one through the point farthest from it. Turn them round once, and the red pair turns up.", "And even those you needn't compare"),
 ],
 }

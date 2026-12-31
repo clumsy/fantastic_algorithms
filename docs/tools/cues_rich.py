@@ -89,28 +89,6 @@ def dijkstra_heap():
     return svg("".join(out), 120)
 
 
-# ---------------------------------------------------------------- KMP
-def kmp_intuition():
-    text = list("abababca"); w = 24; x0 = 14
-    out = [boxes(x0, 8, text, w=w, sub=None)]
-    out.append(boxes(x0, 40, list("ababc"), w=w, hi={4: Rd}, fills={0: LB, 1: LB, 2: LB, 3: LB, 4: LR}))
-    out.append(boxes(x0 + 2 * w, 82, list("ababc"), w=w, hi={0: B, 1: B, 2: G}, fills={0: LB, 1: LB, 2: LG}))
-    out.append(T(x0 + 4 * w + w / 2, 76, "✗", size=13, color=Rd))
-    out.append(L(x0 + 4.5 * w, 64, x0 + 4.5 * w, 80, color=Gy, w=1, dash=True))
-    out.append(T(206, 56, "i = 4", size=12, color=Rd, anchor="end")); out.append(T(206, 112, "shift 2", size=12, color=B, anchor="end"))
-    return svg(ARROWS + "".join(out), 118)
-
-
-def kmp_pi():
-    pat = list("ababaca"); pi = ["0", "0", "1", "2", "3", "0", "1"]; w = 26; x0 = 19
-    out = [boxes(x0, 26, pat, w=w, hi={4: B}, fills={0: LG, 1: LG, 2: LG, 4: LB}),
-           boxes(x0, 52, pi, w=w, hi={4: B}, fills={4: LB}, size=12)]
-    out.append(arc(x0 + 0.5 * w, x0 + 2.5 * w, 26, h=14, color=G)); out.append(arc(x0 + 2.5 * w, x0 + 4.5 * w, 26, h=14, color=G))
-    out.append(T(x0 - 6, 41, "P", size=12, color=Gy, anchor="end")); out.append(T(x0 - 6, 67, "π", size=12, color=Gy, anchor="end"))
-    out.append(T(110, 96, "aba = aba", size=12, color=G))
-    return svg("".join(out), 104)
-
-
 # ---------------------------------------------------------------- Chinese remainder
 def crt_walk():
     # from 2 in steps of 3 to 8, then one step of 15 to 23
@@ -184,10 +162,6 @@ CUES = {
     ("intuition", dijkstra_intuition(), "Always go to the knot with the smallest number. It is final, and it may bring sooner times for others."),
     ("why-it-works", dijkstra_why(), "The other way to $b$ goes through $d$, and the fire gets there only at minute $9$.", "Another way would have to go through"),
     ("which-knot-is-next", dijkstra_heap(), "The heap after minute $3$. The $5$ of $b$ and both nines have been overtaken.", "Leave the old times on the list"),
-],
-"kmp": [
-    ("intuition", kmp_intuition(), "On a mismatch, slide the pattern to its longest border; the text is never reread."),
-    ("computing-pi", kmp_pi(), "$\\pi[i]$: the longest proper border of the first $i + 1$ characters.", "The prefix function is computed"),
 ],
 "chinese-remainder": [
     ("intuition", crt_walk(), "Steps of $3$ until rows of five are right as well, then a step of $15$ for rows of seven."),

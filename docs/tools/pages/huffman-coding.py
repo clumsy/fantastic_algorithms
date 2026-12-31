@@ -2,82 +2,89 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>In Morse code an E is a single dot, while a Q takes four signs. Its
-designers knew that common letters should be short. But how short
-exactly, and is there a code that no other can beat?</p>
-<p>There is, and Huffman coding finds it. It gives every symbol a string
-of bits so that frequent symbols get short strings, no string is the
-start of another, and the total length of the encoded text is as small
-as any such code can make it. David Huffman found it in 1951 as a term
-paper, improving on the method his professor, Robert Fano, had
-published. It is still the last stage of DEFLATE, the compression in
-zip, gzip and PNG, and of JPEG. I'm fond of it because the optimal code
-comes from a greedy rule that looks too simple to be right: merge the
-two rarest things.</p>
+<p>In Morse code an E is a single dot, and a Q takes four signs. Whoever thought of that knew that you save time if the common letters are short.</p>
+<p>A computer usually gives every letter the same space, eight bits, whether it is an E or a Q. So a text could be much shorter. But how long should each letter be, exactly? And how do you know where one ends and the next begins, if they all have different lengths?</p>
+<p>There is a simple answer, and it is the best one possible. You need slips of paper and glue.</p>
+<p>It works in every zip file, in pictures on the web and in music. In most of them it is the last step before the file is written.</p>
+<p>I like it because the rule sounds too simple to be right. Glue the two rarest things together, and go on.</p>
 
-<h3 id="prefix-codes-are-trees">Prefix Codes Are Trees</h3>
-<p>A code in which no codeword is a prefix of another can be decoded
-without separators: read bits until they spell a codeword, output its
-symbol, start again. Such a code is a binary tree with the symbols at
-the leaves, where a left edge means $0$ and a right edge $1$. A symbol's
-codeword is its path from the root, so its length is the leaf's depth,
-and the encoded text has
-$$ \sum_{\text{symbols } s} w_s \cdot \text{depth}(s) $$
-bits, where $w_s$ counts how often $s$ occurs. The best code is the tree
-that makes this sum smallest. For "abracadabra", $a$ occurs $5$ times,
-$b$ and $r$ twice, $c$ and $d$ once:</p>
-<img src="img/tree.svg" alt="the Huffman tree of abracadabra: a has code 0, and b, r, c, d have three-bit codes, 23 bits in total" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="merge-the-two-lightest">Slips and Glue</h3>
+<p>Take the word "abracadabra". There are five a, two b, two r, one c and one d. Write each letter on a slip, with the number of times it comes up. Then always glue the two smallest together and write their sum on them:</p>
+<table class="steps words">
+<thead><tr><th>slips</th><th>glue together</th><th>sum</th></tr></thead>
+<tbody>
+<tr><td>a 5, b 2, r 2, c 1, d 1</td><td>c and d</td><td>2</td></tr>
+<tr><td>a 5, b 2, r 2, cd 2</td><td>b and r</td><td>4</td></tr>
+<tr><td>a 5, cd 2, br 4</td><td>cd and br</td><td>6</td></tr>
+<tr><td>a 5, cdbr 6</td><td>a and the rest</td><td>11</td></tr>
+</tbody>
+</table>
+<p>Now everything hangs together. Turn it upside down, and you have a tree. At every fork write $0$ on the left branch and $1$ on the right one:</p>
+<img src="img/tree.svg" alt="the tree for abracadabra: a hangs directly on the first fork with the code 0; c, d, b and r hang two forks further down with the codes 100, 101, 110 and 111"/>
+<p>The way from the top to a letter is its code. The a gets $0$, a single bit. The c gets $100$. So the whole word is</p>
+<p style="font-family: monospace;">0 110 111 0 100 0 101 0 110 111 0</p>
+<p>Count the bits, and you get $23$. With eight bits for each letter it would be $88$.</p>
 
-<h3 id="merge-the-two-lightest">Merge the Two Lightest</h3>
-<p>Start with one single-leaf tree per symbol, weighted by its count.
-Repeatedly take the two lightest trees and make them the children of a
-new root whose weight is their sum. After $n - 1$ merges one tree is
-left, and it is optimal. Each merge adds one bit to every symbol below
-it, at a cost of the merged weight, so the total cost is the sum of the
-weights of all the merges.</p>
-<p>In "abracadabra", $c$ and $d$ merge into a tree of weight $2$, then $b$
-and $r$ into one of $4$. Those two make $6$, and with the five $a$'s
-$11$. The merges add up to $2 + 4 + 6 + 11 = 23$ bits, the length of the
-encoded word.</p>
-<p>Two facts make the greedy rule safe. Some optimal tree has the two
-rarest symbols as sibling leaves at the bottom, since swapping a rarer
-symbol deeper can only lower the cost. And merging those two into one
-symbol of their combined weight turns the problem into the same problem
-with $n - 1$ symbols, whose cost differs by exactly that weight. With a
-priority queue the algorithm takes $O(n \log n)$; when the weights come
-already sorted, two plain queues suffice, because the merged weights are
-produced in increasing order, and it takes $O(n)$.</p>
+<h3 id="prefix-codes-are-trees">Where Does a Letter End?</h3>
+<p>In the computer there are no gaps. It only sees $01101110100\ldots$ How can it read that?</p>
+<p>It begins at the top of the tree and follows the bits. After $0$ it has arrived at a letter, the a. So it writes down a and begins at the top again. Then come $1$, $1$ and $0$, and it is at the b.</p>
+<p>It always works, because the letters are only at the <em>ends</em> of the branches. <b>So no code is the beginning of another.</b> In Morse code that isn't so. An E is a dot, and an I is two dots. That's why you need a pause between the letters there.</p>
 
-<h3 id="how-close-to-the-entropy">How Close to the Entropy</h3>
-<p>Shannon's entropy $H = \sum_s w_s \log_2(N / w_s)$ bits, for a text of
-$N$ symbols, is a lower bound for any code that encodes symbols one at a
-time, and Huffman's code is within one bit per symbol of it: $H \le L <
-H + N$. "abracadabra" takes $23$ bits against an entropy of $22.4$ and
-$88$ bits in ASCII. The extra fraction of a bit per symbol is the price
-of whole-bit codewords, which is what arithmetic coding and asymmetric
-numeral systems avoid. DEFLATE keeps Huffman's tree but sends only the
-codeword lengths: with a <em>canonical</em> code, the lengths alone fix
-the codewords.</p>
+<h3 id="why-the-rarest-first">Why the Rarest First?</h3>
+<p>Each time you glue, everything inside gets one bit longer. If you glue c and d, that costs two bits, one for the c and one for the d. If you glued a and b, it would cost seven.</p>
+<p>Add up the sums in the table, $2 + 4 + 6 + 11$. That is $23$, exactly the length of the word. So the smaller the sums, the shorter the text.</p>
+<p>What is glued first ends up deepest, and gets the longest code. So it should be what you need least often. And if in some tree a common letter were deeper than a rare one, you could swap the two and the text would get shorter. So the two rarest always belong at the very bottom.</p>
+
+<h3 id="how-close-to-the-entropy">Can It Be Shorter Still?</h3>
+<p>As long as each letter gets its own code of whole bits, no. That has been proved.</p>
+<p>But whole bits are sometimes too coarse. If a letter makes up half of the text, one bit is just right for it. If it makes up ninety-nine of a hundred, one bit is far too much, yet there is nothing shorter. The <a href="../entropy/index.html">entropy</a> tells you what would be possible at all. For our word it is $22.4$ bits, and we have $23$. You never lose more than one bit for each letter.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Shortening texts has two parts, and this is the second one:</p>
+<ul>
+<li><b>Whole words and sentences come up again.</b> First find those with <a href="../lz77-deflate/index.html">the song book method</a>. Then shorten what is left with this one. That is what zip does.</li>
+<li><b>One letter is much more common than all others.</b> Then <a href="../arithmetic-coding/index.html">arithmetic coding</a> is better, because it can also give a letter a tenth of a bit.</li>
+<li><b>You want both, short and fast.</b> Newer programs use <a href="../asymmetric-numeral-systems/index.html">coloured numbers</a>.</li>
+<li><b>All letters come up equally often.</b> Then nothing helps, and all codes are the same length.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>You have to send the tree along.</b> Otherwise nobody can read the text. For a short word the tree is larger than what you save. In practice only the <em>lengths</em> of the codes are sent, and both sides give them out in the same order. That is enough.</p>
+<p><b>Only one kind of letter.</b> With "aaaa" there is nothing to glue, and the code would be empty. Give the letter one bit anyway.</p>
+<p><b>Two slips are equal.</b> Then you may take either. The tree looks different, but the text is just as long.</p>
+<p><b>If one bit is wrong,</b> the reader takes a wrong turn, and what follows may be nonsense for a while. So larger files are checked piece by piece.</p>
+<p>David Huffman found it in 1951 as a student. He could choose between an exam and a paper about the best code. He didn't know that his professor, Robert Fano, had been looking for it in vain. In books it is a prefix code.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>huffman(weights) {
-  Q <- priority queue of single-leaf trees, by weight
-  while Q has more than one tree {
-    a <- pop lightest; b <- pop lightest
-    push a new tree with children a, b and weight w(a) + w(b)
+<pre><code>build(counts) {
+  one slip for each letter, with its count
+  while there is more than one slip {
+    a <- the smallest slip, take it away
+    b <- the smallest of the rest, take it away
+    put back: a and b glued together,
+      with the sum of their counts
   }
-  return the last tree        # codeword = path from the root, 0 left, 1 right
+  return the last slip        # it is the tree
+}
+
+code of a letter = the way from the top to it,
+    0 for left, 1 for right
+
+read(bits, tree) {
+  at <- the top of the tree
+  for each bit {
+    at <- left or right branch of at
+    if at is a letter: write it; at <- the top
+  }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Type a text to see its Huffman tree and code, and step through the
-merges. The two trees about to be merged are blue and the new tree
-red.</p>
+<p>Type a text and glue the slips step by step. The two that come next are blue, and the new one is red. Then type a word with ten times the same letter in it, and see what becomes of the others.</p>
 '''
 demo_js = ESC + r'''
 
-const HF_CODE = ['put one single-leaf tree per symbol in a priority queue', 'while more than one tree: take the two lightest', '  merge them under a new root of their total weight', 'the last tree is the code: 0 left, 1 right'];
+const HF_CODE = ['one slip for each letter, with its count', 'while there is more than one: take the two smallest', '  glue them together and write their sum on them', 'the last one is the tree: 0 left, 1 right'];
 let hfPlayer = null;
 function hfLayout(t, depth, out, next) {           // leaves left to right; returns the next free column
     if ('sym' in t) { out.set(t, [next, depth]); return next + 1; }
@@ -92,12 +99,12 @@ function hfDrawForest(forest, picked) {
     pos.forEach(([, d]) => { maxDepth = Math.max(maxDepth, d); });
     const DX = Math.min(60, 660 / Math.max(1, col)), DY = 54, X0 = 22, Y0 = 20, X = t => X0 + pos.get(t)[0] * DX, Y = t => Y0 + pos.get(t)[1] * DY;
     const W = X0 * 2 + col * DX, H = Y0 + maxDepth * DY + 40, hl = new Set(picked);
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the forest of Huffman trees">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the slips, glued together into trees">';
     const draw = (t, colour) => {
         const c = hl.has(t) ? (picked.length === 1 ? 'red' : 'blue') : colour;
         if ('sym' in t) {
             svg += '<rect x="' + (X(t) - 14) + '" y="' + (Y(t) - 13) + '" width="28" height="26" fill="white" stroke="' + c + '" stroke-width="' + (c === 'black' ? 1 : 2.5) + '"/>';
-            svg += '<text x="' + X(t) + '" y="' + (Y(t) + 1) + '" text-anchor="middle" font-size="14">' + escapeHtml(t.sym === ' ' ? '␣' : t.sym) + '</text><text x="' + X(t) + '" y="' + (Y(t) + 11) + '" text-anchor="middle" font-size="8" fill="gray">' + t.w + '</text>';
+            svg += '<text x="' + X(t) + '" y="' + (Y(t) + 1) + '" text-anchor="middle" font-size="14">' + escapeHtml(t.sym === ' ' ? '␣' : t.sym) + '</text><text x="' + X(t) + '" y="' + (Y(t) + 11.5) + '" text-anchor="middle" font-size="10" fill="gray">' + t.w + '</text>';
             return;
         }
         for (const k of [t.left, t.right]) svg += '<line x1="' + X(t) + '" y1="' + Y(t) + '" x2="' + X(k) + '" y2="' + Y(k) + '" stroke="#999999"/>';
@@ -114,7 +121,7 @@ function hfAsk(f, g) {
     const a = [...new Set([right, pair(0, Math.min(2, n - 1)), pair(0, n - 1), pair(n - 2, n - 1)])];
     if (a.length < 2) return null;
     a.push(...a.splice(0, n % a.length));        // so that the right one isn't always in the same place
-    return { q: 'Which two trees are merged next?', a, right: a.indexOf(right), why: 'It is always the two lightest. They end up deepest, and get the longest codes.' };
+    return { q: 'Which two are glued together next?', a, right: a.indexOf(right), why: 'It is always the two smallest. They end up deepest and get the longest codes.' };
 }
 
 function hfRun() {
@@ -125,8 +132,8 @@ function hfRun() {
     const bits = encodedBits(f, codes), H = entropyBits(f), n = [...f.values()].reduce((a, b) => a + b, 0);
     const rows = [...f].sort((a, b) => b[1] - a[1]).map(([c, w]) => '<tr><td>' + escapeHtml(c === ' ' ? '␣' : c) + '</td><td>' + w + '</td><td style="font-family: monospace;">' + codes.get(c) + '</td></tr>').join('');
     const enc = [...text].slice(0, 40).map(c => f.has(c) ? codes.get(c) : '').join(' ');
-    out.innerHTML = '<p>' + n.toLocaleString() + ' symbols, ' + f.size + ' distinct' + (f.size < frequencies(text).size ? ' (the rarest merged into ¤ to keep the figure small)' : '') + ': <b>' + bits.toLocaleString() + ' bits</b> with this code, ' + (bits / n).toFixed(2) + ' per symbol, against an entropy of ' + (H / n).toFixed(2) + ' and ' + 8 * n + ' bits in ASCII.</p>' +
-        '<table class="trace"><tr><th>symbol</th><th>count</th><th>code</th></tr>' + rows + '</table><p style="font-family: monospace; font-size: 0.75em; word-break: break-all;">' + enc + (text.length > 40 ? ' …' : '') + '</p>';
+    out.innerHTML = '<p>' + n.toLocaleString() + (n === 1 ? ' letter' : ' letters') + ', and ' + f.size + (f.size === 1 ? ' kind' : ' different ones') + (f.size < frequencies(text).size ? ' (the rarest are taken together as ¤, so that the drawing stays small)' : '') + '. With these codes it takes <b>' + bits.toLocaleString() + ' bits</b> instead of ' + 8 * n + '. Less than ' + H.toFixed(1) + ' is impossible.</p>' +
+        '<table class="trace"><tr><th>letter</th><th>how often</th><th>code</th></tr>' + rows + '</table><p style="font-family: monospace; font-size: 0.75em; word-break: break-all;">' + enc + (text.length > 40 ? ' …' : '') + '</p>';
     if (!hfPlayer) hfPlayer = new Player(document.getElementById('hfplayer'), { code: HF_CODE, frames: [], draw: fr => hfDrawForest(fr.forest, fr.picked), ask: hfAsk });
     hfPlayer.load(huffmanSteps(f));
     hfPlayer.go(1e9);

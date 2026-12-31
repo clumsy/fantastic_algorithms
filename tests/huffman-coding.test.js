@@ -27,6 +27,11 @@ module.exports = (C, { R }) => {
     }
     ok(C.huffman(new Map([['x', 7]])).codes.get('x') === '0', 'one symbol');
     const text = 'abracadabra', f = C.frequencies(text), h = C.huffman(f);
+    {
+    // the post's word and its codes
+    const ab = C.huffman(C.frequencies('abracadabra')).codes; ok('abcdr'.split('').map(c => ab.get(c)).join() === '0,110,100,101,111', 'codes ' + [...ab].join(' '));
+    ok([...'abracadabra'].map(c => ab.get(c)).join('').length === 23 && C.entropyBits(C.frequencies('abracadabra')).toFixed(1) === '22.4', '23 bits');
+    }
     return '"abracadabra": ' + C.encodedBits(f, h.codes) + ' bits against ' + 8 * text.length + ' in ASCII and an entropy of ' + C.entropyBits(f).toFixed(1);
 };
 function huffman_(C, w) { return C.huffman(w); }

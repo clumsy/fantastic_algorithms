@@ -38,5 +38,11 @@ module.exports = (C, { R }) => {
         hops[name] = uf.hops / 2000;
     }
     ok(hops.both < 3, 'rank and compression keep paths short');
+    {
+    // the post's islands A to F as 0 to 5, and the way G F D B A that is corrected
+    const isl = new C.UnionFind(6, { compress: false }); for (const [a, b] of [[0, 1], [2, 3], [1, 3], [4, 5]]) isl.union(a, b);
+    ok(isl.parent.join() === '0,0,0,2,4,4' && isl.find(3) === isl.find(1) && isl.find(3) !== isl.find(5), 'six islands ' + isl.parent);
+    const w = new C.UnionFind(7); w.parent = [0, 0, 1, 1, 3, 3, 5]; ok(w.find(6) === 0 && w.parent.join() === '0,0,1,0,3,0,0', 'corrected ' + w.parent);
+    }
     return 'a chain of 100,000 unions: ' + hops.naive.toFixed(0) + ' hops per find naively, ' + hops.both.toFixed(2) + ' with rank and compression';
 };

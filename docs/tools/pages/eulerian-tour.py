@@ -3,81 +3,100 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Draw a square with both diagonals and a roof on top, without lifting
-the pen and without drawing a line twice. It works if you start at one
-of the bottom corners. Start anywhere else, and you'll fail however
-clever you are.</p>
-<p>Such a drawing is an Eulerian tour: a walk that uses every edge of a
-graph exactly once. Euler showed in 1736 that the bridges of Königsberg
-admit no such walk, and that the only obstacle is vertex degrees.
-Hierholzer's algorithm, published in 1873, constructs the tour.
-It runs in time linear in the number of edges. Drawing a figure without
-lifting the pen, routing a snowplough, and assembling a genome from
-overlapping reads are all Eulerian tours. I'm fond of it because the
-algorithm is "walk until stuck, then back up and fill in the gaps",
-and that is enough.</p>
+<p>Children all over the world know this puzzle. Draw a little house with a roof and a cross in it, without lifting the pen and without drawing a line twice.</p>
+<p>If you begin at the bottom left, you can do it. If you begin at the top of the roof, you never can, however long you try. Why is that? And is there a way to find such a drawing for <em>any</em> figure, even one with a million lines?</p>
+<p>There is, and it is almost too simple. You walk on until you are stuck. Then you go back a little and fill in what you have missed.</p>
+<p>A snow plough has the same task, because it should clear each street once. So does a program that puts a gene together from thousands of small pieces.</p>
+<p>I like it because you may walk quite thoughtlessly, and it always comes out right.</p>
 
-<h3 id="the-degree-condition">The Degree Condition</h3>
-<p>A closed tour enters and leaves each vertex the same number of
-times, so in an undirected graph every vertex must have even degree.
-An open tour, starting and ending at different vertices, allows exactly
-two odd vertices, its ends. In the little house three lines meet at each
-bottom corner and an even number everywhere else, so the pen has to
-start at one bottom corner and end at the other. In a directed graph, in-degree must equal
-out-degree everywhere, except that the start may have one extra
-outgoing edge and the end one extra incoming edge. These conditions,
-plus connectivity of the edges, are also sufficient, and the
-construction below proves it.</p>
+<h3 id="the-degree-condition">Count the Lines</h3>
+<p>Look at the corners of the house and count how many lines meet there:</p>
+<table class="steps words">
+<thead><tr><th>corner</th><th>lines</th><th></th></tr></thead>
+<tbody>
+<tr><td>A, bottom left</td><td>3</td><td class="result">odd</td></tr>
+<tr><td>B, bottom right</td><td>3</td><td class="result">odd</td></tr>
+<tr><td>C, top left</td><td>4</td><td>even</td></tr>
+<tr><td>D, top right</td><td>4</td><td>even</td></tr>
+<tr><td>E, the roof</td><td>2</td><td>even</td></tr>
+</tbody>
+</table>
+<p>Whenever the pen comes to a corner and goes on, it uses up two lines. One to come in, one to go out. So a corner that you only pass through needs an even number of lines. <b>An odd corner can only be the beginning or the end.</b></p>
+<p>The house has exactly two of those, $A$ and $B$. So you must begin at one and end at the other. If you begin at the roof, both have to be the end, and that is impossible.</p>
+<p>With no odd corner at all you can begin where you like, and you come back there. With more than two it can't be done. And a figure never has exactly one. Each line has two ends, so the number of odd corners is always even.</p>
 
-<h3 id="splicing-loops">Splicing Loops</h3>
-<p>Start anywhere (at an odd vertex, if there is one) and follow unused
-edges until stuck. With even degrees, being stuck can only happen back
-at the start: every other vertex has an unused edge out for every edge
-in. That first loop may miss edges, so back up along it, and from the
-first vertex that still has unused edges, walk another loop and splice
-it in. Here the first walk from $0$ is $0, 1, 2, 0$ (blue). Backing up
-to $2$, which still has unused edges, gives the loop $2, 4, 3, 1, 4, 5,
-2$ (red), and the numbers show the order of the final tour:</p>
-<img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 35%; margin: 2em auto;"/>
-<p>With a stack, the splicing is implicit. Push the start. Repeatedly
-look at the vertex on top: if it has an unused edge, mark it and push
-the other end; if not, pop it onto the output. The output, reversed, is
-the tour. Each edge is pushed and popped once, so the whole algorithm
-is $O(E)$, with a pointer per vertex to skip edges already used.</p>
-<p>A classic use is the <em>de Bruijn sequence</em>: the shortest
-cyclic string containing every binary word of length $k$ exactly once.
-Make a vertex for each word of length $k - 1$ and an edge for each
-word of length $k$; every vertex has in-degree and out-degree $2$, and
-an Eulerian circuit spells the sequence. For $k = 10$ the demo's code
-finds the circuit of $1{,}024$ edges directly.</p>
+<h3 id="splicing-loops">Walk until You Are Stuck</h3>
+<p>Now draw. Begin at $A$ and take any line that is still free, without thinking about it:</p>
+<table class="steps words">
+<thead><tr><th></th><th>way</th><th>still missing</th></tr></thead>
+<tbody>
+<tr><td>first walk</td><td>A B D A C B</td><td>C to D, D to E, E to C</td></tr>
+<tr><td>back to C, a loop</td><td>C D E C</td><td>nothing</td></tr>
+<tr><td>put together</td><td class="result">A B D A <b>C D E C</b> B</td><td></td></tr>
+</tbody>
+</table>
+<p>In $B$ you are stuck. All three lines there are used up, but the roof is missing. So go back along your way until you come to a corner where something is still free. That is $C$. Walk on from there, and you come back to $C$ after three lines. Put this loop into the first way, at the place where $C$ stands:</p>
+<img src="img/house.svg" alt="the little house with corners A and B below, C and D above and E as the roof; the lines are numbered 1 to 8 in the order of drawing, the first walk in blue and the loop over the roof in red"/>
+<p><b>Why do you always come back?</b> On the loop all corners have an even number of free lines. When you come into one of them, an odd number was free, so at least one is left to go out by. The only place where you can get stuck is where the loop began.</p>
+
+<h3 id="how-to-write-it-down">On a Pile</h3>
+<p>You don't have to cut anything apart and put it together again. Put each corner you come to on a pile. If nothing is free at the topmost one, take it off and write it down. Otherwise walk on from there.</p>
+<p>When the pile is empty, the whole way stands on your paper, only backwards. The loops have found their places all by themselves. Each line is walked once, so with a million lines it takes less than a second.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Whenever each <em>line</em> must be used exactly once:</p>
+<ul>
+<li><b>Streets.</b> Snow ploughs, postmen and cameras that photograph a town.</li>
+<li><b>Genes.</b> A machine reads millions of short pieces. Each piece is a line from its beginning to its end, and the gene is a way that uses all of them.</li>
+<li><b>A lock with a code.</b> What is the shortest row of keys that contains every code with four digits? That is a tour too, called a <a href="../de-bruijn/index.html">de Bruijn sequence</a>.</li>
+<li><b>Machines that cut or draw.</b> The less often the pen is lifted, the sooner it is done.</li>
+</ul>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>A small change in the question makes an enormous difference:</p>
+<ul>
+<li><b>Every line once.</b> Take this. It is quick for any size.</li>
+<li><b>Every <em>corner</em> once.</b> It sounds almost the same, but nobody knows a fast way. See <a href="../held-karp/index.html">the salesman's trip</a>.</li>
+<li><b>Every line at least once, and there are more than two odd corners.</b> Then you have to walk some streets twice. Which ones? See the <a href="../chinese-postman/index.html">postman</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Two figures that don't touch.</b> The corners may all be even, and still it doesn't work. So look at the end if all lines have been used.</p>
+<p><b>One-way streets.</b> Then even isn't enough. As many must lead into each corner as lead out. The beginning may have one more going out, and the end one more coming in.</p>
+<p><b>Cross off a line at both ends.</b> If you walk from $A$ to $B$, it is used up for $B$ as well. This is easy to forget, and then lines are walked twice.</p>
+<p><b>Don't look at used lines again.</b> Remember for each corner how far you have got in its list. Otherwise it becomes slow at corners with many lines.</p>
+<p>Leonhard Euler began it all in 1736. He showed that nobody can walk over the seven bridges of Königsberg exactly once, because all four parts of the town had an odd number of bridges. Carl Hierholzer found the way with the loops. It was published in 1873, after his death.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>hierholzer(start) {
-  stack <- [start]; tour <- []
-  while stack not empty {
-    let v = top(stack)
-    if v has an unused edge (v, w) { mark it used; push w }
-    else { pop v; append v to tour }
+<pre><code>tour(start) {               # at an odd corner, if any
+  pile <- [start]
+  written <- []
+  while pile isn't empty {
+    v <- the topmost on the pile
+    if a line v - w is still free {
+      cross it off, at both ends
+      put w on the pile
+    } else {
+      take v off the pile
+      add v to written
+    }
   }
-  return reverse(tour)           # an Eulerian tour if it used every edge
+  # not all lines used? then there is no tour
+  return written, backwards
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges and find a tour. Edge labels give the
-order in which the tour uses them; an empty result explains which
-condition fails. The player shows Hierholzer's stack at work: edges turn
-blue as the walk uses them, the current one is red, and vertices move
-from the stack to the tour when they run out of edges.</p>
+<p>These are the lines of the little house. The page finds a tour and numbers the lines. Below you can watch the pile grow and shrink. Take away the floor, "A B". Where can you begin now? Then try the bridges of Königsberg.</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
-const EU_CODE = ['v <- top of the stack', '  if v has an unused edge (v, w): mark it, push w', '  else: pop v and append it to the tour'];
+const EU_CODE = ['look at the topmost on the pile', '  a line is free there: walk it, put its end on the pile', '  nothing is free: take it off and write it down'];
 let euPlayer = null;
 function euDrawStep(f) {
     const { names, E, directed } = euPlayer;
     return gdDraw(names, E, { directed, edgeColor: i => i === f.edge ? 'red' : f.used[i] ? 'blue' : 'gray', edgeLabel: i => f.used[i] ? f.order[i] : '', nodeStroke: v => v === f.v ? 'red' : 'black' }) +
-        '<p style="font-family: monospace; font-size: 0.8em;">stack: ' + f.stack.map(v => escapeHtml(names[v])).join(' ') + '<br/>tour, reversed: ' + f.tour.map(v => escapeHtml(names[v])).join(' ') + '</p>';
+        '<p style="font-family: monospace; font-size: 0.8em;">pile: ' + f.stack.map(v => escapeHtml(names[v])).join(' ') + '<br/>written down: ' + f.tour.map(v => escapeHtml(names[v])).join(' ') + '</p>';
 }
 
 
@@ -94,11 +113,11 @@ function euRun() {
             const i = E.findIndex(([a, b], j) => !used[j] && ((a === u && b === v) || (!directed && a === v && b === u)));
             used[i] = 1; order[i] = k + 1;
         }
-        msg = (path[0] === path[path.length - 1] ? 'Closed tour: ' : 'Open tour: ') + path.map(v => escapeHtml(names[v])).join(' → ');
+        msg = (path[0] === path[path.length - 1] ? 'It works, and you come back to the beginning: ' : 'It works, but only from one odd corner to the other: ') + path.map(v => escapeHtml(names[v])).join(' → ');
         if (!euPlayer) euPlayer = new Player(document.getElementById('euplayer'), { code: EU_CODE, frames: [], draw: euDrawStep });
         euPlayer.names = names; euPlayer.E = E; euPlayer.directed = directed;      // read by euDrawStep
         const fr = eulerianSteps(n, pairs, directed, path[0]);
-        fr.forEach(f => { f.note = f.line === 0 ? 'walk the edge ' + escapeHtml(names[f.from]) + ' – ' + escapeHtml(names[f.v]) + ' and push ' + escapeHtml(names[f.v]) : escapeHtml(names[f.v]) + ' has no unused edges left: it joins the tour'; f.line += 1; });   // EU_CODE line 0 is the loop head
+        fr.forEach(f => { f.note = f.line === 0 ? 'walk from ' + escapeHtml(names[f.from]) + ' to ' + escapeHtml(names[f.v]) + ', and ' + escapeHtml(names[f.v]) + ' goes on the pile' : 'nothing is free at ' + escapeHtml(names[f.v]) + ', so write it down'; f.line += 1; });   // EU_CODE line 0 is the loop head
         euPlayer.load(fr);
         document.getElementById('euplayer').style.display = '';
     } else {
@@ -106,7 +125,7 @@ function euRun() {
         pairs.forEach(([u, v]) => { deg[u]++; if (directed) ind[v]++; else deg[v]++; });
         const bad = names.filter((_, v) => directed ? deg[v] !== ind[v] : deg[v] % 2).map((s, i) => s);
         if (euPlayer) document.getElementById('euplayer').style.display = 'none';
-        msg = 'No tour. ' + (directed ? 'Vertices with in-degree ≠ out-degree: ' : 'Odd-degree vertices: ') + (bad.length ? bad.map(escapeHtml).join(', ') : 'none, so the edges must be disconnected') + '.';
+        msg = 'It can\'t be done. ' + (bad.length ? (directed ? 'At these corners the ways in and out don\'t match: ' : 'Too many odd corners: ') + bad.map(escapeHtml).join(', ') : 'All corners are fine, so the figure must be in several pieces') + '.';
     }
     document.getElementById('euout').innerHTML = gdDraw(names, E, { directed, edgeColor: i => order[i] ? 'blue' : 'black', edgeLabel: i => order[i] }) + '<p>' + msg + '</p>';
 }
@@ -115,11 +134,11 @@ function euExample(s, d) { document.getElementById('euedges').value = s; documen
 demo_html = r'''
 <script src="../player.js"></script>
 <div id="demo">
-  <textarea id="euedges" rows="3" cols="60">0 1, 1 2, 2 0, 1 3, 3 4, 4 1, 2 4, 4 5, 5 2</textarea><br/>
-  <label><input type="checkbox" id="eudir" onchange="euRun()" /> directed</label>
-  <button onClick="euRun()">Find tour</button>
+  <textarea id="euedges" rows="3" cols="52">A B, B D, D A, A C, C B, C D, D E, E C</textarea><br/>
+  <label><input type="checkbox" id="eudir" onchange="euRun()" /> one-way</label>
+  <button onClick="euRun()">Draw it</button>
   <button onClick="euExample('A B, A B, A C, A C, A D, B D, C D', false)">Königsberg</button>
-  <button onClick="euExample('00 01, 01 11, 11 11, 11 10, 10 01, 01 10, 10 00, 00 00', true)">de Bruijn, k = 3</button>
+  <button onClick="euExample('00 01, 01 11, 11 11, 11 10, 10 01, 01 10, 10 00, 00 00', true)">All codes with three bits</button>
   <div id="euout"></div>
   <div id="euplayer"></div>
 </div>'''

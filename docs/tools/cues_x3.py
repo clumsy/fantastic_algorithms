@@ -86,29 +86,6 @@ def rs_field():
     return pic(*out, h=92)
 
 
-# ---------------------------------------------------------------- Newton
-def nt_digits():
-    x = 1.0; rows_ = []
-    for _ in range(5):
-        x = x - (x * x - 2) / (2 * x); rows_.append(x)
-    true = math.sqrt(2)
-    out = [lab(110, 12, "√2 from 1")]
-    for k, v in enumerate(rows_):
-        s = f"{v:.12f}"
-        good = next((i for i, (a, b) in enumerate(zip(s, f"{true:.12f}")) if a != b), len(s))
-        out.append(T(60, 32 + k * 18, s[:good], size=12, mono=True, color=B, anchor="start"))
-        out.append(T(60 + good * 7.44, 32 + k * 18, s[good:], size=12, mono=True, color=Gy, anchor="start"))
-    return pic(*out, h=32 + 5 * 18 - 6)
-
-
-def nt_reciprocal():
-    d = 0.7; x = 48 / 17 - 32 / 17 * d; rows_ = [x]
-    for _ in range(3):
-        x = x * (2 - d * x); rows_.append(x)
-    errs = [abs(v - 1 / d) for v in rows_]
-    return hbars([(f"step {k}", -math.log2(e) if e > 0 else 60, B) for k, e in enumerate(errs)], fmt=lambda v: Tex(f"$2^{{-{v:.0f}}}$") if v < 59 else "exact")
-
-
 # ---------------------------------------------------------------- simulated annealing
 def sa_cooling():
     n = 100
@@ -184,10 +161,6 @@ CUES = {
 ],
 "reed-solomon": [
     ("bytes-as-a-field", rs_field(), "Always times $2$. When the byte would get too large, it is folded back. All $255$ bytes except $0$ appear.", "There is one."),
-],
-"newtons-method": [
-    ("intuition", nt_digits(), "Newton for $\\sqrt 2$ from $1$: correct digits (blue) roughly double each step, $1, 3, 6, 12$."),
-    ("newton-in-arithmetic", nt_reciprocal(), "$1/0.7$ by $x \\leftarrow x(2 - dx)$ from $\\frac{48}{17} - \\frac{32}{17} d$: the error squares each step.", "Division"),
 ],
 "simulated-annealing": [
     ("cooling-schedules", sa_cooling(), "The usual way of cooling (blue), and the one that is sure to work (red). It takes for ever.", "Is it sure to find the best?"),

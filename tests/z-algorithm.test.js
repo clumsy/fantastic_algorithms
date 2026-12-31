@@ -8,4 +8,8 @@ module.exports = (C, { R }) => {
       ok(JSON.stringify(C.zSearch(s, p)) === JSON.stringify(want), 'search');
       const fr = C.zSteps(s), last = fr[fr.length - 1];        // the step-through agrees with zArray
       ok(last.line === 4 && last.Z.join() === z.join() && last.comparisons === st.comparisons, 'steps'); }
+    {
+    // the post's nine letters, the word in front, and the melody
+    ok(C.zArray('abcabcabd').join() === '0,0,0,5,0,0,2,0,0' && C.zArray('abc$xabcab')[5] === 3 && C.zSearch('xabcab', 'abc').join() === '1' && C.zArray('abcabcab')[3] === 5, 'nine letters');
+    }
 };

@@ -27,18 +27,18 @@ for v in V:
 COL = ["red", "blue", "darkgreen"]
 cid = {v: i for i, c in enumerate(comps) for v in c}
 with open("dot/graph.dot", "w") as f:
-    f.write('digraph g {\n  rankdir=LR; node [fontname="Times", shape=circle, width=0.6, fixedsize=true];\n  edge [arrowsize=0.7];\n  newrank=true;\n')
+    f.write('digraph g {\n  rankdir=LR; node [fontname="Times", fontsize=19, shape=circle, width=0.72, fixedsize=true];\n  edge [arrowsize=0.8];\n  newrank=true;\n')
     for i, c in reversed(list(enumerate(comps))):
         f.write(f'  subgraph cluster_{i} {{ style=dashed; color={COL[i]}; label=""; ' + " ".join(c) + "; }\n")
     for v in V:
-        f.write(f'  {v} [color={COL[cid[v]]}, fontcolor={COL[cid[v]]}, label=<{v}<br/><font point-size="10" color="gray">{index[v]}/{low[v]}</font>>];\n')
+        f.write(f'  {v} [color={COL[cid[v]]}, fontcolor={COL[cid[v]]}, label=<{v.upper()}<br/><font point-size="15" color="gray">{index[v]}, {low[v]}</font>>];\n')
     for e in E:
         f.write(f"  {e[0]} -> {e[1]}" + ("" if e in tree else " [style=dashed]") + ";\n")
     f.write("}\n")
 with open("dot/condensation.dot", "w") as f:
-    f.write('digraph c {\n  rankdir=LR; node [fontname="Times", shape=box, style=rounded, height=0.4];\n  edge [arrowsize=0.7];\n')
+    f.write('digraph c {\n  rankdir=LR; node [fontname="Times", fontsize=19, shape=box, style=rounded, height=0.5, width=1.0];\n  edge [arrowsize=0.7];\n')
     for i, c in enumerate(comps):
-        f.write(f'  c{i} [label="{{{", ".join(sorted(c))}}}", color={COL[i]}, fontcolor={COL[i]}, xlabel=<<font point-size="10" color="gray">found {i + 1}{"st" if i == 0 else "nd" if i == 1 else "rd"}</font>>];\n')
+        f.write(f'  c{i} [label="{" ".join(sorted(c)).upper()}", color={COL[i]}, fontcolor={COL[i]}];\n')
     edges = {(cid[e[0]], cid[e[1]]) for e in E if cid[e[0]] != cid[e[1]]}
     for a, b in sorted(edges):
         f.write(f"  c{a} -> c{b};\n")

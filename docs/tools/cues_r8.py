@@ -174,44 +174,6 @@ def sw_window():
     return pic(*out, h=86)
 
 
-# ---------------------------------------------------------------- Bloom filter
-def bloom_bits():
-    m = 12
-    bits = [0] * m
-    xs = {"x": [1, 5, 9], "y": [3, 5, 10]}
-    for v in xs.values():
-        for b in v:
-            bits[b] = 1
-    w = 17; x0 = rowx(m, w)
-    out = [boxes(x0, 30, [str(b) for b in bits], w=w, h=20, size=12, hi={i: B for i in range(m) if bits[i]}, sub=[str(i) if i % 2 == 0 else None for i in range(m)])]
-    for b in xs["x"]:
-        out.append(arrow(40, 8, x0 + b * w + w / 2, 28, B))
-    out.append(lab(30, 12, "x", B, anchor="end"))
-    for b in (1, 3, 10):
-        out.append(arrow(190, 8, x0 + b * w + w / 2, 28, Rd))
-    out.append(lab(200, 12, "z", Rd, anchor="start"))
-    out.append(lab(110, 82, "false positive", Rd))
-    return pic(*out, h=88)
-
-
-def bloom_delete():
-    w = 26; x0 = rowx(6, w)
-    out = [boxes(x0, 24, ["0", "1", "0", "1", "1", "0"], w=w, hi={1: B, 3: Rd, 4: G})]
-    out.append(lab(x0 + 2 * w, 14, "x", B)); out.append(lab(x0 + 4 * w, 14, "y", G))
-    out.append(arc(x0 + 1.5 * w, x0 + 3.5 * w, 24, h=10, color=B)); out.append(arc(x0 + 3.5 * w, x0 + 4.5 * w, 24, h=10, color=G))
-    out.append(lab(x0 + 3.5 * w, 66, "shared", Rd))
-    return pic(*out, h=72)
-
-
-def bloom_or():
-    w = 18; x0 = 60
-    a = list("10010100"); b = list("01010001"); c = ["1" if p == "1" or q == "1" else "0" for p, q in zip(a, b)]
-    out = [lab(x0 - 6, 21, "A", anchor="end"), boxes(x0, 8, a, w=w, h=20, size=12, hi={i: B for i in range(8) if a[i] == "1"}),
-           lab(x0 - 6, 45, "B", anchor="end"), boxes(x0, 32, b, w=w, h=20, size=12, hi={i: G for i in range(8) if b[i] == "1"}),
-           lab(x0 - 6, 75, "A or B", anchor="end"), boxes(x0, 62, c, w=w, h=20, size=12, hi={i: Pu for i in range(8) if c[i] == "1"})]
-    return pic(*out, h=88)
-
-
 # ---------------------------------------------------------------- HyperLogLog
 def hll_zeros():
     out = [lab(10, 18, "h(x)", anchor="start"), boxes(48, 6, list("0000011010"), w=16, h=20, size=12, hi={i: Rd for i in range(5)})]
@@ -273,11 +235,6 @@ def sl_pointers():
     return hbars([("p = 1/2", 2.0, B), ("p = 1/4", 4 / 3, G)], fmt=lambda v: f"{v:.3g}n")
 
 
-# ---------------------------------------------------------------- union-find
-def uf_fast():
-    return hbars([("neither", 5251, Gy), ("rank", 1.47, B), ("compress", 2.58, G), ("both", 0.83, Rd)], fmt=lambda v: f"{v:g}", unit=0.02)
-
-
 # ---------------------------------------------------------------- suffix automaton
 def sam_states():
     s = "abb"
@@ -324,7 +281,42 @@ def apx_bill():
     return pic(*out, h=88)
 
 
+# ---------------------------------------------------------------- Union-Find
+def uf_ask():
+    # D to C to A, and B to A: the same capital; F leads to E
+    p = {"A": (60, 20), "B": (24, 66), "C": (96, 66), "D": (96, 112), "E": (180, 40), "F": (180, 92)}; out = []
+    for a, b in (("D", "C"), ("C", "A"), ("B", "A"), ("F", "E")): out.append(edge(*p[a], *p[b], r=13, color="#999999" if a == "F" else Rd, arrow=True, w=2))
+    for k, (x, y) in p.items(): out.append(node(x, y, Plain(k), r=12, stroke=B if k in "AE" else "black", size=14))
+    return pic(*out, h=128)
+
+
+# ---------------------------------------------------------------- Bloom Filters
+def bloom_ask():
+    # owl has one dark lamp, yak finds all three on
+    out = []
+    for r, (w, ps, on, ans, col) in enumerate((("owl", "0 5 10", (1, 1, 0), "no", B), ("yak", "4 9 15", (1, 1, 1), "perhaps", Rd))):
+        y = 24 + r * 56; out.append(lab(38, y + 6, w, "black", anchor="end", size=15))
+        for i, (p, v) in enumerate(zip(ps.split(), on)): out += [C(60 + i * 30, y, 11, fill=LB if v else "white", stroke=B if v else "black", sw=1.4 if v else 2.6), lab(60 + i * 30, y + 26, p, Gy)]
+        out.append(lab(144, y + 6, ans, col, anchor="start", size=15))
+    return pic(*out, h=112)
+
+
+def bloom_share():
+    # dog and yak both want lamp 9
+    out = [lab(50, 24, "dog", "black", size=15), lab(170, 24, "yak", "black", size=15)]
+    for x, p in ((20, "0"), (65, "7"), (110, "9"), (155, "4"), (200, "15")): out += [C(x, 78, 12, fill=LB, stroke=Rd if p == "9" else B, sw=2.6 if p == "9" else 1.4), lab(x, 106, p, Rd if p == "9" else Gy)]
+    for x, t in ((50, (20, 65, 110)), (170, (110, 155, 200))): out += [L(x, 32, q, 64, color=Rd if q == 110 else "#999999", w=1.6 if q == 110 else 1.2) for q in t]
+    return pic(*out, h=112)
+
+
 CUES = {
+"bloom-filter": [
+    ("intuition", bloom_ask(), "A single dark lamp is enough for a sure no. If all of them are on, it may still be an accident."),
+    ("deletion", bloom_share(), "Suppose yak had been put in too. If you switch off the lamps of dog, lamp $9$ goes dark and yak is gone as well.", "That isn't possible."),
+],
+"union-find": [
+    ("intuition", uf_ask(), "From $D$ and from $B$ the signs lead to $A$, so they belong together. From $F$ they lead to $E$."),
+],
 "approximation-algorithms": [
     ("intuition", apx_double(), "The red corridors share no corner. So the best plan needs at least one guard for each, and we have two."),
     ("how-bad-can-greedy-be", apx_bill(), "The upper row pays $1.5$ coins for the greedy masts. North alone would have cost one.", "Now add up what the upper row pays."),
@@ -359,11 +351,6 @@ CUES = {
 "sliding-window": [
     ("intuition", sw_window(), "With $k = 2$ the window $[2, 6)$ holds $b, c$; adding $a$ would make three values, so the left end moves on."),
 ],
-"bloom-filter": [
-    ("intuition", bloom_bits(), "$x$ and $y$ set bits $1, 5, 9$ and $3, 5, 10$; $z$ was never added but hashes to $1, 3, 10$, all on: a false positive."),
-    ("deletion", bloom_delete(), "$x$ and $y$ share bit $3$; clearing $x$ would clear it and make the filter deny $y$.", "Clearing an element's bits"),
-    ("deletion", bloom_or(), "Same size, same hashes: the bitwise OR of two filters is the filter of the union.", "Two filters with the same"),
-],
 "hyperloglog": [
     ("intuition", hll_zeros(), "A hash starting with five zeros turns up about once in $2^6$ distinct items."),
     ("the-estimate", hll_registers(), "The post's $8$ registers: the harmonic mean of $2^{M_j}$ is ruled by the small values, so the lucky $6$ barely moves $E \\approx 19.0$.", "corrects a systematic bias"),
@@ -374,11 +361,6 @@ CUES = {
     ("intuition", sl_lanes(), "Searching for $21$: along the top lane to $9$, down a level to $17$, then down to the bottom lane and one step to $21$."),
     ("why-log-n", sl_back(), "Read backwards from the target, the path goes up with chance $\\frac12$ and left otherwise: about $2$ steps per level.", "The neat argument runs the search path backwards"),
     ("why-log-n", sl_pointers(), "Pointers per element: $2$ with $p = \\frac12$, $\\frac43$ with $p = \\frac14$, as in Redis.", "The expected number of pointers"),
-],
-"union-find": [
-    ("find-and-union", "move:img/forest.svg", "find walks to the root; union links one root under the other."),
-    ("union-by-rank", "move:img/rank.svg", "Attach the shorter tree under the taller: height stays O(log n)."),
-    ("how-fast", uf_fast(), "Pointer hops per find over $400{,}000$ random operations: $5{,}251$ with neither heuristic, $0.83$ with both.", "The practical difference is large"),
 ],
 "suffix-automaton": [
     ("intuition", sam_states(), "The automaton of $abb$: $b$ and $ab$ both end at positions $1$ and $2$, so they share state $4$."),

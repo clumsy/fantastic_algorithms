@@ -16,5 +16,10 @@ module.exports = (C, { R }) => {
     const n = 200000, parent = Array.from({ length: n }, (_, i) => i - 1);          // a path: depth n - 1
     const L = new C.LCALifting(parent), E = new C.LCAEuler(parent), tr = [];
     ok(L.lca(n - 1, 5, tr) === 5 && E.lca(n - 1, 5) === 5, 'deep path');
+    {
+    // the post's family
+    const mothers = [-1, 0, 0, 1, 1, 2, 2, 3, 3, 4, 6, 6, 7, 10, 12, 13], jumps = [], fam = new C.LCALifting(mothers);
+    ok(fam.lca(14, 9, jumps) === 1 && jumps.map(j => j.slice(1, -1).join()).join('|') === '14,7|7,3,9,4' && new C.LCAEuler(mothers).lca(14, 9) === 1, 'cousins ' + JSON.stringify(jumps));
+    }
     return 'a path of 200,000 vertices: ' + tr.length + ' lifts for one query';
 };

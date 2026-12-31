@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Edmonds' Blossom Algorithm</title>
     <!-- preview -->
-    <meta name="description" content="Maximum matching in a general graph, by shrinking odd cycles to single vertices."/>
+    <meta name="description" content="Eight people want to go climbing in pairs, and two who have never met are left over. Let the others change partners until everybody has one. A ring of three or five friends leads you astray, unless…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/blossom/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Edmonds&#x27; Blossom Algorithm"/>
-    <meta property="og:description" content="Maximum matching in a general graph, by shrinking odd cycles to single vertices."/>
+    <meta property="og:description" content="Eight people want to go climbing in pairs, and two who have never met are left over. Let the others change partners until everybody has one. A ring of three or five friends leads you astray, unless…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/blossom/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,103 +37,96 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Match workers with jobs, and there are two sides to keep apart. Let
-anybody pair up with anybody, and three friends in a triangle are
-enough to confuse the search.</p>
-<p>Edmonds' blossom algorithm finds a maximum matching in such a general
-graph, one that need not be <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span>. Pairing up players,
-roommates or chemical bonds gives graphs with odd cycles, where the
-bipartite methods such as <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
-fail. Edmonds' 1965 paper solved the problem in polynomial time and is
-one of the papers that made "polynomial time" the standard definition
-of efficient. I'm fond of it because it handles the troublesome odd
-cycles by shrinking each one to a single vertex.</p>
+<p>Eight people want to go climbing. You climb in pairs, and nobody climbs with somebody they don't know. Three pairs have formed. Ann and Hal are left over, and they have never met.</p>
+<p>Is that the best you can do? Perhaps somebody can change partners, and somebody else after that, until all eight have one.</p>
+<p>With helpers and jobs at a party <a href="../hopcroft-karp/index.html">this is easy</a>. There are two sides, and you go back and forth between them. Among climbers there are no sides. Anybody can go with anybody. And then three friends who all know each other are enough to lead you astray.</p>
+<p>The same happens with players in a tournament, with people who share rooms, and with kidneys that are swapped between couples.</p>
+<p>I like it because the difficult case disappears as soon as you squint. A ring of people simply becomes one person.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>In a graph with odd cycles, a search can reach a vertex from two directions and use the wrong one. Edmonds' answer is to treat such an odd cycle as a single vertex while searching. Shrinking it loses no paths, and once a path is found, the cycle is expanded again and walked the right way round.</p>
+<p data-cue="0">You walk from somebody without a partner to somebody else without one, and on the way everybody changes partners. With two sides that is easy. Without sides you can meet an odd ring, and there it matters which way round you go. So don't decide. In an odd ring anybody can be the one who stays over. Treat the whole ring as one person, go on searching, and open it only at the end, when you know which of them has to go out.</p>
 
-<h3 id="the-trouble-with-odd-cycles">The Trouble with Odd Cycles</h3>
-<p>As in the bipartite case, a matching can be grown along an
-<em>augmenting path</em>: a path between two unmatched vertices whose
-edges alternate between outside and inside the matching. Search for one
-by growing an alternating tree from an unmatched root, stepping out
-along an unmatched edge and back along a matched one.</p>
-<p>In a bipartite graph every vertex is reached at an even or an odd
-distance, never both. An odd cycle breaks that. Here the matching
-(thick) is $ab$, $cd$, $ef$, and $r$ and $g$ are unmatched (dashed
-circles). The search from $r$ goes to $a$, back along the matched edge
-to $b$, and then around the five-cycle $b, c, d, e, f$ (red) in both
-directions:</p>
-<img src="img/blossom.svg" alt="a five-cycle with matched edges cd and ef, attached to a path r, a, b" style="display: block; width: 45%; margin: 2em auto;"/>
-<p>Going clockwise, $c$ is reached by an unmatched edge, so the search
-would only continue from $c$ along its matched edge to $d$, and would
-never try the edge $cg$. The <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting path</span> $r, a, b, f, e, d, c, g$
-exists, but it reaches $c$ from the other side.</p>
+<h3 id="the-trouble-with-odd-cycles">Eight Climbers</h3>
+<p>The lines show who knows whom, and the thick ones are the pairs so far. Ann knows only Bob, and Hal knows only Dan:</p>
+<img src="img/blossom.svg" alt="Ann knows Bob, Bob is paired with Cleo; Cleo, Dan, Eve, Finn and Gus know each other in a ring, with Dan and Eve and Finn and Gus paired; Hal knows Dan; Ann and Hal have no partner"/>
+<p>So Ann takes Bob away from Cleo. Now Cleo needs somebody. She knows Dan and Gus, and both have a partner. Whom should she take? Try both:</p>
+<table class="steps words">
+<thead><tr><th></th><th>first try</th><th>second try</th></tr></thead>
+<tbody>
+<tr><td>Cleo takes</td><td>Dan</td><td>Gus</td></tr>
+<tr><td>left over is</td><td>Eve</td><td>Finn</td></tr>
+<tr><td>who takes</td><td>Finn</td><td>Eve</td></tr>
+<tr><td>left over is</td><td>Gus</td><td>Dan</td></tr>
+<tr><td>who takes</td><td>nobody</td><td class="result">Hal</td></tr>
+</tbody>
+</table>
+<p>In the first try you end with Gus, and everybody he knows is taken. In the second you come round the other way, end with Dan, and Dan knows Hal. All eight have a partner.</p>
+<p>That is the trouble. <b>In the first try you met Dan too, but at the wrong moment.</b> He was just being taken, so nobody asked him whom he knows. A computer that ticks off everybody it has seen would never come back to him, and would give up.</p>
+<p>It only happens in rings with an odd number of people. In an even ring you meet everybody in the same role, whichever way you go.</p>
 
-<h3 id="shrinking-blossoms">Shrinking Blossoms</h3>
-<p data-cue="0">Such an odd cycle, entered through a vertex whose matched edge leads
-out of it (its <em>base</em>, $b$, in blue), is a <em>blossom</em>.
-Edmonds' idea is to contract it into a single vertex $B$ and keep
-searching in the smaller graph:</p>
-<div class="cue-moved" data-section="shrinking-blossoms"><img src="img/contracted.svg" alt="the blossom contracted to one vertex B, with path r, a, B, g" style="display: block; width: 25%; margin: 2em auto;"/></div><!-- /cue-moved -->
-<p>Now $r, a, B, g$ is an augmenting path. Edmonds proved that the
-contracted graph has an augmenting path exactly when the original one
-does. To lift the path back, enter the cycle at the base and go around
-whichever way leaves through the right vertex with the matching still
-alternating. There always is one: the cycle is odd, so of the two ways
-round to a vertex, one has an even number of edges, and that's the one
-that fits. Here that is $b, f, e, d, c$, and flipping the full path
-gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect matching</span> of $4$ edges:</p>
-<img src="img/augmented.svg" alt="the perfect matching after flipping the lifted path" style="display: block; width: 45%; margin: 2em auto;"/>
+<h3 id="shrinking-blossoms">The Ring Is One Person</h3>
+<p>Look at the five in the ring, Cleo, Dan, Eve, Finn and Gus. Bob has left, so there are five people without anybody else. Two pairs are possible among them, and one stays over. Which one?</p>
+<p><b>Any of them.</b> If Dan is to stay over, take Eve with Finn and Gus with Cleo. If it is Eve, take the others. In an odd ring you can always do that.</p>
+<p>So you needn't decide yet. Treat the five as a single person who is looking for a partner and knows everybody that any of the five knows:</p>
+<img src="img/contracted.svg" alt="Ann, Bob, one large node for the five, and Hal, in a row"/>
+<p>Now it is easy. Ann takes Bob, and the five take Hal. Only then do you open the ring again. It was Dan who knows Hal, so Dan goes with him. The others pair up round the ring, Cleo with Gus and Eve with Finn:</p>
+<img src="img/augmented.svg" alt="the four pairs in the end, Ann and Bob, Cleo and Gus, Eve and Finn, Dan and Hal"/>
+<p>A ring may also contain somebody who is a ring already. That doesn't matter. You put one into the other, and at the end you open them in turn.</p>
 
-<h3 id="implementation">Implementation</h3>
-<p data-cue="1">The demo's code does not build contracted graphs. It gives every
-vertex a <em>base</em>, and contracting a blossom sets the base of all
-its vertices to the blossom's base. The search treats vertices with
-the same base as one. When the search finds an edge between two even
-vertices of the tree, it finds their lowest common ancestor, which is
-the base of the new blossom, and rewrites parent pointers along both
-sides so the path can be read back later. Each search is $O(V^2)$ in
-this array form and there are up to $V$ of them, for $O(V^3)$ in total.
-A random graph with $2{,}000$ vertices and $6{,}000$ edges took $9$
-milliseconds in Node.</p>
-<p>Micali and Vazirani extended the Hopcroft-Karp phase idea to general
-graphs for $O(E\sqrt{V})$, at the cost of a much more intricate
-algorithm. Weighted matching uses blossoms too, with dual variables on
-each blossom.</p>
+<h3 id="how-fast">How Fast Is It?</h3>
+<p>For each person without a partner you search once. The code behind the demo needs nine milliseconds for $2{,}000$ people who know six others each.</p>
+<p>When no search finds anything any more, you have as many pairs as possible. Whatever other pairs you had begun with, there couldn't be one more.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Ask first whether there are two sides. Then this one is more than you need:</p>
+<ul>
+<li><b>Helpers and jobs, pupils and seats.</b> Two sides, so there are no odd rings. Take <a href="../hopcroft-karp/index.html">Hopcroft-Karp</a>.</li>
+<li><b>Anybody with anybody.</b> Take this.</li>
+<li><b>You only want to know how many pairs.</b> Fill <a href="../tutte-matrix/index.html">a table with random numbers</a>. That is much less to write.</li>
+<li><b>Some pairs are better than others.</b> Then the rings get a price too. See <a href="../weighted-matching/index.html">the best pairs</a>.</li>
+<li><b>Everybody has a list of favourites.</b> Then nobody should want to run away. That is a <a href="../stable-roommates/index.html">different question</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't really build a smaller map.</b> It is enough to write down for each person in whose ring they are. Those with the same name on the note are treated as one.</p>
+<p><b>Remember where you came from.</b> When you open a ring, you must know which way round to go. So write it down for both directions as soon as you find the ring.</p>
+<p><b>A simple search with ticks often works.</b> That is the dangerous part. On most small examples it finds everything, and you notice the mistake only much later. Test it with rings of three and five.</p>
+<p>Jack Edmonds found this in 1965. He called the ring a blossom and the way to it the stem. In the same paper he said for the first time what a "good" algorithm should be, one whose time doesn't explode when the task grows. We still use that today.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">find_path</span>(root) {                   <span class="tk-com"># BFS over even vertices</span>
-  <span class="tk-fn">base</span>(v) <span class="tk-op">&lt;-</span> v <span class="tk-kw">and</span> <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> none <span class="tk-kw">for</span> all v
-  queue <span class="tk-op">&lt;-</span> [root]
-  <span class="tk-kw">for</span> v <span class="tk-kw">in</span> queue, <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbour w of v {
-    <span class="tk-kw">if</span> <span class="tk-fn">base</span>(v) = <span class="tk-fn">base</span>(w) <span class="tk-kw">or</span> <span class="tk-fn">match</span>(v) = w <span class="tk-kw">then</span> <span class="tk-kw">continue</span>
-    <span class="tk-kw">if</span> w = root <span class="tk-kw">or</span> w's mate has a parent {     <span class="tk-com"># edge between two even vertices</span>
-      <span class="tk-kw">let</span> b = <span class="tk-fn">lca</span>(v, w)                     <span class="tk-com"># base of the new blossom</span>
-      mark the cycle v .. b .. w; fix parents along both sides
-      <span class="tk-kw">for</span> <span class="tk-kw">each</span> u <span class="tk-kw">in</span> the blossom: <span class="tk-fn">base</span>(u) <span class="tk-op">&lt;-</span> b; enqueue u <span class="tk-kw">if</span> new
-    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">parent</span>(w) is none {
-      <span class="tk-fn">parent</span>(w) <span class="tk-op">&lt;-</span> v
-      <span class="tk-kw">if</span> w is unmatched <span class="tk-kw">then</span> <span class="tk-kw">return</span> w        <span class="tk-com"># augmenting path found</span>
-      enqueue <span class="tk-fn">match</span>(w)
+<pre><code><span class="tk-fn">search</span>(ann) {            <span class="tk-com"># somebody without a partner</span>
+  queue <span class="tk-op">&lt;-</span> [ann]         <span class="tk-com"># those who look for one</span>
+  <span class="tk-kw">for</span> v <span class="tk-kw">in</span> queue, <span class="tk-kw">for</span> <span class="tk-kw">each</span> w that v knows {
+    <span class="tk-kw">if</span> v <span class="tk-kw">and</span> w are <span class="tk-kw">in</span> the same ring, <span class="tk-kw">or</span> partners:
+      skip
+    <span class="tk-kw">if</span> w is one of those who look {
+      <span class="tk-com"># an odd ring: v and w both look for somebody</span>
+      b <span class="tk-op">&lt;-</span> where their ways from ann part
+      all <span class="tk-kw">in</span> the ring: note that they belong to b
+      put those into the queue who weren't <span class="tk-kw">in</span> it
+    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> w is new {
+      remember that w came from v
+      <span class="tk-kw">if</span> w has no partner: <span class="tk-kw">return</span> the way to w
+      put w's partner into the queue
     }
   }
-  <span class="tk-kw">return</span> none
+  <span class="tk-kw">return</span> nothing
 }
 
-<span class="tk-kw">for</span> <span class="tk-kw">each</span> unmatched v: flip the path ending at <span class="tk-fn">find_path</span>(v)
+<span class="tk-kw">for</span> <span class="tk-kw">each</span> v without a partner {
+  way <span class="tk-op">&lt;-</span> <span class="tk-fn">search</span>(v)
+  swap partners along the way
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(V^3)$" data-memory="$O(V)$">
-<li><strong>Time:</strong> $O(V^3)$: up to $V$ searches for an augmenting path, each $O(V^2)$ with blossom bases kept in arrays.</li>
+<li><strong>Time:</strong> $O(V^3)$: up to $V$ searches for an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting path</span>, each $O(V^2)$ with blossom bases kept in arrays.</li>
 <li><strong>Memory:</strong> $O(V)$ for the matching, parents, bases and marks, besides the graph.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges (one "u v" pair per line or
-comma-separated) and find a maximum matching. The count of contracted
-blossoms shows how often the odd-cycle case came up.</p>
+<p>Each pair is two people who know each other. It starts with the eight climbers. Take away "Gus Cleo", so that the ring is broken, and see who is left over. The last number says how often a ring was treated as one person.</p>
 
 <script>
 
@@ -202,8 +195,8 @@ function escapeHtml(s) {
 }
 
 function blRandom() {
-    const n = 12, out = new Set();
-    for (let i = 0; i < 18; i++) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) out.add(Math.min(u, v) + ' ' + Math.max(u, v)); }
+    const n = 12, out = new Set(), who = 'Ann Bob Cleo Dan Eve Finn Gus Hal Ivy Jon Kim Leo'.split(' ');
+    for (let i = 0; i < 18; i++) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) out.add(who[Math.min(u, v)] + ' ' + who[Math.max(u, v)]); }
     document.getElementById('bledges').value = [...out].join(', ');
     blRun();
 }
@@ -220,15 +213,15 @@ function blRun() {
     let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
     E.forEach(([u, v]) => { if (u === v) return; const m = mate.get(u) === v; svg += '<line x1="' + P[u][0] + '" y1="' + P[u][1] + '" x2="' + P[v][0] + '" y2="' + P[v][1] + '" stroke="' + (m ? 'red' : 'gray') + '" stroke-width="' + (m ? 3 : 1) + '"/>'; });
     names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="white" stroke="black"' + (mate.has(i) ? '' : ' stroke-dasharray="3 2"') + '/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
-    document.getElementById('blout').innerHTML = svg + '</svg><p>Maximum matching of ' + pairs.length + ' edges (red): ' +
-        pairs.map(([u, v]) => escapeHtml(names[u]) + '–' + escapeHtml(names[v])).join(', ') + '. ' + (n - 2 * pairs.length) + ' of ' + n + ' vertices unmatched (dashed). Blossoms contracted: ' + trace.length + '.</p>';
+    document.getElementById('blout').innerHTML = svg + '</svg><p>' + pairs.length + (pairs.length === 1 ? ' pair' : ' pairs') + ' (red): ' + pairs.map(([u, v]) => escapeHtml(names[u]) + ' and ' + escapeHtml(names[v])).join(', ') + '. ' +
+        (n === 2 * pairs.length ? 'Everybody has a partner.' : (n - 2 * pairs.length) + ' of ' + n + (n - 2 * pairs.length === 1 ? ' stays' : ' stay') + ' alone (dashed), and it can\'t be done better.') + ' Rings treated as one person: ' + trace.length + '.</p>';
 }
 
 </script>
 <div id="demo">
-  <textarea id="bledges" rows="3" cols="60">r a, a b, b c, c d, d e, e f, f b, c g</textarea><br/>
-  <button onClick="blRun()">Match</button>
-  <button onClick="blRandom()">Random graph</button>
+  <textarea id="bledges" rows="3" cols="60">Ann Bob, Bob Cleo, Cleo Dan, Dan Eve, Eve Finn, Finn Gus, Gus Cleo, Dan Hal</textarea><br/>
+  <button onClick="blRun()">Find partners</button>
+  <button onClick="blRandom()">Other people</button>
   <div id="blout"></div>
 </div>
 <script>
@@ -245,29 +238,26 @@ blRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">You can leave an odd cycle through any of its vertices, so treat it as one.</p>
-<details class="recall"><summary>Why do odd cycles cause trouble when even ones don't?</summary>
-<p>In an even cycle both ways round reach a vertex after an even number of steps, or both after an odd number. In an odd cycle the two ways disagree, and the search may settle for the wrong one.</p></details>
-<details class="recall"><summary>A path through the contracted vertex is found. How do you know that it exists in the original graph?</summary>
-<p>Enter the cycle at its base and take the way round with an even number of edges. Matched and unmatched edges alternate along it, and it ends with a matched one, so the path can leave there.</p></details>
-<details class="recall"><summary>What is special about the base of a blossom?</summary>
-<p>Every other vertex of the cycle is matched inside it. Only the base isn't: its matched edge leads out of the cycle, or it is the unmatched root of the search.</p></details>
+<p class="remember">In an odd ring anybody can be the one left over. So treat the ring as one person.</p>
+<details class="recall"><summary>Why do odd rings cause trouble when even ones don't?</summary>
+<p>In an even ring you meet everybody in the same role, whichever way you go. In an odd ring the two ways disagree, and you may take the wrong one.</p></details>
+<details class="recall"><summary>Five people stand in a ring, each knows their neighbours, and Eve is to stay over. Who goes with whom?</summary>
+<p>The two neighbours of Eve each go with the person on their other side. The remaining four are two pairs, whoever stays over.</p></details>
+<details class="recall"><summary>You found a partner for the ring as a whole. Who of the ring goes with him?</summary>
+<p>The one who knows him. The others pair up round the ring, and that always works out, because the ring is odd.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.4153/CJM-1965-045-4">Paths, Trees, and Flowers</a> - Edmonds (1965), the original paper.</li>
 <li><a rel="external" href="https://doi.org/10.1145/321941.321942">An Efficient Implementation of Edmonds' Algorithm for Maximum Matching on Graphs</a> - Gabow (1976), the $O(V^3)$ version.</li>
 <li><a rel="external" href="https://doi.org/10.1109/SFCS.1980.12">An $O(\sqrt{|V|} \cdot |E|)$ Algorithm for Finding Maximum Matching in General Graphs</a> - Micali and Vazirani (1980).</li>
-<li class="related"><a href="../tutte-matrix/index.html">Matching by Random Matrices</a> - the algebraic way, with no blossoms at all.</li>
-<li class="related"><a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a> - the weighted version, with prices on vertices and blossoms.</li>
 <li class="related"><a href="../micali-vazirani/index.html">Micali-Vazirani Matching</a> - the faster algorithm, with phases and petals instead of contraction.</li>
 <li class="related"><a href="../line-graphs/index.html">Line Graphs and How to Recognise Them</a> - the line graph, where matchings become independent sets.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="shrinking-blossoms" data-moved="1"><img src="img/contracted.svg" alt="the blossom contracted to one vertex B, with path r, a, B, g" style="display: block; width: 100%;"/><figcaption>Shrink the blossom to one vertex, search, then expand the path.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="implementation"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="31.0" y1="56.0" x2="59.0" y2="56.0" stroke="blue" stroke-width="2.4"/><line x1="78.9" y1="49.6" x2="111.1" y2="26.4" stroke="gray" stroke-width="1.2"/><line x1="130.3" y1="23.7" x2="159.7" y2="34.3" stroke="blue" stroke-width="2.4"/><line x1="170.0" y1="49.0" x2="170.0" y2="63.0" stroke="gray" stroke-width="1.2"/><line x1="159.7" y1="77.7" x2="130.3" y2="88.3" stroke="blue" stroke-width="2.4"/><line x1="111.1" y1="85.6" x2="78.9" y2="62.4" stroke="gray" stroke-width="1.2"/><circle cx="20.0" cy="56.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(17.02,60.30) scale(0.012)" fill="black" d="M23-316q1-3 2-8t6-25t11-34t16-36t22-33t29-24t36-10q32 0 56 13t34 24t13 22q2 7 3 7t9-8q52-57 122-57h3q53 0 79 45q9 21 9 41q0 33-14 53t-29 25t-27 4q-22 0-36-12t-13-32q0-53 62-70q-24-15-40-15q-61 0-113 82q-11 18-17 36t-37 146q-37 154-43 164q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 44-189t44-195q0-43-28-43q-23 0-40 31t-26 67t-12 40q-2 2-18 2h-15q-7-6-7-10z"/><circle cx="70.0" cy="56.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(67.17,60.30) scale(0.012)" fill="darkorange" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><circle cx="120.0" cy="20.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(117.17,24.30) scale(0.012)" fill="darkorange" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><circle cx="170.0" cy="38.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(167.17,42.30) scale(0.012)" fill="darkorange" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><circle cx="170.0" cy="74.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(167.17,78.30) scale(0.012)" fill="darkorange" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><circle cx="120.0" cy="92.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(117.17,96.30) scale(0.012)" fill="darkorange" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><path transform="translate(138.99,110.00) scale(0.012)" fill="darkorange" d="M338 12q-81 0-153-73l-11 20q-2 4-6 10t-6 12t-5 8l-5 10l-22 1h-22v-328q0-331-1-335q-4-21-16-28t-49-10h-20v-25q0-25 2-25l11-1q11-2 32-3t41-2q19-1 40-2t34-3t12-1h3v166q0 167 1 167l3-3q4-4 10-8t17-11t23-11t28-11t36-9t40-3q86 0 152 69t67 179q0 111-70 181t-166 69zm-138-120q0 1 6 9t10 12t11 13t13 13t16 13t19 10t23 6t26 3q39 0 75-22t54-73q13-39 13-109q0-83-13-122q-29-91-123-91q-33 0-67 17t-56 47l-7 9v265zM762-336t-24 0t-41-16t-16-43q0-38 37-68t133-30q81 0 130 35t66 84q6 15 6 34t1 127v77q0 52 5 72t23 20q17 0 22-18t6-58v-40h44v43q-1 44-3 52q-10 33-39 52t-60 20t-52-20t-26-46v-5l-3 3q-2 4-5 7t-9 10t-13 12t-17 13t-19 12t-25 9t-28 7t-34 3q-66 0-119-34t-53-96q0-23 8-44t29-45t53-41t86-30t121-17h15v-24q0-37-6-55q-24-78-107-78q-20 0-37 1t-28 4t-9 4q25 16 25 48q0 28-18 43zm-12 219q0 35 27 61t65 27q41 0 73-25t43-66q2-8 3-73q0-63-1-63q-8 0-23 1t-49 10t-64 22t-51 40t-23 66zM1486-348q0-44-30-76t-85-31q-40 0-69 14q-33 21-33 57q-1 6 0 14t18 27t47 27q20 6 49 10t48 10t35 14q19 9 37 22t35 45t19 69q0 68-42 112t-136 45h-8q-58 0-106-40l-9 8l-10 10q-6 7-13 12l-12 11h-9h-4q-3 0-10-6v-87v-64q0-23 2-28t11-5h10q13 0 18 4t5 13t8 30t21 46q38 56 106 56q107 0 107-85q0-32-20-52q-22-27-91-40t-91-25q-40-19-63-51t-23-68q0-43 19-72t47-44t55-20t48-6h12q44 0 77 17l17 9l10-8q11-10 24-19h9h4q4 0 10 7v145l-6 7h-31q-7-7-7-14zM1626-240q0-60 22-110t55-80t71-46t73-17q58 0 100 20t64 55t31 70t10 78q0 8-8 16h-310v16q0 163 110 198q22 7 48 7q46 0 79-35q19-19 30-46l11-27q3-3 18-3h3q19 0 19 11q0 4-4 14q-21 61-69 96t-109 35q-104 0-174-76t-70-176zm335-62q-12-141-104-150h-2q-9 0-18 1t-27 9t-32 23t-26 45t-17 73v7h226v-8zM2213 275v-1100h151v44h-107v1012h107v44h-151zM2580-418q0-28-21-28q-27 0-55 32t-48 98q-1 1-2 4t-1 3t-2 2t-3 1t-5 0t-9 0h-15q-7-6-7-10q0-7 9-32t27-57t48-56t69-24q46 0 72 26t26 62q0 19-3 28q0 7-17 49t-34 98t-20 98q0 29 6 48q14 47 69 47q41 0 76-37t55-87t32-91t12-61q0-25-9-44t-19-28t-20-20t-9-24q0-25 21-45t45-21q21 0 37 19t18 64q0 30-13 92t-41 137t-78 131t-117 56q-70 0-112-36q-41-35-41-105q0-34 9-70t45-129q25-70 25-90zM2947-781v-44h151v1100h-151v-44h107v-1012h-107zM3596-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM4776-712q0-11 4-25t13-14q1 0 80-6t80-6q13 0 13 9t-37 158q-9 37-19 77t-17 59l-4 21q0 3 7-3q54-44 111-44q68 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-47-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-5 0-8 0h-6q-11 0-14 0t-8-3t-3-8zm289 354v-6q0-82-67-82q-19 0-39 9t-36 23t-28 27t-20 24l-7 9l-23 94q-24 95-24 135q0 52 26 79q18 17 44 17q37 0 74-35q27-25 44-61t36-116q20-79 20-117z"/></svg><figcaption>Contracting the odd cycle sets $base[v] = b$ for all five of its vertices; the search then treats them as one.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="63.3" y1="21.3" x2="83.0" y2="35.6" stroke="#999999" stroke-width="1"/><line x1="87.5" y1="49.4" x2="79.9" y2="72.6" stroke="blue" stroke-width="3"/><line x1="68.2" y1="81.1" x2="43.8" y2="81.1" stroke="#999999" stroke-width="1"/><line x1="32.1" y1="72.6" x2="24.5" y2="49.4" stroke="blue" stroke-width="3"/><line x1="29.0" y1="35.6" x2="48.7" y2="21.3" stroke="#999999" stroke-width="1"/><circle cx="56.0" cy="16.0" r="8.0" fill="white" stroke="red" stroke-width="2"/><circle cx="90.2" cy="40.9" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="77.2" cy="81.1" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="34.8" cy="81.1" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="21.8" cy="40.9" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="171.3" y1="21.3" x2="191.0" y2="35.6" stroke="blue" stroke-width="3"/><line x1="195.5" y1="49.4" x2="187.9" y2="72.6" stroke="#999999" stroke-width="1"/><line x1="176.2" y1="81.1" x2="151.8" y2="81.1" stroke="#999999" stroke-width="1"/><line x1="140.1" y1="72.6" x2="132.5" y2="49.4" stroke="blue" stroke-width="3"/><line x1="137.0" y1="35.6" x2="156.7" y2="21.3" stroke="#999999" stroke-width="1"/><circle cx="164.0" cy="16.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="198.2" cy="40.9" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="185.2" cy="81.1" r="8.0" fill="white" stroke="red" stroke-width="2"/><circle cx="142.8" cy="81.1" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="129.8" cy="40.9" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(68.52,112.00) scale(0.012)" fill="red" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM765-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1498 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2318 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2875-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3145 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3530 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM4287 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5132 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM5648 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM6262 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM6615 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>Five in a ring. Whoever stays over, the other four are two pairs of neighbours.</figcaption></figure>
 </aside>
 </article>
       </div>

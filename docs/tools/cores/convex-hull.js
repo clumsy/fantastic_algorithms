@@ -38,24 +38,24 @@ function diameter(hull) {
 // Points carry their input index so the figure can show which is which.
 function hullSteps(points) {
     const P = points.map((p, i) => [p[0], p[1], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const frames = [{ line: 0, lower: [], upper: [], cur: -1, half: 'lower', note: 'sort the ' + P.length + ' points by x' }];
+    const frames = [{ line: 0, lower: [], upper: [], cur: -1, half: 'lower', note: 'sort the ' + P.length + ' nails from left to right' }];
     const done = { lower: [], upper: [] };
     for (const half of ['lower', 'upper']) {
         const list = half === 'lower' ? P : P.slice().reverse(), h = [];
         const snap = (line, cur, note, popped) => frames.push({ line, half, cur, popped, lower: half === 'lower' ? h.map(p => p[2]) : done.lower, upper: half === 'upper' ? h.map(p => p[2]) : [], note });
         for (const p of list) {
-            snap(1, p[2], 'next point for the ' + half + ' hull');
+            snap(1, p[2], 'the next nail for the ' + half + ' half');
             while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) {
                 const q = h.pop();
-                snap(2, p[2], 'the turn at the last point is not to the left: pop it', q[2]);
+                snap(2, p[2], 'at the last nail you wouldn\'t turn left, so it goes', q[2]);
             }
             h.push(p);
-            snap(3, p[2], 'push it onto the ' + half + ' hull');
+            snap(3, p[2], 'only left turns, so take it');
         }
         h.pop();
         done[half] = h.map(p => p[2]);
     }
-    frames.push({ line: 4, half: 'done', cur: -1, lower: done.lower, upper: done.upper, note: 'the hull: ' + (done.lower.length + done.upper.length) + ' corners' });
+    frames.push({ line: 4, half: 'done', cur: -1, lower: done.lower, upper: done.upper, note: 'the rubber band has ' + (done.lower.length + done.upper.length) + ' corners' });
     return frames;
 }
 // END core

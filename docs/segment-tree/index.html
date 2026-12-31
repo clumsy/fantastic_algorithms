@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Segment Trees with Lazy Propagation</title>
     <!-- preview -->
-    <meta name="description" content="Adding to a range and asking for its sum or minimum in O(log n), by leaving notes on whole blocks."/>
+    <meta name="description" content="Everybody in sales gets a hundred more. The boss tells only the head of sales, who leaves a note and passes it on when somebody asks. In the same way a computer changes a million numbers at once, and…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/segment-tree/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Segment Trees with Lazy Propagation"/>
-    <meta property="og:description" content="Adding to a range and asking for its sum or minimum in O(log n), by leaving notes on whole blocks."/>
+    <meta property="og:description" content="Everybody in sales gets a hundred more. The boss tells only the head of sales, who leaves a note and passes it on when somebody asks. In the same way a computer changes a million numbers at once, and…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/segment-tree/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,79 +37,87 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Everybody in sales gets a raise of $100$. The boss doesn't walk past
-five hundred desks. She tells the head of sales, who writes it down and
-passes it on only when somebody asks what a particular person earns.</p>
-<p>The segment tree with lazy propagation works like that. It
-keeps an array of $n$ numbers under two operations: add a value to every
-element of a range, and ask for the sum or the minimum of a range. Both
-take $O(\log n)$ time. A plain array makes one of them cost $O(n)$, and
-<a href="../fenwick-tree/index.html">Fenwick Trees</a> handles sums
-but not minima of updated ranges. Scheduling (how busy is each hour),
-range-assignment games in competitive programming, and the sweep that
-measures <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> all need this. I'm fond of it because the trick is
-procrastination: an update that covers a whole block writes a note on
-the block and goes no further.</p>
+<p>Everybody in sales gets a hundred more. The boss doesn't walk past five hundred desks to say so. She tells the head of sales. He writes it on a note, and he passes it on only when somebody asks what a particular person earns.</p>
+<p>A computer can do the same. You have a long row of numbers. You want to know the sum or the smallest one of any stretch. And you want to add something to a whole stretch at once. If you go through all of them each time, it is slow. With notes it takes a few steps, however long the stretch is.</p>
+<p>It is needed when many things change at once. How busy is each hour of the day, when bookings come and go? Which part of the wall is still in the shade?</p>
+<p>I like it because the trick is putting things off. What nobody asks about never has to be done.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Cut the array in halves, the halves in halves, and so on, and keep a summary of every piece. Any range is made of a few whole pieces, about two per size, so a question reads only those summaries. A change to a range does the same, and instead of telling every element inside a whole piece, it writes a note on the piece and passes the note down only when someone later needs to look inside.</p>
+<p data-cue="0">Cut the row into halves, the halves into halves, and so on, and write down the answer for every piece. Any stretch can be put together from a few pieces, at most two of each size. If a whole stretch changes, tell only those few pieces. Each of them gets a new answer and a note for everybody below. The note is passed on when somebody looks further down, and never before.</p>
 
-<h3 id="blocks-of-blocks">Blocks of Blocks</h3>
-<p>The root stands for the whole array, and every node's block is split
-in half between its two children, down to single elements. Each node
-stores the sum and the minimum of its block. Any range $[l, r]$ is the
-union of at most two blocks per level: walking down from the root, a
-node whose block lies inside the range answers at once, a node whose
-block misses the range is skipped, and only nodes that straddle an end
-of the range look at their children. At most two such nodes exist on
-each level, one per end, so a query touches $O(\log n)$ nodes.</p>
+<h3 id="blocks-of-blocks">Eight People</h3>
+<p>Eight people earn $5, 2, 7, 1, 4, 6, 3$ and $8$. Write down for each pair what they earn together, then for each four, then for all. And always the smallest as well:</p>
+<table class="steps">
+<thead><tr><th>people</th><th>together</th><th>the smallest</th></tr></thead>
+<tbody>
+<tr><td>1 to 8</td><td>36</td><td>1</td></tr>
+<tr><td>1 to 4</td><td>15</td><td>1</td></tr>
+<tr><td>5 to 8</td><td>21</td><td>3</td></tr>
+<tr><td>1 to 2</td><td>7</td><td>2</td></tr>
+<tr><td>3 to 4</td><td class="result">8</td><td class="result">1</td></tr>
+<tr><td>5 to 6</td><td class="result">10</td><td class="result">4</td></tr>
+<tr><td>7 to 8</td><td>11</td><td>3</td></tr>
+</tbody>
+</table>
+<p>What do the people from $2$ to $6$ earn together? Take person $2$ alone, then the pair $3$ and $4$, then the pair $5$ and $6$. That is $2 + 8 + 10 = 20$. You needed three numbers and not five.</p>
+<p>With a million people you never need more than about forty. <b>Of each size you need at most two blocks,</b> one at the left end of the stretch and one at the right. Everything between them is in larger blocks already.</p>
 
-<h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>For minima, the tree is a knockout tournament. Each leaf is a player, every node
-holds the winner of the match between its two children, and the root holds the
-overall winner, the smallest value. A question about positions $1$ to $5$ does not
-replay any matches: the winners of the sub-brackets that exactly cover that range,
-here position $1$ alone, positions $2$ and $3$, and positions $4$ and $5$, have
-already been decided, and the smallest of those three is the answer. A change at one
-position replays only the matches on its way to the final, one per level:</p>
-<img src="img/tournament.svg" alt="the eight values 5, 2, 7, 1, 4, 6, 3, 8 as a knockout bracket in which the smaller value of each pair goes up; the query for positions 1 to 5 reads the three marked sub-bracket winners 2, 1 and 4 and answers 1" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="alternative-intuition">Like a Tournament</h3>
+<p>For the smallest number it is like a tournament where the smaller one always goes on. All matches have been played. If you ask for the people from $2$ to $6$, nobody plays again. You only look who has won in these three parts, and compare those:</p>
+<img src="img/tournament.svg" alt="the eight numbers 5, 2, 7, 1, 4, 6, 3, 8 as a tournament in which the smaller one goes up; for the people 2 to 6 the winners 2, 1 and 4 of three parts are marked in red"/>
+<p>And if one person earns something else? Then only their own matches have to be played again, one in each round. With eight people that is three, with a million it is twenty.</p>
 
-<h3 id="lazy-notes">Lazy Notes</h3>
-<p>Adding $v$ to a range walks the same nodes. A node whose block lies
-inside the range can update its own summary without looking below: its
-sum grows by $v$ times the block's length and its minimum by $v$. Its
-children are now out of date, so it keeps a <em>lazy</em> note "$+v$ for
-everything below". Whenever a later operation needs to go below a node,
-it first pushes the note down to the two children, which take it on in
-the same way:</p>
-<img src="img/lazy.svg" alt="a segment tree over eight values after adding 3 to positions 1 to 5: three red blocks cover the range exactly and two of them carry a pending note" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>In the figure, the block of positions $2$ and $3$ grew from $8$ to
-$14$, twice $3$. The two leaves below it still say $7$ and $1$. They are
-out of date, and the note above them says by how much.</p>
-<p>The nodes that straddle an end of the range are rebuilt from their
-children on the way back up. An update therefore also touches $O(\log
-n)$ nodes, however many elements it changes. Notes compose because
-additions do; other updates, such as "set the whole range to $x$", work
-the same way as long as two notes can be merged into one and a note can
-be applied to a summary. On $65{,}536$ elements, the demo's code never
-visited more than $54$ nodes for a query.</p>
+<h3 id="lazy-notes">Leave a Note</h3>
+<p>Now the people from $2$ to $6$ each get $3$ more. Again it is person $2$ and two pairs. In a pair there are two people, so together they earn $6$ more, and the smallest of them $3$ more. You know that without looking at a single one.</p>
+<p>So write down the new sum, and beside it a note, "plus $3$ for everybody below". Then stop:</p>
+<img src="img/lazy.svg" alt="the blocks after adding 3 to the people 2 to 6: person 2 has 5, the pairs 3 to 4 and 5 to 6 have 14 and 16 and carry a red note plus 3, while the single numbers below them are still the old ones"/>
+<p>Below the note the old numbers are still there, $7$ and $1$. They are wrong, but the note says by how much. The larger blocks above are added up anew, so they are right.</p>
+<p>What if somebody asks now what person $3$ earns? On the way down you come past the note. <b>Pass it on one step, and only then go on.</b> Person $3$ gets $7 + 3 = 10$ and person $4$ gets $1 + 3 = 4$. The note is gone. In larger blocks the two halves get it as a note again, and nobody below them hears of it yet.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It can do a lot, but often something simpler is enough:</p>
+<ul>
+<li><b>Nothing changes, and you want sums.</b> Then <a href="../prefix-sums/index.html">one row of sums</a> is enough.</li>
+<li><b>Single numbers change, and you want sums.</b> Take the <a href="../fenwick-tree/index.html">café's slips</a>. They are shorter and faster.</li>
+<li><b>You want the smallest or the largest, or whole stretches change.</b> Take this.</li>
+<li><b>You also want to insert something in the middle.</b> Then you need a tree that can grow, for example a <a href="../treap/index.html">treap</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Pass on the note before you go down.</b> If you forget it even once, somebody gets an old number. It happens both when you ask and when you change something.</p>
+<p><b>The sum and the smallest change differently.</b> The sum grows by $3$ for each person in the block, the smallest only once by $3$.</p>
+<p><b>Two notes on one block.</b> With "plus $3$" and then "plus $5$" it is easy, together "plus $8$". With "everybody gets exactly $10$" a later note wipes out the earlier one. Think about the order before you write anything.</p>
+<p><b>Not every question works.</b> You must be able to put the answer for a block together from its two halves. For the sum, the smallest and the largest that is possible. For the most frequent number it isn't.</p>
+<p>In books this is a segment tree, and the notes are lazy propagation. Jon Bentley described such trees in 1977.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">add</span>(node, l, r, v) {                     <span class="tk-com"># node covers [lo, hi]</span>
-  <span class="tk-kw">if</span> [lo, hi] <span class="tk-kw">and</span> [l, r] are disjoint <span class="tk-kw">then</span> <span class="tk-kw">return</span>
-  <span class="tk-kw">if</span> [lo, hi] lies inside [l, r] {
-    sum += v * (hi - lo + <span class="tk-num">1</span>); min += v; lazy += v
-    <span class="tk-kw">return</span>                               <span class="tk-com"># the children can wait</span>
+<pre><code><span class="tk-fn">raise</span>(block, from, to, more) {
+  <span class="tk-kw">if</span> block lies outside from .. to: <span class="tk-kw">return</span>
+  <span class="tk-kw">if</span> block lies inside from .. to {
+    block.sum <span class="tk-op">&lt;-</span> block.sum + more * people <span class="tk-kw">in</span> block
+    block.smallest <span class="tk-op">&lt;-</span> block.smallest + more
+    block.note <span class="tk-op">&lt;-</span> block.note + more
+    <span class="tk-kw">return</span>                       <span class="tk-com"># that is enough</span>
   }
-  <span class="tk-fn">push</span>(node)                             <span class="tk-com"># children take the note first</span>
-  <span class="tk-fn">add</span>(left, l, r, v); <span class="tk-fn">add</span>(right, l, r, v)
-  sum <span class="tk-op">&lt;-</span> left.sum + right.sum; min <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(left.min, right.min)
+  <span class="tk-fn">pass_on</span>(block)
+  <span class="tk-fn">raise</span>(left half, from, to, more)
+  <span class="tk-fn">raise</span>(right half, from, to, more)
+  block.sum <span class="tk-op">&lt;-</span> left.sum + right.sum
+  block.smallest <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(left.smallest, right.smallest)
 }
 
-<span class="tk-fn">push</span>(node) = apply node.lazy to both children; node.lazy <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+<span class="tk-fn">pass_on</span>(block) {
+  <span class="tk-kw">do</span> <span class="tk-kw">for</span> both halves what the note says,
+    <span class="tk-kw">and</span> add it to their own notes
+  block.note <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+}
 
-<span class="tk-fn">query</span>(node, l, r) = summary of the node <span class="tk-kw">if</span> inside, nothing <span class="tk-kw">if</span> disjoint,
-                    <span class="tk-kw">else</span> <span class="tk-fn">push</span>(node) <span class="tk-kw">and</span> combine the children's answers
+<span class="tk-fn">ask</span>(block, from, to) {
+  <span class="tk-kw">if</span> block lies outside: nothing
+  <span class="tk-kw">if</span> block lies inside: its sum <span class="tk-kw">and</span> its smallest
+  <span class="tk-kw">else</span>: <span class="tk-fn">pass_on</span>(block), ask both halves,
+        <span class="tk-kw">and</span> put their answers together
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -119,9 +127,7 @@ visited more than $54$ nodes for a query.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can add a value to a range or query a range of the $16$
-numbers. Nodes used whole are red, nodes split into their children
-blue, and pending notes are shown under each sum.</p>
+<p>Sixteen people and what they earn. Add something to a stretch, and the notes appear in red. Then ask for a small stretch inside it and see how a note moves down. Blocks used as a whole are red, those that were split are blue.</p>
 
 <script>
 
@@ -181,30 +187,30 @@ let stA = [], stT = null;
 function stReset() {
     stA = Array.from({ length: 16 }, () => Math.floor(Math.random() * 10));
     stT = new LazySegTree(stA);
-    stDraw(null, 'Random values.');
+    stDraw(null, '');
 }
 function stRange() {
     const l = parseInt(document.getElementById('stl').value, 10), r = parseInt(document.getElementById('str').value, 10);
-    return Number.isInteger(l) && Number.isInteger(r) && l >= 0 && r < stA.length && l <= r ? [l, r] : null;
+    return Number.isInteger(l) && Number.isInteger(r) && l >= 1 && r <= stA.length && l <= r ? [l - 1, r - 1] : null;
 }
 function stAdd() {
     const lr = stRange(), v = parseFloat(document.getElementById('stv').value) || 0;
-    if (!lr) { stDraw(null, 'Choose 0 ≤ l ≤ r ≤ 15.'); return; }
+    if (!lr) { stDraw(null, 'Choose a stretch between 1 and 16.'); return; }
     const seen = new Map();
     stT.add(lr[0], lr[1], v, (k, lo, hi, whole) => seen.set(k, whole));
     for (let i = lr[0]; i <= lr[1]; i++) stA[i] += v;
-    stDraw(seen, 'add(' + lr[0] + ', ' + lr[1] + ', ' + v + ') touched ' + stCount(seen.size, 'node') + ' and stopped at ' + stCount([...seen.values()].filter(Boolean).length, 'whole block') + '.');
+    stDraw(seen, 'From ' + (lr[0] + 1) + ' to ' + (lr[1] + 1) + ' everybody has ' + v + ' more. I looked at ' + stCount(seen.size, 'block') + ' and stopped at ' + [...seen.values()].filter(Boolean).length + ' of them.');
 }
 function stQuery() {
     const lr = stRange();
-    if (!lr) { stDraw(null, 'Choose 0 ≤ l ≤ r ≤ 15.'); return; }
+    if (!lr) { stDraw(null, 'Choose a stretch between 1 and 16.'); return; }
     const seen = new Map(), q = stT.query(lr[0], lr[1], (k, lo, hi, whole) => seen.set(k, whole));
-    stDraw(seen, 'query(' + lr[0] + ', ' + lr[1] + '): sum ' + q.sum + ', minimum ' + q.min + ', from ' + stCount([...seen.values()].filter(Boolean).length, 'whole block') + ' out of ' + stCount(seen.size, 'node') + ' touched.');
+    stDraw(seen, 'From ' + (lr[0] + 1) + ' to ' + (lr[1] + 1) + ' it is ' + q.sum + ' together, and the smallest is ' + q.min + '. That came from ' + stCount([...seen.values()].filter(Boolean).length, 'block') + '.');
 }
 function stCount(k, word) { return k + ' ' + word + (k === 1 ? '' : 's'); }
 function stDraw(seen, msg) {
     const n = stA.length, CW = 42, LH = 46, X0 = 6, Y0 = 6, W = X0 * 2 + n * CW, levels = Math.ceil(Math.log2(n)) + 1;
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + (Y0 + levels * LH + 40) + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the segment tree and its pending notes">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (Y0 + levels * LH + 40) + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the blocks and their notes">';
     const node = (k, lo, hi, d) => {
         const x1 = X0 + lo * CW + 2, x2 = X0 + (hi + 1) * CW - 2, y = Y0 + d * LH, used = seen && seen.has(k), whole = used && seen.get(k);
         svg += '<rect x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="36" fill="' + (whole ? '#ffe2d9' : used ? '#eef2ff' : 'white') + '" stroke="' + (whole ? 'red' : used ? 'blue' : '#999999') + '" stroke-width="' + (used ? 2 : 1) + '"/>';
@@ -214,28 +220,28 @@ function stDraw(seen, msg) {
         if (lo < hi) { const m = (lo + hi) >> 1; node(2 * k, lo, m, d + 1); node(2 * k + 1, m + 1, hi, d + 1); }
     };
     node(1, 0, n - 1, 0);
-    stA.forEach((v, i) => svg += '<text x="' + (X0 + i * CW + CW / 2) + '" y="' + (Y0 + levels * LH + 14) + '" text-anchor="middle" font-size="13" fill="gray">' + i + '</text>');
-    document.getElementById('stout').innerHTML = svg + '</svg><p>' + escapeHtml(msg) + ' The array is ' + stA.join(' ') + '.</p>';
+    stA.forEach((v, i) => svg += '<text x="' + (X0 + i * CW + CW / 2) + '" y="' + (Y0 + levels * LH + 14) + '" text-anchor="middle" font-size="13" fill="gray">' + (i + 1) + '</text>');
+    document.getElementById('stout').innerHTML = svg + '</svg><p>' + escapeHtml(msg) + ' They earn ' + stA.join(' ') + '.</p>';
 }
 function stGrowth() {
     growthChart(document.getElementById('stgrowth'), { sizes: [1000, 10000, 100000],
         make: n => ({ a: Array.from({ length: n }, () => Math.floor(Math.random() * 100)), ops: Array.from({ length: n }, () => { const l = Math.floor(Math.random() * n), r = l + Math.floor(Math.random() * (n - l)); return [l, r]; }) }),
-        methods: [{ name: 'segment tree', run: x => { const T = new LazySegTree(x.a); let c = 0; x.ops.forEach(([l, r], k) => { if (k & 1) c += T.query(l, r).sum; else T.add(l, r, 1); }); return c; }, order: n => n * Math.log2(n) },
-                  { name: 'plain array', run: x => { const a = x.a.slice(); let c = 0; x.ops.forEach(([l, r], k) => { if (k & 1) { for (let i = l; i <= r; i++) c += a[i]; } else for (let i = l; i <= r; i++) a[i] += 1; }); return c; }, order: n => n * n }],
+        methods: [{ name: 'with notes', run: x => { const T = new LazySegTree(x.a); let c = 0; x.ops.forEach(([l, r], k) => { if (k & 1) c += T.query(l, r).sum; else T.add(l, r, 1); }); return c; }, order: n => n * Math.log2(n) },
+                  { name: 'one by one', run: x => { const a = x.a.slice(); let c = 0; x.ops.forEach(([l, r], k) => { if (k & 1) { for (let i = l; i <= r; i++) c += a[i]; } else for (let i = l; i <= r; i++) a[i] += 1; }); return c; }, order: n => n * n }],
         same: (a, b) => a === b });
 }
 
 </script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>l <input type="number" id="stl" value="3" min="0" max="15" style="width: 3.5em;" /></label>
-  <label>r <input type="number" id="str" value="11" min="0" max="15" style="width: 3.5em;" /></label>
-  <label>value <input type="number" id="stv" value="5" style="width: 4em;" /></label>
-  <button onClick="stAdd()">Add to range</button>
-  <button onClick="stQuery()">Query range</button>
-  <button onClick="stReset()">Random values</button>
+  <label>from <input type="number" id="stl" value="4" min="1" max="16" style="width: 3.5em;" /></label>
+  <label>to <input type="number" id="str" value="12" min="1" max="16" style="width: 3.5em;" /></label>
+  <label>more <input type="number" id="stv" value="5" style="width: 4em;" /></label>
+  <button onClick="stAdd()">Add it to all of them</button>
+  <button onClick="stQuery()">Ask for this stretch</button>
+  <button onClick="stReset()">Other people</button>
   <div id="stout"></div>
-  <p>The growth chart times $n$ operations on $n$ numbers, alternating an addition to a random range with a sum over a random range. The plain array spends time proportional to each range's length.</p>
+  <p>The chart shows how long it takes in your browser to add to a stretch and to ask for one in turns, with notes and one by one.</p>
   <div id="stgrowth"></div>
 </div>
 <script>
@@ -253,12 +259,12 @@ stReset(); stAdd(); stGrowth();
 
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Leave a note on the block, and pass it on only when somebody looks inside.</p>
-<details class="recall"><summary>An update covers a million elements. Why does it take only a few dozen steps?</summary>
-<p>The range is made of at most two whole blocks per level. Each of them changes its own summary and gets a note, and nothing below it is touched.</p></details>
-<details class="recall"><summary>When does a note have to be passed down?</summary>
-<p>When an operation needs to look inside that block. The children would answer with old values otherwise. One level is enough, because they keep the note in their turn.</p></details>
-<details class="recall"><summary>Adding $v$ to a block raises its sum by $v$ times its length, but its minimum only by $v$. Why?</summary>
-<p>Every element adds its own $v$ to the sum. The smallest element is still the smallest, and it is $v$ larger.</p></details>
+<details class="recall"><summary>A million people get more money. Why does it take only a few dozen steps?</summary>
+<p>The stretch is made of at most two blocks of each size. Each gets a new sum and a note, and nobody below is told.</p></details>
+<details class="recall"><summary>When must a note be passed on?</summary>
+<p>When somebody needs to look inside the block. The people below would answer with old numbers otherwise. One step is enough, because the halves keep the note in their turn.</p></details>
+<details class="recall"><summary>Everybody in a block of $4$ gets $3$ more. How do the sum and the smallest change?</summary>
+<p>The sum grows by $4 \cdot 3 = 12$, the smallest only by $3$. It is still the same person.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#fenwick-tree-or-segment-tree">Fenwick tree</a> and <a href="../lookalikes.html#segment-tree-or-interval-tree">Interval tree</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -274,7 +280,7 @@ stReset(); stAdd(); stGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="13.0" y="8.0" width="194.0" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="13.0" y="32.0" width="96.0" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="111.0" y="32.0" width="96.0" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="13.0" y="56.0" width="47.0" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="62.0" y="56.0" width="47.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="111.0" y="56.0" width="47.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="160.0" y="56.0" width="47.0" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="13.0" y="80.0" width="22.5" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><path transform="translate(20.41,95.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="37.5" y="80.0" width="22.5" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><path transform="translate(46.36,95.00) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="62.0" y="80.0" width="22.5" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><path transform="translate(69.54,95.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="86.5" y="80.0" width="22.5" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><path transform="translate(94.09,95.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="111.0" y="80.0" width="22.5" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><path transform="translate(118.32,95.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="135.5" y="80.0" width="22.5" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><path transform="translate(143.24,95.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="160.0" y="80.0" width="22.5" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><path transform="translate(167.48,95.00) scale(0.012)" fill="red" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><rect x="184.5" y="80.0" width="22.5" height="20.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><path transform="translate(192.40,95.00) scale(0.012)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(85.83,116.00) scale(0.012)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1258 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1704-728l0 728l-88 0l0-728zM2080 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2680 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM3112-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM3764 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>The range $[1, 6]$ of $8$ elements is four stored blocks: $[1]$, $[2, 3]$, $[4, 5]$, $[6]$, at most two per level.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="10.0" y="24.0" width="84.0" height="30.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="0"/><path transform="translate(31.58,45.00) scale(0.016)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM466-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(59.85,45.00) scale(0.016)" fill="red" d="M290-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM961 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="10.0" y="68.0" width="40.0" height="30.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(25.47,89.00) scale(0.016)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><rect x="54.0" y="68.0" width="40.0" height="30.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(70.74,89.00) scale(0.016)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(39.45,15.00) scale(0.012)" fill="red" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1483-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1815 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="126.0" y="24.0" width="84.0" height="30.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(159.58,45.00) scale(0.016)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM466-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="126.0" y="68.0" width="40.0" height="30.0" fill="white" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(137.70,89.00) scale(0.016)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM722 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="170.0" y="68.0" width="40.0" height="30.0" fill="white" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(184.83,89.00) scale(0.016)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(138.56,15.00) scale(0.012)" fill="gray" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1447 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1975 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2547 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3105 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM4015 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4481-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><line x1="98.0" y1="60.0" x2="122.0" y2="60.0" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/></svg><figcaption>Below the note the old numbers are still there. Only when somebody asks for one of them is it passed on.</figcaption></figure>
 </aside>
 </article>
       </div>

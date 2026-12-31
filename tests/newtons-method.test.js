@@ -58,5 +58,11 @@ module.exports = (C, { R }) => {
         const c = Math.cos(2 * Math.PI / 3), s = Math.sin(2 * Math.PI / 3), b1 = C.cubeBasin(c * x - s * y, s * x + c * y);
         if (b0.root >= 0 && b1.root >= 0 && b0.iters < 25) ok(b1.root === (b0.root + 1) % 3, 'rotating z rotates its basin');
     }
+    {
+    // the post's table, one seventh, and the slope at 3
+    const side = C.newton(x => x * x - 2, x => 2 * x, 1).xs; ok(Math.abs(side[1] - 1.5) < 1e-12 && Math.abs(side[2] - 17 / 12) < 1e-12 && Math.abs(side[4] - Math.SQRT2) < 1e-11, 'table ' + side);
+    let q = 0.1; const sev = [0, 0, 0, 0].map(() => q = q * (2 - 7 * q)); ok(sev[0].toFixed(2) === '0.13' && sev[1].toFixed(4) === '0.1417' && sev[2].toFixed(6) === '0.142848' && sev[3].toFixed(9) === '0.142857142', 'one seventh ' + sev);
+    ok(Math.abs(C.newton(x => x * x - 2, x => 2 * x, 3).xs[1] - (3 - 7 / 6)) < 1e-12, 'from 3');
+    }
     return 'Newton matched Math.sqrt on 3,000 numbers from e^-20 to e^20 in at most ' + maxIt + ' steps; for sqrt(2) the error went ' + errs.slice(0, 5).map(e => e.toExponential(0)).join(', ') + '; it halved each step at a double root, cycled on x^3 - 2x + 2 and diverged on atan; bracketed Newton found a root of ' + polys + ' random polynomials in ' + (sn / polys).toFixed(1) + ' steps on average (' + bis + ' of them bisections) against ' + (bs / polys).toFixed(1) + ' for bisection; isqrt was exact on 2,000 integers up to 2,000 bits; 1/d by multiplications only was within ' + (worst / Number.EPSILON).toFixed(1) + ' ulp; the system and the z^3 = 1 basins checked out';
 };

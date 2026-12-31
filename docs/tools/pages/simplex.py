@@ -2,132 +2,91 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A workshop makes doors and windows. A door earns $3$ and a window $5$,
-and both need time on machines that are only free for so many hours. What
-should it make? With two products you can draw the answer. With two
-thousand you need a method.</p>
-<p>The simplex method solves such linear programs:
-maximise a linear function $c^\top x$ of $n$ variables subject to $m$
-linear inequalities $Ax \le b$ and $x \ge 0$. Diets, production plans,
-flows, schedules, the relaxations behind integer programming solvers
-and much of operations research come down to this. Dantzig invented it
-in 1947 to plan for the US Air Force. Its worst case is exponential, and
-yet in practice it takes a number of steps roughly linear in $m$, so it
-is still the method most solvers use first, alongside the polynomial
-interior point methods. I like it because a geometric idea, walk along
-the edges of a polytope uphill, becomes a few lines of row operations on
-a table.</p>
+<p>A carpenter makes doors and windows. A door brings $3$ and a window $5$, in hundreds of euros. So should she make only windows?</p>
+<p>She can't. She has only so much glass, so much wood and so many hours. If she makes as many windows as possible, the glass is gone, but some hours are left over. What mixture brings the most?</p>
+<p>With two products you can draw the answer. A bakery with fifty kinds of bread can't, and an airline with ten thousand flights even less. But the idea is the same, and it has kept factories, airlines and armies running since the 1940s.</p>
+<p>I like it because you never look at most of the possibilities. You only walk along the edge, always uphill, and suddenly you are at the top.</p>
 
-<h3 id="vertices-and-edges">Vertices and Edges</h3>
-<p>The feasible region, the points satisfying all the constraints, is a
-convex polytope, and a linear function over it is maximised at a vertex
-(or along a whole face that contains one). A vertex is where $n$ of the
-$m + n$ constraints hold with equality. The simplex method starts at a
-vertex and moves along an edge to a neighbouring vertex with a higher
-objective value, until no edge goes uphill. Because the region is convex
-and the objective linear, a vertex with no improving edge is a global
-optimum. For maximising $3x + 5y$ subject to $x \le 4$, $2y \le 12$,
-$3x + 2y \le 18$, the walk starts at the origin. Which edge it takes
-first depends on the pivoting rule:</p>
-<img src="img/polygon.svg" alt="a five-sided feasible region with corners (0,0), (4,0), (4,3), (2,6) and (0,6); Bland's rule walks (0,0) to (4,0) to (4,3) to (2,6), the largest coefficient rule walks (0,0) to (0,6) to (2,6)" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="vertices-and-edges">Doors and Windows</h3>
+<p>For this week the carpenter has $4$ door frames, $12$ panes of glass and $18$ hours. A door needs one frame and three hours. A window needs two panes and two hours.</p>
+<p>Every plan is a point in this picture, doors to the right and windows upwards. The plans she can really carry out lie inside the black lines:</p>
+<img src="img/polygon.svg" alt="a region with five corners: no doors and no windows, 4 doors, 4 doors and 3 windows, 2 doors and 6 windows, 6 windows; a red path goes from the first corner up to 6 windows and on to 2 doors and 6 windows, a blue one goes the other way round"/>
+<p>What do the five corners bring?</p>
+<table class="steps">
+<thead><tr><th>doors</th><th>windows</th><th>brings</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>4</td><td>0</td><td>12</td></tr>
+<tr><td>4</td><td>3</td><td>27</td></tr>
+<tr><td>2</td><td>6</td><td class="result">36</td></tr>
+<tr><td>0</td><td>6</td><td>30</td></tr>
+</tbody>
+</table>
+<p>The best is $2$ doors and $6$ windows. But why only look at corners? <b>From any other point you can move on without losing anything.</b> Walk straight in a direction that brings more, until something runs out. Then walk along that line, and in the end you stand in a corner.</p>
 
-<p>The five corners are worth $0$, $12$, $27$, $36$ and $30$, going round
-from the origin. The short walk climbs from $0$ to $30$ to $36$. At
-$(2, 6)$ both neighbours are worth less, so it stops, and $36$ is the
-best there is.</p>
+<h3 id="the-tableau">One Step after the Other</h3>
+<p>You don't have to know all corners. With fifty products there are far too many. Begin with nothing and write down what is left in the workshop:</p>
+<table class="steps">
+<thead><tr><th>plan</th><th>brings</th><th>frames left</th><th>panes left</th><th>hours left</th></tr></thead>
+<tbody>
+<tr><td>nothing</td><td>0</td><td>4</td><td>12</td><td>18</td></tr>
+<tr><td>6 windows</td><td>30</td><td>4</td><td>0</td><td>6</td></tr>
+<tr><td>6 windows, 2 doors</td><td class="result">36</td><td>2</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+<p>Windows bring more, so make as many as you can. The glass is enough for $6$ and the hours for $9$. The glass runs out first, so it is $6$.</p>
+<p>Now six hours are left. That is enough for two doors, and the frames would do for four. So it is $2$, and the hours are gone.</p>
+<p>Can you still gain something by a swap? Leave out a window, and you have two more hours. That makes two thirds of a door, which brings $2$. But the window brought $5$. So no. <b>If no single swap brings anything, you are at the top.</b> You don't have to look any further.</p>
+<p>Why is that so certain? Could there be a better corner far away? The region has no dents. So a straight line to that corner would lie inside it, and it would go uphill from where you stand. Then you would have noticed it at the first step.</p>
 
-<h3 id="the-tableau">The Tableau</h3>
-<p>Add a slack variable $s_i \ge 0$ to each inequality to make it an
-equation, $a_i^\top x + s_i = b_i$. When $b \ge 0$, setting $x = 0$
-and $s = b$ is a vertex. The variables are split into $m$ <em>basic</em>
-ones, which the equations determine, and $n$ <em>nonbasic</em> ones, held
-at zero. The tableau stores the equations solved for the basic variables,
-and a row of <em>reduced costs</em>: how much the objective gains per
-unit of each nonbasic variable raised from zero.</p>
-<p>A <em>pivot</em> picks an entering variable with a positive reduced
-cost and raises it until the first basic variable hits zero. That one
-leaves the basis: the ratio test takes the row with the smallest
-$b_i / a_{ie}$ over rows with $a_{ie} > 0$. If no row limits it, the
-objective grows without bound. Then Gauss-Jordan elimination on the
-pivot column rewrites every row, including the reduced costs, in terms of
-the new basis. This is one step along one edge, $O(mn)$ arithmetic.
-When no reduced cost is positive, the vertex is optimal.</p>
+<h3 id="one-more-hour">What Is One More Hour Worth?</h3>
+<p>Somebody offers to help for an hour. What should the carpenter pay?</p>
+<p>With one more hour she can make a third of a door, and that brings $1$. So up to a hundred euros is fine. A pane of glass is worth $1.5$ to her. She makes half a window more and saves the hour for it at the doors. Another frame is worth nothing, because two are left over anyway.</p>
+<p>Calculate $12$ panes at $1.5$ and $18$ hours at $1$. That is $18 + 18 = 36$, exactly what her plan brings. This isn't a coincidence. It is called <a href="../lp-duality/index.html">duality</a>, and for many companies these prices are more important than the plan itself.</p>
 
-<p>In the example, raise $y$ from zero and keep $x = 0$. The constraint
-$2y \le 12$ lets it go up to $6$, and $3x + 2y \le 18$ up to $9$. The $6$
-comes first. So $y$ enters with the value $6$, and the slack of
-$2y \le 12$, now zero, leaves. The walk has gone from $(0, 0)$ to
-$(0, 6)$.</p>
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Whenever something is limited and you want the most of it, or the least:</p>
+<ul>
+<li><b>Mixing.</b> Which feed gives the animals all they need and costs the least?</li>
+<li><b>Planning shifts and flights.</b> Every flight needs a crew, and nobody may fly too long.</li>
+<li><b>Transport.</b> From three warehouses to twenty shops, as cheaply as possible.</li>
+<li><b>Drawing a line through points</b> so that the largest error is as small as possible.</li>
+</ul>
 
-<h3 id="cycling-and-blands-rule">Cycling and Bland's Rule</h3>
-<p>Dantzig's rule enters the variable with the largest reduced cost. It
-usually does well, but at a <em>degenerate</em> vertex, where more than
-$n$ constraints are tight, a pivot can move zero distance: the basis
-changes, the point doesn't. A sequence of such pivots can come back to
-a basis it has seen, and then it loops forever. Beale's example of 1955,
-with four variables and three constraints, cycles after six pivots.
-Bland's rule (1977) prevents this: among the improving variables enter
-the one with the lowest index, and break ties in the ratio test by the
-lowest index as well. The proof looks at the largest-index variable that
-enters and leaves during a supposed cycle and derives a contradiction
-from the reduced costs at those two moments.</p>
-<p>Neither rule is polynomial. On the Klee-Minty cube of 1972, a squashed
-$d$-dimensional cube, Dantzig's rule visits all $2^d$ vertices. Bland's
-rule does little better there, 177 pivots for $d = 10$, and similar
-constructions defeat every known deterministic rule. Spielman
-and Teng showed in 2001 that a slightly perturbed input takes polynomial
-time on average, which explains why the worst case doesn't show up in
-practice. Linear programs can be solved in polynomial time, by the
-ellipsoid method of 1979 and by Karmarkar's interior point method of
-1984, but not, as far as anyone knows, by a simplex method.</p>
-
-<h3 id="finding-a-first-vertex">Finding a First Vertex</h3>
-<p>If some $b_i$ is negative, the origin isn't feasible and there is no
-vertex to start from. Phase 1 solves an auxiliary problem that has one:
-subtract a new variable $x_0 \ge 0$ from every constraint,
-$a_i^\top x - x_0 \le b_i$, and maximise $-x_0$. One pivot, entering
-$x_0$ in the row of the most negative $b_i$, makes every right-hand
-side non-negative. If the optimum is $x_0 = 0$, its vertex is a feasible
-vertex of the original problem, and phase 2 continues from there with the
-real objective. If it is below zero, the problem is infeasible.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>It may give you half a window.</b> The best corner doesn't have to be a whole number. If you may only have whole ones, rounding isn't always right, and the search gets much harder.</p>
+<p><b>Nothing isn't always allowed.</b> If she has promised three doors, she can't begin with nothing. Then you first have to look for any plan that is possible at all. You do that with the same method. You let it make the broken promises as small as possible.</p>
+<p><b>No limit at all.</b> If nothing runs out, the answer is infinitely much. In real life that means that you have forgotten something.</p>
+<p><b>Going round in circles.</b> Sometimes a step changes the table but not the plan. If you are unlucky, you come back to where you were. It never happens if you always take the first product in the list that brings something, and not the best one.</p>
+<p><b>There are nasty examples.</b> For ten products somebody has built one where the walk visits all $1{,}024$ corners. In practice it needs about as many steps as there are things that can run out. For really large tasks there are methods that walk through the middle.</p>
+<p>In books the task is a linear program, and what is left over is the slack. George Dantzig found the method in 1947, for the planning of the US Air Force. The nasty example is from Victor Klee and George Minty.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>simplex(A, b, c) {
-  tableau <- [A | I | b], basis <- the slacks
-  if min(b) < 0 {                        # phase 1
-    add the column x0 = -1 in every row; pivot x0 in at the row of min(b)
-    run(maximise -x0)
-    if x0 > 0: return infeasible
-  }
-  return run(maximise c.x)               # phase 2
-}
-
-run(objective) {
+<pre><code>best_plan(stock, needs, brings) {
+  plan <- nothing
   loop {
-    e <- the lowest-index column with a positive reduced cost      # Bland
-    if none: return optimal
-    r <- the row with the smallest b[r] / T[r][e] over T[r][e] > 0,
-         ties to the lowest-index basic variable
-    if none: return unbounded
-    pivot on (r, e): divide row r by T[r][e], eliminate column e elsewhere
+    p <- a product that still brings something,
+         after all the swaps it needs
+    if there is none: return plan        # the top
+    for each thing in stock that p uses up:
+      how much of p until it runs out?
+    if nothing runs out: return "no limit"
+    r <- the thing that runs out first
+    make as much of p as r allows
+    write the table anew: p takes the place of r
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the pivots. For two variables the figure shows the
-feasible region and the current point; in phase 1 that point can lie
-outside it. The tableau below has a row per basic variable and the
-reduced costs at the bottom, with the pivot in red. Beale's example
-cycles under the largest coefficient rule. On the Klee-Minty cube the
-largest coefficient rule visits every one of the $2^d$ vertices.</p>
+<p>Go back to the start and make the steps one by one. The red point is the plan. In the table each line is something the plan uses or something that is left over, and the last line says what more of it would bring. Then change the rule and see how the walk goes round the other side.</p>
 '''
 demo_js = ESC + r'''
 
-const SX_CODE = ['start at x = 0, the slacks basic', 'phase 1: x0 enters at the most negative b', 'enter: a column with a positive reduced cost', 'leave: the smallest ratio b_i / a_ie; pivot', 'no positive reduced cost: optimal', 'no row limits it: unbounded', 'a basis repeats: cycling', 'phase 1 ends above zero: infeasible'];
+const SX_CODE = ['begin with nothing', 'nothing is not allowed: first look for any plan', 'which product still brings something?', 'make as much as you can, until something runs out', 'nothing brings more: this is the top', 'nothing runs out: there is no limit', 'back at an earlier table: round in circles', 'no plan keeps all the promises'];
 let sxPlayer = null, sxLP = null;
 const sxNum = v => { const r = Math.round(v * 1000) / 1000; return Math.abs(r) < 1e-9 ? '0' : String(r); };
-function sxName(j) { const n = sxLP.c.length, m = sxLP.b.length; return j < n ? 'x' + (j + 1) : j < n + m ? 's' + (j - n + 1) : 'x0'; }
+function sxName(j) { const n = sxLP.c.length, m = sxLP.b.length; return sxLP.names ? sxLP.names[j] : j < n ? 'x' + (j + 1) : j < n + m ? 'left ' + (j - n + 1) : 'short'; }
 function sxRegion() {                       // the feasible polygon of a 2-variable LP, clipped to the view
     const { A, b } = sxLP, B = sxLP.box;
     let P = [[0, 0], [B, 0], [B, B], [0, B]];
@@ -144,7 +103,7 @@ function sxDraw(f) {
     let html = '';
     if (sxLP.c.length === 2) {
         const B = sxLP.box, S = 280 / B, X = v => 40 + v * S, Y = v => 300 - v * S;
-        let svg = '<svg viewBox="0 0 360 330" width="360" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the feasible region and the current point">';
+        let svg = '<svg viewBox="0 0 360 330" width="360" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the possible plans and the current one">';
         svg += '<line x1="40" y1="300" x2="' + X(B) + '" y2="300" stroke="#999999"/><line x1="40" y1="300" x2="40" y2="' + Y(B) + '" stroke="#999999"/>';
         svg += '<text x="' + X(B) + '" y="318" text-anchor="end" font-size="11" fill="gray">' + B + '</text><text x="34" y="' + (Y(B) + 10) + '" text-anchor="end" font-size="11" fill="gray">' + B + '</text>';
         const R = sxRegion();
@@ -157,9 +116,9 @@ function sxDraw(f) {
     if (f.T) {
         const n = sxLP.c.length, m = sxLP.b.length, cols = [...Array(n + m).keys()];
         if (f.phase === 1) cols.push(n + m);
-        let t = '<table class="sxtab"><tr><th></th>' + cols.map(j => '<th>' + sxName(j) + '</th>').join('') + '<th>b</th></tr>';
+        let t = '<table class="sxtab"><tr><th></th>' + cols.map(j => '<th>' + sxName(j) + '</th>').join('') + '<th>how much</th></tr>';
         f.T.forEach((row, i) => t += '<tr><th>' + sxName(f.basis[i]) + '</th>' + cols.map(j => '<td' + (i === f.pr && j === f.pc ? ' style="color: red; font-weight: bold;"' : '') + '>' + sxNum(row[j]) + '</td>').join('') + '<td>' + sxNum(row[row.length - 1]) + '</td></tr>');
-        t += '<tr><th>' + (f.phase === 1 ? '-x0' : 'c') + '</th>' + cols.map(j => '<td>' + sxNum(f.Z[j]) + '</td>').join('') + '<td>' + sxNum(f.Z[f.Z.length - 1]) + '</td></tr></table>';
+        t += '<tr><th>' + (f.phase === 1 ? 'helps' : 'brings') + '</th>' + cols.map(j => '<td>' + sxNum(f.Z[j]) + '</td>').join('') + '<td>' + sxNum(f.Z[f.Z.length - 1]) + '</td></tr></table>';
         html += t;
     }
     return html;
@@ -170,24 +129,24 @@ function sxLoad(lp) {
     const T0 = A.map((row, i) => { const t = new Array(N + 1).fill(0); row.forEach((v, j) => t[j] = v); t[n + i] = 1; t[n + m] = -1; t[N] = b[i]; return t; });
     const Z0 = new Array(N + 1).fill(0); c.forEach((v, j) => Z0[j] = v);
     const rule = document.getElementById('sxrule').value, path = [new Array(n).fill(0)];
-    const frames = [{ line: 0, path: path.slice(), T: T0, Z: Z0, basis: A.map((_, i) => n + i), phase: Math.min(...b) < 0 ? 1 : 2, note: 'start at the origin' + (Math.min(...b) < 0 ? ', which is not feasible: some b is negative' : ', a vertex because b >= 0') }];
+    const frames = [{ line: 0, path: path.slice(), T: T0, Z: Z0, basis: A.map((_, i) => n + i), phase: Math.min(...b) < 0 ? 1 : 2, note: 'begin with nothing' + (Math.min(...b) < 0 ? ', but that breaks a promise' : '') }];
     let k = 0;
     const res = simplex(A, b, c, { rule, maxSteps: 2000, onStep: st => {
         k++; path.push(st.x);
         const pc = st.enter, pr = st.basis.indexOf(st.enter);
         frames.push({ line: st.enter === n + m && st.phase === 1 && k === 1 ? 1 : 3, path: path.slice(), T: st.T, Z: st.Z, basis: st.basis, phase: st.phase, pr, pc,
-            note: 'pivot ' + k + ' (phase ' + st.phase + '): ' + sxName(st.enter) + ' enters, ' + sxName(st.leave) + ' leaves; x = (' + st.x.map(sxNum).join(', ') + '), ' + (st.phase === 1 ? '-x0' : 'objective') + ' = ' + sxNum(st.value) }); } });
+            note: 'step ' + k + ': more of ' + sxName(st.enter) + ' until ' + sxName(st.leave) + ' is 0. The plan is (' + st.x.map(sxNum).join(', ') + (st.phase === 1 ? '), and the promises are still short by ' + sxNum(-st.value) : ') and brings ' + sxNum(st.value)) }); } });
     const last = frames[frames.length - 1], end = { ...last, pr: -1, pc: -1 };
-    if (res.status === 'optimal') Object.assign(end, { line: 4, note: 'optimal after ' + res.steps + ' pivots: x = (' + res.x.map(sxNum).join(', ') + '), objective ' + sxNum(res.value) });
-    else if (res.status === 'unbounded') Object.assign(end, { line: 5, note: 'unbounded: the objective grows without limit along an edge (' + res.steps + ' pivots)' });
-    else if (res.status === 'cycled') Object.assign(end, { line: 6, note: 'cycling: pivot ' + res.steps + ' returns to a basis seen before, and this rule would loop forever' });
-    else Object.assign(end, { line: 7, note: 'infeasible: no point satisfies every constraint (' + res.steps + ' pivots)' });
+    if (res.status === 'optimal') Object.assign(end, { line: 4, note: 'the top after ' + res.steps + ' steps: (' + res.x.map(sxNum).join(', ') + ') brings ' + sxNum(res.value) });
+    else if (res.status === 'unbounded') Object.assign(end, { line: 5, note: 'nothing runs out, so there is no limit (' + res.steps + ' steps)' });
+    else if (res.status === 'cycled') Object.assign(end, { line: 6, note: 'round in circles: after ' + res.steps + ' steps the table is one we have had before, and it would go on for ever' });
+    else Object.assign(end, { line: 7, note: 'no plan keeps all the promises (' + res.steps + ' steps)' });
     frames.push(end);
     if (!sxPlayer) sxPlayer = new Player(document.getElementById('sxplayer'), { code: SX_CODE, frames: [], draw: sxDraw });
     sxPlayer.load(frames);
     sxPlayer.go(1e9);
 }
-function sxTextbook() { sxLoad({ A: [[1, 0], [0, 2], [3, 2]], b: [4, 12, 18], c: [3, 5], box: 8 }); }
+function sxTextbook() { sxLoad({ A: [[1, 0], [0, 2], [3, 2]], b: [4, 12, 18], c: [3, 5], box: 8, names: ['doors', 'windows', 'frames left', 'panes left', 'hours left'] }); }
 function sxRandom() {
     // a few random constraints, one of them x + y >= k so that phase 1 has work to do
     for (;;) {
@@ -211,12 +170,12 @@ demo_html = r'''
 <script src="../player.js"></script>
 <style>.sxtab { border-collapse: collapse; margin: 0.5em 0; font-size: 0.85em; } .sxtab td, .sxtab th { padding: 0.15em 0.5em; text-align: right; } .sxtab tr:last-child td, .sxtab tr:last-child th { border-top: 1px solid currentColor; }</style>
 <div id="demo">
-  <label>rule <select id="sxrule" onchange="sxReload()"><option value="bland" selected>Bland's</option><option value="largest">largest coefficient</option></select></label>
-  <button onClick="sxTextbook()">Textbook example</button>
-  <button onClick="sxRandom()">Random, with phase 1</button>
-  <button onClick="sxBeale()">Beale's example</button>
-  <button onClick="sxKleeMinty()">Klee-Minty cube</button>
-  <label>d <select id="sxd"><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label>
+  <label>take <select id="sxrule" onchange="sxReload()"><option value="bland" selected>the first that brings something</option><option value="largest">the one that brings most</option></select></label>
+  <button onClick="sxTextbook()">Doors and windows</button>
+  <button onClick="sxRandom()">Another one, with a promise</button>
+  <button onClick="sxBeale()">Round in circles</button>
+  <button onClick="sxKleeMinty()">A nasty one</button>
+  <label>with this many products <select id="sxd"><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label>
   <div id="sxplayer"></div>
 </div>'''
 further = [

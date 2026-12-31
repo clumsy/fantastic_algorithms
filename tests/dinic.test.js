@@ -29,6 +29,13 @@ module.exports = (C, { R }) => {
     const g3 = new C.Dinic(N), st3 = { phases: 0, paths: 0 }; E2.forEach(([u, v, c]) => g3.addEdge(u, v, c));
     const r3 = g3.maxFlow(0, N - 1, st3), ek = C.edmondsKarp(N, E2, 0, N - 1);
     ok(ek.flow === r3.flow, 'big network');
+    {
+    // the post's two networks: s, A, B, C, D, t are 0 to 5
+    const net = (n, E, t) => { const g = new C.Dinic(n), st = { phases: 0, paths: 0 }; E.forEach(e => g.addEdge(...e)); return { ...g.maxFlow(0, t, st), ...st }; };
+    const big = net(6, [[0, 1, 10], [0, 2, 10], [1, 2, 2], [1, 3, 4], [1, 4, 8], [2, 4, 9], [3, 5, 10], [4, 3, 6], [4, 5, 10]], 5);
+    ok(big.flow === 19 && big.phases === 2 && [0, 1, 2, 3, 4, 5].filter(v => big.side[v]).join() === '0,2', 'water ' + JSON.stringify(big));
+    ok(net(4, [[0, 1, 10], [0, 2, 10], [1, 2, 10], [1, 3, 10], [2, 3, 10]], 3).flow === 20, 'tiny network');
+    }
     return 'bipartite 2000 + 2000, 3 edges each: matching ' + f + ' in ' + st.phases + ' phases; a random network of 2000 vertices and ' + E2.length +
         ' edges: flow ' + r3.flow + ', Dinic ' + st3.phases + ' phases and ' + st3.paths + ' paths, Edmonds-Karp ' + ek.augmentations + ' augmentations, each a full BFS';
 };

@@ -48,14 +48,14 @@ function hopcroftKarpSteps(nLeft, nRight, adj, name = u => String(u)) {     // n
     const matchL = new Array(nLeft).fill(-1), matchR = new Array(nRight).fill(-1), dist = new Array(nLeft).fill(-1), frames = [];
     let size = 0, phase = 0;
     const snap = (line, path, note) => frames.push({ line, path, dist: dist.slice(), matchL: matchL.slice(), matchR: matchR.slice(), size, phase, note });
-    snap(0, [], 'start with the empty matching');
+    snap(0, [], 'nobody has a job yet');
     for (;;) {
         const q = []; let found = false;
         for (let u = 0; u < nLeft; u++) { if (matchL[u] < 0) { dist[u] = 0; q.push(u); } else dist[u] = -1; }
         for (let i = 0; i < q.length; i++) for (const v of adj[q[i]]) { const w = matchR[v]; if (w < 0) found = true; else if (dist[w] < 0) { dist[w] = dist[q[i]] + 1; q.push(w); } }
-        if (!found) { snap(5, [], 'no augmenting path is left: the matching of size ' + size + ' is maximum'); break; }
+        if (!found) { snap(5, [], 'no chain is left, so ' + size + ' is the most you can place'); break; }
         phase++;
-        snap(1, [], 'phase ' + phase + ': breadth-first search from the free left vertices puts each left vertex in a layer');
+        snap(1, [], 'round ' + phase + ': how many steps is everybody away from somebody without a job?');
         const path = [];
         const dfs = u => {
             for (const v of adj[u]) {
@@ -69,8 +69,8 @@ function hopcroftKarpSteps(nLeft, nRight, adj, name = u => String(u)) {     // n
         };
         for (let u = 0; u < nLeft; u++) if (matchL[u] < 0) {
             path.length = 0;
-            if (dfs(u)) { size++; snap(3, path.slice(), 'augment along a shortest path of ' + (2 * path.length - 1) + ' edge' + (path.length > 1 ? 's' : '') + ', flipping which of its edges are matched: matching size ' + size); }
-            else snap(4, [], 'no shortest augmenting path from ' + name(u) + ' in this phase: a dead end');
+            if (dfs(u)) { size++; snap(3, path.slice(), (path.length === 1 ? name(u) + ' takes a free job' : name(u) + ' gets a job, and ' + (path.length - 1) + (path.length === 2 ? ' other moves' : ' others move') + ' over') + ': now ' + size + (size === 1 ? ' has' : ' have') + ' one'); }
+            else snap(4, [], 'no chain of this length for ' + name(u) + ' in this round');
         }
     }
     return { size, frames };

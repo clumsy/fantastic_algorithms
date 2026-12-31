@@ -37,28 +37,6 @@ def om_half():
     return pic(*out, h=h + 18)
 
 
-# ---------------------------------------------------------------- weighted matching
-def wm_greedy():
-    p = {"a": (20, 50), "b": (80, 50), "c": (140, 50), "d": (200, 50)}
-    out = [edge(*p["a"], *p["b"], r=11, color=B, w=2.4, label="2"), edge(*p["b"], *p["c"], r=11, color=Rd, w=2.4, label="3"),
-           edge(*p["c"], *p["d"], r=11, color=B, w=2.4, label="2")]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=11))
-    out.append(lab(110, 86, "greedy 3", Rd)); out.append(lab(110, 104, "best 2 + 2 = 4", B))
-    return pic(*out, h=110)
-
-
-def wm_duals():
-    p = {"a": (20, 46), "b": (80, 46), "c": (140, 46), "d": (200, 46)}
-    y = {"a": "1", "b": "1", "c": "1", "d": "1"}
-    out = [edge(*p["a"], *p["b"], r=11, color=B, w=2.4, label="2"), edge(*p["b"], *p["c"], r=11, color="#999999", label="3"),
-           edge(*p["c"], *p["d"], r=11, color=B, w=2.4, label="2")]
-    for k, (x, yy) in p.items():
-        out.append(node(x, yy, y[k], r=11, stroke=G))
-    out.append(lab(110, 84, "prices sum 4", G)); out.append(lab(110, 100, "1 + 1 < 3 ✗", Rd))
-    return pic(*out, h=106)
-
-
 # ---------------------------------------------------------------- Micali-Vazirani
 def mv_bridge():
     p = {"f1": (30, 104), "a": (60, 66), "s": (90, 28), "t": (130, 28), "b": (160, 66), "f2": (190, 104)}
@@ -337,14 +315,30 @@ def sos_kitchen():
     return pic(*out, lab(134, 116, "empty", Gy, anchor="start"), lab(44, 90, "eggs", B), lab(176, 90, "flour", Rd), lab(134, 18, "both", Gy, anchor="start"), h=124)
 
 
+# ---------------------------------------------------------------- Maximum Weight Matching (Weighted Blossom)
+def wm_prices():
+    # the prices of the four players and the games they cover: 2, 3 and 2
+    out = []; p = ("0.5", "1.5", "1.5", "0.5")
+    for i in range(4): out += [R(8 + i * 54, 44, 42, 28, fill=LB, stroke=B, rx=6), lab(29 + i * 54, 64, p[i], B, size=15), lab(29 + i * 54, 34, ("Ann", "Bob", "Cleo", "Dan")[i], "black")]
+    for i, w in enumerate(("2", "3", "2")): out += [P([(32 + i * 54, 80), (32 + i * 54, 88), (80 + i * 54, 88), (80 + i * 54, 80)], color=Rd if i != 1 else "#999999", w=1.8), lab(56 + i * 54, 106, w, Rd if i != 1 else Gy, size=15)]
+    return pic(*out, h=112)
+
+
+def wm_three():
+    # three friends: a common price of 1 instead of one half each
+    p = [(110, 24), (70, 88), (150, 88)]; out = [C(110, 64, 58, fill="none", stroke=B, sw=1.6, dash=True)]
+    out += [L(*p[i], *p[(i + 1) % 3], color="#999999", w=1.6) for i in range(3)] + [node(x, y, "0", r=12, size=14) for x, y in p]
+    return pic(*out, lab(110, 72, "1", B, size=18), h=126)
+
+
 CUES = {
+"weighted-matching": [
+    ("intuition", wm_prices(), "The prices of neighbours add up to the mark of their game. The two red games are worth as much as all prices together."),
+    ("three-friends", wm_three(), "The three name a price of $1$ together, and each of them alone asks for nothing.", "So the rule needs an addition."),
+],
 "online-matching": [
     ("intuition", om_greedy(), "Vertex $1$ arrives and takes $a$; then $2$, whose only neighbour is $a$, finds it gone. Shuffling the seats first limits that loss."),
     ("greedy-gets-half", om_half(), "Greedy's edges (red) touch every edge of the best matching (blue dashed); each red edge touches at most two, so greedy gets at least half.", "Greedy never leaves an arriving vertex"),
-],
-"weighted-matching": [
-    ("intuition", wm_greedy(), "On the path $a, b, c, d$ greedy grabs the $3$ in the middle; the best matching takes the two $2$s, total $4$."),
-    ("duals-and-blossoms", wm_duals(), "Prices of $1$ on each vertex sum to $4$, matching the best weight, but leave $b$-$c$ uncovered ($1 + 1 < 3$): they must rise.", "The dual program gives every vertex a price"),
 ],
 "micali-vazirani": [
     ("intuition", mv_bridge(), "Two searches climb from the free vertices and meet at the bridge $s$-$t$; the path through it is a shortest augmenting path."),

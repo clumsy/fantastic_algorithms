@@ -34,5 +34,11 @@ module.exports = (C, { R }) => {
     ok(Math.abs(Math.sqrt(P[50]) - 1500) < 1e-6 && Math.abs(Math.sqrt(P[120]) - 500) < 1e-6 && P[51] < 1e-12, 'tones');
     const big = n => Array.from({ length: n }, () => Math.random()), time = f => { const t0 = Date.now(); f(); return Date.now() - t0; };
     const tPrime = time(() => C.dftAny(big(65537), big(65537))), tPow2 = time(() => C.dftAny(big(65536), big(65536)));
+    {
+    // the post's four measurements, and 12 times 34 as rows of digits
+    const [wr, wi] = C.dftAny([6, 2, 2, 2], [0, 0, 0, 0]);
+    ok([12, 4, 4, 4].every((v, k) => Math.abs(wr[k] - v) < 1e-9 && Math.abs(wi[k]) < 1e-9), 'four measurements ' + wr);
+    ok(C.multiplyPoly([2, 1], [4, 3]).join() === '8,10,3' && String(C.multiplyDecimal('12', '34')) === '408', '12 times 34');
+    }
     return 'two 100,000-digit numbers multiplied exactly in floating point; the transform of every length from 1 to 300, primes included, matched the O(n^2) definition within ' + worst.toExponential(1) + ' and inverted back; the half-length real transform matched the full one and Parseval held; tones of amplitude 3 and 1 landed in bins 50 and 120 with nothing in between; 65,537 points (prime, by Bluestein) took ' + tPrime + ' ms against ' + tPow2 + ' ms for 65,536';
 };

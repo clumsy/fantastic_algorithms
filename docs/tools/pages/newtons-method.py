@@ -2,131 +2,95 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>What is the square root of $2$? Guess $1.5$. Since $2/1.5 = 1.333$ is
-different, the truth lies in between, so take the middle, $1.4167$. Do it
-again and you get $1.414216$, with six digits right. Once more, and it is
-twelve.</p>
-<p>This is Newton's method for solving $f(x) = 0$. Replace the
-curve by its tangent line at the current guess, and jump to where the tangent
-crosses zero:
-$$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}. \tag{1}$$
-Near a simple root the number of correct digits roughly doubles with each step,
-so five or six steps take a rough guess to full double precision.</p>
-<p>
-<a href="../binary-search/index.html">Binary Search on a Predicate</a> gains one bit per step and
-needs about $50$. Newton's method computes square roots and reciprocals in hardware and big-number
-libraries. It polishes the guess in <a href="../fast-inverse-sqrt/index.html">Fast Inverse Square Root</a>, finds
-the points of <a href="../gaussian-quadrature/index.html">Gaussian Quadrature</a>,
-and solves the nonlinear equations in physics simulations and optimisers. Newton
-described it in 1669 for polynomials, and Raphson gave the iterative form in 1690.</p>
-<p>I like it because one picture of a tangent line explains both why it is so fast and
-why it sometimes goes wildly wrong.</p>
+<p>You want to build a square table with an area of exactly two square metres. How long is each side? A calculator says $1.41421356\ldots$ at once. But how does it know?</p>
+<p>It guesses. Then it looks how wrong the guess was, and makes a better one. After five guesses it has more digits than you could ever measure.</p>
+<p>You can do the same with almost any question of the form "for which $x$ does this come out as zero?" What interest rate does this loan really have? Where am I, if I am so far from these satellites? At which angle must the robot hold its arm?</p>
+<p>I like it because every step doubles what you know. First you have one right digit, then three, then six, then twelve.</p>
 
-<h3 id="digits-double">The Digits Double</h3>
-<p>For $f(x) = x^2 - 2$ the step is $x \leftarrow (x + 2/x)/2$, the Babylonian
-rule for $\sqrt 2$, the average of a guess and $2$ divided by it. From $x_0 = 3$:</p>
-<img src="img/tangents.svg" alt="the curve f(x) = x squared minus 2 from 0.8 to 3.2; from x0 = 3 a tangent runs down to the axis at x1 = 1.833, from there a second tangent to x2 = 1.462, close to the root square root of 2; a table lists x0 to x5 with errors 1.6, 0.42, 0.048, 7.8e-4, 2.2e-7 and 1.7e-14" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>Why the squaring: write the root as $r$ and the error of the guess $x_k$ as $e_k = x_k - r$. Taylor's
-theorem, expanding $f$ around $x_k$ and evaluating at $r = x_k - e_k$, gives for some $\xi$ between them
-$$0 = f(r) = f(x_k) - e_k f'(x_k) + \tfrac12 e_k^2 f''(\xi). \tag{2}$$
-Dividing (2) by $f'(x_k)$ and solving for the Newton correction:
-$$\frac{f(x_k)}{f'(x_k)} = e_k - \frac{f''(\xi)}{2 f'(x_k)}\, e_k^2. \tag{3}$$
-Subtracting $r$ from both sides of the step (1) gives $x_{k+1} - r = e_k - f(x_k)/f'(x_k)$, and putting (3)
-in, the $e_k$ terms cancel:
-$$x_{k+1} - r = \frac{f''(\xi)}{2 f'(x_k)}\, e_k^2.$$
-The new error is a constant times the old one squared. The tangent line is wrong
-only by the curvature term, and that term is quadratic in the distance.
-For $\sqrt 2$ the constant is about $1/(2\sqrt 2)$, and the errors above go
-$10^{-4}, 10^{-7}, 10^{-14}$.</p>
+<h3 id="digits-double">Two Square Metres</h3>
+<p>Guess that the side is $1$. Then the other side would have to be $2$, or it wouldn't be two square metres. That isn't a square. One side is too short and the other too long, and the truth lies between them. So take the middle, $1.5$, and do it again:</p>
+<table class="steps">
+<thead><tr><th>one side</th><th>the other side</th><th>the middle</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2</td><td>1.5</td></tr>
+<tr><td>1.5</td><td>1.3333</td><td>1.4167</td></tr>
+<tr><td>1.4167</td><td>1.4118</td><td>1.414216</td></tr>
+<tr><td>1.414216</td><td>1.414211</td><td class="result">1.4142135624</td></tr>
+</tbody>
+</table>
+<p>After three steps the table is right to a few thousandths of a millimetre. After four the mistake is smaller than an atom.</p>
+<img src="img/heron.svg" alt="three rectangles with an area of 2 from the same corner: 1 by 2 in gray, 1.5 by 1.3333 in blue, and 1.4167 by 1.4118 in red, which is almost a square"/>
+<p><b>Why so fast?</b> Suppose you are one percent too long. Then the other side is one percent too short, almost exactly. In the middle these two mistakes cancel. All that remains is about a percent of a percent. In the next step you begin with that, and a percent of a percent of it remains again.</p>
 
-<h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>Newton's step for a square root is Heron's rule, about two thousand years
-old, and it has a picture that needs no tangents. A rectangle with area $2$
-and width $x$ has height $2/x$. If it is not a square, one side is too long
-and the other too short, and $\sqrt 2$ lies between them. So take their
-average as the new width and keep the area at $2$. The rectangle becomes a
-square very quickly. Starting from $3 \times 0.667$, the third rectangle is
-$1.4150 \times 1.4134$, and the gap between its sides is the error of the
-guess. The gap is roughly squared at each step, so the digits double:</p>
-<img src="img/heron.svg" alt="four rectangles of area 2 from a common corner: 3 by 0.667 in gray, 1.833 by 1.091 in blue, 1.462 by 1.368 in green and 1.415 by 1.413 in red, almost a square; beside them the rule x becomes the average of x and 2 over x" style="display: block; width: 80%; margin: 2em auto;"/>
+<h3 id="slide-down">Slide Down the Slope</h3>
+<p>For the table there was a trick with the two sides. What do you do for other questions? Draw a curve. For every guess it shows by how much you miss. With the table that is $x \cdot x - 2$. You are looking for the place where the curve crosses the ground line:</p>
+<img src="img/tangents.svg" alt="a curve that rises to the right; from the guess 3 a red line slides down along the slope of the curve to the ground at 1.83, from there another one to 1.46, close to the place where the curve crosses the ground"/>
+<p>Stand on the curve above your guess, here above $3$. You are $7$ too high, and the curve goes up by $6$ for each step to the right. So if it were a straight slope, you would have to go back by $7 / 6$, and you would be at $1.83$. It isn't quite straight, so you don't hit the place exactly. But you are much closer. Do it again from there.</p>
+<p>That is the whole rule. <b>How high am I, divided by how steep it is. Go back by that much.</b> For $x \cdot x - 2$ it gives exactly the middle of the two sides.</p>
 
-<h3 id="when-it-fails">When It Fails</h3>
-<p>The squaring needs three things: $f'(r) \ne 0$, $f$ smooth, and a start close
-enough. Remove any of them and the tangent line can send the next guess anywhere:</p>
+<h3 id="when-it-fails">When It Goes Wrong</h3>
+<p>The slope must really lead you towards the place. Sometimes it doesn't:</p>
 <ul>
-<li><em>Double roots.</em> At $f(x) = (x - 1)^2$ the derivative vanishes at the
-root, and each step only halves the error, a bit per step like bisection. If the
-multiplicity $m$ is known, the step $x - m f/f'$ restores the speed.</li>
-<li><em>Cycles.</em> For $x^3 - 2x + 2$ from $0$ the tangent leads to $1$ and back
-to $0$ for ever.</li>
-<li><em>Divergence.</em> For $\arctan x$ from $1.5$ the tangents are nearly flat
-far from $0$, and the guesses go $-1.7, 2.3, -5.1, 32, -1575$.</li>
-<li><em>Fractal basins.</em> Over the complex numbers, $z^3 = 1$ has three roots,
-and colouring each start by the root it reaches gives the picture in the demo.
-Near each root the region is a solid blob, but along the borders all three
-colours meet at every point, so the root reached from there is unpredictable.</li>
+<li><b>It is almost flat.</b> Then the line hits the ground far away. With one curve, the arc tangent, you begin at $1.5$ and get to $-1.7$, then to $2.3$, to $-5.1$, to $32$, and off you go.</li>
+<li><b>You go back and forth.</b> With $x^3 - 2x + 2$ you begin at $0$, get to $1$, and then to $0$ again. That goes on for ever.</li>
+<li><b>The curve only touches the ground.</b> Then it gets flatter and flatter, and each step only halves the distance.</li>
 </ul>
-<p>The practical fix is to keep a bracket $[a, b]$ where $f$ changes sign, as
-bisection does. Take the Newton step when it lands inside the bracket and
-shrinks fast enough, and bisect otherwise. That never does worse than bisection and
-is as fast as Newton once close. On $676$ random polynomials, bracketed
-Newton took $5.7$ steps on average where bisection took $52.3$.</p>
+<p>There is a simple cure. Remember one place where the curve is below the ground and one where it is above. The crossing must be between them. If a step would jump out of there, take the middle instead. That is slow, but it is always right, and as soon as you are close it gets fast. In my tests it took $6$ steps on average. Always taking the middle would have taken $52$.</p>
 
-<h3 id="newton-in-arithmetic">Newton in Arithmetic</h3>
-<p>Choosing $f$ well turns the step into something cheap:</p>
+<h3 id="dividing-without-dividing">Dividing without Dividing</h3>
+<p>How does a chip calculate $1/7$ if it can only multiply? It guesses. Say $0.1$. Then it takes $x \cdot (2 - 7x)$ as the next guess:</p>
+<table class="steps">
+<thead><tr><th>guess</th><th>7 times it</th><th>next guess</th></tr></thead>
+<tbody>
+<tr><td>0.1</td><td>0.7</td><td>0.13</td></tr>
+<tr><td>0.13</td><td>0.91</td><td>0.1417</td></tr>
+<tr><td>0.1417</td><td>0.9919</td><td>0.142848</td></tr>
+<tr><td>0.142848</td><td>0.999934</td><td class="result">0.142857142</td></tr>
+</tbody>
+</table>
+<p>In the middle column you see how close it is. It is the same rule, only for another curve. Many processors divide in this way, and so do all programs that calculate with thousands of digits.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know about your curve:</p>
 <ul>
-<li><em>Division</em>: $1/d$ is the root of $f(x) = 1/x - d$. Its Newton step
-$x \leftarrow x(2 - d x)$ has no division in it. Scale $d$ into $[\tfrac12, 1)$ by
-the exponent, guess $\tfrac{48}{17} - \tfrac{32}{17} d$, error at most
-$\tfrac1{17}$, and four steps reach $2^{-64}$. Some processors and most big-integer
-libraries divide this way.</li>
-<li><em>Reciprocal square root</em>: $f(y) = 1/y^2 - x$ gives
-$y \leftarrow y(\tfrac32 - \tfrac{x}{2} y^2)$, again with only
-multiplications. That is the step in the fast inverse square root.</li>
-<li><em>Integer square root</em>: on integers, $x \leftarrow \lfloor (x + \lfloor n/x \rfloor)/2 \rfloor$
-from any start above $\sqrt n$ falls steadily until it stops, at
-$\lfloor\sqrt n\rfloor$. It needs about $\log_2$ of the number of bits steps
-plus a few, exact with no floating point at all.</li>
+<li><b>You know how steep it is.</b> Take this, with the cure from above.</li>
+<li><b>You only know if you are too high or too low.</b> Then take <a href="../binary-search/index.html">the middle again and again</a>. That is about fifty steps, but nothing can go wrong.</li>
+<li><b>Several unknowns at once.</b> It works as well. The slope becomes a small <a href="../gauss-jordan/index.html">system of equations</a> in each step.</li>
+<li><b>All places where a polynomial is zero.</b> Let <a href="../durand-kerner/index.html">several guesses look at the same time</a>.</li>
+<li><b>You look for the lowest point and not for zero.</b> There the slope is zero. So look for that. Or go <a href="../nelder-mead/index.html">downhill without any slope</a>.</li>
 </ul>
 
-<h3 id="several-unknowns">Several Unknowns and Optimisation</h3>
-<p>For $n$ equations $F(x) = 0$ in $n$ unknowns, the tangent line becomes the
-Jacobian matrix $J$ of partial derivatives, and each step solves the linear system
-$J(x)\,\Delta = -F(x)$ by <a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a>.
-The demo's code finds where the circle $x^2 + y^2 = 4$ meets the curve
-$y = e^x - 1$ in at most $8$ steps. To minimise a smooth function, apply
-Newton to its gradient: the Jacobian is then the Hessian, the matrix of second
-derivatives. Quasi-Newton methods such as BFGS build an approximation to the
-Hessian from successive gradients, because the exact one costs $O(n^2)$ to form
-and $O(n^3)$ to solve.</p>
-<p>The demo's code was checked on $3{,}000$ square roots from $e^{-20}$ to $e^{20}$
-against <code>Math.sqrt</code>, to within $4$ units in the last place. It reproduced the
-double-root, cycle and divergence cases, kept every bracketed root inside its bracket, and gave exact integer square
-roots up to $2{,}000$ bits. The multiplication-only reciprocals were within $1$
-unit in the last place.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The first guess matters.</b> If there are several places, it decides which one you find. Sometimes a tiny change leads you to a completely different one. The coloured picture in the demo shows that.</p>
+<p><b>When do you stop?</b> When the step no longer changes anything. Don't wait for exactly zero, because of rounding you may never get it.</p>
+<p><b>Limit the number of steps.</b> If it isn't done after fifty, something is wrong, and waiting won't help.</p>
+<p>The rule for the table is in the work of Heron of Alexandria, almost two thousand years ago. Isaac Newton wrote down the general one in 1669, and Joseph Raphson made it simple in 1690. In books the line along the curve is the tangent, and the steepness is the derivative.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>newton(f, df, x) {
-  repeat
-    step <- f(x) / df(x)
+<pre><code>find_zero(high, steep, x) {
+  repeat {
+    step <- high(x) / steep(x)
     x <- x - step
-  until |step| is tiny
+  } until step is tiny
   return x
 }
-safe_newton(f, df, a, b) {            # f(a) < 0 < f(b)
-  x <- (a + b) / 2
-  repeat
-    y <- x - f(x) / df(x)
-    if y is outside [a, b] or not shrinking fast: y <- (a + b) / 2
-    x <- y; if f(x) < 0 then a <- x else b <- x
-  until the bracket or the step is tiny
+
+# the curve is below the ground at a, above it at b
+safely(high, steep, a, b) {
+  x <- the middle of a and b
+  repeat {
+    y <- x - high(x) / steep(x)
+    if y isn't between a and b, or hardly nearer:
+      y <- the middle of a and b
+    x <- y
+    if high(x) &lt; 0: a <- x else b <- x
+  } until the step is tiny
+  return x
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can pick a function and a starting point, step through Newton's method
-and watch the tangents. Below that, each point of the complex plane is coloured by
-the root of $z^3 = 1$ that Newton reaches from it, darker where it takes longer.</p>
+<p>Choose a curve and a first guess, and go step by step. For $x^2 - 2$ take a guess of $100$ and see how it gets there. Then try the curves that go wrong. In the picture below, three places are possible, and each has a colour. Every point has the colour of the place where you end up if you begin there.</p>
 '''
 demo_js = ESC + r'''
 
@@ -166,8 +130,8 @@ function nwDraw() {
     const cur = nwXs[nwK];
     if (cur >= lo && cur <= hi) svg += '<circle cx="' + X(cur) + '" cy="' + Y(0) + '" r="4" fill="blue"/>';
     svg += '</svg>';
-    const rows = nwXs.slice(0, nwK + 1).map((x, k) => 'x' + k + ' = ' + (Math.abs(x) < 1e6 ? x.toPrecision(15) : x.toExponential(4)) + ',  f = ' + F.f(x).toExponential(2)).join('\n');
-    document.getElementById('nwout').innerHTML = svg + '<pre style="font-size: 0.8em;">' + escapeHtml(rows) + '</pre><p>f(x) = ' + escapeHtml(F.name) + ', step ' + nwK + ' of ' + (nwXs.length - 1) + (nwK === nwXs.length - 1 ? (Math.abs(F.f(cur)) < 1e-12 ? ': converged.' : ': not converging from here.') : '.') + '</p>';
+    const rows = nwXs.slice(0, nwK + 1).map((x, k) => (k + '').padStart(2) + ':  ' + (Math.abs(x) < 1e6 ? x.toPrecision(15) : x.toExponential(4)) + '   misses by ' + F.f(x).toExponential(1)).join('\n');
+    document.getElementById('nwout').innerHTML = svg + '<pre style="font-size: 0.8em;">' + escapeHtml(rows) + '</pre><p>' + escapeHtml(F.name) + ', step ' + nwK + ' of ' + (nwXs.length - 1) + (nwK === nwXs.length - 1 ? (Math.abs(F.f(cur)) < 1e-12 ? '. Found it.' : '. It doesn\'t get there from here.') : '.') + '</p>';
 }
 function nwBasins() {
     const cv = document.getElementById('nwcv'), g = cv.getContext('2d'), W = cv.width, Hh = cv.height, img = g.createImageData(W, Hh);
@@ -184,15 +148,15 @@ demo_html = r'''
   <select id="nwfun" onchange="nwPick()">
     <option value="sqrt2">x² − 2</option>
     <option value="cos">cos x − x</option>
-    <option value="double">(x − 1)², a double root</option>
-    <option value="cycle">x³ − 2x + 2, a cycle</option>
-    <option value="atan">arctan x, divergence</option>
+    <option value="double">(x − 1)², only touches the ground</option>
+    <option value="cycle">x³ − 2x + 2, back and forth</option>
+    <option value="atan">arctan x, almost flat</option>
   </select>
-  x0 <input id="nwx0" value="3" size="6"/>
+  first guess <input id="nwx0" value="3" size="6"/>
   <button onClick="nwRun()">Start</button>
   <button onClick="nwStep(-1)">&larr;</button>
   <button onClick="nwStep(1)">&rarr;</button>
-  <button onClick="nwStep(1e9)">End</button>
+  <button onClick="nwStep(1e9)">To the end</button>
   <div id="nwout"></div>
   <div><canvas id="nwcv" width="400" height="300" style="width: 400px; max-width: 100%; border: 1px solid gray;"></canvas></div>
 </div>'''

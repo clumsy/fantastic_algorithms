@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Lowest Common Ancestor</title>
     <!-- preview -->
-    <meta name="description" content="The deepest shared ancestor of two tree vertices by jumps of powers of two, or as a range minimum over an Euler tour."/>
+    <meta name="description" content="At a wedding you meet a distant cousin. Who is your nearest common ancestor? Bring both to the same height and go up together until you meet. With prepared jumps of two, four and eight generations it…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/lowest-common-ancestor/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Lowest Common Ancestor"/>
-    <meta property="og:description" content="The deepest shared ancestor of two tree vertices by jumps of powers of two, or as a range minimum over an Euler tour."/>
+    <meta property="og:description" content="At a wedding you meet a distant cousin. Who is your nearest common ancestor? Bring both to the same height and go up together until you meet. With prepared jumps of two, four and eight generations it…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/lowest-common-ancestor/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,89 +37,91 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Two files lie somewhere in a deep tree of folders. What is the
-innermost folder that contains them both? You could walk up from each,
-folder by folder. With a million questions about a deep tree, you'd want
-something faster.</p>
-<p>The answer is the lowest common ancestor of two vertices in a rooted
-tree: the deepest vertex that has both of them below it.</p>
-<p>There are two
-quick ways to find it. <em>Binary lifting</em> stores every vertex's ancestors at
-distances $1, 2, 4, 8, \ldots$ and answers in $O(\log n)$. The
-<em>Euler tour</em> turns the question into the minimum of a range of
-an array, which a sparse table answers in $O(1)$. Walking up from both
-vertices would take time proportional to the depth, which can be $n$.</p>
-<p>The LCA gives distances in a tree, since $d(u, v) = \text{depth}(u) +
-\text{depth}(v) - 2\,\text{depth}(\text{lca}(u, v))$, and it is the
-"merge base" of two branches in version control and the most recent
-common ancestor of two species in a phylogeny.</p>
-<p>I'm fond of it because
-the same answer comes out of a jump table and out of a walk written down
-as a list.</p>
+<p>At a large wedding you meet a woman, and somebody says you are related. How? You both begin to count. My mother, my grandmother, her mother. At some point you both name the same person. She is your nearest common ancestor.</p>
+<p>In a family that takes a minute. But a computer often has trees with a million places, and it is asked the same thing a million times. If it walks up step by step each time, it takes for ever.</p>
+<p>What is the innermost folder that contains both of these files? At which version did these two branches of a program part? How far is it from here to there in a network without circles? All of these are the same question.</p>
+<p>I like it because there are two completely different ways to do it quickly, and both fit on half a page.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">To meet two climbers on a tree, first bring the lower one up to the other's height, then move both up together until one more step would make them meet. Jumps of 8, 4, 2 and 1 levels cover any climb in a few moves, the way any number is a sum of powers of two. Or write down the walk around the whole tree: between the two vertices, the walk never climbs higher than their common ancestor, so it is the shallowest point in between.</p>
+<p data-cue="0">Bring both to the same height, then let both go up together until they meet. It goes faster with large jumps. If a jump would bring them to the same person, it may be too far, so take a smaller one. As long as they stay apart, jump. In the end the mother of both is the answer. Or walk once round the whole tree and write down everybody. On the way from one to the other you go up to their common ancestor and never higher.</p>
 
-<h3 id="binary-lifting">Binary Lifting</h3>
-<p>For every vertex $v$ and every $k$, store $\text{up}[k][v]$, the
-ancestor $2^k$ levels above $v$. The table fills itself one row at a
-time, because two jumps of $2^{k-1}$ make a jump of $2^k$:
-$\text{up}[k][v] = \text{up}[k-1][\text{up}[k-1][v]]$.</p>
-<p>To climb $13$ levels, jump $8$, then $4$, then $1$. That's three moves,
-because $13 = 1101_2$. A query first
-lifts the deeper vertex to the depth of the other, writing the
-difference in depths in binary and taking one jump per set bit. If the
-two vertices now coincide, that is the answer. Otherwise both are lifted
-together, trying the largest jumps first and taking a jump only when it
-lands them on <em>different</em> vertices. If both would land on the same
-one, that is a common ancestor, but there may be a lower one, so the jump
-is too long. They end just below the
-LCA, which is the parent of either:</p>
-<img src="img/lifting.svg" alt="a tree of sixteen vertices; vertex 14 jumps two levels to the depth of 9, then both jump once more, and the LCA is vertex 1" style="display: block; width: 75%; margin: 2em auto;"/>
-<p>Each phase takes at most one jump per power of two, so a query is
-$O(\log n)$, after $O(n \log n)$ time and memory for the table. The
-same table answers "the $k$-th ancestor of $v$" in $O(\log k)$ and, with
-a minimum or a sum stored alongside each jump, queries over the path
-between two vertices.</p>
+<h3 id="walking-up">Two Cousins</h3>
+<p>Here are sixteen women of a family. Each line leads up to the mother. Number $0$ is at the very top. How are $14$ and $9$ related?</p>
+<img src="img/lifting.svg" alt="a family tree with 0 at the top; 14 is five generations down and 9 three; a blue arrow jumps from 14 two up to 7, gray arrows go from 7 to 3 and from 9 to 4, and 1 is marked in red"/>
+<p>First bring them to the same height. $14$ is five generations below the top and $9$ is three. So $14$ goes up by two, and then both go up together:</p>
+<table class="steps">
+<thead><tr><th></th><th>from 14</th><th>from 9</th></tr></thead>
+<tbody>
+<tr><td>go up two</td><td>12, 7</td><td>9</td></tr>
+<tr><td>both one up</td><td>3</td><td>4</td></tr>
+<tr><td>both one up</td><td class="result">1</td><td class="result">1</td></tr>
+</tbody>
+</table>
+<p>They meet at $1$, and she is the answer. You also know how far apart they are. It is four steps from $14$ up to $1$ and two down to $9$, so six in all.</p>
+<p>That is simple and right. It only takes long when the tree is very deep.</p>
 
-<h3 id="the-euler-tour">The Euler Tour</h3>
-<p>Walk the tree depth first and write down a vertex every time the walk
-arrives at it, from its parent or back from a child. The list has $2n -
-1$ entries. Between the first visits of $u$ and $v$, the walk goes up
-from $u$ to their LCA and down to $v$, and it never goes above the LCA,
-so the LCA is the shallowest vertex in that stretch of the list:</p>
-<img src="img/euler.svg" alt="the Euler tour of the same tree with the depth of each entry; the stretch between the first visits of 14 and 9 is shaded and its minimum depth, at vertex 1, is marked" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>That is a range minimum query. A <em>sparse table</em> stores the
-minimum of every block whose length is a power of two, $\lfloor \log_2
-n \rfloor + 1$ rows of at most $n$ entries, built row by row like the
-lifting table. Any range is covered by two blocks of the same length
-that may overlap, and overlapping does no harm to a minimum, so a query
-is two lookups. Bender and Farach-Colton showed that the $\pm 1$ steps
-between neighbouring depths allow $O(n)$ preprocessing with $O(1)$
-queries.</p>
-<p>On a random tree of a million vertices, the demo's code built the
-lifting table in $0.24$ seconds and the Euler tour with its sparse table
-in $1.2$. A million random queries then took $1.17$ seconds with lifting
-and $0.16$ with the sparse table: the tour pays for its two lookups up
-front.</p>
+<h3 id="binary-lifting">Large Jumps</h3>
+<p>Suppose every woman knows not only her mother. She also knows who is two above her, who is four above her, then eight, sixteen and so on. Then you can go up $13$ generations in three jumps, since $13 = 8 + 4 + 1$.</p>
+<p>It is easy to find out. <b>Who is four above me? The one who is two above the one who is two above me.</b> So each row of the list follows from the one before.</p>
+<p>Now $14$ goes up by two in one jump, to $7$. After that $7$ and $9$ are at the same height. Try the large jumps first:</p>
+<table class="steps">
+<thead><tr><th>jump</th><th>from 7</th><th>from 9</th><th></th></tr></thead>
+<tbody>
+<tr><td>2 up</td><td>1</td><td>1</td><td>the same, so too far</td></tr>
+<tr><td>1 up</td><td>3</td><td>4</td><td class="result">different, so jump</td></tr>
+</tbody>
+</table>
+<p>Why is it too far if they land on the same one? She is a common ancestor, but perhaps not the nearest. There could be one below her. So you only jump as long as they stay <em>apart</em>. In the end they are just below the answer, and it is the mother of both.</p>
+<p>With a million generations you need forty jumps at most, and not a million steps.</p>
+
+<h3 id="the-euler-tour">A Walk through the Family</h3>
+<p>The second way needs no jumps at all. Take a pencil and walk once round the whole tree. Write down everybody you come past, on the way down and on the way back up. Beside each number write the generation.</p>
+<p>Now look at the piece of the list between $14$ and $9$:</p>
+<img src="img/euler.svg" alt="a piece of the list: 12, 14, 12, 7, 3, 8, 3, 1, 4, 9, 4 with their generations below; from 14 to 9 it is shaded, and the 1 with generation 1 is marked in red"/>
+<p>To get from $14$ to $9$ you had to go up to their common ancestor and down again. But never higher. <b>So she is the one with the smallest generation in this piece.</b></p>
+<p>And the smallest number in a piece of a list can be found in one step. You only have to prepare it. For each place write down the smallest of the next two, of the next four, of the next eight. Any piece can then be covered with two of those. They may overlap, since the smallest stays the smallest even if you look at it twice.</p>
+<p>For a million women this list takes about a second to build, the one with the jumps a quarter of that. But then a million questions take only a sixth of a second with the walk, and more than a second with the jumps.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how often you ask:</p>
+<ul>
+<li><b>Once, or the tree is flat.</b> Walk up step by step. It is five lines.</li>
+<li><b>Often.</b> Take the jumps. They are easy to write, and they also tell you who is a hundred above somebody.</li>
+<li><b>Very, very often.</b> Then the walk is worth it.</li>
+<li><b>You want the sum along the way, and it changes.</b> See <a href="../heavy-light/index.html">cutting the tree into long roads</a>.</li>
+<li><b>Branches are moved around.</b> Then nothing prepared stays true. See <a href="../link-cut-tree/index.html">trees that you can take apart</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>One is above the other.</b> The nearest common ancestor of a woman and her granddaughter is the woman herself. After you have brought both to the same height, look if they are the same already.</p>
+<p><b>Who is above the top?</b> Say that the topmost is her own mother. Then a jump that is too large ends there and does no harm.</p>
+<p><b>Very deep trees.</b> A function that calls itself for each generation breaks at some depth. Go through the tree with a list of your own.</p>
+<p><b>The jumps need space.</b> For a million women it is twenty numbers each. That is a hundred megabytes in some languages.</p>
+<p>In books this is the lowest common ancestor, the jumps are binary lifting, and the walk is an Euler tour. Dov Harel and Robert Tarjan showed in 1984 that one can answer in a single step. The simple way with the walk is from Michael Bender and Martín Farach-Colton, 2000.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">build</span>(parent) {
-  up[<span class="tk-num">0</span>][v] <span class="tk-op">&lt;-</span> <span class="tk-fn">parent</span>(v) <span class="tk-kw">for</span> every v
-  <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">1</span> .. log n: up[k][v] <span class="tk-op">&lt;-</span> up[k-<span class="tk-num">1</span>][ up[k-<span class="tk-num">1</span>][v] ]
+<pre><code><span class="tk-fn">prepare</span>(mother) {
+  up[<span class="tk-num">0</span>][v] <span class="tk-op">&lt;-</span> mother of v
+  <span class="tk-kw">for</span> k = <span class="tk-num">1</span>, <span class="tk-num">2</span>, ...:         <span class="tk-com"># 2, 4, 8, ... above</span>
+    up[k][v] <span class="tk-op">&lt;-</span> up[k - <span class="tk-num">1</span>][ up[k - <span class="tk-num">1</span>][v] ]
 }
 
-<span class="tk-fn">lca</span>(u, v) {
-  <span class="tk-kw">if</span> <span class="tk-fn">depth</span>(u) &lt; <span class="tk-fn">depth</span>(v) <span class="tk-kw">then</span> swap u, v
-  <span class="tk-kw">for</span> k from log n down to <span class="tk-num">0</span>:            <span class="tk-com"># lift u to v's depth</span>
-    <span class="tk-kw">if</span> <span class="tk-fn">depth</span>(u) - <span class="tk-num">2</span>^k <span class="tk-op">&gt;=</span> <span class="tk-fn">depth</span>(v) <span class="tk-kw">then</span> u <span class="tk-op">&lt;-</span> up[k][u]
-  <span class="tk-kw">if</span> u = v <span class="tk-kw">then</span> <span class="tk-kw">return</span> u
-  <span class="tk-kw">for</span> k from log n down to <span class="tk-num">0</span>:            <span class="tk-com"># lift both while they stay apart</span>
-    <span class="tk-kw">if</span> up[k][u] <span class="tk-op">!=</span> up[k][v] <span class="tk-kw">then</span> { u <span class="tk-op">&lt;-</span> up[k][u]; v <span class="tk-op">&lt;-</span> up[k][v] }
-  <span class="tk-kw">return</span> <span class="tk-fn">parent</span>(u)
+<span class="tk-fn">nearest</span>(u, v) {
+  <span class="tk-kw">let</span> u be the one further down
+  <span class="tk-kw">for</span> k from the largest down to <span class="tk-num">0</span>:
+    <span class="tk-kw">if</span> u is still <span class="tk-num">2</span>^k <span class="tk-kw">or</span> more below v: u <span class="tk-op">&lt;-</span> up[k][u]
+  <span class="tk-kw">if</span> u = v: <span class="tk-kw">return</span> u
+
+  <span class="tk-kw">for</span> k from the largest down to <span class="tk-num">0</span>:
+    <span class="tk-kw">if</span> up[k][u] <span class="tk-op">!=</span> up[k][v] {     <span class="tk-com"># stay apart</span>
+      u <span class="tk-op">&lt;-</span> up[k][u]; v <span class="tk-op">&lt;-</span> up[k][v]
+    }
+  <span class="tk-kw">return</span> the mother of u
 }
 
-<span class="tk-fn">lca_by_tour</span>(u, v) = the shallowest vertex of tour[<span class="tk-fn">first</span>(u) .. <span class="tk-fn">first</span>(v)]
+<span class="tk-fn">by_walk</span>(u, v) =
+  the one with the smallest generation
+  between u <span class="tk-kw">and</span> v <span class="tk-kw">in</span> the list
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -129,11 +131,7 @@ front.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click two vertices of the tree to find their lowest common ancestor.
-The jumps that lift the deeper vertex are blue, the jumps of both
-vertices together grey, and the answer red. Below the tree, the Euler
-tour shows the stretch between the two first visits and its shallowest
-entry.</p>
+<p>Click on two people in the tree. The blue arrows bring the lower one up, the grey ones are the jumps of both together, and their nearest common ancestor is red. Below is the list of the walk. Try somebody and her own grandmother.</p>
 
 <script>
 
@@ -240,7 +238,7 @@ function lcaDraw() {
     const depth = lcaL.depth, DX = Math.min(48, 640 / Math.max(1, leaf)), DY = 50, R = 13, X0 = 24, Y0 = 22;
     const X = v => X0 + xs[v] * DX, Y = v => Y0 + depth[v] * DY, W = X0 * 2 + (leaf - 1) * DX, H = Y0 + Math.max(...depth) * DY + 24;
     const [u, v] = lcaPick, trace = [], w = u >= 0 && v >= 0 ? lcaL.lca(u, v, trace) : -1;
-    let svg = '<svg id="lcasvg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a rooted tree; click two vertices">';
+    let svg = '<svg id="lcasvg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a family tree; click on two people">';
     for (let x = 1; x < n; x++) svg += '<line x1="' + X(x) + '" y1="' + Y(x) + '" x2="' + X(P[x]) + '" y2="' + Y(P[x]) + '" stroke="#cccccc"/>';
     const jump = (a, b, col, side) => { const bend = side * 34; svg += '<path d="M' + (X(a) + side * 12) + ',' + (Y(a) - 6) + ' C' + (X(a) + bend) + ',' + (Y(a) - 26) + ' ' + (X(b) + bend) + ',' + (Y(b) + 26) + ' ' + (X(b) + side * 12) + ',' + (Y(b) + 6) + '" fill="none" stroke="' + col + '" stroke-width="1.8"/>'; };
     for (const t of trace) { if (t[0] === 'lift') jump(t[1], t[2], 'blue', 1); else { jump(t[1], t[2], 'gray', -1); jump(t[3], t[4], 'gray', 1); } }
@@ -252,7 +250,7 @@ function lcaDraw() {
     const T = lcaE.tour, CW = Math.min(22, 680 / T.length);
     let a = lcaE.first[u], b = lcaE.first[v]; if (a > b) [a, b] = [b, a];
     let lo = a; for (let i = a; i <= b; i++) if (lcaE.depthAt[i] < lcaE.depthAt[lo]) lo = i;
-    let tour = '<svg viewBox="0 0 ' + (T.length * CW + 4) + ' 58" width="' + (T.length * CW + 4) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the Euler tour and its depths">';
+    let tour = '<svg viewBox="0 0 ' + (T.length * CW + 4) + ' 58" width="' + (T.length * CW + 4) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the list of the walk with the generations">';
     T.forEach((x, i) => {
         const inr = i >= a && i <= b, m = i === lo;
         tour += '<rect x="' + (2 + i * CW) + '" y="2" width="' + CW + '" height="24" fill="' + (inr ? '#eef2ff' : 'white') + '" stroke="' + (m ? 'red' : 'black') + '" stroke-width="' + (m ? 2 : 0.6) + '"/><text x="' + (2 + i * CW + CW / 2) + '" y="19" text-anchor="middle" font-size="11">' + x + '</text>';
@@ -260,7 +258,7 @@ function lcaDraw() {
     });
     tour += '</svg>';
     const lifts = trace.filter(t => t[0] === 'lift').length, both = trace.length - lifts;
-    const note = 'lca(' + u + ', ' + v + ') = <b>' + w + '</b>: ' + lifts + ' jump' + (lifts === 1 ? '' : 's') + ' to equal depths, ' + both + ' joint jump' + (both === 1 ? '' : 's') + '. The Euler tour agrees: the shallowest of entries ' + a + ' to ' + b + ' is ' + lcaE.lca(u, v) + '. Distance ' + (depth[u] + depth[v] - 2 * depth[w]) + ' edges.';
+    const note = 'The nearest common ancestor of ' + u + ' and ' + v + ' is <b>' + w + '</b>. It took ' + (lifts === 0 ? 'no jump' : lifts + (lifts === 1 ? ' jump' : ' jumps')) + ' to bring them to the same height and ' + (both === 0 ? 'none' : both) + ' together. In the list below, ' + lcaE.lca(u, v) + ' has the smallest generation between them. They are ' + (depth[u] + depth[v] - 2 * depth[w]) + ' steps apart.';
     document.getElementById('lcaout').innerHTML = svg + '<p>' + note + '</p>' + tour;
     document.getElementById('lcasvg').addEventListener('click', ev => {
         const c = ev.target.closest('[data-v]'); if (!c) return;
@@ -270,8 +268,8 @@ function lcaDraw() {
 
 </script>
 <div id="demo">
-  <button onClick="lcaRandom(16)">Random tree</button>
-  <button onClick="lcaRandom(28)">Bigger tree</button>
+  <button onClick="lcaRandom(16)">Another family</button>
+  <button onClick="lcaRandom(28)">A larger one</button>
   <div id="lcaout"></div>
 </div>
 <script>
@@ -288,26 +286,24 @@ lcaRandom(16);
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Bring both to the same height, then climb together as long as you stay apart.</p>
-<details class="recall"><summary>One vertex is $11$ levels deeper than the other. Which jumps bring it up?</summary>
-<p>$8$, $2$ and $1$, since $11 = 1011_2$.</p></details>
-<details class="recall"><summary>With a jump of $4$ both would land on the same vertex. Why not take it?</summary>
-<p>It is a common ancestor, but perhaps not the lowest. Try $2$ and $1$ instead. The two end just below the lowest one, which is the parent of both.</p></details>
-<details class="recall"><summary>$u$ is at depth $7$, $v$ at depth $5$, and their lowest common ancestor at depth $3$. How far apart are they?</summary>
-<p>$7 + 5 - 2 \cdot 3 = 6$ edges: four up and two down.</p></details>
+<p class="remember">Same height first. Then jump as long as they stay apart, the large jumps first.</p>
+<details class="recall"><summary>A jump of $8$ would bring both to the same person. Why don't you take it?</summary>
+<p>She is a common ancestor, but there may be a nearer one below her. So you try a smaller jump.</p></details>
+<details class="recall"><summary>How do you go up $13$ generations with prepared jumps?</summary>
+<p>$8 + 4 + 1$. Every number is a sum of such jumps, and you need each of them at most once.</p></details>
+<details class="recall"><summary>In the list of the walk, why does nobody higher than their common ancestor stand between the two?</summary>
+<p>The walk leaves her part of the tree only when everybody in it has been visited. Both of them are in there.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1137/0213024">Fast Algorithms for Finding Nearest Common Ancestors</a> - Harel and Tarjan (1984), the first $O(1)$ queries after linear preprocessing.</li>
 <li><a rel="external" href="https://doi.org/10.1007/10719839_9">The LCA Problem Revisited</a> - Bender and Farach-Colton (2000), the Euler tour, sparse tables and the $\pm 1$ trick.</li>
 <li><a href="../fenwick-tree/index.html">Fenwick Trees</a> - another structure built from powers of two.</li>
-<li class="related"><a href="../link-cut-tree/index.html">Link-Cut Trees</a> - ancestors in a tree that changes.</li>
-<li class="related"><a href="../heavy-light/index.html">Heavy-Light Decomposition</a> - lowest common ancestors as a by-product of path queries.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="103.5" y1="16.7" x2="86.5" y2="29.3" stroke="#999999" stroke-width="1.2"/><line x1="116.5" y1="16.7" x2="133.5" y2="29.3" stroke="#999999" stroke-width="1.2"/><line x1="75.6" y1="40.7" x2="68.4" y2="51.3" stroke="#999999" stroke-width="1.2"/><line x1="84.4" y1="40.7" x2="91.6" y2="51.3" stroke="#999999" stroke-width="1.2"/><line x1="59.6" y1="64.7" x2="52.4" y2="75.3" stroke="#999999" stroke-width="1.2"/><line x1="68.4" y1="64.7" x2="75.6" y2="75.3" stroke="#999999" stroke-width="1.2"/><line x1="44.4" y1="89.2" x2="39.6" y2="98.8" stroke="#999999" stroke-width="1.2"/><line x1="51.6" y1="89.2" x2="56.4" y2="98.8" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="12.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="80.0" cy="34.0" r="8.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><circle cx="140.0" cy="34.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="64.0" cy="58.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="96.0" cy="58.0" r="8.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><circle cx="48.0" cy="82.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="80.0" cy="82.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="36.0" cy="106.0" r="8.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><circle cx="60.0" cy="106.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><path d="M45,106 C110,100 110,70 73,62" fill="none" stroke="red" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/><path transform="translate(118.00,92.00) scale(0.012)" fill="red" d="M77-546l88 0l0 585q1 52-18 89q-18 37-53 57q-36 19-89 19l-18 0l0-81l16 0q39 0 56-22q18-21 18-62zm44-89q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 44 16q18 17 18 42q0 24-18 41q-19 17-44 17zM504 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM910 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1786 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2677 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(16.91,110.00) scale(0.012)" fill="red" d="M262 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31z"/><path transform="translate(108.00,62.00) scale(0.012)" fill="red" d="M235 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546z"/><path transform="translate(51.38,32.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1053 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/></svg><figcaption>$u$ is two levels deeper than $v$: a jump of $2$ brings them level, then both climb together to the LCA (blue).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="110.0" y1="28.0" x2="110.0" y2="46.0" stroke="#999999" stroke-width="1.4"/><line x1="101.5" y1="66.5" x2="72.5" y2="95.5" stroke="#999999" stroke-width="1.4"/><line x1="118.5" y1="66.5" x2="147.5" y2="95.5" stroke="#999999" stroke-width="1.4"/><polyline points="50.0,96.0 40.0,50.0 98.0,18.0" fill="none" stroke="red" stroke-width="1.6" stroke-dasharray="4 3"/><polyline points="170.0,96.0 180.0,50.0 122.0,18.0" fill="none" stroke="red" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="110.0" cy="16.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><circle cx="110.0" cy="58.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><circle cx="64.0" cy="104.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="104.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(126.00,63.00) scale(0.012)" fill="blue" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1414 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1823 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2412 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2765 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(134.00,14.00) scale(0.012)" fill="red" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM616 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1216 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2129-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM2382 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2791 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>Both would land on the same one, but there is a nearer one below her. So the jump is too large.</figcaption></figure>
 </aside>
 </article>
       </div>

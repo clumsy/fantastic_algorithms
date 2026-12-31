@@ -52,24 +52,6 @@ def pr_swap():
     return pic(*out, h=116)
 
 
-# ---------------------------------------------------------------- convex hull (monotone chain)
-def ch_chain():
-    pts = [(0.05, 0.6), (0.2, 0.2), (0.35, 0.45), (0.5, 0.1), (0.65, 0.5), (0.8, 0.25), (0.95, 0.55)]
-    X = lambda p: (12 + p[0] * 196, 104 - p[1] * 92)
-    def cross(o, a, b): return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-    lower = []
-    for p in pts:
-        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
-            lower.pop()
-        lower.append(p)
-    out = [P([X(p) for p in lower], color=B, w=2)]
-    for p in pts:
-        on = p in lower
-        out.append(C(*X(p), 3.6, fill=B if on else Rd, stroke=B if on else Rd))
-    out.append(lab(X((0.35, 0.45))[0], X((0.35, 0.45))[1] - 8, "dropped", Rd))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- rectangle union
 def ru_sweep():
     rects = [(1, 1, 5, 4), (3, 2, 8, 6), (6, 0, 9, 3)]
@@ -98,16 +80,6 @@ def lr_stack():
     return pic(*out, h=base + 18)
 
 
-# ---------------------------------------------------------------- FFT
-def fft_values():
-    w = 30; x0 = 70
-    out = [lab(x0 - 6, 23, "A(ωᵏ)", anchor="end"), boxes(x0, 8, ["3", "1", "−1", "1"], w=w, mono=False),
-           lab(x0 - 6, 53, "B(ωᵏ)", anchor="end"), boxes(x0, 38, ["2", "0", "2", "0"], w=w, mono=False),
-           lab(x0 - 6, 89, "product", Rd, anchor="end"), boxes(x0, 74, ["6", "0", "−2", "0"], w=w, mono=False, hi={i: Rd for i in range(4)})]
-    out.append(lab(x0 + 2 * w, 116, "O(n)", Rd))
-    return pic(*out, h=120)
-
-
 # ---------------------------------------------------------------- counting inversions
 def ci_jump():
     # the halves 2 5 8 and 1 6 7: the 1 goes first
@@ -117,27 +89,6 @@ def ci_jump():
     out.append(lab(20 + 1.5 * w, 86, "front half")); out.append(lab(126 + 1.5 * w, 86, "back half"))
     out.append(lab(110, 108, "+3 wrong pairs", Rd))
     return pic(*out, h=114)
-
-
-# ---------------------------------------------------------------- union-find
-def uf_compress():
-    before = [(110, 12), (110, 40), (110, 68), (110, 96)]
-    out = []
-    p1 = [(50, 14), (50, 42), (50, 70), (50, 98)]
-    for a, b in zip(p1, p1[1:]):
-        out.append(edge(*b, *a, r=9, color="#999999", arrow=True))
-    for k, p_ in enumerate(p1):
-        out.append(node(*p_, "", r=9, stroke=Rd if k == 3 else "black"))
-    out.append(arrow(80, 56, 110, 56, Gy))
-    root = (170, 16)
-    leaves = [(132, 70), (170, 70), (208, 70)]
-    for l in leaves:
-        out.append(edge(*l, *root, r=9, color=B, arrow=True))
-    out.append(node(*root, "", r=9))
-    for k, l in enumerate(leaves):
-        out.append(node(*l, "", r=9, stroke=Rd if k == 2 else "black"))
-    out.append(lab(150, 102, "all → root", B))
-    return pic(*out, h=108)
 
 
 # ---------------------------------------------------------------- Gaussian quadrature
@@ -279,23 +230,14 @@ CUES = {
 "partition-refinement": [
     ("intuition", pr_swap(), "Refining $\\{a, ..., e\\}$ by $S = \\{c, e\\}$: two swaps bring $c$ and $e$ to the front, and the slice splits in two."),
 ],
-"convex-hull": [
-    ("intuition", ch_chain(), "The lower chain from left to right: a point that makes the chain turn the wrong way (red) is dropped."),
-],
 "rectangle-union": [
     ("intuition", ru_sweep(), "At this position the sweep line is covered over length $5$; that length changes only at rectangle edges."),
 ],
 "largest-rectangle": [
     ("intuition", lr_stack(), "Bars $2, 1, 5, 6, 2, 3$: the bar of height $2$ pops $6$ and $5$; the $5$'s rectangle spans two bars, $10$, the largest."),
 ],
-"fft": [
-    ("intuition", fft_values(), "In value form, multiplying two polynomials is one product per point, $O(n)$; the FFT converts in $O(n \\log n)$."),
-],
 "counting-inversions": [
     ("intuition", ci_jump(), "The $1$ jumps ahead of the three people still waiting in the front half. All three are larger."),
-],
-"union-find": [
-    ("intuition", uf_compress(), "Path compression: after one find from the bottom of a chain, every node on the path points straight at the root."),
 ],
 "gaussian-quadrature": [
     ("intuition", gq_count(), "Three points and three weights are six numbers to choose: enough to integrate every polynomial up to degree $5$ exactly."),

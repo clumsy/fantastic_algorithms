@@ -87,25 +87,6 @@ def sa_rows(hi_rows=(), show_lcp=False):
     return out, lc
 
 
-def sa_search():
-    out, _ = sa_rows(hi_rows=(1, 2))
-    out.append(L(140, 6 + 1 * 18, 140, 6 + 3 * 18, color=Rd, w=2)); out.append(lab(146, 6 + 2 * 18 + 4, "ana", Rd, anchor="start"))
-    return pic(*out, h=6 + 6 * 18 + 4)
-
-
-def sa_kasai():
-    out, lc = sa_rows(show_lcp=True)
-    out.append(lab(180, 64, "lcp", B))
-    return pic(*out, h=6 + 6 * 18 + 4)
-
-
-def sa_apps():
-    out, lc = sa_rows(hi_rows=(1, 2), show_lcp=True)
-    n = 6; distinct = n * (n + 1) // 2 - sum(lc)
-    out.append(lab(212, 48, "max 3", Rd, anchor="end")); out.append(lab(212, 88, Tex(f"$21 - {sum(lc)}$"), B, anchor="end")); out.append(lab(212, 106, Tex(f"$= {distinct}$"), B, anchor="end"))
-    return pic(*out, h=6 + 6 * 18 + 4)
-
-
 # ---------------------------------------------------------------- perfect hashing
 def ph_goal():
     keys = ["ant", "bee", "cat", "dog"]
@@ -355,11 +336,6 @@ CUES = {
 "xor-filter": [
     ("intuition", xf_three(), "A key's three cells XOR to its fingerprint: $3 \\oplus 4 \\oplus 7 = 0$ here; a lookup reads just those three."),
     ("compared-with-bloom", xf_bloom(), "Bits per key at $\\varepsilon = 1/256$: $9.84$ for the xor filter, $11.5$ for a Bloom filter, about $15\\%$ less."),
-],
-"suffix-array": [
-    ("searching", sa_search(), "Searching $banana$ for $ana$: the matching suffixes form one block of $SA$, at entries $3$ and $1$."),
-    ("kasai", sa_kasai(), "The LCP of each suffix with the one above it: $0, 1, 3, 0, 0, 2$; in text order it drops by at most one each step."),
-    ("applications", sa_apps(), "The largest LCP, $3$, is the longest repeat $ana$; distinct substrings are $21 - 6 = 15$."),
 ],
 "perfect-hashing": [
     ("the-goal", ph_goal(), "A minimal perfect hash: each of the $n$ keys gets its own number in $0..n-1$, no gaps and no collisions."),

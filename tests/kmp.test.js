@@ -18,4 +18,8 @@ module.exports = (C, { R }) => {
             ok(st.frames.length <= 3 * s.length + 1 && st.frames.every(f => f.k >= 0 && f.k <= p.length), 'steps: frames');
         }
     }
+    {
+    // the post's word and its note, and the melody that repeats after three
+    ok(C.prefixFunction('ananas').join() === '0,0,1,2,3,0' && C.kmpSearch('anananas', 'ananas').join() === '2' && C.prefixFunction('abcabcab')[7] === 5 && C.prefixFunction('abcabd').join() === '0,0,0,1,2,0', 'ananas');
+    }
 };

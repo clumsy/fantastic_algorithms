@@ -2,110 +2,105 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You are looking for ababaca in a text. Five letters match, ababa, and
-the sixth doesn't. Do you have to go back and read those letters again?
-No. You know what they were: ababa.</p>
-<p>The Knuth-Morris-Pratt algorithm builds a whole search on this. It
-never moves backwards in the text, and makes at most $2n$ character comparisons for
-a text of length $n$. The simple method can need $nm$ for a pattern of
-length $m$. All it needs is one array computed from the pattern alone.
-I'm fond of it because that array, the <em>prefix function</em>,
-turns up again in string periodicity, in the least rotation of a
-cyclic string and in many contest problems.</p>
+<p>In several languages a pineapple is called ananas. Look for this word in the letters anananas. The first five fit, a n a n a. Then you expect an s, but there is an n. What now?</p>
+<p>Many people go on after the five letters. Then only nas is left, and they say that it isn't there. But it is, from the third letter on. Others go back to the second letter and begin anew. That works, but they read everything twice, and in a long text with many near misses a hundred times.</p>
+<p>There is a way between the two. You never go back in the text, and you don't miss anything either. All you need is a small note about the word itself, and you write it before you begin.</p>
+<p>It is useful wherever letters arrive one by one and are gone afterwards, for example from a network or from a microphone.</p>
+<p>I like it because the text tells you nothing new when something doesn't fit. You already know what you have just read.</p>
 
-<h3 id="borders">Borders</h3>
-<p>A <em>border</em> of a string is a proper prefix that is also a
-suffix. The prefix function $\pi[i]$ is the length of the longest
-border of $p[0..i]$. For the pattern "ababaca":</p>
-<img src="img/prefix.svg" alt="the pattern ababaca with its prefix function 0 0 1 2 3 0 1" style="display: block; width: 65%; margin: 2em auto;"/>
-<p>$\pi[4] = 3$ because "ababa" starts and ends with "aba" (the two
-blue brackets), and no longer border exists.</p>
+<h3 id="the-search">Ananas in Anananas</h3>
+<p>Five letters have matched, anana. You have to push the word further to the right. By how much? Push it by one, and its beginning, anan, lies under the text nana. That can't fit. Push it by two, and its beginning ana lies under ana. That fits:</p>
+<img src="img/shift.svg" alt="the text anananas and below it the word ananas twice; at first five letters match and s does not fit under n; pushed two to the right, ana still matches and then n, a, s match too"/>
+<p>So you push it by two and keep three letters. You don't have to look at them again. They fit, because the <em>end</em> of what you have read is the same as the <em>beginning</em> of the word. Now compare the same n in the text once more. This time it fits, then come a and s, and you have found it.</p>
+<p><b>And why not further?</b> If you push it by four, a still lies under a. That is possible too. But then you would have jumped over the place where the word stands. So always keep as many letters as possible.</p>
 
-<h3 id="the-search">The Search</h3>
-<p>Slide the pattern along the text, keeping $k$, the number of pattern
-characters currently matched. On a match, $k$ grows by one. On a
-mismatch after $k$ matched characters, the text just read ends with
-$p[0..k-1]$. Any shorter alignment that could still match must start
-with a border of that prefix, and the longest is $\pi[k-1]$. So $k$
-falls back to $\pi[k-1]$ and the same text character is compared again,
-with no text re-read:</p>
-<img src="img/shift.svg" alt="after matching ababa and failing on c, the pattern shifts by two and keeps aba matched" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Here "ababa" matched at position $4$ and then text character $9$,
-an "a", failed against "c". Falling back to $k = \pi[4] = 3$ shifts the
-pattern by $2$ with "aba" already known to match. That fails too ("a"
-against "b"), so $k$ falls to $\pi[2] = 1$, then to $\pi[0] = 0$, where
-"a" finally matches.</p>
-<p>Each text step raises $k$ by at most one, and each fallback lowers
-it. You can't go down more steps than you have climbed, so the fallbacks
-over the whole text number at most $n$. On a text
-of $10^6$ copies of "a" and the pattern "a" $\times 999$ followed by
-"b", KMP made $1{,}999{,}001$ comparisons. The naive search made
-$999{,}001{,}000$.</p>
+<h3 id="borders">The Note about the Word</h3>
+<p>How many letters you may keep has nothing to do with the text. It depends only on how many have fitted. So write it down before you begin. For each piece of the word ask, what is the longest end that is also a beginning?</p>
+<table class="steps words">
+<thead><tr><th>what has fitted</th><th>end = beginning</th><th>you keep</th></tr></thead>
+<tbody>
+<tr><td>a</td><td></td><td>0</td></tr>
+<tr><td>an</td><td></td><td>0</td></tr>
+<tr><td>ana</td><td>a</td><td>1</td></tr>
+<tr><td>anan</td><td>an</td><td>2</td></tr>
+<tr><td>anana</td><td>ana</td><td class="result">3</td></tr>
+<tr><td>ananas</td><td></td><td>0</td></tr>
+</tbody>
+</table>
+<p>The whole piece itself doesn't count, or you would never move on.</p>
+<p>If the next letter doesn't fit after three letters either, look at the note again. For ana it says $1$. So keep one and try again. If nothing is left at all, go on with the next letter of the text.</p>
 
-<h3 id="computing-pi">Computing $\pi$</h3>
-<p>The prefix function is computed by running the same search with the
-pattern against itself. If $\pi[i-1] = k$ and $p[i] = p[k]$, the border
-grows: $\pi[i] = k + 1$. Otherwise fall back to $k = \pi[k-1]$ and try
-again. The same counting argument gives $O(m)$ time.</p>
+<h3 id="computing-pi">Writing the Note</h3>
+<p>For a long word you don't want to compare all ends with all beginnings. You don't have to. <b>Search for the word in itself.</b> Put it below itself, one place to the right, and go through it in exactly the same way.</p>
+<p>For anan you know that two letters are kept, an. The next letter of the word is a. After the two letters an also comes an a. So the match gets one longer, and for anana it is three. If it hadn't fitted, you would have looked at the note for an, and that has been written long ago.</p>
 
-<h3 id="the-automaton">The Automaton</h3>
-<p>Following fallbacks ahead of time for every character of the
-alphabet gives a deterministic automaton with states $0$ to $m$, where
-state $k$ means "$k$ characters matched". Forward edges (black) extend
-the match; gray edges are where a mismatch lands; every edge not drawn
-goes to state $0$:</p>
-<img src="img/automaton.svg" alt="the matching automaton for ababaca over the alphabet a, b, c" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>The automaton reads one character per step with no fallback loop, at
-the cost of an $(m+1) \times |\Sigma|$ table. KMP's array is the
-compressed form of it, which is why it needs no alphabet at all.</p>
+<h3 id="how-fast">Why It Never Gets Slow</h3>
+<p>Every letter of the text makes the match longer by one at most. Every time you push the word, it gets shorter. You can't come down more often than you have gone up. So for a text of a million letters there are at most two million comparisons, whatever the word is.</p>
+<p>I tried it with a million times the letter a and the word that has $999$ of them and then a b. With the note it took two million comparisons, and without it a thousand million.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>In everyday texts the simple way is good enough, because words rarely fail after more than one or two letters. Otherwise:</p>
+<ul>
+<li><b>The letters come one by one.</b> Take this. You only have to remember a single number.</li>
+<li><b>The whole text is there.</b> The <a href="../z-algorithm/index.html">Z-algorithm</a> does the same, and many find it easier to remember.</li>
+<li><b>A list of a thousand words.</b> The same note for all of them at once is <a href="../aho-corasick/index.html">Aho-Corasick</a>.</li>
+<li><b>Very long words.</b> Then it is faster to begin at the <em>end</em> of the word and to jump. That is what the search in your text editor does.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>After a hit, go on properly.</b> The word may come again and overlap with this one. So keep as many letters as the note says for the whole word, and don't begin anew.</p>
+<p><b>Off by one.</b> The note for five letters stands in the fifth place, and if you count from zero that is number $4$. Most mistakes happen here.</p>
+<p><b>The note can tell you more.</b> Take abcabcab. Its longest end that is also a beginning has five letters. Eight minus five is three, so the word repeats after every three letters.</p>
+<p>In books an end that is also a beginning is a border, and the note is the prefix function or failure function. Donald Knuth, James Morris and Vaughan Pratt published it together in 1977. Morris had already used it in a text editor around 1970.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>prefix_function(p) {
-  pi[0] <- 0; k <- 0
-  for i in 1 .. m-1 {
-    while k > 0 and p[i] != p[k]: k <- pi[k-1]
-    if p[i] = p[k] then k <- k + 1
-    pi[i] <- k
+<pre><code>write_note(word) {
+  note[0] <- 0
+  k <- 0                       # letters kept
+  for i in 1 .. m - 1 {
+    while k > 0 and word[i] != word[k]:
+      k <- note[k - 1]
+    if word[i] = word[k]: k <- k + 1
+    note[i] <- k
   }
-  return pi
+  return note
 }
 
-search(text, p) {
-  k <- 0
-  for i in 0 .. n-1 {
-    while k > 0 and text[i] != p[k]: k <- pi[k-1]
-    if text[i] = p[k] then k <- k + 1
-    if k = m { report i - m + 1; k <- pi[k-1] }
+search(text, word) {
+  k <- 0                       # letters that fit
+  for each letter c of the text {
+    while k > 0 and c != word[k]:
+      k <- note[k - 1]         # push the word
+    if c = word[k]: k <- k + 1
+    if k = m {
+      found it, it ends here
+      k <- note[m - 1]
+    }
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the search below, one character comparison at a time:
-the pattern slides under the text, matched characters are blue, the
-current text character is outlined, and the highlighted line is the
-pseudocode being run. Then search any pattern in any text, with the
-prefix function and a count of comparisons against the naive
-search.</p>
+<p>Go through the search letter by letter. The word slides below the text, and the letters that fit are blue. Below each of its letters you see the note. Then put in a word of your own. Which words let you keep the most?</p>
 '''
 demo_js = ESC + r'''
 
 function kmpGrowth() {
     growthChart(document.getElementById('kmpgrowth'), { sizes: [1000, 10000, 100000],
         make: n => ({ t: 'a'.repeat(n), p: 'a'.repeat(n / 10 - 1) + 'b' }),
-        methods: [{ name: 'KMP', run: x => kmpSearch(x.t, x.p).length, order: n => n },
-                  { name: 'naive', run: x => { let c = 0; for (let i = 0; i + x.p.length <= x.t.length; i++) { let j = 0; while (j < x.p.length && x.t[i + j] === x.p[j]) j++; if (j === x.p.length) c++; } return c; }, order: n => n * n }],
+        methods: [{ name: 'with the note', run: x => kmpSearch(x.t, x.p).length, order: n => n },
+                  { name: 'without it', run: x => { let c = 0; for (let i = 0; i + x.p.length <= x.t.length; i++) { let j = 0; while (j < x.p.length && x.t[i + j] === x.p[j]) j++; if (j === x.p.length) c++; } return c; }, order: n => n * n }],
         same: (a, b) => a === b });
 }
 
-const KMP_CODE = ['for i in 0 .. n-1 {', '  while k > 0 and text[i] != p[k]: k <- pi[k-1]', '  if text[i] = p[k] then k <- k + 1', '  if k = m { report i - m + 1; k <- pi[k-1] }', '}'];
+const KMP_CODE = ['for each letter c of the text {', '  while c does not fit: keep what the note says', '  if c fits: one more', '  all fit: found it, keep what the note says', '}'];
 let kmpPlayer = null;
 function kmpDrawStep(f) {
     const text = kmpPlayer.text, p = kmpPlayer.pat, pi = kmpPlayer.pi, CW = 32, X0 = 50, n = text.length;
     const shift = f.start;
     const W = X0 + Math.max(n, shift + p.length) * CW + 10;
     let svg = '<svg viewBox="0 0 ' + W + ' 140" width="' + Math.min(W, 760) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
-    svg += '<text x="' + (X0 - 8) + '" y="38" text-anchor="end" font-size="13" font-style="italic" fill="gray">text</text><text x="' + (X0 - 8) + '" y="80" text-anchor="end" font-size="13" font-style="italic" fill="gray">p</text>';
+    svg += '<text x="' + (X0 - 8) + '" y="38" text-anchor="end" font-size="13" font-style="italic" fill="gray">text</text><text x="' + (X0 - 8) + '" y="80" text-anchor="end" font-size="13" font-style="italic" fill="gray">word</text>';
     const hit = new Uint8Array(n); f.hits.forEach(h => hit.fill(1, h, h + p.length));
     for (let j = 0; j < n; j++) {
         const cur = j === f.i;
@@ -119,16 +114,16 @@ function kmpDrawStep(f) {
         svg += '<text x="' + (x + CW / 2) + '" y="80" text-anchor="middle" font-size="18" fill="' + (matched ? 'blue' : 'black') + '">' + escapeHtml(p[q]) + '</text>';
         svg += '<text x="' + (x + CW / 2) + '" y="104" text-anchor="middle" font-size="10" fill="gray">' + pi[q] + '</text>';
     }
-    svg += '<g transform="translate(' + (X0 - 8) + ',104)">' + /*math 11 gray end \pi*/'' + '</g>';
-    svg += '<g transform="translate(' + (X0 + 20) + ',130)">' + /*math 12 blue end k=*/'' + '</g><text x="' + (X0 + 23) + '" y="130" font-size="12" fill="blue">' + f.k + ' matched</text></svg>';
+    svg += '<g transform="translate(' + (X0 - 8) + ',104)">' + '' + '</g>';
+    svg += '<g transform="translate(' + (X0 + 20) + ',130)">' + '' + '</g><text x="' + (X0 + 23) + '" y="130" font-size="12" fill="blue">' + f.k + ' fit</text></svg>';
     return svg;
 }
 // the question before a step (player.js)
 function kmpAsk(f, g) {
     if (g.line !== 1 && g.line !== 3) return null;
     const c = Player.choices(g.k, g.from > 1 ? [0, g.from - 1] : [0, 1]);
-    return c && { ...c, q: g.line === 1 ? '"' + escapeHtml(kmpPlayer.text[g.i]) + '" doesn’t fit, but the ' + (g.from === 1 ? 'character' : g.from + ' characters') + ' before it did. How many can stay matched?' : 'The whole pattern matched. How many characters can stay matched for the next time?',
-        why: 'π[' + (g.from - 1) + '] = ' + g.k + ' is the length of the longest ending of what has matched, not counting all of it, that is also a beginning of the pattern.' };
+    return c && { ...c, q: g.line === 1 ? '"' + escapeHtml(kmpPlayer.text[g.i]) + '" doesn’t fit, but the ' + (g.from === 1 ? 'letter' : g.from + ' letters') + ' before it did. How many can you keep?' : 'The whole word fits. How many letters can you keep for the next time?',
+        why: 'The longest end of what has fitted that is also a beginning of the word has ' + g.k + (g.k === 1 ? ' letter' : ' letters') + '. All of it doesn’t count.' };
 }
 
 function kmpPlay() {
@@ -144,15 +139,15 @@ function kmpPlay() {
 function kmpRun() {
     const p = document.getElementById('kmpp').value, t = document.getElementById('kmpt').value;
     const out = document.getElementById('kmpout');
-    if (!p) { out.innerHTML = '<p>enter a pattern</p>'; return; }
+    if (!p) { out.innerHTML = '<p>Which word are you looking for?</p>'; return; }
     const pi = prefixFunction(p), st = { comparisons: 0 }, hits = kmpSearch(t, p, st);
     let naive = 0;
     for (let i = 0; i + p.length <= t.length; i++) for (let j = 0; j < p.length; j++) { naive++; if (t[i + j] !== p[j]) break; }
     const cover = new Uint8Array(t.length); hits.forEach(h => cover.fill(1, h, h + p.length));
     const marked = Array.from(t).map((c, i) => cover[i] ? '<span style="color: red; font-weight: bold;">' + escapeHtml(c) + '</span>' : escapeHtml(c)).join('');
-    const table = '<table class="trace"><tr><th>i</th>' + Array.from(p).map((_, i) => '<td>' + i + '</td>').join('') + '</tr><tr><th>p</th>' + Array.from(p).map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr><tr><th>π</th>' + pi.map(v => '<td>' + v + '</td>').join('') + '</tr></table>';
-    out.innerHTML = (p.length <= 40 ? table : '') + '<p style="font-family: monospace; word-break: break-all;">' + marked + '</p><p>' + hits.length + ' matches' + (hits.length ? ' at ' + hits.slice(0, 20).join(', ') + (hits.length > 20 ? ', …' : '') : '') +
-        '. Comparisons: KMP ' + st.comparisons.toLocaleString() + ', naive ' + naive.toLocaleString() + '.</p>';
+    const table = '<table class="trace"><tr><th>place</th>' + Array.from(p).map((_, i) => '<td>' + i + '</td>').join('') + '</tr><tr><th>word</th>' + Array.from(p).map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr><tr><th>note</th>' + pi.map(v => '<td>' + v + '</td>').join('') + '</tr></table>';
+    out.innerHTML = (p.length <= 40 ? table : '') + '<p style="font-family: monospace; word-break: break-all;">' + marked + '</p><p>' + (hits.length ? 'Found ' + (hits.length === 1 ? 'once' : hits.length + ' times') + ', from place ' + hits.slice(0, 20).join(', ') + (hits.length > 20 ? ', …' : '') : 'It isn\'t in there') +
+        '. That took ' + st.comparisons.toLocaleString() + ' comparisons with the note and ' + naive.toLocaleString() + ' without it.</p>';
 }
 function kmpWorst() {
     document.getElementById('kmpt').value = 'a'.repeat(2000);
@@ -164,14 +159,14 @@ demo_html = r'''
 <script src="../growth.js"></script>
 <script src="../player.js"></script>
 <div id="demo">
-  <label>text <input type="text" id="kmpst" value="abababcabababcaab" size="24" onchange="kmpPlay()" /></label>
-  <label>pattern <input type="text" id="kmpsp" value="ababcab" size="10" onchange="kmpPlay()" /></label>
+  <label>text <input type="text" id="kmpst" value="anananasbananas" size="20" onchange="kmpPlay()" /></label>
+  <label>word <input type="text" id="kmpsp" value="ananas" size="10" onchange="kmpPlay()" /></label>
   <div id="kmpplayer"></div>
-  <label>pattern <input type="text" id="kmpp" value="ababaca" size="16" oninput="kmpRun()" /></label>
-  <button onClick="kmpWorst()">Naive worst case</button><br/>
-  <textarea id="kmpt" rows="3" cols="60" oninput="kmpRun()">bacbababaabcbababacababacabab</textarea>
+  <label>word <input type="text" id="kmpp" value="ananas" size="16" oninput="kmpRun()" /></label>
+  <button onClick="kmpWorst()">A nasty text</button><br/>
+  <textarea id="kmpt" rows="3" cols="60" oninput="kmpRun()">anananas and bananas, an ananas is an ananananas</textarea>
   <div id="kmpout"></div>
-  <p>The growth chart times both methods on the naive worst case: a text of n letters a, and a pattern of n/10 letters ending in b, at three sizes, in this browser.</p>
+  <p>The chart shows how long both take in your browser for a nasty text, only the letter a, and a word that ends in b.</p>
   <div id="kmpgrowth"></div>
 </div>'''
 further = [

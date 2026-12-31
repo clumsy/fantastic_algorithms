@@ -63,13 +63,13 @@ function entropyBits(weights) {                   // the lower bound: sum of w *
 function huffmanSteps(weights) {
     const { merges, leaves } = huffman(weights), frames = [];
     let forest = leaves.slice();
-    frames.push({ line: 0, forest: forest.slice(), picked: [], note: 'one single-node tree per symbol, weighted by its count' });
+    frames.push({ line: 0, forest: forest.slice(), picked: [], note: 'one slip for each letter, with the number of times it comes up' });
     for (const [a, b, t] of merges) {
-        frames.push({ line: 1, forest: forest.slice(), picked: [a, b], note: 'the two lightest trees weigh ' + a.w + ' and ' + b.w });
+        frames.push({ line: 1, forest: forest.slice(), picked: [a, b], note: 'the two smallest are ' + a.w + ' and ' + b.w });
         forest = forest.filter(x => x !== a && x !== b); forest.push(t);
-        frames.push({ line: 2, forest: forest.slice(), picked: [t], note: 'merge them under a new root of weight ' + t.w + ': every symbol below gains one bit' });
+        frames.push({ line: 2, forest: forest.slice(), picked: [t], note: 'glue them together, that makes ' + t.w + '; everything inside gets one bit longer' });
     }
-    frames.push({ line: 3, forest: forest.slice(), picked: [], note: 'one tree is left: left edges are 0, right edges 1' });
+    frames.push({ line: 3, forest: forest.slice(), picked: [], note: 'only one is left, and that is the tree: left is 0, right is 1' });
     return frames;
 }
 // END core

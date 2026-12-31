@@ -2,100 +2,93 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Match workers with jobs, and there are two sides to keep apart. Let
-anybody pair up with anybody, and three friends in a triangle are
-enough to confuse the search.</p>
-<p>Edmonds' blossom algorithm finds a maximum matching in such a general
-graph, one that need not be bipartite. Pairing up players,
-roommates or chemical bonds gives graphs with odd cycles, where the
-bipartite methods such as <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
-fail. Edmonds' 1965 paper solved the problem in polynomial time and is
-one of the papers that made "polynomial time" the standard definition
-of efficient. I'm fond of it because it handles the troublesome odd
-cycles by shrinking each one to a single vertex.</p>
+<p>Eight people want to go climbing. You climb in pairs, and nobody climbs with somebody they don't know. Three pairs have formed. Ann and Hal are left over, and they have never met.</p>
+<p>Is that the best you can do? Perhaps somebody can change partners, and somebody else after that, until all eight have one.</p>
+<p>With helpers and jobs at a party <a href="../hopcroft-karp/index.html">this is easy</a>. There are two sides, and you go back and forth between them. Among climbers there are no sides. Anybody can go with anybody. And then three friends who all know each other are enough to lead you astray.</p>
+<p>The same happens with players in a tournament, with people who share rooms, and with kidneys that are swapped between couples.</p>
+<p>I like it because the difficult case disappears as soon as you squint. A ring of people simply becomes one person.</p>
 
-<h3 id="the-trouble-with-odd-cycles">The Trouble with Odd Cycles</h3>
-<p>As in the bipartite case, a matching can be grown along an
-<em>augmenting path</em>: a path between two unmatched vertices whose
-edges alternate between outside and inside the matching. Search for one
-by growing an alternating tree from an unmatched root, stepping out
-along an unmatched edge and back along a matched one.</p>
-<p>In a bipartite graph every vertex is reached at an even or an odd
-distance, never both. An odd cycle breaks that. Here the matching
-(thick) is $ab$, $cd$, $ef$, and $r$ and $g$ are unmatched (dashed
-circles). The search from $r$ goes to $a$, back along the matched edge
-to $b$, and then around the five-cycle $b, c, d, e, f$ (red) in both
-directions:</p>
-<img src="img/blossom.svg" alt="a five-cycle with matched edges cd and ef, attached to a path r, a, b" style="display: block; width: 45%; margin: 2em auto;"/>
-<p>Going clockwise, $c$ is reached by an unmatched edge, so the search
-would only continue from $c$ along its matched edge to $d$, and would
-never try the edge $cg$. The augmenting path $r, a, b, f, e, d, c, g$
-exists, but it reaches $c$ from the other side.</p>
+<h3 id="the-trouble-with-odd-cycles">Eight Climbers</h3>
+<p>The lines show who knows whom, and the thick ones are the pairs so far. Ann knows only Bob, and Hal knows only Dan:</p>
+<img src="img/blossom.svg" alt="Ann knows Bob, Bob is paired with Cleo; Cleo, Dan, Eve, Finn and Gus know each other in a ring, with Dan and Eve and Finn and Gus paired; Hal knows Dan; Ann and Hal have no partner"/>
+<p>So Ann takes Bob away from Cleo. Now Cleo needs somebody. She knows Dan and Gus, and both have a partner. Whom should she take? Try both:</p>
+<table class="steps words">
+<thead><tr><th></th><th>first try</th><th>second try</th></tr></thead>
+<tbody>
+<tr><td>Cleo takes</td><td>Dan</td><td>Gus</td></tr>
+<tr><td>left over is</td><td>Eve</td><td>Finn</td></tr>
+<tr><td>who takes</td><td>Finn</td><td>Eve</td></tr>
+<tr><td>left over is</td><td>Gus</td><td>Dan</td></tr>
+<tr><td>who takes</td><td>nobody</td><td class="result">Hal</td></tr>
+</tbody>
+</table>
+<p>In the first try you end with Gus, and everybody he knows is taken. In the second you come round the other way, end with Dan, and Dan knows Hal. All eight have a partner.</p>
+<p>That is the trouble. <b>In the first try you met Dan too, but at the wrong moment.</b> He was just being taken, so nobody asked him whom he knows. A computer that ticks off everybody it has seen would never come back to him, and would give up.</p>
+<p>It only happens in rings with an odd number of people. In an even ring you meet everybody in the same role, whichever way you go.</p>
 
-<h3 id="shrinking-blossoms">Shrinking Blossoms</h3>
-<p>Such an odd cycle, entered through a vertex whose matched edge leads
-out of it (its <em>base</em>, $b$, in blue), is a <em>blossom</em>.
-Edmonds' idea is to contract it into a single vertex $B$ and keep
-searching in the smaller graph:</p>
-<img src="img/contracted.svg" alt="the blossom contracted to one vertex B, with path r, a, B, g" style="display: block; width: 25%; margin: 2em auto;"/>
-<p>Now $r, a, B, g$ is an augmenting path. Edmonds proved that the
-contracted graph has an augmenting path exactly when the original one
-does. To lift the path back, enter the cycle at the base and go around
-whichever way leaves through the right vertex with the matching still
-alternating. There always is one: the cycle is odd, so of the two ways
-round to a vertex, one has an even number of edges, and that's the one
-that fits. Here that is $b, f, e, d, c$, and flipping the full path
-gives a perfect matching of $4$ edges:</p>
-<img src="img/augmented.svg" alt="the perfect matching after flipping the lifted path" style="display: block; width: 45%; margin: 2em auto;"/>
+<h3 id="shrinking-blossoms">The Ring Is One Person</h3>
+<p>Look at the five in the ring, Cleo, Dan, Eve, Finn and Gus. Bob has left, so there are five people without anybody else. Two pairs are possible among them, and one stays over. Which one?</p>
+<p><b>Any of them.</b> If Dan is to stay over, take Eve with Finn and Gus with Cleo. If it is Eve, take the others. In an odd ring you can always do that.</p>
+<p>So you needn't decide yet. Treat the five as a single person who is looking for a partner and knows everybody that any of the five knows:</p>
+<img src="img/contracted.svg" alt="Ann, Bob, one large node for the five, and Hal, in a row"/>
+<p>Now it is easy. Ann takes Bob, and the five take Hal. Only then do you open the ring again. It was Dan who knows Hal, so Dan goes with him. The others pair up round the ring, Cleo with Gus and Eve with Finn:</p>
+<img src="img/augmented.svg" alt="the four pairs in the end, Ann and Bob, Cleo and Gus, Eve and Finn, Dan and Hal"/>
+<p>A ring may also contain somebody who is a ring already. That doesn't matter. You put one into the other, and at the end you open them in turn.</p>
 
-<h3 id="implementation">Implementation</h3>
-<p>The demo's code does not build contracted graphs. It gives every
-vertex a <em>base</em>, and contracting a blossom sets the base of all
-its vertices to the blossom's base. The search treats vertices with
-the same base as one. When the search finds an edge between two even
-vertices of the tree, it finds their lowest common ancestor, which is
-the base of the new blossom, and rewrites parent pointers along both
-sides so the path can be read back later. Each search is $O(V^2)$ in
-this array form and there are up to $V$ of them, for $O(V^3)$ in total.
-A random graph with $2{,}000$ vertices and $6{,}000$ edges took $9$
-milliseconds in Node.</p>
-<p>Micali and Vazirani extended the Hopcroft-Karp phase idea to general
-graphs for $O(E\sqrt{V})$, at the cost of a much more intricate
-algorithm. Weighted matching uses blossoms too, with dual variables on
-each blossom.</p>
+<h3 id="how-fast">How Fast Is It?</h3>
+<p>For each person without a partner you search once. The code behind the demo needs nine milliseconds for $2{,}000$ people who know six others each.</p>
+<p>When no search finds anything any more, you have as many pairs as possible. Whatever other pairs you had begun with, there couldn't be one more.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Ask first whether there are two sides. Then this one is more than you need:</p>
+<ul>
+<li><b>Helpers and jobs, pupils and seats.</b> Two sides, so there are no odd rings. Take <a href="../hopcroft-karp/index.html">Hopcroft-Karp</a>.</li>
+<li><b>Anybody with anybody.</b> Take this.</li>
+<li><b>You only want to know how many pairs.</b> Fill <a href="../tutte-matrix/index.html">a table with random numbers</a>. That is much less to write.</li>
+<li><b>Some pairs are better than others.</b> Then the rings get a price too. See <a href="../weighted-matching/index.html">the best pairs</a>.</li>
+<li><b>Everybody has a list of favourites.</b> Then nobody should want to run away. That is a <a href="../stable-roommates/index.html">different question</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't really build a smaller map.</b> It is enough to write down for each person in whose ring they are. Those with the same name on the note are treated as one.</p>
+<p><b>Remember where you came from.</b> When you open a ring, you must know which way round to go. So write it down for both directions as soon as you find the ring.</p>
+<p><b>A simple search with ticks often works.</b> That is the dangerous part. On most small examples it finds everything, and you notice the mistake only much later. Test it with rings of three and five.</p>
+<p>Jack Edmonds found this in 1965. He called the ring a blossom and the way to it the stem. In the same paper he said for the first time what a "good" algorithm should be, one whose time doesn't explode when the task grows. We still use that today.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>find_path(root) {                   # BFS over even vertices
-  base(v) <- v and parent(v) <- none for all v
-  queue <- [root]
-  for v in queue, for each neighbour w of v {
-    if base(v) = base(w) or match(v) = w then continue
-    if w = root or w's mate has a parent {     # edge between two even vertices
-      let b = lca(v, w)                     # base of the new blossom
-      mark the cycle v .. b .. w; fix parents along both sides
-      for each u in the blossom: base(u) <- b; enqueue u if new
-    } else if parent(w) is none {
-      parent(w) <- v
-      if w is unmatched then return w        # augmenting path found
-      enqueue match(w)
+<pre><code>search(ann) {            # somebody without a partner
+  queue <- [ann]         # those who look for one
+  for v in queue, for each w that v knows {
+    if v and w are in the same ring, or partners:
+      skip
+    if w is one of those who look {
+      # an odd ring: v and w both look for somebody
+      b <- where their ways from ann part
+      all in the ring: note that they belong to b
+      put those into the queue who weren't in it
+    } else if w is new {
+      remember that w came from v
+      if w has no partner: return the way to w
+      put w's partner into the queue
     }
   }
-  return none
+  return nothing
 }
 
-for each unmatched v: flip the path ending at find_path(v)
+for each v without a partner {
+  way <- search(v)
+  swap partners along the way
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges (one "u v" pair per line or
-comma-separated) and find a maximum matching. The count of contracted
-blossoms shows how often the odd-cycle case came up.</p>
+<p>Each pair is two people who know each other. It starts with the eight climbers. Take away "Gus Cleo", so that the ring is broken, and see who is left over. The last number says how often a ring was treated as one person.</p>
 '''
 demo_js = ESC + r'''
 
 function blRandom() {
-    const n = 12, out = new Set();
-    for (let i = 0; i < 18; i++) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) out.add(Math.min(u, v) + ' ' + Math.max(u, v)); }
+    const n = 12, out = new Set(), who = 'Ann Bob Cleo Dan Eve Finn Gus Hal Ivy Jon Kim Leo'.split(' ');
+    for (let i = 0; i < 18; i++) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) out.add(who[Math.min(u, v)] + ' ' + who[Math.max(u, v)]); }
     document.getElementById('bledges').value = [...out].join(', ');
     blRun();
 }
@@ -112,15 +105,15 @@ function blRun() {
     let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
     E.forEach(([u, v]) => { if (u === v) return; const m = mate.get(u) === v; svg += '<line x1="' + P[u][0] + '" y1="' + P[u][1] + '" x2="' + P[v][0] + '" y2="' + P[v][1] + '" stroke="' + (m ? 'red' : 'gray') + '" stroke-width="' + (m ? 3 : 1) + '"/>'; });
     names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="white" stroke="black"' + (mate.has(i) ? '' : ' stroke-dasharray="3 2"') + '/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
-    document.getElementById('blout').innerHTML = svg + '</svg><p>Maximum matching of ' + pairs.length + ' edges (red): ' +
-        pairs.map(([u, v]) => escapeHtml(names[u]) + '–' + escapeHtml(names[v])).join(', ') + '. ' + (n - 2 * pairs.length) + ' of ' + n + ' vertices unmatched (dashed). Blossoms contracted: ' + trace.length + '.</p>';
+    document.getElementById('blout').innerHTML = svg + '</svg><p>' + pairs.length + (pairs.length === 1 ? ' pair' : ' pairs') + ' (red): ' + pairs.map(([u, v]) => escapeHtml(names[u]) + ' and ' + escapeHtml(names[v])).join(', ') + '. ' +
+        (n === 2 * pairs.length ? 'Everybody has a partner.' : (n - 2 * pairs.length) + ' of ' + n + (n - 2 * pairs.length === 1 ? ' stays' : ' stay') + ' alone (dashed), and it can\'t be done better.') + ' Rings treated as one person: ' + trace.length + '.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <textarea id="bledges" rows="3" cols="60">r a, a b, b c, c d, d e, e f, f b, c g</textarea><br/>
-  <button onClick="blRun()">Match</button>
-  <button onClick="blRandom()">Random graph</button>
+  <textarea id="bledges" rows="3" cols="60">Ann Bob, Bob Cleo, Cleo Dan, Dan Eve, Eve Finn, Finn Gus, Gus Cleo, Dan Hal</textarea><br/>
+  <button onClick="blRun()">Find partners</button>
+  <button onClick="blRandom()">Other people</button>
   <div id="blout"></div>
 </div>'''
 further = [

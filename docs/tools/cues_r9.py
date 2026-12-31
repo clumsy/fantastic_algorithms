@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -29,24 +29,6 @@ def ee_swap():
     out = [boxes(20, 10, ["6"] * 5, w=36, h=22, hi={i: B for i in range(5)}), boxes(20, 40, ["10"] * 3, w=60, h=22, hi={i: Rd for i in range(3)})]
     out.append(lab(110, 80, "both are 30", Gy))
     return pic(*out, h=86)
-
-
-# ---------------------------------------------------------------- Miller-Rabin
-def mr_seq():
-    n = 561; d, s = 560, 0
-    while d % 2 == 0:
-        d //= 2; s += 1
-    x = pow(2, d, n); seq = [x]
-    for _ in range(s):
-        x = x * x % n; seq.append(x)
-    w = 38; x0 = rowx(len(seq), w)
-    out = [lab(110, 14, Tex(r"$2^{35 \cdot 2^i} \bmod 561$"))]
-    hi = {i: Rd for i, v in enumerate(seq) if v == 1}
-    k = seq.index(1)
-    hi[k - 1] = O
-    out.append(boxes(x0, 24, [str(v) for v in seq], w=w, size=12, hi=hi, mono=False, sub=[f"i={i}" for i in range(len(seq))]))
-    out.append(lab(x0 + (k - 0.5) * w, 84, "67² ≡ 1", O))
-    return pic(*out, h=90)
 
 
 # ---------------------------------------------------------------- Burrows-Wheeler
@@ -187,48 +169,6 @@ def gq_intro():
     return gq_two()
 
 
-# ---------------------------------------------------------------- simplex
-def sx_walk():
-    poly = [(0, 0), (4, 0), (5, 2), (3, 4), (0, 3)]
-    X = lambda p: (24 + p[0] * 32, 104 - p[1] * 22)
-    out = [P([X(p) for p in poly], color="black", w=1.4, close=True, fill="#eeeeee")]
-    path = [(0, 0), (4, 0), (5, 2)]
-    for a, b in zip(path, path[1:]):
-        out.append(L(*X(a), *X(b), color=Rd, w=2.2, arrow=True))
-    for p in poly:
-        out.append(C(*X(p), 3.4, fill=Rd if p in path else "black", stroke=Rd if p in path else "black"))
-    out.append(lab(X((5, 2))[0] + 6, X((5, 2))[1] - 4, "best", Rd, anchor="start"))
-    out.append(arrow(150, 30, 186, 20, B)); out.append(lab(150, 22, "c", B, anchor="end"))
-    return pic(*out, h=112)
-
-
-def sx_ratio():
-    w = 30; x0 = 70
-    rows_ = [("x₃", "1", "4", "4"), ("x₄", "2", "6", "3"), ("x₅", "−1", "2", "–")]
-    out = [lab(x0 + 0.5 * w, 12, Tex("$a_{ie}$")), lab(x0 + 1.5 * w, 12, Tex("$b$")), lab(x0 + 2.5 * w + 4, 12, "ratio")]
-    for k, (nm, a, b, r) in enumerate(rows_):
-        y = 18 + k * 24
-        hi = {2: Rd} if k == 1 else {}
-        out.append(lab(x0 - 8, y + 15, nm, Rd if k == 1 else Gy, anchor="end"))
-        out.append(boxes(x0, y, [a, b, r], w=w, size=12, mono=False, hi=hi))
-    out.append(lab(x0 + 3 * w + 8, 49, "leaves", Rd, anchor="start"))
-    return pic(*out, h=94)
-
-
-def sx_klee():
-    eps = 0.25
-    pts = [(0, 0), (1, eps), (1, 1 - eps), (0, 1)]
-    X = lambda p: (40 + p[0] * 140, 104 - p[1] * 92)
-    out = [P([X(p) for p in pts], color="black", w=1.4, close=True, fill="#eeeeee")]
-    for a, b in zip(pts, pts[1:]):
-        out.append(L(*X(a), *X(b), color=Rd, w=2, arrow=True))
-    for k, p in enumerate(pts):
-        out.append(C(*X(p), 3.5, fill=Rd, stroke=Rd))
-        out.append(lab(X(p)[0] + (10 if p[0] else -10), X(p)[1] + 4, str(k + 1), Rd, anchor="start" if p[0] else "end"))
-    out.append(lab(110, 60, "2ᵈ = 4", Rd))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- convex hull trick
 def cht_env():
     f = lambda x: 2 - 0.25 * (x - 2.5) ** 2
@@ -271,28 +211,6 @@ def hb_twice():
         out.append(lab(54, y + 13, ["mn", "mn/2", "mn/4", "mn/8"][k], anchor="end"))
     out.append(lab(110, 104, "sum ≤ 2mn", B))
     return pic(*out, h=110)
-
-
-# ---------------------------------------------------------------- divide and conquer DP
-def dc_opt():
-    w = 22; x0 = 40
-    opt = [0, 0, 1, 1, 3, 3, 4, 6]
-    out = [lab(x0 - 4, 21, "i", anchor="end"), boxes(x0, 8, [str(i) for i in range(8)], w=w, hi={3: Rd}),
-           lab(x0 - 4, 53, "opt", anchor="end"), boxes(x0, 40, [str(v) for v in opt], w=w, hi={3: Rd}, fills={0: LB, 1: LB, 2: LB, 4: LG, 5: LG, 6: LG, 7: LG})]
-    out.append(lab(x0 + 1.5 * w, 84, "≤ 1", B)); out.append(lab(x0 + 5.5 * w, 84, "≥ 1", G))
-    return pic(*out, h=90)
-
-
-def dc_kmeans():
-    pts = [1, 2, 3, 7, 8, 13, 14, 15]
-    cols = [B, B, B, G, G, O, O, O]
-    X = lambda v: 14 + v * 13
-    out = [L(10, 40, 212, 40, color="#999999", w=1)]
-    for v, c in zip(pts, cols):
-        out.append(C(X(v), 40, 5, fill=c, stroke=c))
-    for a, b, c in ((1, 3, B), (7, 8, G), (13, 15, O)):
-        out.append(brace(X(a) - 6, X(b) + 6, 50, f"{a}-{b}", c))
-    return pic(*out, h=68)
 
 
 # ---------------------------------------------------------------- monotonic queue
@@ -352,13 +270,69 @@ def hm_pop():
     return pic(*out, h=106)
 
 
+# ---------------------------------------------------------------- Miller-Rabin Primality Test
+def mr_clocks():
+    # the hours whose square is 1: on 7 only the first and the last, on 15 four of them
+    out = []
+    for (cx, n, r) in ((52, 7, 40), (162, 15, 48)):
+        out.append(C(cx, 60, r, fill="none", stroke="#cccccc", sw=1))
+        for h in range(n):
+            t = 2 * math.pi * h / n; hot = h * h % n == 1; x, y = cx + r * math.sin(t), 60 - r * math.cos(t)
+            out.append(C(x, y, 9.5 if hot else 3, fill="white" if hot else "#999999", stroke=(Rd if h not in (1, n - 1) else B) if hot else "#999999", sw=1.6))
+            if hot: out.append(lab(x, y + 4.5, str(h), Rd if h not in (1, n - 1) else B, size=12))
+        out.append(lab(cx, 65, f"{n}", "black", size=17))
+    return pic(*out, h=124)
+
+
+# ---------------------------------------------------------------- Simplex Method
+def sx_runs_out():
+    # windows: glass for 6, hours for 9; the shorter bar decides
+    out = []; u = 15
+    for k, (what, n, col) in enumerate((("glass", 6, Rd), ("hours", 9, None))):
+        y = 26 + k * 38; out += [lab(48, y + 15, what, anchor="end"), R(56, y, n * u, 22, fill=LR if col else "white", stroke=col or "#999999"), lab(56 + n * u + 8, y + 16, str(n), col or Gy, anchor="start", size=15)]
+    out.append(L(56 + 6 * u, 16, 56 + 6 * u, 96, color=Rd, w=1.6, dash=True))
+    return pic(*out, lab(130, 114, "how many windows", Gy), h=120)
+
+
+def sx_worth():
+    # what one more pane and one more hour are worth, times what there is
+    out = [lab(96, 18, "there is", Gy), lab(150, 18, "worth", Gy)]
+    for k, (what, n, v) in enumerate((("frames", "4", "0"), ("panes", "12", "1.5"), ("hours", "18", "1"))):
+        y = 26 + k * 26; out += [lab(62, y + 17, what, anchor="end"), boxes(74, y, [n, v], w=50, h=24, size=14, mono=False, hi={1: B} if v != "0" else {})]
+    return pic(*out, lab(124, 122, Plain("18 + 18 = 36"), B), h=128)
+
+
+# ---------------------------------------------------------------- Divide and Conquer DP Optimisation
+def dc_road():
+    # eight houses and the best three boxes, at 2, 7.5 and 14
+    X = lambda v: 12 + v * 13; h = [1, 2, 3, 7, 8, 13, 14, 15]; out = [L(12, 62, 210, 62, color="#999999", w=1.4)]
+    out += [R(X(v) - 5, 50, 10, 12, fill="white", stroke="black") for v in h]
+    for a, b in ((0, 3), (3, 5), (5, 8)): m = sum(h[a:b]) / (b - a); out += [C(X(m), 34, 6, fill=Rd, stroke=Rd), P([(X(h[a]) - 7, 72), (X(h[a]) - 7, 78), (X(h[b - 1]) + 7, 78), (X(h[b - 1]) + 7, 72)], color=B, w=1.6)]
+    return pic(*out, lab(110, 16, "three boxes", Rd), h=88)
+
+
+def dc_half():
+    # five houses have 4: fewer look up to 4, more from 4 on
+    X = lambda v: 12 + (v - 2) * 30; out = [boxes(X(2), 40, [str(v) for v in range(2, 9)], w=28, h=24, size=14, mono=False, hi={2: Rd})]
+    out += [arrow(X(4) + 10, 82, X(2) + 6, 82, B), arrow(X(4) + 18, 82, X(8) + 22, 82, B), lab(X(3), 100, "fewer", B), lab(X(7), 100, "more", B), lab(X(4) + 14, 30, "best for five", Rd)]
+    return pic(*out, h=106)
+
+
 CUES = {
+"divide-and-conquer-dp": [
+    ("intuition", dc_half(), "For five houses the best place is $4$. So fewer houses look only to the left of it, and more only to the right."),
+    ("k-means-on-a-line", dc_road(), "All eight houses with three boxes. Each stands at the average of its houses.", "And three boxes?"),
+],
+"simplex": [
+    ("intuition", sx_runs_out(), "The glass is enough for $6$ windows and the hours for $9$. What runs out first says how far you can go."),
+    ("one-more-hour", sx_worth(), "What there is, times what one more of it is worth. Together that is exactly what the best plan brings.", "Calculate $12$ panes at $1.5$"),
+],
+"miller-rabin": [
+    ("intuition", mr_clocks(), "The hours that give $1$ when you square them. With $7$ hours only the first and the last. With $15$ there are two more, in red."),
+],
 "extended-euclid": [
     ("intuition", ee_table(), "Coins of $8$ and $5$. Every row is the difference of the two rows above it, down to $1$."),
     ("every-way-to-pay", ee_swap(), "Five sixes are worth as much as three tens, so you can always swap them.", "Swap some of them"),
-],
-"miller-rabin": [
-    ("intuition", mr_seq(), "$561 - 1 = 35 \\cdot 2^4$: from $2^{35}$ the squares reach $1$ through $67$, a square root of $1$ other than $\\pm 1$, so $561$ is composite."),
 ],
 "burrows-wheeler": [
     ("intuition", bwt_table(), "The sorted rotations of $banana\\$$: the last column $L = annb\\$aa$ groups the letters that come before $an$ and $a\\$$."),
@@ -382,11 +356,6 @@ CUES = {
     ("introduction", gq_two(), "Two points $\\pm 1/\\sqrt3$ with weight $1$ integrate any cubic on $[-1, 1]$ exactly, here $x^3 + x^2 + 0.3$."),
     ("finding-the-points", gq_legendre(), "For $n = 3$ the points are the roots of $P_3 = \\frac12(5x^3 - 3x)$: $0$ and $\\pm\\sqrt{3/5}$.", "three-term recurrence"),
 ],
-"simplex": [
-    ("intuition", sx_walk(), "From the corner $(0, 0)$ the walk takes edges that raise the objective $c$ until no neighbour is better."),
-    ("the-tableau", sx_ratio(), "Ratio test: of the rows with $a_{ie} > 0$, $6/2 = 3 < 4/1$, so $x_4$ leaves the basis.", "A pivot picks an entering variable"),
-    ("cycling-and-blands-rule", sx_klee(), "The Klee-Minty square: Dantzig's rule visits all $2^d$ corners; in $d$ dimensions that is exponential.", "Neither rule is polynomial"),
-],
 "convex-hull-trick": [
     ("intuition", cht_env(), "Five lines: only their lower envelope (red) ever answers a query, and the flat fifth line never touches it."),
     ("the-frog", cht_frog(), "Stone $j$ offers the line $-2h_j x + dp[j] + h_j^2$; the jump to $h_4$ takes the lowest line at $x = h_4$.", "Expand the square"),
@@ -394,10 +363,6 @@ CUES = {
 "hirschberg": [
     ("intuition", hb_mid(), "A pass from the top and one from the bottom meet in the middle row (blue) at the split $k$; the two green halves are solved the same way."),
     ("why-it-costs-only-twice", hb_twice(), "Each level covers half the cells of the one above: $mn(1 + \\frac12 + \\frac14 + \\cdots) \\le 2mn$.", "The passes at the top level"),
-],
-"divide-and-conquer-dp": [
-    ("intuition", dc_opt(), "Solving the middle $i = 3$ first, with $opt = 1$: everything left of it searches only up to $1$, everything right from $1$ on."),
-    ("k-means-on-a-line", dc_kmeans(), "On a line the best clusters are runs of the sorted points: $1..3$, $7..8$, $13..15$.", "for numbers on a line it can be solved exactly"),
 ],
 "monotonic-queue": [
     ("intuition", mq_window(), "In the window $[2, 6)$ the deque keeps $5, 4, 1$, decreasing; the $2$ before $5$ can never be the maximum again."),

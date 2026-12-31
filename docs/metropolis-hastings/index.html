@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Metropolis-Hastings</title>
     <!-- preview -->
-    <meta name="description" content="Sample from a density known only up to a constant with a random walk that accepts moves by a ratio; detailed balance, step sizes and the trouble with separated modes."/>
+    <meta name="description" content="A singer travels between islands and wants to sing on each as often as its size deserves. But she only knows how many people live here and next door. A coin, a die and one rule are enough. Scientists…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/metropolis-hastings/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Metropolis-Hastings"/>
-    <meta property="og:description" content="Sample from a density known only up to a constant with a random walk that accepts moves by a ratio; detailed balance, step sizes and the trouble with separated modes."/>
+    <meta property="og:description" content="A singer travels between islands and wants to sing on each as often as its size deserves. But she only knows how many people live here and next door. A coin, a die and one rule are enough. Scientists…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/metropolis-hastings/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,78 +37,73 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You explore a mountain range at night and want to know where the high
-ground is. Your altimeter has a fault: every height it shows is
-multiplied by the same unknown factor. You can still tell that this spot
-is twice as high as the last one. That turns out to be enough.</p>
-<p>The Metropolis-Hastings algorithm draws
-samples from a probability distribution that you can only evaluate up to
-a constant factor. That is the usual situation in Bayesian statistics: the
-posterior is proportional to the prior times the likelihood, but the
-normalising constant is an integral over every possible parameter,
-which nobody can compute. Metropolis-Hastings needs only ratios
-$p(y) / p(x)$, in which the constant cancels. It builds a random walk
-whose long-run distribution is the target, so averages along the walk
-estimate expectations under it. Metropolis and his colleagues published
-it in 1953 to simulate the atoms of a liquid on Los Alamos' MANIAC
-computer; Hastings generalised it in 1970. It and its descendants run
-inside Stan, PyMC and most of computational statistics and physics. I
-like it because a one-line rule for when to accept a move is enough to
-make any distribution the destination of a random walk.</p>
+<p>A singer travels between three islands. She wants to be fair. If an island has three times as many people, she wants to sing there three times as often.</p>
+<p>But nobody has ever counted all the people. She only learns how many live where she is, and how many on the island next to it. How does she do it?</p>
+<p>She needs a coin and a die, and one simple rule for the evening. After a few months it comes out right by itself.</p>
+<p>That is more useful than it sounds. In science you often know that one explanation is twice as likely as another. But how likely it is in itself, nobody can work out, because there are far too many explanations. With the rule of the singer you don't have to.</p>
+<p>I like it because it only ever compares two things, and in the end the whole picture is right.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Wander around at random, but treat each proposed move like a hiker who always goes uphill and goes downhill only sometimes, more rarely the steeper the drop. Over a long walk the hiker spends time in each place in proportion to its height. Only the ratio of two heights is ever needed, so the overall scale of the landscape, the hard part to compute, never matters.</p>
+<p data-cue="0">Wander about at random, but with one rule. If the next place is higher, go. If it is lower, go only sometimes, and more rarely the lower it is. Otherwise stay, and that counts as another evening here. After a long time you have been in every place as often as its height deserves. You only ever compared two heights, so it doesn't matter that nobody knows the sum of all of them.</p>
 
-<h3 id="propose-and-accept">Propose and Accept</h3>
-<p>From the current state $x$, propose a new state $y$ from a proposal
-distribution $q(y \mid x)$, for example $x$ plus a normal step. Accept it
-with probability
-$$\alpha(x, y) = \min\left(1, \frac{p(y)\, q(x \mid y)}{p(x)\, q(y \mid x)}\right),$$
-and otherwise stay at $x$ (and count $x$ again). For a symmetric
-proposal the $q$ terms cancel: moves uphill are always accepted, moves
-downhill with probability $p(y) / p(x)$.</p>
-<p>Take just two places, A of height $1$ and B of height $3$, and always
-propose the other one. From A the move is always accepted, from B one
-time in three. Suppose the walk is at B three times as often as at A. Then
-for every move from A to B there is one from B to A, since
-$3 \cdot \frac13 = 1$. So the shares stay as they are, and they are the
-ones we want: $\frac14$ and $\frac34$.</p>
-<p>Why the target comes out: in the long run the walk should be at $x$
-with probability $p(x)$, and then the probability flow from $x$ to $y$ is
-$p(x)\, q(y \mid x)\, \alpha(x, y)$. With the rule above it equals
-$\min\big(p(x) q(y \mid x),\; p(y) q(x \mid y)\big)$, which is symmetric
-in $x$ and $y$: as much flows from $x$ to $y$ as back. This <em>detailed
-balance</em> means $p$ is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A distribution over the states of a Markov chain that one more step leaves unchanged; a well-behaved chain settles into it whatever its start.">stationary distribution</span> of the walk. If the
-walk can reach every state and does not cycle with a fixed period, it
-converges to $p$ from any start. The tests here check detailed balance
-exactly on random finite state spaces.</p>
+<h3 id="propose-and-accept">Three Islands</h3>
+<p>On $A$ live one thousand people, on $B$ two and on $C$ three. Every evening the singer tosses a coin. It says which of the two other islands comes next. Then she compares:</p>
+<ul>
+<li>If more people live there, she goes.</li>
+<li>If fewer live there, she goes only sometimes. With half as many people it is one evening in two, with a third it is one in three. The die decides that. Otherwise she stays and sings here again.</li>
+</ul>
+<table class="steps words">
+<thead><tr><th>day</th><th>she is on</th><th>the coin says</th><th>she goes with</th><th>the die</th><th></th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="result">A</td><td>B</td><td>any number</td><td></td><td>goes</td></tr>
+<tr><td>2</td><td class="result">B</td><td>C</td><td>any number</td><td></td><td>goes</td></tr>
+<tr><td>3</td><td class="result">C</td><td>A</td><td>1 or 2</td><td>5</td><td>stays</td></tr>
+<tr><td>4</td><td class="result">C</td><td>B</td><td>1 to 4</td><td>2</td><td>goes</td></tr>
+<tr><td>5</td><td class="result">B</td><td>A</td><td>1 to 3</td><td>4</td><td>stays</td></tr>
+<tr><td>6</td><td class="result">B</td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<p>After six days that says little. After six thousand it is about $1{,}000$ days on $A$, $2{,}000$ on $B$ and $3{,}000$ on $C$. Nobody has told her these numbers.</p>
+<p><b>Why does it come out right?</b> Imagine that many singers are on the way, and they are already spread as they should be, one on $A$, two on $B$ and three on $C$. Half of those on $A$ are sent to $B$ by the coin, and all of them go. That is half a singer. Of the two on $B$ one is sent to $A$, and she goes every other time. That is half a singer too. So as many go there as come back, and it is the same between all islands. The spread stays as it is.</p>
 
-<h3 id="step-size-and-mixing">Step Size and Mixing</h3>
-<p>Successive states are correlated, so $n$ steps are worth fewer than
-$n$ independent draws. The <em>effective sample size</em>
-$n / (1 + 2 \sum_k \rho_k)$, with $\rho_k$ the autocorrelation at lag
-$k$, says how many. Tiny steps are nearly always accepted but crawl;
-huge steps are nearly always rejected and stand still. For a normal
-target a random walk mixes best when it accepts about a quarter to a half
-of its proposals: on $N(3, 2^2)$ with step $4$, half of the moves are
-accepted and $198{,}000$ states are worth about $41{,}000$ independent
-draws.</p>
-<p>The hard case is a target with separated modes. With two unit-width
-peaks $8$ apart, a chain with step $0.3$ never crosses the valley in
-$50{,}000$ steps, and its samples describe only one mode, with no sign
-that anything is wrong. Step $5$ crosses often. Real samplers fight
-this with several chains from different starts, tempering, or
-gradient-based proposals (Hamiltonian Monte Carlo), but the problem
-never fully goes away.</p>
-<img src="img/traces.svg" alt="a two-peaked target density drawn sideways, and two traces started at -4: with step 0.3 the chain stays near -4, accepting 92 percent of moves; with step 5 it jumps between -4 and 4, accepting 31 percent" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="a-bent-coin">A Bent Coin</h3>
+<p>What does a scientist do with this? You toss a bent coin ten times, and seven times it is heads. How bent is it?</p>
+<p>Perhaps it comes up heads in $7$ of $10$ tosses. But $6$ or $8$ of $10$ would also fit. For each such guess $p$ you can calculate how well it fits, with $p^7 \cdot (1 - p)^3$. For $0.5$ that is about $0.001$, and for $0.6$ about $0.0018$. So $0.6$ fits almost twice as well.</p>
+<p>These numbers aren't probabilities yet. For that you would have to divide by the sum over all guesses. With one coin that is possible. With a hundred unknown numbers at once nobody can do it.</p>
+<p>So send the singer. Her islands are the guesses. She compares two of them at a time, and <b>the sum isn't needed for that</b>. Write down where she is each evening. If she was between $0.4$ and $0.9$ on $95$ of $100$ evenings, that is your answer.</p>
+
+<h3 id="step-size-and-mixing">How Far Should She Go?</h3>
+<p>If there are many places in a row, she doesn't look at the whole country. She only looks a little to the left or right of where she is. How far? Here are two mountains, and two walks that begin on the lower one:</p>
+<img src="img/traces.svg" alt="left the outline of two equal mountains; in the middle a walk with small steps that never leaves the lower one; on the right a walk with large steps that jumps back and forth between both"/>
+<p>With small steps she goes almost every time, but she never gets across the valley. Looking at her list, you would think that there is only one mountain. <b>And nothing warns you.</b></p>
+<p>With large steps she often lands somewhere low and stays where she is. But now and then she jumps across. As a rule of thumb, the step is good if she goes on a quarter to a half of the evenings.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Sometimes there is something simpler:</p>
+<ul>
+<li><b>One or two unknown numbers.</b> Go through all values on a grid and add them up. Then you don't need a singer.</li>
+<li><b>You can draw directly.</b> For dice or a table of chances take <a href="../alias-method/index.html">a method for that</a>. Then the draws don't depend on each other.</li>
+<li><b>You only want the best place.</b> Let the singer get lazier and lazier. That is <a href="../simulated-annealing/index.html">simulated annealing</a>.</li>
+<li><b>Very many unknown numbers.</b> Then she needs a sense of direction. The large programs for statistics give her one.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Count the evening when she stays.</b> It is the most common mistake to write down only the evenings on which she travels. Then $C$ comes out far too small.</p>
+<p><b>Forget the beginning.</b> She started somewhere by chance. Throw away the first thousand evenings or so.</p>
+<p><b>Neighbouring evenings are alike.</b> Twenty thousand evenings tell you less than twenty thousand separate draws, often ten times less. The demo says how many they are worth.</p>
+<p><b>Send several singers from different places.</b> If they tell you different things, none of them is done yet.</p>
+<p>Nicholas Metropolis and four colleagues published it in 1953, to calculate a liquid. W. Keith Hastings made it more general in 1970, for coins that prefer one side. In books the list of evenings is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A random process that moves between states, where the next state depends only on the current one, not on the history.">Markov chain</span>, and "as many go there as come back" is detailed balance.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">metropolis_hastings</span>(p, q, x0, n) {
-  x <span class="tk-op">&lt;-</span> x0
-  <span class="tk-kw">for</span> t <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n {
-    y <span class="tk-op">&lt;-</span> a draw from <span class="tk-fn">q</span>(. | x)
-    <span class="tk-kw">if</span> <span class="tk-fn">uniform</span>(<span class="tk-num">0</span>, <span class="tk-num">1</span>) &lt; <span class="tk-fn">p</span>(y) * <span class="tk-fn">q</span>(x | y) / (<span class="tk-fn">p</span>(x) * <span class="tk-fn">q</span>(y | x)): x <span class="tk-op">&lt;-</span> y
-    output x                       <span class="tk-com"># also when the proposal was rejected</span>
+<pre><code><span class="tk-fn">wander</span>(height, start, n) {
+  x <span class="tk-op">&lt;-</span> start
+  <span class="tk-kw">repeat</span> n times {
+    y <span class="tk-op">&lt;-</span> somewhere near x, left <span class="tk-kw">or</span> right
+         with the same chance
+    ratio <span class="tk-op">&lt;-</span> <span class="tk-fn">height</span>(y) / <span class="tk-fn">height</span>(x)
+    <span class="tk-kw">if</span> a random number from <span class="tk-num">0</span> to <span class="tk-num">1</span> &lt; ratio:
+      x <span class="tk-op">&lt;-</span> y                  <span class="tk-com"># always when higher</span>
+    write down x              <span class="tk-com"># also when she stays</span>
   }
 }
 </code></pre>
@@ -120,10 +115,7 @@ never fully goes away.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Pick a target and a step size and run the chain. The histogram of the
-states (after the first $1000$, discarded as burn-in) is drawn against the
-target density, below it the trace of the last $2000$ states, and the
-note gives the acceptance rate and effective sample size.</p>
+<p>The black line shows the mountains, and the blue bars show how often she was where. Below in red are the last $2{,}000$ evenings. Begin with small steps, then make them larger until both mountains appear. At what size does it get worse again?</p>
 
 <script>
 
@@ -185,10 +177,10 @@ function escapeHtml(s) {
 }
 
 const MH_TARGETS = [
-    { name: 'two modes, 8 apart', logp: x => Math.log(Math.exp(-((x + 4) ** 2) / 2) + Math.exp(-((x - 4) ** 2) / 2)), lo: -9, hi: 9, x0: -4 },
-    { name: 'normal N(3, 4)', logp: x => -((x - 3) ** 2) / 8, lo: -5, hi: 11, x0: -4 },
-    { name: 'gamma(3, 1)', logp: x => x > 0 ? 2 * Math.log(x) - x : -Infinity, lo: 0, hi: 14, x0: 1 },
-    { name: 'Cauchy', logp: x => -Math.log(1 + x * x), lo: -12, hi: 12, x0: 0 },
+    { name: 'Two mountains', logp: x => Math.log(Math.exp(-((x + 4) ** 2) / 2) + Math.exp(-((x - 4) ** 2) / 2)), lo: -9, hi: 9, x0: -4 },
+    { name: 'One mountain', logp: x => -((x - 3) ** 2) / 8, lo: -5, hi: 11, x0: -4 },
+    { name: 'Steep on the left', logp: x => x > 0 ? 2 * Math.log(x) - x : -Infinity, lo: 0, hi: 14, x0: 1 },
+    { name: 'Very wide at the foot', logp: x => -Math.log(1 + x * x), lo: -12, hi: 12, x0: 0 },
 ];
 function mhRun() {
     const T = MH_TARGETS[+document.getElementById('mht').value], step = +document.getElementById('mhs').value, n = +document.getElementById('mhn').value;
@@ -201,7 +193,7 @@ function mhRun() {
     const xs = Array.from({ length: 241 }, (_, k) => T.lo + (T.hi - T.lo) * k / 240), ps = xs.map(x => Math.exp(T.logp(x)));
     const Z = ps.reduce((a, b) => a + b, 0) * (T.hi - T.lo) / 240, bw = (T.hi - T.lo) / bins;
     const dens = cnt.map(c => c / (kept.length * bw)), top = Math.max(...dens, ...ps.map(p => p / Z)) * 1.1, Y = d => H - d / top * (H - 10);
-    let svg = '<svg viewBox="0 0 ' + W + ' 306" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="histogram of the chain against the target, and its trace">';
+    let svg = '<svg viewBox="0 0 ' + W + ' 306" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="how often she was where, and her way">';
     dens.forEach((d, b) => svg += '<rect x="' + (L + b * (R - L) / bins).toFixed(1) + '" y="' + Y(d).toFixed(1) + '" width="' + ((R - L) / bins - 0.5).toFixed(1) + '" height="' + (H - Y(d)).toFixed(1) + '" fill="#dde6ff" stroke="blue" stroke-width="0.5"/>');
     svg += '<path d="M' + xs.map((x, k) => X(x).toFixed(1) + ',' + Y(ps[k] / Z).toFixed(1)).join(' L') + '" fill="none" stroke="black" stroke-width="1.5"/>';
     svg += '<line x1="' + L + '" y1="' + H + '" x2="' + R + '" y2="' + H + '" stroke="#999999"/>';
@@ -211,14 +203,14 @@ function mhRun() {
     svg += '<g transform="translate(' + L + ',' + (t0 - 6) + ')">' + /*text 10 gray start the last 2000 states, time running right*/'<path transform="translate(0,0) scale(0.01)" fill="gray" d="M279-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM765 0l0-15c-54-10-60-18-60-87l0-199c0-105-42-159-123-159c-59 0-101 24-147 84l0-304l-5-3c-34 12-59 20-115 36l-27 8l0 16c4-1 7-1 12-1c43 0 51 8 51 51l0 471c0 70-6 79-64 87l0 15l216 0l0-15c-58-6-68-18-68-87l0-241c42-46 72-63 111-63c50 0 75 36 75 106l0 198c0 68-10 81-68 87l0 15zM1202-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM1729 0l0-15c-64-4-75-14-75-69l0-597l-4-2c-52 17-90 27-159 44l0 16l6 0c11-1 23-2 31-2c32 0 42 14 42 61l0 477c0 54-14 67-77 72l0 15zM2192-40l0-26c-17 14-29 19-44 19c-23 0-30-14-30-58l0-195c0-51-5-79-19-102c-21-38-64-58-125-58c-51 0-99 14-127 37c-25 21-41 50-41 75c0 23 19 43 43 43c24 0 45-20 45-42c0-4-1-9-2-16c-2-9-3-17-3-24c0-27 32-49 72-49c49 0 76 29 76 83l0 61c-154 62-171 70-214 108c-22 20-36 54-36 87c0 63 43 107 105 107c44 0 85-21 146-73c5 53 23 73 64 73c34 0 55-12 90-50zm-155-83c0 31-5 40-26 53c-24 14-52 22-73 22c-35 0-63-34-63-77l0-4c0-59 41-95 162-139zM2542-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128zM2847-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM3571-137l-13-5c-37 57-50 66-95 66l-239 0l168-176c89-93 128-169 128-247c0-100-81-177-185-177c-55 0-107 22-144 62c-32 34-47 66-64 137l21 5c40-98 76-130 145-130c84 0 141 57 141 141c0 78-46 171-130 260l-178 189l0 12l390 0zM4072-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322zM4572-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322zM5072-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322zM5694-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128zM5999-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM6440-40l0-26c-17 14-29 19-44 19c-23 0-30-14-30-58l0-195c0-51-5-79-19-102c-21-38-64-58-125-58c-51 0-99 14-127 37c-25 21-41 50-41 75c0 23 19 43 43 43c24 0 45-20 45-42c0-4-1-9-2-16c-2-9-3-17-3-24c0-27 32-49 72-49c49 0 76 29 76 83l0 61c-154 62-171 70-214 108c-22 20-36 54-36 87c0 63 43 107 105 107c44 0 85-21 146-73c5 53 23 73 64 73c34 0 55-12 90-50zm-155-83c0 31-5 40-26 53c-24 14-52 22-73 22c-35 0-63-34-63-77l0-4c0-59 41-95 162-139zM6721-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM7144-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM7512-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128zM7748-13c0-50-35-89-80-89c-35 0-59 23-59 57c0 32 23 51 59 51c6 0 13-1 19-2c7-2 8-2 8-2c8 0 14 6 14 14c0 32-28 69-82 106l9 19c67-33 112-94 112-154zM8332-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM8584 0l0-15c-66-5-74-15-74-87l0-355l-4-3l-155 55l0 15l8-1c12-2 25-3 34-3c24 0 33 16 33 60l0 232c0 72-10 83-79 87l0 15zm-65-590c0-28-22-51-51-51c-28 0-51 23-51 51c0 29 23 51 51 51c29 0 51-22 51-51zM9384 0l0-15l-26-2c-30-2-43-20-43-59l0-206c0-118-39-178-116-178c-58 0-109 26-163 84c-18-57-52-84-106-84c-44 0-72 14-155 77l0-75l-7-2c-51 19-85 30-140 45l0 17c13-3 21-4 32-4c26 0 35 16 35 64l0 253c0 54-14 69-70 70l0 15l222 0l0-15c-53-2-68-13-68-52l0-282c0 0 8-12 15-19c25-23 68-40 103-40c44 0 66 35 66 105l0 217c0 56-11 67-68 71l0 15l224 0l0-15c-57-1-72-18-72-80l0-252c30-43 63-61 109-61c57 0 75 27 75 110l0 211c0 57-8 65-66 72l0 15zM9811-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM10416-407c0-33-21-53-55-53c-42 0-71 23-120 94l0-92l-5-2c-53 22-89 35-148 54l0 16c14-3 23-4 35-4c25 0 34 16 34 60l0 250c0 50-7 57-71 69l0 15l240 0l0-15c-68-3-85-18-85-75l0-225c0-32 43-82 70-82c6 0 15 5 26 15c16 14 27 20 40 20c24 0 39-17 39-45zM10913-36l0-14l-5 0c-46 0-57-11-57-57l0-343l-158 0l0 17c62 3 74 13 74 63l0 235c0 27-5 42-17 51c-28 24-59 36-90 36c-39 0-71-34-71-76l0-326l-146 0l0 14c48 3 62 18 62 64l0 252c0 79 48 130 121 130c37 0 76-16 103-43l43-43l0 83l4 2c50-20 86-31 137-45zM11419 0l0-15c-49-5-61-17-61-66l0-229c0-94-44-150-118-150c-46 0-77 17-145 81l0-79l-7-2c-49 18-83 29-138 45l0 17c6-3 16-4 27-4c28 0 37 15 37 64l0 248c0 57-11 71-62 75l0 15l212 0l0-15c-51-4-66-16-66-52l0-281c48-45 70-57 103-57c49 0 73 31 73 97l0 209c0 63-13 80-63 84l0 15zM11919 0l0-15c-49-5-61-17-61-66l0-229c0-94-44-150-118-150c-46 0-77 17-145 81l0-79l-7-2c-49 18-83 29-138 45l0 17c6-3 16-4 27-4c28 0 37 15 37 64l0 248c0 57-11 71-62 75l0 15l212 0l0-15c-51-4-66-16-66-52l0-281c48-45 70-57 103-57c49 0 73 31 73 97l0 209c0 63-13 80-63 84l0 15zM12187 0l0-15c-66-5-74-15-74-87l0-355l-4-3l-155 55l0 15l8-1c12-2 25-3 34-3c24 0 33 16 33 60l0 232c0 72-10 83-79 87l0 15zm-65-590c0-28-22-51-51-51c-28 0-51 23-51 51c0 29 23 51 51 51c29 0 51-22 51-51zM12697 0l0-15c-49-5-61-17-61-66l0-229c0-94-44-150-118-150c-46 0-77 17-145 81l0-79l-7-2c-49 18-83 29-138 45l0 17c6-3 16-4 27-4c28 0 37 15 37 64l0 248c0 57-11 71-62 75l0 15l212 0l0-15c-51-4-66-16-66-52l0-281c48-45 70-57 103-57c49 0 73 31 73 97l0 209c0 63-13 80-63 84l0 15zM13182-388l0-39l-77 0c-20 0-35-3-55-10l-22-8c-27-10-54-15-80-15c-93 0-167 72-167 163c0 63 27 101 93 134l-43 40c-33 29-46 49-46 69c0 21 12 33 53 53c-71 52-98 85-98 122c0 53 78 97 173 97c75 0 153-26 205-68c38-31 55-63 55-101c0-62-47-104-121-107l-129-6c-53-2-78-11-78-27c0-20 33-55 60-63c9 1 16 2 19 2c19 2 32 3 38 3c37 0 77-15 108-42c33-28 48-63 48-113c0-29-5-52-19-84zm-37 452c0 58-76 97-189 97c-88 0-146-29-146-73c0-23 7-36 49-86c33 7 113 13 162 13c91 0 124 13 124 49zm-104-329c0 56-29 91-75 91c-60 0-102-65-102-161l0-3c0-59 28-94 74-94c31 0 57 17 73 47c18 35 30 81 30 120zM13797-407c0-33-21-53-55-53c-42 0-71 23-120 94l0-92l-5-2c-53 22-89 35-148 54l0 16c14-3 23-4 35-4c25 0 34 16 34 60l0 250c0 50-7 57-71 69l0 15l240 0l0-15c-68-3-85-18-85-75l0-225c0-32 43-82 70-82c6 0 15 5 26 15c16 14 27 20 40 20c24 0 39-17 39-45zM14068 0l0-15c-66-5-74-15-74-87l0-355l-4-3l-155 55l0 15l8-1c12-2 25-3 34-3c24 0 33 16 33 60l0 232c0 72-10 83-79 87l0 15zm-65-590c0-28-22-51-51-51c-28 0-51 23-51 51c0 29 23 51 51 51c29 0 51-22 51-51zM14563-388l0-39l-77 0c-20 0-35-3-55-10l-22-8c-27-10-54-15-80-15c-93 0-167 72-167 163c0 63 27 101 93 134l-43 40c-33 29-46 49-46 69c0 21 12 33 53 53c-71 52-98 85-98 122c0 53 78 97 173 97c75 0 153-26 205-68c38-31 55-63 55-101c0-62-47-104-121-107l-129-6c-53-2-78-11-78-27c0-20 33-55 60-63c9 1 16 2 19 2c19 2 32 3 38 3c37 0 77-15 108-42c33-28 48-63 48-113c0-29-5-52-19-84zm-37 452c0 58-76 97-189 97c-88 0-146-29-146-73c0-23 7-36 49-86c33 7 113 13 162 13c91 0 124 13 124 49zm-104-329c0 56-29 91-75 91c-60 0-102-65-102-161l0-3c0-59 28-94 74-94c31 0 57 17 73 47c18 35 30 81 30 120zM15080 0l0-15c-54-10-60-18-60-87l0-199c0-105-42-159-123-159c-59 0-101 24-147 84l0-304l-5-3c-34 12-59 20-115 36l-27 8l0 16c4-1 7-1 12-1c43 0 51 8 51 51l0 471c0 70-6 79-64 87l0 15l216 0l0-15c-58-6-68-18-68-87l0-241c42-46 72-63 111-63c50 0 75 36 75 106l0 198c0 68-10 81-68 87l0 15zM15372-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76z"/>' + '</g>';
     document.getElementById('mhfig').innerHTML = svg + '</svg>';
     let m = 0; for (const v of kept) m += v; m /= kept.length;
-    document.getElementById('mhnote').textContent = T.name + ', step ' + step + ': accepted ' + (100 * acceptance).toFixed(0) + '% of proposals; mean of the states ' + m.toFixed(2) + '; ' + kept.length + ' states are worth about ' + Math.round(effectiveSize(kept)) + ' independent draws.';
+    document.getElementById('mhnote').textContent = T.name + ', steps of about ' + step + '. She went on ' + (100 * acceptance).toFixed(0) + ' of 100 evenings, and on average she was at ' + m.toFixed(2) + '. The ' + kept.length + ' evenings are worth about ' + Math.round(effectiveSize(kept)) + ' separate draws.';
 }
 
 </script>
 <div id="demo">
-  <label>target <select id="mht" onchange="mhRun()"><option value="0" selected>two modes, 8 apart</option><option value="1">normal N(3, 4)</option><option value="2">gamma(3, 1)</option><option value="3">Cauchy</option></select></label>
+  <label>country <select id="mht" onchange="mhRun()"><option value="0" selected>two mountains</option><option value="1">one mountain</option><option value="2">steep on the left</option><option value="3">very wide at the foot</option></select></label>
   <label>step <input type="range" id="mhs" min="0.1" max="10" step="0.1" value="1" style="width: 30%;" oninput="mhRun()" /> <span id="mhsv">1</span></label>
-  <label>states <select id="mhn" onchange="mhRun()"><option>5000</option><option selected>20000</option><option>100000</option></select></label>
+  <label>evenings <select id="mhn" onchange="mhRun()"><option>5000</option><option selected>20000</option><option>100000</option></select></label>
   <button onClick="mhRun()">Run again</button>
   <div id="mhfig"></div>
   <p id="mhnote"></p>
@@ -237,13 +229,13 @@ mhRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Uphill always, downhill sometimes. The time spent in a place is in proportion to its height.</p>
-<details class="recall"><summary>Why doesn't the unknown constant matter?</summary>
-<p>The rule uses only the ratio of two heights. A factor that both have in common cancels.</p></details>
-<details class="recall"><summary>A proposal is rejected. Why is the current state counted again?</summary>
-<p>The time spent in a place stands for its probability. In a high place many moves away are rejected, and that is how it gets its large share. Without the repeats it would be counted too rarely.</p></details>
-<details class="recall"><summary>Nearly every move is accepted. Is that a good sign?</summary>
-<p>Often not. It can mean that the steps are tiny and the walk hardly gets anywhere. For a random walk, accepting about a quarter to a half is right.</p></details>
+<p class="remember">Uphill always, downhill sometimes. You spend time in each place according to its height.</p>
+<details class="recall"><summary>On $C$ live three times as many people as on $A$. The coin sends the singer from $C$ to $A$. When does she go?</summary>
+<p>One evening in three. From $A$ to $C$ she would always go.</p></details>
+<details class="recall"><summary>She stays where she is. Why does that evening count again?</summary>
+<p>Where many people live, most other places are smaller, so she often stays. These evenings are exactly why she is there so often.</p></details>
+<details class="recall"><summary>With tiny steps she goes almost every time. Why is that bad?</summary>
+<p>She never gets across a valley. Her list shows one mountain, and nothing tells you that there is another.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -251,7 +243,6 @@ mhRun();
 <li><a rel="external" href="https://doi.org/10.1093/biomet/57.1.97">Monte Carlo Sampling Methods Using Markov Chains and Their Applications</a> - Hastings (1970), proposals that are not symmetric.</li>
 <li><a rel="external" href="https://doi.org/10.1214/aoap/1034625254">Weak Convergence and Optimal Scaling of Random Walk Metropolis Algorithms</a> - Roberts, Gelman and Gilks (1997), the 0.234 acceptance rate.</li>
 <li><a href="../ziggurat/index.html">Ziggurat Algorithm</a> - exact, independent draws when the density is simple enough.</li>
-<li class="related"><a href="../alias-method/index.html">Alias Method</a> - exact draws when the distribution is small and known in full.</li>
 <li class="related"><a href="../wilson/index.html">Wilson's Algorithm</a> - a random walk that samples a spanning tree exactly, then stops.</li>
 <li class="related"><a href="../particle-filter/index.html">Particle Filter</a> - Monte Carlo that follows a distribution through time.</li>
 <li class="related"><a href="../coupling-from-the-past/index.html">Coupling from the Past</a> - exact samples, with no burn-in to guess.</li>
@@ -259,7 +250,7 @@ mhRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="90.0" x2="208.0" y2="90.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,89.9 13.6,89.8 15.3,89.8 16.9,89.7 18.5,89.6 20.2,89.4 21.8,89.2 23.4,88.9 25.1,88.4 26.7,87.8 28.3,86.9 30.0,85.8 31.6,84.3 33.2,82.4 34.9,80.0 36.5,77.2 38.1,74.0 39.8,70.4 41.4,66.7 43.0,62.8 44.7,59.2 46.3,55.8 47.9,53.0 49.6,50.9 51.2,49.6 52.8,49.2 54.5,49.5 56.1,50.5 57.7,52.0 59.4,53.9 61.0,55.8 62.6,57.6 64.3,59.2 65.9,60.4 67.5,61.1 69.2,61.3 70.8,61.0 72.4,60.2 74.1,59.0 75.7,57.5 77.3,55.8 79.0,53.8 80.6,51.6 82.2,49.4 83.9,47.1 85.5,44.8 87.1,42.5 88.8,40.3 90.4,38.1 92.0,36.0 93.7,34.0 95.3,32.1 96.9,30.3 98.6,28.8 100.2,27.4 101.8,26.2 103.5,25.2 105.1,24.4 106.7,23.8 108.4,23.4 110.0,23.3 111.6,23.4 113.3,23.8 114.9,24.4 116.5,25.2 118.2,26.2 119.8,27.4 121.4,28.8 123.1,30.3 124.7,32.1 126.3,34.0 128.0,36.0 129.6,38.1 131.2,40.3 132.9,42.6 134.5,44.9 136.1,47.3 137.8,49.6 139.4,52.0 141.0,54.4 142.7,56.7 144.3,59.0 145.9,61.2 147.6,63.4 149.2,65.5 150.8,67.5 152.5,69.4 154.1,71.2 155.7,72.9 157.4,74.5 159.0,76.0 160.6,77.4 162.3,78.7 163.9,79.9 165.5,81.0 167.2,82.1 168.8,83.0 170.4,83.8 172.1,84.6 173.7,85.2 175.3,85.9 177.0,86.4 178.6,86.9 180.2,87.3 181.9,87.7 183.5,88.0 185.1,88.3 186.8,88.6 188.4,88.8 190.0,89.0 191.7,89.1 193.3,89.3 194.9,89.4 196.6,89.5 198.2,89.6 199.8,89.7 201.5,89.7 203.1,89.8 204.7,89.8 206.4,89.8 208.0,89.9" fill="none" stroke="gray" stroke-width="1.8"/><circle cx="94.3" cy="33.2" r="4.0" fill="black" stroke="black" stroke-width="1.2"/><line x1="94.3" y1="27.2" x2="110.0" y2="17.3" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><path transform="translate(90.45,11.30) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-728l0 728l-88 0l0-728zM1004 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2237 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM2994 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><line x1="94.3" y1="41.2" x2="139.4" y2="60.0" stroke="darkorange" stroke-width="1.4" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(145.40,72.00) scale(0.012)" fill="darkorange" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1208 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1643 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM2077 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM2480 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/></svg><figcaption>From the black point a move uphill is always accepted; one downhill is accepted with chance $p(y)/p(x)$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="93.9" y1="39.5" x2="48.3" y2="77.7" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(37.53,44.00) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM765 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1095-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1877 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="164.8" y1="71.9" x2="126.1" y2="39.5" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(154.26,44.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM968 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1298-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2315 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="159.0" y1="88.0" x2="52.0" y2="88.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(91.48,106.00) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM765 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1095-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2112 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="36.0" cy="88.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(30.82,93.40) scale(0.015)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="110.0" cy="26.0" r="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(105.09,31.40) scale(0.015)" fill="blue" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="184.0" cy="88.0" r="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(178.53,93.40) scale(0.015)" fill="blue" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/></svg><figcaption>Towards the smaller island she goes only sometimes, as the red arrows say. The other way round she always goes.</figcaption></figure>
 </aside>
 </article>
       </div>

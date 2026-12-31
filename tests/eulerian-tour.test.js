@@ -29,5 +29,10 @@ module.exports = (C, { R }) => {
     for (let v = 0; v < n; v++) for (const b of [0, 1]) E.push([v, ((v << 1) | b) & (n - 1)]);
     const p = C.eulerianTour(n, E, true, 0);
     ok(p && p.length === E.length + 1 && p[0] === p[p.length - 1], 'de Bruijn circuit');
+    {
+    // the post's little house: a tour from A or B with 8 lines, none from the roof, and Koenigsberg has none
+    const home = [[0, 1], [1, 3], [3, 0], [0, 2], [2, 1], [2, 3], [3, 4], [4, 2]], way = C.eulerianTour(5, home);
+    ok(way && way.length === 9 && [way[0], way[8]].sort().join() === '0,1' && !C.eulerianTour(4, [[0, 1], [0, 1], [0, 2], [0, 2], [0, 3], [1, 3], [2, 3]]), 'little house ' + way);
+    }
     return 'de Bruijn circuit for 10-bit words: ' + (p.length - 1) + ' edges';
 };

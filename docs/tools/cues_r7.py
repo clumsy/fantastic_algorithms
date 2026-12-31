@@ -56,25 +56,6 @@ def kara_three():
     return pic(*out, h=132)
 
 
-# ---------------------------------------------------------------- FFT
-def fft_roots():
-    cx, cy, r = 60, 58, 42
-    out = [C(cx, cy, r, fill="none", stroke="#cccccc", sw=1)]
-    for k in range(8):
-        t = 2 * math.pi * k / 8
-        x, y = cx + r * math.cos(t), cy - r * math.sin(t)
-        out.append(C(x, y, 4, fill=B, stroke=B))
-        out.append(lab(cx + (r + 12) * math.cos(t), cy - (r + 12) * math.sin(t) + 4, str(k), B))
-    cx2 = 180; r2 = 30
-    out.append(C(cx2, cy, r2, fill="none", stroke="#cccccc", sw=1))
-    for k in range(4):
-        t = 2 * math.pi * k / 4
-        out.append(C(cx2 + r2 * math.cos(t), cy - r2 * math.sin(t), 4, fill=Rd, stroke=Rd))
-    out.append(arrow(118, 58, 144, 58, Gy)); out.append(lab(131, 50, "x²", Gy))
-    out.append(lab(cx2, 106, "each twice", Rd))
-    return pic(*out, h=122)
-
-
 # ---------------------------------------------------------------- linear sieve
 def ls_owner():
     n = 30; spf = [0] * (n + 1); primes = []
@@ -100,23 +81,6 @@ def ls_owner():
 
 
 # ---------------------------------------------------------------- Gauss-Jordan
-def gj_identity():
-    stages = [["2 1 5", "1 3 10"], ["1 .5 2.5", "0 2.5 7.5"], ["1 0 1", "0 1 3"]]
-    out = []
-    xs = [8, 80, 152]
-    for k, (st, x) in enumerate(zip(stages, xs)):
-        for i, rw in enumerate(st):
-            items = rw.split()
-            hi = {}
-            if k == 2:
-                hi = {i: B}
-            out.append(boxes(x, 16 + i * 22, items, w=20, h=22, size=12, hi=hi, mono=False))
-        if k:
-            out.append(arrow(x - 10, 38, x - 2, 38, Gy))
-    out.append(lab(182, 88, "x=1, y=3", B))
-    return pic(*out, h=94)
-
-
 def gj_pivot():
     m = [["1", "2", "1"], ["2", "1", "3"], ["−3", "1", "2"]]
     w = 28; x0 = 70; out = []
@@ -174,54 +138,6 @@ def tp_sums():
     return pic(*out, h=86)
 
 
-# ---------------------------------------------------------------- LCA
-def lca_lift():
-    pts = [(110, 12), (80, 34), (140, 34), (64, 58), (96, 58), (48, 82), (80, 82), (36, 106), (60, 106)]
-    par = {1: 0, 2: 0, 3: 1, 4: 1, 5: 3, 6: 3, 7: 5, 8: 5}
-    out = []
-    for c, p in par.items():
-        out.append(edge(*pts[p], *pts[c], r=8, color="#999999"))
-    for i, (x, y) in enumerate(pts):
-        col = Rd if i in (7, 4) else B if i == 1 else "black"
-        out.append(node(x, y, "", r=8, stroke=col))
-    out.append(f'<path d="M{pts[7][0] + 9:.0f},{pts[7][1]:.0f} C110,100 110,70 {pts[3][0] + 9:.0f},{pts[3][1] + 4:.0f}" fill="none" stroke="red" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/>')
-    out.append(lab(118, 92, "jump 2", Rd, anchor="start"))
-    out.append(lab(pts[7][0] - 12, pts[7][1] + 4, "u", Rd, anchor="end")); out.append(lab(pts[4][0] + 12, pts[4][1] + 4, "v", Rd, anchor="start"))
-    out.append(lab(pts[1][0] - 12, pts[1][1] - 2, "lca", B, anchor="end"))
-    return pic(*out, h=118)
-
-
-# ---------------------------------------------------------------- Huffman
-def huff_merge():
-    freq = {"a": 5, "b": 2, "r": 2, "c": 1, "d": 1}
-    out = []
-    steps = [(Plain("c1 d1 → 2"), Rd), (Plain("b2 r2 → 4"), Rd), ("2 4 → 6", Rd), (Plain("a5 6 → 11"), Rd)]
-    out.append(boxes(rowx(5, 34), 8, ["a 5", "b 2", "r 2", "c 1", "d 1"], w=34, size=12, mono=False, hi={3: Rd, 4: Rd}))
-    for k, (t, c) in enumerate(steps):
-        out.append(lab(110, 52 + k * 17, t, c if k == 0 else Gy))
-    return pic(*out, h=52 + 3 * 17 + 8)
-
-
-def huff_entropy():
-    return hbars([("H", 2.04, B), ("Huffman", 2.09, Rd)], line=3.04)
-
-
-# ---------------------------------------------------------------- segment tree
-def seg_blocks():
-    n = 8; out = []
-    W_ = 196; x0 = 12
-    sel = {(3, 1), (2, 1), (2, 2), (3, 6)}
-    for lv in range(4):
-        cnt = 2 ** lv; bw = W_ / cnt
-        for i in range(cnt):
-            on = (lv, i) in sel
-            out.append(R(x0 + i * bw + 1, 8 + lv * 24, bw - 2, 20, fill=LR if on else "white", stroke=Rd if on else "#bbbbbb", sw=1.4 if on else 0.6))
-            if lv == 3:
-                out.append(T(x0 + i * bw + bw / 2, 8 + lv * 24 + 15, str(i), size=12, color=Rd if on else Gy))
-    out.append(lab(110, 116, "4 blocks", Rd))
-    return pic(*out, h=120)
-
-
 # ---------------------------------------------------------------- Ranking Permutations
 def prank_book():
     # four chapters of six lines; line 13 is in Cat's chapter
@@ -234,7 +150,80 @@ def prank_book():
     return pic(*out, brace(10, 107, 104, "skip 12", Gy), lab(135, 122, "then 1", Rd), h=136)
 
 
+# ---------------------------------------------------------------- Gauss-Jordan Elimination
+def gj_cafe():
+    # a coffee and a cake 7, two coffees and a cake 10: the difference is one coffee
+    out = [lab(96, 16, "coffee", Gy), lab(140, 16, "cake", Gy), lab(184, 16, "price", Gy)]
+    for k, (nums, col) in enumerate(((["2", "1", "10"], None), (["1", "1", "7"], None), (["1", "0", "3"], B))):
+        y = 24 + k * 28 + (6 if k == 2 else 0); out.append(boxes(74, y, nums, w=44, h=26, size=15, mono=False, hi={0: B, 2: B} if col else {}))
+    return pic(*out, lab(60, 71, "minus", Gy, anchor="end"), L(60, 82, 206, 82, color=Gy, w=1.2), h=116)
+
+
+# ---------------------------------------------------------------- Fast Fourier Transform
+def fft_three():
+    # 6 2 2 2 is 3 times flat, 2 times slow and once fast
+    out = []; u = 7
+    for k, (name, s, pat) in enumerate((("flat", 3, (1, 1, 1, 1)), ("slow", 2, (1, 0, -1, 0)), ("fast", 1, (1, -1, 1, -1)))):
+        y = 30 + k * 40; out += [lab(12, y + 4, name, anchor="start"), L(62, y, 176, y, color="#999999", w=1), lab(208, y + 5, f"{s}", B, anchor="end", size=15)]
+        for i, v in enumerate(pat): out += [L(74 + i * 30, y, 74 + i * 30, y - s * v * u, color=B, w=2), C(74 + i * 30, y - s * v * u, 4, fill=B, stroke=B)]
+    assert [3 + 2 * a + b for a, b in zip((1, 0, -1, 0), (1, -1, 1, -1))] == [6, 2, 2, 2]
+    return pic(*out, h=126)
+
+
+def fft_digits():
+    # 12 times 34 without carrying: 3, 10, 8
+    out = [boxes(70, 8, ["1", "2"], w=34, h=24, size=14), boxes(150, 8, ["3", "4"], w=34, h=24, size=14), lab(127, 25, "by")]
+    out += [boxes(76, 50, ["3", "10", "8"], w=36, h=24, size=14, hi={0: B, 1: B, 2: B}), lab(130, 94, Plain("4 + 6 = 10"), Gy)]
+    return pic(*out, h=102)
+
+
+# ---------------------------------------------------------------- Segment Trees with Lazy Propagation
+def seg_note():
+    # the pair 3 and 4: 14 with a note, and what is below before and after it is passed on
+    out = []
+    for x, top, note, kids, title in ((10, "14", "+3", ("7", "1"), "note"), (126, "14", "", ("10", "4"), "passed on")):
+        out += [R(x, 24, 84, 30, fill=LR if note else "white", stroke=Rd if note else "#999999"), lab(x + (30 if note else 42), 45, top, "black", size=16), lab(x + 60, 45, note, Rd, size=16)]
+        for k, v in enumerate(kids): out += [R(x + k * 44, 68, 40, 30, fill="white", stroke=B if not note else "#999999"), lab(x + k * 44 + 20, 89, v, B if not note else Gy, size=16)]
+        out.append(lab(x + 42, 15, title, Rd if note else Gy))
+    return pic(*out, arrow(98, 60, 122, 60, Gy), h=106)
+
+
+# ---------------------------------------------------------------- Huffman Coding
+def huff_read():
+    # reading 0 110: down to a, back to the top, then down to b
+    p = {"t": (60, 18), "a": (24, 58), "m": (96, 58), "cd": (62, 98), "br": (132, 98)}; out = []
+    for a, b, bit, col in (("t", "a", "0", "#999999"), ("t", "m", "1", B), ("m", "cd", "0", "#999999"), ("m", "br", "1", B)):
+        out.append(edge(*p[a], *p[b], r=9, color=col, w=2.2 if col == B else 1.2)); x = (p[a][0] + p[b][0]) / 2 + (-9 if bit == "0" else 9); out.append(lab(x, (p[a][1] + p[b][1]) / 2, bit, col if col == B else Gy))
+    out += [C(*p["t"], 8, fill="white", stroke="black"), C(*p["m"], 8, fill="white", stroke="black"), C(*p["br"], 8, fill="white", stroke="black")]
+    out += [R(p["a"][0] - 11, 48, 22, 22, fill="white", stroke="black"), lab(p["a"][0], 64, "a", "black", size=14), lab(p["cd"][0], 103, "c d", Gy, size=14)]
+    out += [edge(*p["br"], 98, 134, r=9, color=B, w=2.2), R(87, 124, 22, 22, fill=LB, stroke=B), lab(98, 140, "b", B, size=14), lab(104, 114, "0", B), edge(*p["br"], 168, 134, r=9, color="#999999", w=1.2), lab(168, 141, "r", Gy, size=14), lab(162, 114, "1", Gy)]
+    return pic(*out, h=150)
+
+
+# ---------------------------------------------------------------- Lowest Common Ancestor
+def lca_far():
+    # both would land on the same one: that may be too far, because there is a nearer one
+    p = {"A": (110, 16), "B": (110, 58), "u": (64, 104), "v": (156, 104)}; out = []
+    for a, b in (("A", "B"), ("B", "u"), ("B", "v")): out.append(edge(*p[a], *p[b], r=12, color="#999999", w=1.4))
+    for x, y, c, s in ((50, 96, 40, 1), (170, 96, 180, -1)): out.append(P([(x, y), (c, 50), (98 if s > 0 else 122, 18)], color=Rd, w=1.6, dash=True))
+    out += [node(*p["A"], "", r=11, stroke=Rd), node(*p["B"], "", r=11, stroke=B), node(*p["u"], "", r=11), node(*p["v"], "", r=11)]
+    return pic(*out, lab(126, 63, "nearer", B, anchor="start"), lab(134, 14, "too far", Rd, anchor="start"), h=122)
+
+
 CUES = {
+"lowest-common-ancestor": [
+    ("intuition", lca_far(), "Both would land on the same one, but there is a nearer one below her. So the jump is too large."),
+],
+"huffman-coding": [
+    ("intuition", huff_read(), "The way $1$, $1$, $0$ leads to b. Then the next letter begins at the top again."),
+],
+"segment-tree": [
+    ("intuition", seg_note(), "Below the note the old numbers are still there. Only when somebody asks for one of them is it passed on."),
+],
+"fft": [
+    ("intuition", fft_three(), "The three waves in $6, 2, 2, 2$, with their strengths on the right. Add them up place by place."),
+    ("multiplying-large-numbers", fft_digits(), "Every digit times every other gives $3$, $10$ and $8$. Carry the one, and it is $408$."),
+],
 "permutation-rank": [
     ("intuition", prank_book(), "Four chapters with six lines each. Cat, Ann, Dan, Bob is the second line of Cat's chapter."),
 ],
@@ -247,15 +236,12 @@ CUES = {
 "karatsuba": [
     ("intuition", kara_three(), "$12 \\times 34$ with $a, b = 1, 2$ and $c, d = 3, 4$: three products, and the middle term $ad + bc = 21 - 3 - 8 = 10$."),
 ],
-"fft": [
-    ("values-instead-of-coefficients", fft_roots(), "Squaring the $8$th roots of unity gives the $4$th roots, each twice: two half-size problems."),
-],
 "linear-sieve": [
     ("intuition", ls_owner(), "Each composite in $2..29$ is coloured by its smallest prime factor, the one product that crosses it out; primes in red."),
 ],
 "gauss-jordan": [
-    ("intuition", gj_identity(), "$2x + y = 5$, $x + 3y = 10$: divide by the pivot, clear its column, repeat, until $x = 1$, $y = 3$ can be read off."),
-    ("pivoting-and-rank", gj_pivot(), "Partial pivoting: in the first column row $2$ has the largest $|{-3}|$, so it becomes the pivot row.", "In floating point, dividing by a tiny pivot"),
+    ("intuition", gj_cafe(), "Take the smaller bill away from the larger one. What is left is one coffee, and it costs $3$."),
+    ("small-numbers", gj_pivot(), "In the first column the last line has the largest number. Begin with that one.", "So always begin with the line"),
 ],
 "next-permutation": [
     ("intuition", nextperm(), "$1, 3, 5, 4, 2$: the tail $5, 4, 2$ falls; swap the $3$ with $4$, the next larger in the tail, and reverse the tail: $1, 4, 2, 3, 5$."),
@@ -266,15 +252,5 @@ CUES = {
 ],
 "three-partition": [
     ("intuition", tp_sums(), "$3, 1, 1, 2, 2, 3$ into three groups of $4$: the table tracks only the pair $(s_1, s_2)$, and the third group is whatever is left."),
-],
-"lowest-common-ancestor": [
-    ("intuition", lca_lift(), "$u$ is two levels deeper than $v$: a jump of $2$ brings them level, then both climb together to the LCA (blue)."),
-],
-"huffman-coding": [
-    ("intuition", huff_merge(), "The letters of $abracadabra$: merge $c$ and $d$, then $b$ and $r$, then those two, then $a$; frequent $a$ stays near the root."),
-    ("how-close-to-the-entropy", huff_entropy(), "For $abracadabra$: $H = 2.04$ bits per symbol, Huffman $2.09$, within one bit (dashed).", "Shannon's entropy"),
-],
-"segment-tree": [
-    ("intuition", seg_blocks(), "The range $[1, 6]$ of $8$ elements is four stored blocks: $[1]$, $[2, 3]$, $[4, 5]$, $[6]$, at most two per level."),
 ],
 }

@@ -18,5 +18,10 @@ module.exports = (C, { R }) => {
         ok(Math.abs(C.diameter(H).d - best) < 1e-9, 'diameter ' + C.diameter(H).d + ' vs ' + best);
     }
     const n = 200000, P = Array.from({ length: n }, () => { const a = Math.random() * 2 * Math.PI, r = Math.sqrt(Math.random()); return [r * Math.cos(a), r * Math.sin(a)]; });
+    {
+    // the post's six nails, and the turn at B
+    const nails = { A: [0, 2], B: [2, 0], C: [3, 1], D: [3, 4], E: [5, 0], F: [6, 3] }, band = C.convexHull(Object.values(nails)).map(p => Object.keys(nails).find(k => nails[k].join() === p.join())).join('');
+    ok('ABEFDABEFD'.includes(band) && band.length === 5 && C.cross(nails.A, nails.B, nails.C) === 4, 'six nails ' + band);
+    }
     return '2e5 points in a disk: ' + C.convexHull(P).length + ' hull vertices';
 };

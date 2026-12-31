@@ -1,33 +1,53 @@
-"""companies: union-find as companies with a chain of command. Each person reports to a boss, the chief at the top
-stands for the company, and merging two companies is one chief starting to report to the other. find(7) climbs
-7 -> 6 -> 4 -> 2 -> 0; afterwards everyone on that chain reports straight to the chief."""
+"""Islands with signposts. forest: the map with four bridges, and the signposts that union-find keeps for it. chain: the worst
+signposts for six islands, and the best. shortcut: the signs from G to the capital, before and after they are corrected."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-parent = {0: 0, 1: 0, 2: 0, 3: 2, 4: 2, 5: 3, 6: 4, 7: 6, 8: 8, 9: 8, 10: 9}
-def chain(x):
-    c = [x]
-    while parent[c[-1]] != c[-1]: c.append(parent[c[-1]])
-    return c
-assert chain(7) == [7, 6, 4, 2, 0]
-P = {0: (150, 40), 1: (80, 110), 2: (200, 110), 3: (150, 180), 4: (250, 180), 5: (150, 250), 6: (250, 250), 7: (330, 250),
-     8: (480, 40), 9: (480, 110), 10: (480, 180)}
-s = SVG(640, 330)
-def draw(par, red, dx=0):
-    for v, p in par.items():
-        if p != v:
-            (x1, y1), (x2, y2) = P[v], P[p]
-            d = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5; ux, uy = (x2 - x1) / d, (y2 - y1) / d
-            s.line(x1 + dx + ux * 18, y1 + uy * 18, x2 + dx - ux * 18, y2 - uy * 18, color="red" if v in red else "gray", sw=2 if v in red else 1.2)
-    for v, (x, y) in P.items():
-        s.circle(x + dx, y, 17, stroke="red" if v in red else ("darkgreen" if par[v] == v else "black"), fill="white", sw=2 if par[v] == v or v in red else 1.3)
-        s.text(x + dx, y + 6, v, size=17)
-red = set(chain(7)[:-1])
-draw(parent, red)
-s.line(480 - 17, 40, 150 + 17, 40, color="darkorange", sw=2, dash=True)
-s.text(315, 30, "merge: chief 8 reports to chief 0", size=15, color="darkorange")
-s.text(200, 300, "find(7) climbs to the chief: 7, 6, 4, 2, 0", size=16, color="red")
-s.text(200, 322, "then 7, 6 and 4 report to 0 directly", size=16, color="gray")
-s.save("img/companies.svg")
-print("chain", chain(7))
+r = 19
+def link(s, p, q, color="black", arrow=True, sw=1.8):
+    (x1, y1), (x2, y2) = p, q; d = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5; ux, uy = (x2 - x1) / d, (y2 - y1) / d
+    s.line(x1 + ux * r, y1 + uy * r, x2 - ux * (r + 1), y2 - uy * (r + 1), color=color, arrow=arrow, sw=sw)
+def island(s, p, t, capital=False):
+    s.circle(*p, r, stroke="blue" if capital else "black", fill="#dde6ff" if capital else "white", sw=2.2 if capital else 1.4); s.text(p[0], p[1] + 7, Plain(t), size=20, color="blue" if capital else "black")
+def signs(s, sign, pos, hot=(), color="black"):
+    for v, p in sign.items(): link(s, pos[v], pos[p], color=color if v in hot else "black")
+    for v, p in pos.items(): island(s, p, v, v not in sign)
+
+# the four bridges, and what the signposts say after each of them (small joins large)
+sign, depth = {}, dict.fromkeys("ABCDEF", 0)
+def capital(x):
+    while x in sign: x = sign[x]
+    return x
+bridges = ["AB", "CD", "BD", "EF"]
+for a, b in bridges:
+    a, b = capital(a), capital(b)
+    if depth[a] < depth[b]: a, b = b, a
+    sign[b] = a; depth[a] = max(depth[a], depth[b] + 1)
+assert sign == {"B": "A", "D": "C", "C": "A", "F": "E"}
+s = SVG(620, 262)
+land = {"A": (40, 60), "B": (130, 90), "D": (120, 190), "C": (30, 170), "E": (225, 60), "F": (215, 170)}
+for a, b in bridges: link(s, land[a], land[b], color="gray", arrow=False, sw=5)
+for v, p in land.items(): island(s, p, v)
+s.text(125, 250, Plain("the bridges"), size=19, color="gray")
+signs(s, sign, {"A": (430, 40), "B": (380, 115), "C": (480, 115), "D": (480, 190), "E": (580, 40), "F": (580, 115)})
+s.text(480, 250, Plain("the signposts"), size=19, color="gray")
+s.save("img/forest.svg")
+
+s = SVG(620, 176)
+line = {c: (30 + k * 56, 100) for k, c in enumerate("FEDCBA")}
+signs(s, dict(zip("FEDCB", "EDCBA")), line); s.text(170, 164, Plain("one long chain"), size=19, color="gray")
+star = {"A": (500, 30), **{c: (400 + k * 50, 110) for k, c in enumerate("BCDEF")}}
+signs(s, dict.fromkeys("BCDEF", "A"), star); s.text(500, 164, Plain("all straight there"), size=19, color="gray")
+s.save("img/chain.svg")
+
+s = SVG(620, 330)
+old = {"B": "A", "C": "B", "D": "B", "E": "D", "F": "D", "G": "F"}
+way = ["G"]
+while way[-1] in old: way.append(old[way[-1]])
+assert way == list("GFDBA")
+signs(s, old, {"A": (100, 28), "B": (100, 98), "C": (45, 168), "D": (150, 168), "E": (95, 238), "F": (200, 238), "G": (200, 306)}, hot=way, color="red")
+new = {**old, **dict.fromkeys(way[:-1], "A")}
+signs(s, new, {"A": (470, 58), "B": (365, 158), "D": (435, 158), "F": (505, 158), "G": (575, 158), "C": (365, 238), "E": (435, 238)}, hot=way, color="blue")
+s.line(265, 150, 320, 150, color="gray", sw=1.8)
+s.save("img/shortcut.svg")

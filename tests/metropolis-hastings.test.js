@@ -24,5 +24,11 @@ module.exports = (C, { R }) => {
     const narrow = share(0.3), wide = share(5);
     ok(narrow < 0.1 && Math.abs(wide - 0.5) < 0.1, 'mixing: narrow ' + narrow + ', wide ' + wide);
     ok(C.effectiveSize(Float64Array.from({ length: 1000 }, () => Math.random())) > 600, 'ESS of independent draws');
+    {
+    // the post's islands with 1, 2 and 3: the spread stays as it is, and the numbers of the bent coin
+    const h = 0.5, isl = C.mhMatrix([1, 2, 3], [[0, h, h], [h, 0, h], [h, h, 0]]), nxt = [0, 1, 2].map(y => [1, 2, 3].reduce((s, w, x) => s + w * isl[x][y], 0));
+    ok(nxt.every((v, k) => Math.abs(v - (k + 1)) < 1e-12) && Math.abs(isl[2][0] - 1 / 6) < 1e-12 && Math.abs(isl[1][0] - 1 / 4) < 1e-12, 'three islands ' + nxt);
+    const fit = q => q ** 7 * (1 - q) ** 3; ok(fit(0.5).toFixed(3) === '0.001' && fit(0.6).toFixed(4) === '0.0018', 'bent coin');
+    }
     return 'MH matrices leave the target stationary with detailed balance; N(3, 4): mean ' + m.toFixed(3) + ', variance ' + v.toFixed(3) + ', acceptance ' + acceptance.toFixed(2) + ', ESS ' + Math.round(ess) + ' of ' + kept.length + '; two modes 8 apart: step 0.3 spends ' + (100 * narrow).toFixed(1) + '% in the far mode, step 5 ' + (100 * wide).toFixed(0) + '%';
 };

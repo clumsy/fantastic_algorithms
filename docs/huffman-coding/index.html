@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Huffman Coding</title>
     <!-- preview -->
-    <meta name="description" content="The optimal prefix code by repeatedly merging the two rarest symbols, within one bit per symbol of the entropy."/>
+    <meta name="description" content="Common letters should get short codes and rare ones long codes. But how long exactly? Write each letter on a slip with its count, glue the two rarest together, and go on until one is left. No code…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/huffman-coding/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Huffman Coding"/>
-    <meta property="og:description" content="The optimal prefix code by repeatedly merging the two rarest symbols, within one bit per symbol of the entropy."/>
+    <meta property="og:description" content="Common letters should get short codes and rare ones long codes. But how long exactly? Write each letter on a slip with its count, glue the two rarest together, and go on until one is left. No code…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/huffman-coding/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,74 +37,83 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>In Morse code an E is a single dot, while a Q takes four signs. Its
-designers knew that common letters should be short. But how short
-exactly, and is there a code that no other can beat?</p>
-<p>There is, and Huffman coding finds it. It gives every symbol a string
-of bits so that frequent symbols get short strings, no string is the
-start of another, and the total length of the encoded text is as small
-as any such code can make it. David Huffman found it in 1951 as a term
-paper, improving on the method his professor, Robert Fano, had
-published. It is still the last stage of DEFLATE, the compression in
-zip, gzip and PNG, and of JPEG. I'm fond of it because the optimal code
-comes from a greedy rule that looks too simple to be right: merge the
-two rarest things.</p>
+<p>In Morse code an E is a single dot, and a Q takes four signs. Whoever thought of that knew that you save time if the common letters are short.</p>
+<p>A computer usually gives every letter the same space, eight bits, whether it is an E or a Q. So a text could be much shorter. But how long should each letter be, exactly? And how do you know where one ends and the next begins, if they all have different lengths?</p>
+<p>There is a simple answer, and it is the best one possible. You need slips of paper and glue.</p>
+<p>It works in every zip file, in pictures on the web and in music. In most of them it is the last step before the file is written.</p>
+<p>I like it because the rule sounds too simple to be right. Glue the two rarest things together, and go on.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The two rarest symbols should have the longest codes, and they might as well differ only in their last bit. So glue them together into one imaginary symbol whose count is their sum, and solve the smaller problem the same way. Every glueing adds one bit to everything inside it, and gluing the rarest first means those extra bits land where they cost the least.</p>
+<p data-cue="0">Every letter hangs somewhere on a tree, and the deeper it hangs, the longer its code. So the rare ones should hang deepest. Take the two rarest and glue them together. From now on they count as one letter that comes up as often as both of them. Again glue the two rarest, and so on, until only one thing is left. Every gluing makes all that is inside one bit longer, and in this order it costs the least.</p>
 
-<h3 id="prefix-codes-are-trees">Prefix Codes Are Trees</h3>
-<p>A code in which no codeword is a prefix of another can be decoded
-without separators: read bits until they spell a codeword, output its
-symbol, start again. Such a code is a binary tree with the symbols at
-the leaves, where a left edge means $0$ and a right edge $1$. A symbol's
-codeword is its path from the root, so its length is the leaf's depth,
-and the encoded text has
-$$ \sum_{\text{symbols } s} w_s \cdot \text{depth}(s) $$
-bits, where $w_s$ counts how often $s$ occurs. The best code is the tree
-that makes this sum smallest. For "abracadabra", $a$ occurs $5$ times,
-$b$ and $r$ twice, $c$ and $d$ once:</p>
-<img src="img/tree.svg" alt="the Huffman tree of abracadabra: a has code 0, and b, r, c, d have three-bit codes, 23 bits in total" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="merge-the-two-lightest">Slips and Glue</h3>
+<p>Take the word "abracadabra". There are five a, two b, two r, one c and one d. Write each letter on a slip, with the number of times it comes up. Then always glue the two smallest together and write their sum on them:</p>
+<table class="steps words">
+<thead><tr><th>slips</th><th>glue together</th><th>sum</th></tr></thead>
+<tbody>
+<tr><td>a 5, b 2, r 2, c 1, d 1</td><td>c and d</td><td>2</td></tr>
+<tr><td>a 5, b 2, r 2, cd 2</td><td>b and r</td><td>4</td></tr>
+<tr><td>a 5, cd 2, br 4</td><td>cd and br</td><td>6</td></tr>
+<tr><td>a 5, cdbr 6</td><td>a and the rest</td><td>11</td></tr>
+</tbody>
+</table>
+<p>Now everything hangs together. Turn it upside down, and you have a tree. At every fork write $0$ on the left branch and $1$ on the right one:</p>
+<img src="img/tree.svg" alt="the tree for abracadabra: a hangs directly on the first fork with the code 0; c, d, b and r hang two forks further down with the codes 100, 101, 110 and 111"/>
+<p>The way from the top to a letter is its code. The a gets $0$, a single bit. The c gets $100$. So the whole word is</p>
+<p style="font-family: monospace;">0 110 111 0 100 0 101 0 110 111 0</p>
+<p>Count the bits, and you get $23$. With eight bits for each letter it would be $88$.</p>
 
-<h3 id="merge-the-two-lightest">Merge the Two Lightest</h3>
-<p>Start with one single-leaf tree per symbol, weighted by its count.
-Repeatedly take the two lightest trees and make them the children of a
-new root whose weight is their sum. After $n - 1$ merges one tree is
-left, and it is optimal. Each merge adds one bit to every symbol below
-it, at a cost of the merged weight, so the total cost is the sum of the
-weights of all the merges.</p>
-<p>In "abracadabra", $c$ and $d$ merge into a tree of weight $2$, then $b$
-and $r$ into one of $4$. Those two make $6$, and with the five $a$'s
-$11$. The merges add up to $2 + 4 + 6 + 11 = 23$ bits, the length of the
-encoded word.</p>
-<p>Two facts make the greedy rule safe. Some optimal tree has the two
-rarest symbols as sibling leaves at the bottom, since swapping a rarer
-symbol deeper can only lower the cost. And merging those two into one
-symbol of their combined weight turns the problem into the same problem
-with $n - 1$ symbols, whose cost differs by exactly that weight. With a
-priority queue the algorithm takes $O(n \log n)$; when the weights come
-already sorted, two plain queues suffice, because the merged weights are
-produced in increasing order, and it takes $O(n)$.</p>
+<h3 id="prefix-codes-are-trees">Where Does a Letter End?</h3>
+<p>In the computer there are no gaps. It only sees $01101110100\ldots$ How can it read that?</p>
+<p>It begins at the top of the tree and follows the bits. After $0$ it has arrived at a letter, the a. So it writes down a and begins at the top again. Then come $1$, $1$ and $0$, and it is at the b.</p>
+<p>It always works, because the letters are only at the <em>ends</em> of the branches. <b>So no code is the beginning of another.</b> In Morse code that isn't so. An E is a dot, and an I is two dots. That's why you need a pause between the letters there.</p>
 
-<h3 id="how-close-to-the-entropy">How Close to the Entropy</h3>
-<p data-cue="1">Shannon's entropy $H = \sum_s w_s \log_2(N / w_s)$ bits, for a text of
-$N$ symbols, is a lower bound for any code that encodes symbols one at a
-time, and Huffman's code is within one bit per symbol of it: $H \le L <
-H + N$. "abracadabra" takes $23$ bits against an entropy of $22.4$ and
-$88$ bits in ASCII. The extra fraction of a bit per symbol is the price
-of whole-bit codewords, which is what arithmetic coding and asymmetric
-numeral systems avoid. DEFLATE keeps Huffman's tree but sends only the
-codeword lengths: with a <em>canonical</em> code, the lengths alone fix
-the codewords.</p>
+<h3 id="why-the-rarest-first">Why the Rarest First?</h3>
+<p>Each time you glue, everything inside gets one bit longer. If you glue c and d, that costs two bits, one for the c and one for the d. If you glued a and b, it would cost seven.</p>
+<p>Add up the sums in the table, $2 + 4 + 6 + 11$. That is $23$, exactly the length of the word. So the smaller the sums, the shorter the text.</p>
+<p>What is glued first ends up deepest, and gets the longest code. So it should be what you need least often. And if in some tree a common letter were deeper than a rare one, you could swap the two and the text would get shorter. So the two rarest always belong at the very bottom.</p>
+
+<h3 id="how-close-to-the-entropy">Can It Be Shorter Still?</h3>
+<p>As long as each letter gets its own code of whole bits, no. That has been proved.</p>
+<p>But whole bits are sometimes too coarse. If a letter makes up half of the text, one bit is just right for it. If it makes up ninety-nine of a hundred, one bit is far too much, yet there is nothing shorter. The <a href="../entropy/index.html">entropy</a> tells you what would be possible at all. For our word it is $22.4$ bits, and we have $23$. You never lose more than one bit for each letter.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Shortening texts has two parts, and this is the second one:</p>
+<ul>
+<li><b>Whole words and sentences come up again.</b> First find those with <a href="../lz77-deflate/index.html">the song book method</a>. Then shorten what is left with this one. That is what zip does.</li>
+<li><b>One letter is much more common than all others.</b> Then <a href="../arithmetic-coding/index.html">arithmetic coding</a> is better, because it can also give a letter a tenth of a bit.</li>
+<li><b>You want both, short and fast.</b> Newer programs use <a href="../asymmetric-numeral-systems/index.html">coloured numbers</a>.</li>
+<li><b>All letters come up equally often.</b> Then nothing helps, and all codes are the same length.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>You have to send the tree along.</b> Otherwise nobody can read the text. For a short word the tree is larger than what you save. In practice only the <em>lengths</em> of the codes are sent, and both sides give them out in the same order. That is enough.</p>
+<p><b>Only one kind of letter.</b> With "aaaa" there is nothing to glue, and the code would be empty. Give the letter one bit anyway.</p>
+<p><b>Two slips are equal.</b> Then you may take either. The tree looks different, but the text is just as long.</p>
+<p><b>If one bit is wrong,</b> the reader takes a wrong turn, and what follows may be nonsense for a while. So larger files are checked piece by piece.</p>
+<p>David Huffman found it in 1951 as a student. He could choose between an exam and a paper about the best code. He didn't know that his professor, Robert Fano, had been looking for it in vain. In books it is a prefix code.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">huffman</span>(weights) {
-  Q <span class="tk-op">&lt;-</span> priority queue of single-leaf trees, by weight
-  <span class="tk-kw">while</span> Q has more than one tree {
-    a <span class="tk-op">&lt;-</span> pop lightest; b <span class="tk-op">&lt;-</span> pop lightest
-    push a new tree with children a, b <span class="tk-kw">and</span> weight <span class="tk-fn">w</span>(a) + <span class="tk-fn">w</span>(b)
+<pre><code><span class="tk-fn">build</span>(counts) {
+  one slip <span class="tk-kw">for</span> <span class="tk-kw">each</span> letter, with its count
+  <span class="tk-kw">while</span> there is more than one slip {
+    a <span class="tk-op">&lt;-</span> the smallest slip, take it away
+    b <span class="tk-op">&lt;-</span> the smallest of the rest, take it away
+    put back: a <span class="tk-kw">and</span> b glued together,
+      with the sum of their counts
   }
-  <span class="tk-kw">return</span> the last tree        <span class="tk-com"># codeword = path from the root, 0 left, 1 right</span>
+  <span class="tk-kw">return</span> the last slip        <span class="tk-com"># it is the tree</span>
+}
+
+code of a letter = the way from the top to it,
+    <span class="tk-num">0</span> <span class="tk-kw">for</span> left, <span class="tk-num">1</span> <span class="tk-kw">for</span> right
+
+<span class="tk-fn">read</span>(bits, tree) {
+  at <span class="tk-op">&lt;-</span> the top of the tree
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> bit {
+    at <span class="tk-op">&lt;-</span> left <span class="tk-kw">or</span> right branch of at
+    <span class="tk-kw">if</span> at is a letter: write it; at <span class="tk-op">&lt;-</span> the top
+  }
 }
 </code></pre>
 
@@ -115,9 +124,7 @@ the codewords.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type a text to see its Huffman tree and code, and step through the
-merges. The two trees about to be merged are blue and the new tree
-red.</p>
+<p>Type a text and glue the slips step by step. The two that come next are blue, and the new one is red. Then type a word with ten times the same letter in it, and see what becomes of the others.</p>
 
 <script>
 
@@ -186,13 +193,13 @@ function entropyBits(weights) {                   // the lower bound: sum of w *
 function huffmanSteps(weights) {
     const { merges, leaves } = huffman(weights), frames = [];
     let forest = leaves.slice();
-    frames.push({ line: 0, forest: forest.slice(), picked: [], note: 'one single-node tree per symbol, weighted by its count' });
+    frames.push({ line: 0, forest: forest.slice(), picked: [], note: 'one slip for each letter, with the number of times it comes up' });
     for (const [a, b, t] of merges) {
-        frames.push({ line: 1, forest: forest.slice(), picked: [a, b], note: 'the two lightest trees weigh ' + a.w + ' and ' + b.w });
+        frames.push({ line: 1, forest: forest.slice(), picked: [a, b], note: 'the two smallest are ' + a.w + ' and ' + b.w });
         forest = forest.filter(x => x !== a && x !== b); forest.push(t);
-        frames.push({ line: 2, forest: forest.slice(), picked: [t], note: 'merge them under a new root of weight ' + t.w + ': every symbol below gains one bit' });
+        frames.push({ line: 2, forest: forest.slice(), picked: [t], note: 'glue them together, that makes ' + t.w + '; everything inside gets one bit longer' });
     }
-    frames.push({ line: 3, forest: forest.slice(), picked: [], note: 'one tree is left: left edges are 0, right edges 1' });
+    frames.push({ line: 3, forest: forest.slice(), picked: [], note: 'only one is left, and that is the tree: left is 0, right is 1' });
     return frames;
 }
 // END core
@@ -201,7 +208,7 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const HF_CODE = ['put one single-leaf tree per symbol in a priority queue', 'while more than one tree: take the two lightest', '  merge them under a new root of their total weight', 'the last tree is the code: 0 left, 1 right'];
+const HF_CODE = ['one slip for each letter, with its count', 'while there is more than one: take the two smallest', '  glue them together and write their sum on them', 'the last one is the tree: 0 left, 1 right'];
 let hfPlayer = null;
 function hfLayout(t, depth, out, next) {           // leaves left to right; returns the next free column
     if ('sym' in t) { out.set(t, [next, depth]); return next + 1; }
@@ -216,12 +223,12 @@ function hfDrawForest(forest, picked) {
     pos.forEach(([, d]) => { maxDepth = Math.max(maxDepth, d); });
     const DX = Math.min(60, 660 / Math.max(1, col)), DY = 54, X0 = 22, Y0 = 20, X = t => X0 + pos.get(t)[0] * DX, Y = t => Y0 + pos.get(t)[1] * DY;
     const W = X0 * 2 + col * DX, H = Y0 + maxDepth * DY + 40, hl = new Set(picked);
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the forest of Huffman trees">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the slips, glued together into trees">';
     const draw = (t, colour) => {
         const c = hl.has(t) ? (picked.length === 1 ? 'red' : 'blue') : colour;
         if ('sym' in t) {
             svg += '<rect x="' + (X(t) - 14) + '" y="' + (Y(t) - 13) + '" width="28" height="26" fill="white" stroke="' + c + '" stroke-width="' + (c === 'black' ? 1 : 2.5) + '"/>';
-            svg += '<text x="' + X(t) + '" y="' + (Y(t) + 1) + '" text-anchor="middle" font-size="14">' + escapeHtml(t.sym === ' ' ? '␣' : t.sym) + '</text><text x="' + X(t) + '" y="' + (Y(t) + 11) + '" text-anchor="middle" font-size="8" fill="gray">' + t.w + '</text>';
+            svg += '<text x="' + X(t) + '" y="' + (Y(t) + 1) + '" text-anchor="middle" font-size="14">' + escapeHtml(t.sym === ' ' ? '␣' : t.sym) + '</text><text x="' + X(t) + '" y="' + (Y(t) + 11.5) + '" text-anchor="middle" font-size="10" fill="gray">' + t.w + '</text>';
             return;
         }
         for (const k of [t.left, t.right]) svg += '<line x1="' + X(t) + '" y1="' + Y(t) + '" x2="' + X(k) + '" y2="' + Y(k) + '" stroke="#999999"/>';
@@ -238,7 +245,7 @@ function hfAsk(f, g) {
     const a = [...new Set([right, pair(0, Math.min(2, n - 1)), pair(0, n - 1), pair(n - 2, n - 1)])];
     if (a.length < 2) return null;
     a.push(...a.splice(0, n % a.length));        // so that the right one isn't always in the same place
-    return { q: 'Which two trees are merged next?', a, right: a.indexOf(right), why: 'It is always the two lightest. They end up deepest, and get the longest codes.' };
+    return { q: 'Which two are glued together next?', a, right: a.indexOf(right), why: 'It is always the two smallest. They end up deepest and get the longest codes.' };
 }
 
 function hfRun() {
@@ -249,8 +256,8 @@ function hfRun() {
     const bits = encodedBits(f, codes), H = entropyBits(f), n = [...f.values()].reduce((a, b) => a + b, 0);
     const rows = [...f].sort((a, b) => b[1] - a[1]).map(([c, w]) => '<tr><td>' + escapeHtml(c === ' ' ? '␣' : c) + '</td><td>' + w + '</td><td style="font-family: monospace;">' + codes.get(c) + '</td></tr>').join('');
     const enc = [...text].slice(0, 40).map(c => f.has(c) ? codes.get(c) : '').join(' ');
-    out.innerHTML = '<p>' + n.toLocaleString() + ' symbols, ' + f.size + ' distinct' + (f.size < frequencies(text).size ? ' (the rarest merged into ¤ to keep the figure small)' : '') + ': <b>' + bits.toLocaleString() + ' bits</b> with this code, ' + (bits / n).toFixed(2) + ' per symbol, against an entropy of ' + (H / n).toFixed(2) + ' and ' + 8 * n + ' bits in ASCII.</p>' +
-        '<table class="trace"><tr><th>symbol</th><th>count</th><th>code</th></tr>' + rows + '</table><p style="font-family: monospace; font-size: 0.75em; word-break: break-all;">' + enc + (text.length > 40 ? ' …' : '') + '</p>';
+    out.innerHTML = '<p>' + n.toLocaleString() + (n === 1 ? ' letter' : ' letters') + ', and ' + f.size + (f.size === 1 ? ' kind' : ' different ones') + (f.size < frequencies(text).size ? ' (the rarest are taken together as ¤, so that the drawing stays small)' : '') + '. With these codes it takes <b>' + bits.toLocaleString() + ' bits</b> instead of ' + 8 * n + '. Less than ' + H.toFixed(1) + ' is impossible.</p>' +
+        '<table class="trace"><tr><th>letter</th><th>how often</th><th>code</th></tr>' + rows + '</table><p style="font-family: monospace; font-size: 0.75em; word-break: break-all;">' + enc + (text.length > 40 ? ' …' : '') + '</p>';
     if (!hfPlayer) hfPlayer = new Player(document.getElementById('hfplayer'), { code: HF_CODE, frames: [], draw: fr => hfDrawForest(fr.forest, fr.picked), ask: hfAsk });
     hfPlayer.load(huffmanSteps(f));
     hfPlayer.go(1e9);
@@ -284,13 +291,13 @@ hfRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Glue the two rarest together, and again, until one tree is left.</p>
-<details class="recall"><summary>Why are the rarest symbols merged first?</summary>
-<p>Every later merge puts one more bit in front of everything inside. What is merged first ends up deepest, so the long codes go to the symbols that are seldom used.</p></details>
-<details class="recall"><summary>The codewords are $0$, $10$ and $11$. How do you read $010011$ without separators?</summary>
-<p>$0$, $10$, $0$, $11$. No codeword is the beginning of another, so a codeword is finished as soon as its last bit has been read.</p></details>
-<details class="recall"><summary>One symbol makes up $99\%$ of a text. Where does Huffman coding waste space?</summary>
-<p>It spends a whole bit on that symbol each time, although it carries only about $0.015$ bits of information. Arithmetic coding can spend a fraction of a bit.</p></details>
+<p class="remember">Glue the two rarest together, and again, until only one is left.</p>
+<details class="recall"><summary>Why are the rarest ones glued first?</summary>
+<p>Every later gluing makes everything inside one bit longer. What comes first gets the longest codes, so it should be what you seldom need.</p></details>
+<details class="recall"><summary>The codes are $0$, $10$ and $11$. How do you read $010011$ without gaps?</summary>
+<p>$0$, $10$, $0$, $11$. No code is the beginning of another, so you know at once when one is finished.</p></details>
+<details class="recall"><summary>One letter makes up $99$ of $100$. Where is space wasted?</summary>
+<p>It needs a whole bit each time, and there is nothing shorter. Arithmetic coding can give it a small part of a bit.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#huffman-or-arithmetic-coding">Arithmetic coding</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -304,8 +311,7 @@ hfRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 111" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="25.0" y="8.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(33.38,23.30) scale(0.012)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1134 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="59.0" y="8.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(66.98,23.30) scale(0.012)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM968 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="93.0" y="8.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(102.40,23.30) scale(0.012)" fill="black" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM732 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="127.0" y="8.0" width="34.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(136.45,23.30) scale(0.012)" fill="red" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1171-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="161.0" y="8.0" width="34.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(170.20,23.30) scale(0.012)" fill="red" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM1212-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(83.78,52.00) scale(0.012)" fill="red" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM856-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1507 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2156-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM3062 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319zM3835 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(82.09,69.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM687 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1580 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1954 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM3307 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319zM4064-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(87.96,86.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM950-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM2355 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319zM3368 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(83.68,103.00) scale(0.012)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM853 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM1751 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM2874 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319zM3891-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM4298-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>The letters of $abracadabra$: merge $c$ and $d$, then $b$ and $r$, then those two, then $a$; frequent $a$ stays near the root.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="how-close-to-the-entropy"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg"><path transform="translate(47.48,23.00) scale(0.012)" fill="blue" d="M88 0l0-728l93 0l0 315l381 0l0-315l93 0l0 728l-93 0l0-331l-381 0l0 331z"/><rect x="62.4" y="8.0" width="81.7" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(148.10,23.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1188 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1563-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(7.63,51.00) scale(0.012)" fill="red" d="M88 0l0-728l93 0l0 315l381 0l0-315l93 0l0 728l-93 0l0-331l-381 0l0 331zM1005 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1665-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1996-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM2112 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM3141 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3638-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><rect x="62.4" y="36.0" width="83.7" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="0"/><path transform="translate(150.10,51.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1188 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1798 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><line x1="184.2" y1="2.0" x2="184.2" y2="60.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3"/></svg><figcaption>For $abracadabra$: $H = 2.04$ bits per symbol, Huffman $2.09$, within one bit (dashed).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="54.0" y1="24.7" x2="30.0" y2="51.3" stroke="#999999" stroke-width="1.2"/><path transform="translate(29.21,38.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="66.0" y1="24.7" x2="90.0" y2="51.3" stroke="blue" stroke-width="2.2"/><path transform="translate(84.56,38.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="90.2" y1="64.9" x2="67.8" y2="91.1" stroke="#999999" stroke-width="1.2"/><path transform="translate(66.21,78.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="102.0" y1="64.7" x2="126.0" y2="91.3" stroke="blue" stroke-width="2.2"/><path transform="translate(120.56,78.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="60.0" cy="18.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="96.0" cy="58.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="132.0" cy="98.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><rect x="13.0" y="48.0" width="22.0" height="22.0" fill="white" stroke="black" stroke-width="1" rx="0"/><path transform="translate(20.07,64.00) scale(0.014)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(51.75,103.00) scale(0.014)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1134 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><line x1="125.8" y1="104.5" x2="104.2" y2="127.5" stroke="blue" stroke-width="2.2"/><rect x="87.0" y="124.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(93.72,140.00) scale(0.014)" fill="blue" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><path transform="translate(100.21,114.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="138.4" y1="104.4" x2="161.6" y2="127.6" stroke="#999999" stroke-width="1.2"/><path transform="translate(165.37,141.00) scale(0.014)" fill="gray" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(159.56,114.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>The way $1$, $1$, $0$ leads to b. Then the next letter begins at the top again.</figcaption></figure>
 </aside>
 </article>
       </div>

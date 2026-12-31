@@ -14,4 +14,9 @@ module.exports = (C, { R }) => {
     }
     const n = 200000, adj = Array.from({ length: n }, (_, i) => [(i + 1) % n]);
     ok(C.tarjanSCC(n, adj).comps.length === 1, 'deep cycle without stack overflow');
+    {
+    // the post's eight places: a to h are 0 to 7
+    const town = [[1], [2], [0, 3], [4], [5, 6], [3, 7], [7], [6]], got = C.tarjanSCC(8, town);
+    ok(got.comps.map(c => c.slice().sort().join('')).join('|') === '67|345|012' && [...got.index].join() === '0,1,2,3,4,5,7,6' && [...got.low].join() === '0,0,0,3,3,3,6,6', 'eight places ' + got.index + ' ' + got.low);
+    }
 };

@@ -24,4 +24,10 @@ module.exports = (C, { R }) => {
     const A = [[2, 1, 1], [1, 3, 2], [1, 0, 0]], I = C.inverse(A);
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) ok(Math.abs(A[i].reduce((s, v, k) => s + v * I[k][j], 0) - (i === j ? 1 : 0)) < 1e-9, 'inverse');
     ok(C.inverse([[1, 2], [2, 4]]) === null, 'singular');
+    {
+    // the post's receipts, and Dan's two
+    const near = (x, y) => x.every((v, i) => Math.abs(v - y[i]) < 1e-9), cafe = C.gaussJordan([[1, 1, 1], [2, 1, 0], [1, 3, 2]], [9, 10, 19]);
+    ok(cafe.status === 'unique' && near(cafe.x, [3, 4, 2]), 'three receipts');
+    ok(C.gaussJordan([[1, 1], [2, 2]], [7, 15]).status === 'none' && !['none', 'unique'].includes(C.gaussJordan([[1, 1], [2, 2]], [7, 14]).status), 'too little and too much');
+    }
 };

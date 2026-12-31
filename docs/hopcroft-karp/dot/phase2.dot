@@ -1,18 +1,18 @@
 graph g {
-  rankdir=LR; nodesep=0.25; ranksep=1.2;
-  node [fontname="Times", shape=circle, width=0.45, fixedsize=true];
+  rankdir=LR; nodesep=0.25; ranksep=1.6;
+  node [fontname="Times", fontsize=17, shape=box, style=rounded, width=0.85, height=0.42, fixedsize=true];
   { rank=same; u1 u2 u3 u4 u5 }
   { rank=same; v1 v2 v3 v4 v5 }
-  u1 [label="a"];
-  u2 [label="b"];
-  u3 [label="c"];
-  u4 [label="d"];
-  u5 [label="e"];
-  v1 [label="1"];
-  v2 [label="2"];
-  v3 [label="3"];
-  v4 [label="4"];
-  v5 [label="5"];
+  u1 [label="Ann"];
+  u2 [label="Bob"];
+  u3 [label="Cleo"];
+  u4 [label="Dan"];
+  u5 [label="Eve"];
+  v1 [label="bar"];
+  v2 [label="grill"];
+  v3 [label="music"];
+  v4 [label="door"];
+  v5 [label="dishes"];
   u1 -- u2 [style=invis]; v1 -- v2 [style=invis];
   u2 -- u3 [style=invis]; v2 -- v3 [style=invis];
   u3 -- u4 [style=invis]; v3 -- v4 [style=invis];

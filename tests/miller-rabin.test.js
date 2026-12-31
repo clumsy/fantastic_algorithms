@@ -16,5 +16,10 @@ module.exports = (C, { R }) => {
     // the smallest composite that all 13 fixed bases miss: where the deterministic range ends
     const psp = 3317044064679887385961981n;
     ok(C.isProbablePrime(psp) === true && !C.isProbablePrime(psp, 20), 'the 13 bases miss it, random extra bases catch it');
+    {
+    // the post's first question for small numbers, and the way of 561
+    ok([5, 7, 9, 11, 13, 15].map(n => Number(C.powMod(2n, BigInt(n - 1), BigInt(n)))).join() === '1,1,4,1,1,4', 'the first question');
+    const way = []; ok(C.isWitness(2n, 561n, way) && way.slice(0, 4).join() === '263,166,67,1', '561 ' + way);
+    }
     return 'all n < 200,000 agree with a sieve; the largest share of liars below 3,000 is ' + worst.toFixed(3) + ' (n = ' + worstN + ')';
 };

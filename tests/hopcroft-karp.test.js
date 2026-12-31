@@ -22,4 +22,11 @@ module.exports = (C, { R }) => {
     const n = 2000, adj = Array.from({ length: n }, (_, u) => [u, (u + 1) % n, (u * 7 + 3) % n]), st = { phases: 0 };
     ok(C.hopcroftKarp(n, n, adj, st).size === n && st.phases <= 2 * Math.sqrt(2 * n), 'phases ' + st.phases);
     return st.phases + ' phases for 2000 + 2000 vertices';
+    {
+    // the post's helpers: 0 bar, 1 grill, 2 music, 3 door, 4 dishes; and the three who prove it
+    const party = [[0, 1], [0], [1, 2, 4], [2], [3]], stp = { phases: 0 }, m = C.hopcroftKarp(5, 5, party, stp);
+    ok(m.size === 5 && stp.phases === 2 && m.matchL.join() === '1,0,4,2,3', 'five helpers ' + m.matchL);
+    const three = [[0], [0], [0, 1]], m3 = C.hopcroftKarp(3, 2, three), cv = C.vertexCover(3, three, m3.matchL, m3.matchR);
+    ok(m3.size === 2 && cv.left.join() === '2' && cv.right.join() === '0', 'the bar and Cleo');
+    }
 };

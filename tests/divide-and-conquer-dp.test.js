@@ -32,5 +32,11 @@ module.exports = (C, { R }) => {
         ok(d.work <= (k - 1) * (n + 1) * (Math.log2(n + 1) + 2), 'work ' + d.work + ' at n = ' + n);
         ratio = ((k - 1) * (n + 1) * (n + 2) / 2) / d.work;
     }
+    {
+    // the post's eight houses: the second box takes over at 2 2 4 4 4 4 6, and the table for five houses
+    const road = [1, 2, 3, 7, 8, 13, 14, 15], c1 = C.clusterCost(road), over = [];
+    for (let i = 2; i <= 8; i++) { let b = Infinity, at = 0; for (let j = 1; j < i; j++) { const v = c1(0, j) + c1(j, i); if (v < b - 1e-12) { b = v; at = j + 1; } } over.push(at); }
+    ok(over.join() === '2,2,4,4,4,4,6' && [1, 2, 3, 4].map(j => (c1(0, j) + c1(j, 5)).toFixed(1)).join() === '26.0,14.5,2.5,20.8' && C.kmeansDC(road, 3).groups.join() === '0,3,5', 'eight houses ' + over);
+    }
     return 'cuts into k groups match brute force; at n = 3000, k = 8 the quadratic DP evaluates ' + ratio.toFixed(0) + ' times as many candidates';
 };

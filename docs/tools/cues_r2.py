@@ -98,67 +98,6 @@ def xor_threshold():
     return pic(o, lab(X(1.222) - 2, 110, "1.222", Gy, anchor="end"), lab(X(1.23) + 2, 110, "1.23", Rd, anchor="start"), h=114)
 
 
-# ---------------------------------------------------------------- Hungarian
-def hung_reduce():
-    m = [[4, 2, 3], [2, 0, 5], [3, 2, 1]]
-    r1 = [[v - min(r) for v in r] for r in m]
-    cm = [min(r1[i][j] for i in range(3)) for j in range(3)]
-    red = [[r1[i][j] - cm[j] for j in range(3)] for i in range(3)]
-    pick = {(0, 0), (1, 1), (2, 2)}
-    assert all(red[i][j] == 0 for i, j in pick)
-    w, h = 30, 24; x0 = 18; x1 = 122
-    out = [lab(x0 + 1.5 * w, 12, "costs"), lab(x1 + 1.5 * w, 12, "reduced", B)]
-    for i in range(3):
-        out.append(boxes(x0, 18 + i * h, [str(v) for v in m[i]], w=w, h=h, size=12, hi={j: Rd for j in range(3) if (i, j) in pick}, fills={j: "white" for j in range(3)}))
-        out.append(boxes(x1, 18 + i * h, [str(v) for v in red[i]], w=w, h=h, size=12, hi={j: Rd for j in range(3) if (i, j) in pick}))
-    out.append(arrow(x0 + 3 * w + 4, 54, x1 - 4, 54, Gy))
-    out.append(lab(x0 + 1.5 * w, 108, "4 + 0 + 1 = 5", Rd))
-    return pic(*out, h=114)
-
-
-def hung_delta():
-    red = [["0", "3", "1"], ["0", "2", "4"], ["4", "0", "1"]]
-    w, h, x0 = 32, 24, 62
-    out = []
-    reached_r, reached_c = {0, 1}, {0}
-    for i, r in enumerate(red):
-        fills = {0: LB} if i in reached_r else {}
-        out.append(boxes(x0, 10 + i * h, r, w=w, h=h, size=12, hi={2: Rd} if i == 0 else {}, fills=fills))
-        out.append(lab(x0 - 6, 10 + i * h + 16, "+δ" if i in reached_r else "", B, anchor="end"))
-    out.append(lab(x0 + 0.5 * w, 10 + 3 * h + 16, "−δ", B))
-    out.append(lab(x0 + 3 * w + 6, 26, "δ = 1", Rd, anchor="start"))
-    return pic(*out, h=10 + 3 * h + 22)
-
-
-# ---------------------------------------------------------------- suffix array
-def sa_table():
-    s = "banana"; sa = sorted(range(6), key=lambda i: s[i:])
-    out = []
-    for r, i in enumerate(sa):
-        y = 8 + r * 19; hit = s[i:].startswith("ana")
-        out.append(lab(30, y + 13, str(i), Rd if hit else Gy, anchor="end"))
-        for k, ch in enumerate(s[i:]):
-            col = Rd if hit and k < 3 else None
-            out.append(R(38 + k * 18, y, 18, 18, fill=LR if col else "white", stroke=Rd if col else "#cccccc", sw=1.2 if col else 0.6))
-            out.append(T(38 + k * 18 + 9, y + 13, ch, size=12, color=col, mono=True))
-    out.append(lab(30, 4 + 6 * 19 + 18, "SA", Gy, anchor="end"))
-    out.append(lab(190, 8 + 2.5 * 19, "ana", Rd))
-    return pic(*out, h=8 + 6 * 19 + 18)
-
-
-def sa_doubling():
-    s = "banana"
-    r1 = {c: k for k, c in enumerate(sorted(set(s)))}
-    rk = [r1[c] for c in s]
-    pairs = [(rk[i], rk[i + 1] if i + 1 < 6 else -1) for i in range(6)]
-    w = 30; x0 = 34
-    out = [lab(x0 - 6, 23, "s", anchor="end"), boxes(x0, 8, list(s), w=w),
-           lab(x0 - 6, 53, "r₁", anchor="end"), boxes(x0, 38, [str(v) for v in rk], w=w, size=12),
-           lab(x0 - 6, 83, "pair", anchor="end"), boxes(x0, 68, [f"{a},{b if b >= 0 else '-'}" for a, b in pairs], w=w, size=12, hi={1: B, 3: B}, mono=False)]
-    out.append(lab(110, 112, "(0,2) tie", B))
-    return pic(*out, h=118)
-
-
 # ---------------------------------------------------------------- perfect hashing
 def ph_levels():
     # the post's figure: 8 keys; level sizes 12, 8, 6, 6; a settled key shows its index
@@ -189,28 +128,6 @@ def veb_split():
     return pic(*out, h=108)
 
 
-# ---------------------------------------------------------------- Fenwick tree
-def fen_chunks():
-    w = 18; x0 = 18; out = []
-    out.append(boxes(x0, 8, [str(i) for i in range(1, 12)], w=w, h=20, size=12, stroke="#cccccc", mono=False))
-    for (a, b), col, nm in (((1, 8), B, "T[8]"), ((9, 10), G, "T[10]"), ((11, 11), Rd, "11")):
-        y = 34
-        out.append(R(x0 + (a - 1) * w + 1, y, (b - a + 1) * w - 2, 18, fill=FILL[col], stroke=col, sw=1.4))
-        out.append(T(x0 + ((a - 1 + b) / 2) * w, y + 13, nm, size=12, color=col))
-    out.append(lab(110, 74, "1011₂ = 8+2+1"))
-    return pic(*out, h=80)
-
-
-def fen_tradeoff():
-    a = [3, 1, 4, 1, 5, 9]; pre = [3, 4, 8, 9, 14, 23]
-    w = 24; x0 = 62
-    out = [lab(x0 - 6, 23, "a", anchor="end"), boxes(x0, 8, [str(v) for v in a], w=w, hi={0: Rd, 1: Rd, 2: Rd, 3: Rd}),
-           lab(x0 - 6, 67, "prefix", anchor="end"), boxes(x0, 52, [str(v) for v in pre], w=w, hi={i: B for i in range(2, 6)})]
-    out.append(lab(x0, 46, "sum(4): 4 reads", Rd, anchor="start"))
-    out.append(lab(x0, 92, "a₃+=1: 4 writes", B, anchor="start"))
-    return pic(*out, h=98)
-
-
 # ---------------------------------------------------------------- Floyd's and Brent's Cycle Detection
 def cyc_behind():
     # the circle 19 16 21 8 5 10 at step 3: the tortoise in 19, the hare in 8, three rooms behind
@@ -221,7 +138,69 @@ def cyc_behind():
     return pic(*out, lab(130, 20, "tortoise", B, anchor="start"), lab(130, 124, "hare", Rd, anchor="start"), lab(110, 70, "3 behind", Rd), h=132)
 
 
+# ---------------------------------------------------------------- Fenwick Trees
+def fen_seven():
+    # the first seven days from the slips 4, 6 and 7
+    A = [5, 2, 9, 1, 3, 6, 4, 8]; w = 25; x0 = 10; assert (sum(A[:4]), sum(A[4:6]), A[6]) == (17, 9, 4)
+    out = [R(x0 + a * w + 1, y, (b - a) * w - 2, 22, fill=LB, stroke=B) for a, b, y in ((0, 4, 10), (4, 6, 36), (6, 7, 62))]
+    out += [lab(x0 + (a + b) / 2 * w, y + 16, t, B, size=14) for a, b, y, t in ((0, 4, 10, "17"), (4, 6, 36, "9"), (6, 7, 62, "4"))]
+    out.append(boxes(x0, 90, [str(v) for v in A], w=w, h=22, size=14, mono=False))
+    return pic(*out, h=118)
+
+
+def fen_both():
+    # the two obvious ways, and what a correction of day 2 does to them
+    out = [lab(110, 16, "single days", Gy), boxes(50, 24, ["5", "2", "9", "1"], w=30, h=24, size=14, mono=False, hi={1: Rd}), lab(110, 74, "all sums", Gy), boxes(50, 82, ["5", "7", "16", "17"], w=30, h=24, size=14, mono=False, hi={1: Rd, 2: Rd, 3: Rd})]
+    return pic(*out, h=112)
+
+
+# ---------------------------------------------------------------- Hungarian Algorithm
+def hung_row():
+    # taking 2 from Ann's row: every plan uses one of these numbers
+    out = [lab(38, 30, "Ann", anchor="end"), boxes(48, 12, ["9", "2", "7", "8"], w=36, h=28, size=16, mono=False), arrow(120, 46, 120, 66, Gy), lab(130, 61, "minus 2", B, anchor="start")]
+    out.append(boxes(48, 72, ["7", "0", "5", "6"], w=36, h=28, size=16, mono=False, hi={1: B}))
+    return pic(*out, h=110)
+
+
+def hung_stuck():
+    # Ann and Bob both have their only zero at the roof
+    p = {"Ann": (40, 24), "Bob": (40, 84), "roof": (170, 24), "walls": (170, 84)}; out = []
+    for a, b, col, d in (("Ann", "roof", Rd, False), ("Bob", "roof", Rd, False), ("Bob", "walls", B, True)): out.append(edge(p[a][0] + 12, p[a][1], p[b][0] - 14, p[b][1], r=14, color=col, w=2, dash=d))
+    for k, (x, y) in p.items(): out += [R(x - 27, y - 13, 54, 26, fill="white", stroke="black", rx=8), lab(x, y + 5, k, "black", size=14)]
+    return pic(*out, lab(105, 104, "1 more", B), h=112)
+
+
+# ---------------------------------------------------------------- Suffix Arrays and LCP
+def sa_block():
+    # the endings of banana that begin with ana stand together
+    out = []; w = 20
+    for r, e in enumerate(("a", "ana", "anana", "banana", "na", "nana")):
+        hot = e.startswith("ana"); y = 6 + r * 21
+        for k, ch in enumerate(e): out += [R(34 + k * w, y, w, 18, fill=LB if hot and k < 3 else "white", stroke=B if hot and k < 3 else "#999999"), lab(34 + k * w + w / 2, y + 14, ch, B if hot and k < 3 else "black", size=13)]
+    return pic(*out, P([(150, 28), (156, 28), (156, 66), (150, 66)], color=B, w=1.6), lab(162, 52, "ana", B, anchor="start", size=15), h=134)
+
+
+def sa_two():
+    # anana against ana after two letters: look two places on, 1 against 0
+    out = []
+    for y, first, second in ((12, "an", "ana"), (58, "an", "a")): out += [boxes(20, y, [first], w=44, h=28, size=15, mono=False), boxes(70, y, [second], w=54, h=28, size=15, mono=False), arrow(130, y + 14, 152, y + 14, Gy)]
+    out += [lab(166, 32, "1", "black", size=17), lab(166, 78, "0", B, size=17), lab(178, 77, "first", B, anchor="start")]
+    return pic(*out, h=98)
+
+
 CUES = {
+"suffix-array": [
+    ("intuition", sa_block(), "All endings that begin with ana stand together. You only have to find the first and the last."),
+    ("building-sa", sa_two(), "Both begin with an. What follows has a number already, and the smaller one comes first.", "After two letters, anana and ana still have"),
+],
+"hungarian": [
+    ("intuition", hung_row(), "Every plan uses exactly one of Ann's numbers. So every plan gets cheaper by $2$, and the best one stays the best."),
+    ("the-algorithm", hung_stuck(), "Two want the roof (red). The cheapest way out costs $1$ more, Bob and the walls.", "Ann and Bob both have their only zero"),
+],
+"fenwick-tree": [
+    ("introduction", fen_both(), "Correct the second day. With single days one number changes. With all sums everything after it changes too.", "Adding up is slow."),
+    ("intuition", fen_seven(), "The first seven days from three slips, $17 + 9 + 4 = 30$. The eighth day isn't needed."),
+],
 "cuckoo-hashing": [
     ("the-cuckoo-graph", "move:img/graph.svg", "Cells are vertices, keys are edges: inserts fail only on two cycles."),
     ("buckets-and-filters", cuckoo_buckets(), "With buckets of $b = 4$, key $x$ finds a free slot in $h_1(x)$'s bucket; tables reach about $95\\%$ load.", "The $50\\%$ limit is the main weakness"),
@@ -241,22 +220,10 @@ CUES = {
 "xor-filter": [
     ("why-1-23", xor_threshold(), "Chance that peeling succeeds against $m/n$: it jumps at $1.222$, and the filter uses $1.23$."),
 ],
-"hungarian": [
-    ("intuition", hung_reduce(), "Subtract each row's minimum, then each column's: the red zeros pick one cell per row and column, the cheapest assignment, $4 + 0 + 1 = 5$."),
-    ("the-algorithm", hung_delta(), "Rows $0$ and $1$ are reached, only column $0$ is: the smallest cost from reached rows to the rest is $\\delta = 1$.", "If no such path exists"),
-],
-"suffix-array": [
-    ("intuition", sa_table(), "The sorted suffixes of $banana$: the two starting with $ana$ sit together, at $SA$ entries $3$ and $1$."),
-    ("building-sa", sa_doubling(), "Ranks by $1$ character, then pairs $(r_i, r_{i+1})$ rank by $2$; each round doubles the length.", "Comparing suffixes directly costs"),
-],
 "perfect-hashing": [
     ("intuition", ph_levels(), "Each level keeps the keys that landed alone; a key's index is the count of set bits before it: $fox, gnu, ant = 0, 1, 2$, $eel = 3$."),
 ],
 "van-emde-boas": [
     ("intuition", veb_split(), "$x = 5$ is cluster $1$, offset $1$; nothing follows in cluster $1$, so the summary points to cluster $3$ and its minimum $14$."),
-],
-"fenwick-tree": [
-    ("intuition", fen_chunks(), "The prefix of $11 = 1011_2$ is three stored chunks of $8$, $2$ and $1$."),
-    ("the-trade-off", fen_tradeoff(), "Plain values: a sum reads every entry; prefix sums: an update rewrites every later entry.", "There are two obvious ways"),
 ],
 }

@@ -2,7 +2,7 @@
 import math
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import Plain, C, L, R, P, T, W, plot
 
 
 def inner(s):
@@ -221,72 +221,59 @@ def bloomier_outside():
     return pic(*out, h=104)
 
 
-# ---------------------------------------------------------------- Tarjan SCC
-def tarjan_low():
-    pos = {"a": (24, 26), "b": (80, 26), "c": (52, 80), "d": (140, 26), "e": (196, 26), "f": (168, 80)}
-    il = {"a": "0/0", "b": "1/0", "c": "2/0", "d": "3/3", "e": "4/3", "f": "5/3"}
-    out = []
-    for a, b in (("a", "b"), ("b", "c"), ("c", "a"), ("b", "d"), ("d", "e"), ("e", "f"), ("f", "d")):
-        col = B if a in "abc" and b in "abc" else Rd if a in "def" and b in "def" else Gy
-        out.append(edge(*pos[a], *pos[b], r=12, color=col, arrow=True))
-    for k, (x, y) in pos.items():
-        col = B if k in "abc" else Rd
-        out.append(node(x, y, k, stroke=col, r=12))
-        out.append(lab(x, y + 26 if y > 50 else y - 16, il[k], col))
-    out.append(lab(110, 110, "index / low", Gy))
-    return pic(*out, h=114)
-
-
-# ---------------------------------------------------------------- Hopcroft-Karp
-def hk_paths():
-    L_ = [(40, 16 + k * 28) for k in range(4)]; R_ = [(180, 16 + k * 28) for k in range(4)]
-    matched = [(1, 0), (2, 2)]
-    edges_ = [(0, 0), (1, 0), (1, 1), (2, 2), (2, 1), (3, 2), (3, 3)]
-    aug = {(0, 0), (1, 0), (1, 1)}
-    out = []
-    for i, j in edges_:
-        if (i, j) in matched:
-            col, wd = B, 2.4
-        elif (i, j) in aug:
-            col, wd = Rd, 1.8
-        else:
-            col, wd = "#999999", 1
-        out.append(edge(*L_[i], *R_[j], r=10, color=col, w=wd, dash=(i, j) in aug and (i, j) not in matched))
-    for k in range(4):
-        out.append(node(*L_[k], f"{k}", r=10, size=12)); out.append(node(*R_[k], "abcd"[k], r=10, size=12))
+# ---------------------------------------------------------------- Hopcroft-Karp Matching
+def hk_chain():
+    # Bob takes the bar, Ann moves to the grill, Cleo to the dishes
+    out = []; Lx, Rx = 52, 170
+    for k, (who, job) in enumerate((("Bob", "bar"), ("Ann", "grill"), ("Cleo", "dishes"))):
+        y = 22 + k * 36
+        out.append(edge(Lx + 12, y, Rx - 14, y, r=16, color=B, w=2.6))
+        if k: out.append(edge(Lx + 12, y, Rx - 14, y - 36, r=16, color="#999999", w=1.2, dash=True))
+        out += [R(Lx - 24, y - 12, 48, 24, fill="white", stroke="black", rx=8), lab(Lx, y + 5, who, "black", size=14), R(Rx - 26, y - 12, 56, 24, fill="white", stroke="black", rx=8), lab(Rx + 2, y + 5, job, "black", size=14)]
     return pic(*out, h=112)
 
 
-def hk_konig():
-    L_ = [(40, 16 + k * 30) for k in range(3)]; R_ = [(180, 16 + k * 30) for k in range(3)]
-    edges_ = [(0, 0), (1, 0), (2, 0), (2, 1), (2, 2)]
-    matched = [(0, 0), (2, 1)]
+def hk_proof():
+    # Ann and Bob only the bar, Cleo the bar and the grill: everything touches the bar or Cleo
+    out = []; Lx, Rx = 52, 170; P_ = {"Ann": 20, "Bob": 54, "Cleo": 88}; J = {"bar": 34, "grill": 74}
+    for who, job in (("Ann", "bar"), ("Bob", "bar"), ("Cleo", "bar"), ("Cleo", "grill")): out.append(edge(Lx + 12, P_[who], Rx - 14, J[job], r=16, color="#999999", w=1.4))
+    for t, x, y, w in [(k, Lx, v, 48) for k, v in P_.items()] + [(k, Rx + 2, v, 56) for k, v in J.items()]:
+        hot = t in ("bar", "Cleo"); out += [R(x - w / 2, y - 12, w, 24, fill=LB if hot else "white", stroke=B if hot else "black", sw=2 if hot else 1.2, rx=8), lab(x, y + 5, t, B if hot else "black", size=14)]
+    return pic(*out, h=108)
+
+
+# ---------------------------------------------------------------- Edmonds' Blossom Algorithm
+def bl_ring():
+    # five in a ring: whoever stays over (red), the other four are two pairs
     out = []
-    for i, j in edges_:
-        out.append(edge(*L_[i], *R_[j], r=10, color=B if (i, j) in matched else "#999999", w=2.4 if (i, j) in matched else 1))
-    cover = {("R", 0), ("L", 2)}
-    for k in range(3):
-        out.append(node(*L_[k], str(k), r=10, size=12, stroke=Rd if ("L", k) in cover else "black"))
-        out.append(node(*R_[k], "abc"[k], r=10, size=12, stroke=Rd if ("R", k) in cover else "black"))
-    out.append(lab(110, 110, "cover {a, 2}: 2", Rd))
-    return pic(*out, h=116)
+    for cx, free in ((56, 0), (164, 2)):
+        p = [(cx + 36 * math.sin(2 * math.pi * k / 5), 52 - 36 * math.cos(2 * math.pi * k / 5)) for k in range(5)]
+        for k in range(5):
+            j = (k + 1) % 5; hot = (k - free) % 5 in (1, 3); out.append(edge(*p[k], *p[j], r=9, color=B if hot else "#999999", w=3 if hot else 1))
+        out += [C(*q, 8, fill="white", stroke=Rd if k == free else "black", sw=2 if k == free else 1.2) for k, q in enumerate(p)]
+    return pic(*out, lab(110, 112, "one stays over", Rd), h=118)
 
 
-# ---------------------------------------------------------------- blossom
-def blossom_base():
-    pos = {"r": (20, 56), "b": (70, 56), "x": (120, 20), "y": (170, 38), "z": (170, 74), "w": (120, 92)}
-    out = [edge(*pos["r"], *pos["b"], r=11, color=B, w=2.4)]
-    cyc = ["b", "x", "y", "z", "w", "b"]
-    for a, c in zip(cyc, cyc[1:]):
-        m = (a, c) in (("x", "y"), ("z", "w"))
-        out.append(edge(*pos[a], *pos[c], r=11, color=B if m else Gy, w=2.4 if m else 1.2))
-    for k, (x, y) in pos.items():
-        out.append(node(x, y, "b" if k != "r" else "r", stroke=O if k != "r" else "black", r=11, size=12))
-    out.append(lab(170, 110, "base[v] = b", O))
-    return pic(*out, h=114)
+# ---------------------------------------------------------------- Tarjan's Strongly Connected Components
+def scc_ring():
+    # A B C: from C a street leads back to A, so all three get back to 0
+    p = {"A": (30, 34), "B": (110, 34), "C": (190, 34)}; out = [edge(*p["A"], *p["B"], r=16, color="black", arrow=True), edge(*p["B"], *p["C"], r=16, color="black", arrow=True)]
+    out.append(P([(184, 50), (150, 84), (70, 84), (40, 56)], color=Rd, w=1.8)); out.append(L(44, 62, 37, 51, color=Rd, w=1.8, arrow=True))
+    for k, (x, y) in p.items(): out += [node(x, y, Plain(k), r=15, size=15), lab(x, 13, {"A": "0", "B": "1", "C": "2"}[k], Gy)]
+    return pic(*out, lab(110, 102, "back to 0", Rd), h=110)
 
 
 CUES = {
+"tarjan-scc": [
+    ("intuition", scc_ring(), "From $C$ a street leads back to $A$. So all three get back to $0$, and only $A$ is an entrance."),
+],
+"blossom": [
+    ("intuition", bl_ring(), "Five in a ring. Whoever stays over, the other four are two pairs of neighbours."),
+],
+"hopcroft-karp": [
+    ("intuition", hk_chain(), "Dashed is what they had before, blue is what they have now. Everybody moved over one place, and Bob has a job."),
+    ("konig", hk_proof(), "Every line touches the bar or Cleo. So there can't be more than two pairs.", "Take three helpers."),
+],
 "kahan-summation": [
     ("intuition", kahan_crumbs(), "Adding a tiny $x$ to a big sum: the last digit does not fit and is rounded off; Kahan keeps it in $c$ and adds it back next time."),
     ("neumaier", kahan_neumaier(), "On $1, 10^{100}, 1, -10^{100}$ plain summation and Kahan both return $0$; Neumaier's check of the larger operand returns $2$.", "Kahan's version assumes"),
@@ -320,16 +307,5 @@ CUES = {
 ],
 "bloomier-filter": [
     ("keys-outside", bloomier_outside(), "A key never inserted reads cells $0, 2, 5$ and gets $5 \\oplus 6 \\oplus 7 = 4$, garbage; its check bits do not match.", "A key that was never inserted"),
-],
-"tarjan-scc": [
-    ("intuition", tarjan_low(), "DFS from $a$: $b, c$ climb back to index $0$ and $e, f$ to $3$; $a$ and $d$ have low $=$ index, so each starts a component."),
-],
-"hopcroft-karp": [
-    ("intuition", hk_paths(), "Matched edges $1a$ and $2c$ (blue): the shortest augmenting path $0 \\to a \\to 1 \\to b$ (red) alternates unmatched and matched edges, and flipping it adds one."),
-    ("konig", hk_konig(), "Two matched edges, and the two red vertices $a$ and $2$ touch every edge: Kőnig's theorem.", "A maximum matching also gives"),
-],
-"blossom": [
-    ("shrinking-blossoms", "move:img/contracted.svg", "Shrink the blossom to one vertex, search, then expand the path."),
-    ("implementation", blossom_base(), "Contracting the odd cycle sets $base[v] = b$ for all five of its vertices; the search then treats them as one.", "The demo's code does not build"),
 ],
 }

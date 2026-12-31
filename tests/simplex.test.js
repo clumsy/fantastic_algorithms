@@ -67,5 +67,10 @@ module.exports = (C, { R }) => {
         ok(L.status === 'optimal' && L.steps === 2 ** d - 1 && Math.abs(L.value - 5 ** d) < 1e-6 && Math.abs(B.value - 5 ** d) < 1e-6, 'Klee-Minty d = ' + d + ': ' + L.steps);
         kmSteps.push(B.steps);
     }
+    {
+    // the carpenter: 2 doors and 6 windows bring 36, and one more hour brings 1, one more pane 1.5, one more frame nothing
+    const shop = b => C.simplex([[1, 0], [0, 2], [3, 2]], b, [3, 5]).value, near = (x, y) => Math.abs(x - y) < 1e-9;
+    ok(near(shop([4, 12, 18]), 36) && near(shop([4, 12, 19]), 37) && near(shop([4, 13, 18]), 37.5) && near(shop([5, 12, 18]), 36), 'doors and windows');
+    }
     return 'Klee-Minty: the largest coefficient rule takes 2^d - 1 pivots (Bland: ' + kmSteps.join(', ') + '); ' + counts.optimal + ' optimal, ' + counts.unbounded + ' unbounded, ' + counts.infeasible + " infeasible random LPs match brute force over vertices; Beale's example cycles under the largest coefficient rule after " + lg.steps + ' pivots, Bland\'s rule solves it in ' + bl.steps;
 };

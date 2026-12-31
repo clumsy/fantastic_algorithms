@@ -2,7 +2,7 @@
 import heapq
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
 TEXT = "abracadabra"
 freq = {}
@@ -24,29 +24,27 @@ def place(t, d):
         place(t["l"], d + 1); place(t["r"], d + 1)
         pos[id(t)] = ((pos[id(t["l"])][0] + pos[id(t["r"])][0]) / 2, d)
 place(root, 0)
-DX, DY, X0, Y0 = 70, 66, 40, 30
+DX, DY, X0, Y0 = 92, 70, 40, 26
 X = lambda t: X0 + pos[id(t)][0] * DX
 Y = lambda t: Y0 + pos[id(t)][1] * DY
 depth = max(d for _, d in pos.values())
-s = SVG(X0 * 2 + (nxt[0] - 1) * DX, Y0 + depth * DY + 80)
+s = SVG(X0 * 2 + (nxt[0] - 1) * DX, Y0 + depth * DY + 62)
 codes = {}
 def draw(t, code):
     if "sym" in t:
         codes[t["sym"]] = code
-        s.rect(X(t) - 17, Y(t) - 15, 34, 30, fill="#eef2ff", stroke="blue")
-        s.text(X(t), Y(t) + 1, t["sym"], size=15)
-        s.text(X(t), Y(t) + 12, t["w"], size=9, color="gray")
-        s.text(X(t), Y(t) + 32, code, size=12, color="blue")
+        s.rect(X(t) - 26, Y(t) - 17, 52, 34, fill="#eef2ff", stroke="blue")
+        s.text(X(t), Y(t) + 6, Plain(f"{t['sym']} {t['w']}"), size=20)
+        s.text(X(t), Y(t) + 40, Plain(code), size=19, color="blue")
         return
     for child, bit in ((t["l"], "0"), (t["r"], "1")):
         s.line(X(t), Y(t), X(child), Y(child), color="#999999", arrow=False)
-        s.text((X(t) + X(child)) / 2 + (-9 if bit == "0" else 9), (Y(t) + Y(child)) / 2, bit, size=12, color="red")
+        s.text((X(t) + X(child)) / 2 + (-12 if bit == "0" else 12), (Y(t) + Y(child)) / 2, Plain(bit), size=18, color="red")
         draw(child, code + bit)
-    s.circle(X(t), Y(t), 14, fill="white")
-    s.text(X(t), Y(t) + 5, t["w"], size=12)
+    s.circle(X(t), Y(t), 18, fill="white")
+    s.text(X(t), Y(t) + 6, Plain(str(t["w"])), size=18)
 draw(root, "")
 bits = sum(freq[c] * len(codes[c]) for c in freq)
-s.text(14, Y0 + depth * DY + 56, f'"{TEXT}": {bits} bits with these codes (blue), against {8 * len(TEXT)} in ASCII;', anchor="start", size=11, color="gray")
-s.text(14, Y0 + depth * DY + 71, "circles hold the weights of the merged trees", anchor="start", size=11, color="gray")
+assert bits == 23
 s.save("img/tree.svg")
-print(codes, bits)
+

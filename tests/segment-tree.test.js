@@ -14,5 +14,10 @@ module.exports = (C, { R }) => {
     let worst = 0, full = 0;
     for (let q = 0; q < 2000; q++) { const l = R(n), r = l + R(n - l); let v = 0, f = 0; T.query(l, r, (k, lo, hi, whole) => { v++; if (whole) f++; }); worst = Math.max(worst, v); full = Math.max(full, f); }
     ok(worst <= 4 * 17 && full <= 2 * 16, 'visits ' + worst + ', full nodes ' + full);
+    {
+    // the post's eight people: 2 to 6 earn 20, the smallest 1; after 3 more for each 35 and 4, and person 3 has 10
+    const pay = new C.LazySegTree([5, 2, 7, 1, 4, 6, 3, 8]), q1 = pay.query(1, 5); pay.add(1, 5, 3); const q2 = pay.query(1, 5), q3 = pay.query(2, 2);
+    ok(q1.sum === 20 && q1.min === 1 && q2.sum === 35 && q2.min === 4 && q3.sum === 10 && pay.query(0, 7).sum === 51, 'eight people');
+    }
     return 'n = 65,536: at most ' + worst + ' nodes visited and ' + full + ' whole blocks used per query';
 };

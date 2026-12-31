@@ -1,28 +1,22 @@
-"""An Eulerian circuit found by Hierholzer: the first loop, and the edges numbered in tour order."""
-EDGES = [(0, 1), (1, 2), (2, 0), (1, 3), (3, 4), (4, 1), (2, 4), (4, 5), (5, 2)]
-N = 6
-adj = {v: [] for v in range(N)}
-for i, (u, v) in enumerate(EDGES): adj[u].append((v, i)); adj[v].append((u, i))
-used, ptr, stack, path, first = [False] * len(EDGES), [0] * N, [0], [], []
-while stack:
-    v = stack[-1]
-    while ptr[v] < len(adj[v]) and used[adj[v][ptr[v]][1]]: ptr[v] += 1
-    if ptr[v] == len(adj[v]):
-        path.append(stack.pop()); continue
-    w, i = adj[v][ptr[v]]; ptr[v] += 1; used[i] = True; stack.append(w)
-    if not path: first.append(i)                 # edges of the first walk, before the first dead end
-path.reverse()
-order = {}
-for k in range(len(path) - 1):
-    u, v = path[k], path[k + 1]
-    for i, (a, b) in enumerate(EDGES):
-        if i not in order and {a, b} == {u, v}: order[i] = k + 1; break
-POS = {0: (0, 0), 1: (1.2, 1.2), 2: (1.2, -1.2), 3: (2.6, 2.0), 4: (2.6, 0), 5: (2.6, -2.0)}
-with open("dot/tour.dot", "w") as f:
-    f.write('graph g {\n  layout=neato;\n  node [fontname="Times", shape=circle, width=0.4, fixedsize=true];\n  edge [fontname="Times", fontsize=12];\n')
-    for v in range(N): f.write(f'  {v} [pos="{POS[v][0]},{POS[v][1]}!"];\n')
-    for i, (u, v) in enumerate(EDGES):
-        col = "blue" if i in first else "red"
-        f.write(f'  {u} -- {v} [label="{order[i]}", color={col}, fontcolor={col}, penwidth=2];\n')
-    f.write("}\n")
-print("tour", path, "first walk", [EDGES[i] for i in first])
+"""house: the little house in one stroke. The first walk A B D A C B (blue) gets stuck, and the loop C D E C (red) is put in
+at C; the numbers are the order of the finished drawing."""
+import sys
+sys.path.insert(0, "../tools")
+from svg import SVG, Plain
+
+P = {"A": (70, 300), "B": (250, 300), "C": (70, 130), "D": (250, 130), "E": (160, 34)}
+first, loop = "ABDACB", "CDEC"
+whole = "ABDA" + loop + "B"
+lines = [frozenset(p) for p in zip(whole, whole[1:])]
+assert len(lines) == len(set(lines)) == 8 and set(map(frozenset, zip(first, first[1:]))) | set(map(frozenset, zip(loop, loop[1:]))) == set(lines)
+s = SVG(330, 336)
+at = {"AB": (0, 24), "BD": (17, 6), "AD": (-34, 22), "AC": (-17, 6), "CD": (0, -9), "DE": (15, -4), "CE": (-15, -4), "BC": (34, 22)}
+for k, (a, b) in enumerate(zip(whole, whole[1:]), 1):
+    col = "red" if 5 <= k <= 7 else "blue"
+    (x1, y1), (x2, y2) = P[a], P[b]
+    s.line(x1, y1, x2, y2, color=col, arrow=False, sw=2.6)
+    dx, dy = at["".join(sorted(a + b))]
+    s.text((x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy, Plain(str(k)), size=19, color=col)
+for v, (x, y) in P.items():
+    s.circle(x, y, 17, fill="white", stroke="black", sw=1.6); s.text(x, y + 7, Plain(v), size=20)
+s.save("img/house.svg")

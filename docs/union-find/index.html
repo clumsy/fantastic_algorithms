@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Union-Find</title>
     <!-- preview -->
-    <meta name="description" content="Merging sets and asking whether two elements share one, in almost constant time, with union by rank and path compression."/>
+    <meta name="description" content="Bridges are built between islands, and people keep asking whether they can walk from here to there. You don&#x27;t need the map for it. One signpost on each island is enough, and two small tricks keep the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/union-find/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Union-Find"/>
-    <meta property="og:description" content="Merging sets and asking whether two elements share one, in almost constant time, with union by rank and path compression."/>
+    <meta property="og:description" content="Bridges are built between islands, and people keep asking whether they can walk from here to there. You don&#x27;t need the map for it. One signpost on each island is enough, and two small tricks keep the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/union-find/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,154 +37,100 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Islands are being joined by bridges, one at a time. After each new
-bridge somebody asks: can I walk from here to there now? Searching the
-whole map again for every question is slow. Union-find (or "disjoint
-set") answers almost at once.</p>
-<p>It keeps track of a collection of elements split into
-groups and supports two operations: merge two groups, and ask which
-group an element belongs to. It shows up in Kruskal's minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning
-tree</span> algorithm, in finding connected components, and in the
-unification step of Hindley-Milner type inference. I'm fond of it
-because two small heuristics, each a couple of lines, take it from
-linear time per operation to effectively constant.</p>
+<p>In a country of islands one bridge after the other is built. After each one somebody asks, can I walk from here to there now?</p>
+<p>You could take the map each time and look for a way. With ten islands that is fine. With a million islands and a million questions it takes days.</p>
+<p>But nobody wants to know the way. They only want to know <em>whether</em> there is one. For that you don't need the map. You need one signpost on each island, and nothing else.</p>
+<p>The same question comes up when you want to know who belongs together. Are these two accounts the same person? Which pixels are one spot? Would this cable close a circle?</p>
+<p>I like it because two tiny tricks turn something slow into something that is almost for nothing.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="3">Let every set elect a representative, and let each element point to someone in its set, so that following the pointers leads to the representative. Merging two sets is then one pointer from one representative to the other. Keep the trees shallow by hanging the smaller tree under the larger, and after every lookup point everything you passed straight at the representative, so the next lookup is quick.</p>
+<p data-cue="0">Every group has a capital, and every other member has a signpost that leads there. Two belong together if their signs lead to the same capital. To join two groups you put up one signpost, from one capital to the other. The ways stay short if the small group joins the large one, and if everybody who has walked a way turns the signs behind them straight to the capital.</p>
 
-<h3 id="a-forest">A Forest</h3>
-<p>Each group is stored as a tree in which every element points to its
-parent. The root points to itself and acts as the group's
-<em>representative</em>. Two elements are in the same group exactly
-when they lead to the same root.</p>
-<p>Initially every element is its own group:</p>
-<img src="img/singletons.svg" alt="eight singleton sets" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>The whole structure is an array, <code>parent</code>, with
-<code>parent[i] = i</code> for every $i$.</p>
+<h3 id="a-forest">Six Islands</h3>
+<p>Islands that hang together have one capital. Every other island has a signpost. It points to the capital, or to an island from which you get there. At the beginning each island is its own capital.</p>
+<p>Now a bridge is built. Follow the signs from both ends until you stand in two capitals. Then <b>one capital gets a signpost to the other.</b> That is all. Nobody else has to change anything:</p>
+<table class="steps words">
+<thead><tr><th>new bridge</th><th>the capitals there</th><th>new signpost</th></tr></thead>
+<tbody>
+<tr><td>A and B</td><td>A and B</td><td>B to A</td></tr>
+<tr><td>C and D</td><td>C and D</td><td>D to C</td></tr>
+<tr><td>B and D</td><td>A and C</td><td class="result">C to A</td></tr>
+<tr><td>E and F</td><td>E and F</td><td>F to E</td></tr>
+</tbody>
+</table>
+<p>Look at the third bridge. It goes from $B$ to $D$, but the signpost is put up in $C$. The island $D$ comes along by itself, since its sign points to $C$ anyway:</p>
+<img src="img/forest.svg" alt="left the map with six islands and four bridges, A to B, B to D, D to C, and E to F; right the signposts, B and C pointing to A, D to C, F to E, with the capitals A and E in blue" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>Can you walk from $D$ to $B$? From $D$ the signs lead to $C$ and on to $A$. From $B$ they lead to $A$ as well. The same capital, so yes. And from $D$ to $F$? $F$ leads to $E$, which is another capital. So no.</p>
 
-<h3 id="find-and-union">Find and Union</h3>
-<p>$\text{find}(x)$ follows parent pointers from $x$ until it reaches
-a root and returns that root.</p>
-<p>$\text{union}(a, b)$ finds both roots and, if they differ, makes one
-point at the other. The trees are merged by changing a single
-pointer.</p>
-<p data-cue="0">Consider $\text{union}(0, 1)$, $\text{union}(2, 3)$,
-$\text{union}(1, 3)$ and $\text{union}(4, 5)$, each time making $a$'s
-root a child of $b$'s root. Roots are drawn in bold:</p>
-<div class="cue-moved" data-section="find-and-union"><img src="img/forest.svg" alt="forest after four unions" style="display: block; width: 35%; margin: 2em auto;"/></div><!-- /cue-moved -->
-<p>For example, $\text{union}(1, 3)$ found root $1$ for $1$ and root $3$
-for $3$, and set $\text{parent}[1] = 3$. Element $0$ came along
-without being touched. Now $\text{find}(0) = \text{find}(2) = 3$,
-so $0$ and $2$ are in the same group.</p>
+<h3 id="union-by-rank">First Trick: Small Joins Large</h3>
+<p>There is one danger. If you are unlucky, the signs form one long chain. Then from the last island you have to read all of them. With a million islands that is a million signs for a single question:</p>
+<img src="img/chain.svg" alt="left a chain of six islands, each pointing to the next, with the capital at the top; right the same six islands, five of them pointing straight to the capital" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>The cure is simple. When two capitals meet, the one with the shorter ways below it gets the signpost. The other one stays as it is, and its ways don't get any longer. Only if both are equally long, they grow by one.</p>
+<p>So a way of length $1$ needs at least two islands, a way of length $2$ at least four, then eight. Each time it takes twice as many. With a million islands no way is longer than $19$.</p>
 
-<h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>Think of each set as a company with a chain of command. Everyone reports to a boss,
-and the chief at the top, who reports to no one, stands for the whole company: two
-people are in the same company exactly when their chains end at the same chief. A
-merger needs no reorganisation, only one chief starting to report to the other.
-Finding your chief means climbing the chain, and once you know the answer you may as
-well report to the chief directly, which is path compression:</p>
-<img src="img/companies.svg" alt="two companies drawn as trees with chiefs 0 and 8; the merger makes 8 report to 0, and find(7) climbs 7, 6, 4, 2 to 0, after which 7, 6 and 4 report to 0 directly" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="path-compression">Second Trick: Correct the Signs</h3>
+<p>Suppose you stand on $G$ and follow the signs through $F$, $D$ and $B$ to $A$. Now you know the capital. Why let the next one walk the same long way? <b>Go back once and turn all the signs you have read straight to $A$:</b></p>
+<img src="img/shortcut.svg" alt="left the way from G through F, D and B to the capital A in red; right the same islands after the question, G, F, D and B all pointing straight to A, in blue" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>The next question from there takes one step. And the islands that hang on them get closer too, without anybody having been there.</p>
 
-<h3 id="the-problem">The Problem</h3>
-<p>Nothing so far stops the trees from becoming long chains. Running
-$\text{union}(0, 1), \text{union}(1, 2), \ldots, \text{union}(4, 5)$
-produces:</p>
-<img src="img/chain.svg" alt="a chain of six elements" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>Now $\text{find}(0)$ visits every element, and in general a
-sequence of $n$ operations can cost $O(n^2)$. Two independent fixes
-deal with this: one when trees are joined, the other when they are
-walked.</p>
+<h3 id="how-fast">How Much Does It Help?</h3>
+<p>I tried it with $100{,}000$ islands, $200{,}000$ bridges and as many questions. How many signs do you read for one question on average?</p>
+<table class="steps">
+<thead><tr><th></th><th>signs per question</th><th>longest way</th></tr></thead>
+<tbody>
+<tr><td>without any trick</td><td>5,251</td><td>16,856</td></tr>
+<tr><td>small joins large</td><td>1.47</td><td>6</td></tr>
+<tr><td>correct the signs</td><td>2.58</td><td>6</td></tr>
+<tr><td>both</td><td class="result">0.83</td><td>3</td></tr>
+</tbody>
+</table>
+<p>One of the two is almost enough. With both you usually read less than one sign, because many who ask are in the capital already. In theory it still grows with the number of islands. But for as many islands as there are atoms in the universe it wouldn't be more than four.</p>
 
-<h3 id="union-by-rank">Union by Rank</h3>
-<p>When joining two trees, attach the shorter one beneath the root of
-the taller one. Its height doesn't change, unless both trees were
-equally tall, in which case it grows by one.</p>
-<p data-cue="1">Each root stores a <em>rank</em>, an upper bound on its tree's
-height, so nothing needs to be measured. Below, the tree rooted at
-$4$ (rank $1$) is attached under $0$ (rank $2$), and $0$ keeps rank
-$2$:</p>
-<div class="cue-moved" data-section="union-by-rank"><img src="img/rank.svg" alt="union by rank attaching a shorter tree under a taller one" style="display: block; width: 30%; margin: 2em auto;"/></div><!-- /cue-moved -->
-<p>A tree of rank $r$ only exists if two trees of rank $r - 1$ were
-joined, so it contains at least $2^r$ elements. Ranks therefore never
-exceed $\log_2 n$, and neither does the length of any find. With a
-million elements, no find takes more than $19$ steps. The chain
-from before becomes a star: every union attaches a single element to
-the rank-$1$ root.</p>
-<p>Union by size, which attaches the tree with fewer elements, has the
-same guarantee.</p>
-
-<h3 id="path-compression">Path Compression</h3>
-<p>A find has to walk from $x$ to the root anyway. Having found the
-root, it can go over the same path again and point every node on it
-directly at the root. The next find from any of those nodes takes
-one step.</p>
-<p>Consider $\text{find}(7)$ in the tree below, with the path it walks
-in red:</p>
-<img src="img/before.svg" alt="find path from 7 to the root" style="display: block; width: 25%; margin: 2em auto;"/>
-<p>After compression, $7$, $6$ and $4$ point straight at the root
-(blue). Node $2$ already did. The subtrees hanging off the path, $5$
-under $2$ for instance, move up with their parents:</p>
-<img src="img/after.svg" alt="the same tree after path compression" style="display: block; width: 40%; margin: 2em auto;"/>
-<p>Compression doesn't update ranks. That's why rank is described as
-an upper bound on height rather than the height itself.</p>
-
-<h3 id="how-fast">How Fast?</h3>
-<p>With both heuristics, a sequence of $m$ operations on $n$ elements
-takes $O(m \, \alpha(n))$ time. Here $\alpha$ is the inverse of the
-Ackermann function, which grows so slowly that $\alpha(n) \leq 4$ for
-any $n$ that could be written down in the observable universe. Tarjan
-proved the bound in 1975, and Fredman and Saks showed in 1989 that no
-data structure for this problem can do better.</p>
-<p data-cue="2">The practical difference is large. Running $400{,}000$ random
-operations (half unions, half finds) on $100{,}000$ elements with the
-demo's implementation:</p>
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what happens to the bridges:</p>
 <ul>
-<li>Neither heuristic: $5{,}251$ pointer hops per find, deepest tree $16{,}856$.</li>
-<li>Union by rank only: $1.47$ hops per find, deepest tree $6$.</li>
-<li>Path compression only: $2.58$ hops per find, deepest tree $6$.</li>
-<li>Both: $0.83$ hops per find, deepest tree $3$.</li>
+<li><b>Bridges are only added, and you ask in between.</b> Take this.</li>
+<li><b>All bridges are there from the beginning.</b> Then it is enough to walk through the map once and <a href="../bfs-dfs/index.html">colour what hangs together</a>.</li>
+<li><b>You want the way itself.</b> The signposts don't show it. <a href="../bfs-dfs/index.html">Search the map</a> for it.</li>
+<li><b>Bridges also break down.</b> That is much harder. If you know in advance when, there is <a href="../offline-dynamic-connectivity/index.html">a trick with layers of clothes</a>.</li>
+<li><b>You want to connect everything as cheaply as possible.</b> Take the cheapest bridge first and leave out those that join nothing new. That is <a href="../minimum-spanning-tree/index.html">Kruskal's method</a>, and this is what makes it fast.</li>
 </ul>
 
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The signpost belongs in the capital.</b> It is tempting to turn $B$'s own sign to $D$. Then $B$ changes sides, and everybody else in its country is left behind. Try it in the demo with the box "break it".</p>
+<p><b>Do nothing if it is the same capital.</b> Then the bridge joins nothing new. If you put up a sign anyway, the capital points to itself in a circle, and the search never ends.</p>
+<p><b>You can't go back.</b> Once the signs are turned, nobody knows any more which bridge brought whom together. If you have to undo something, don't correct the signs, and write down every change.</p>
+<p><b>Keep other things in the capital.</b> How many islands belong to it, or which one is the largest? Write it down there, and add it up when two countries join.</p>
+<p>In books this is union-find or disjoint sets. The tricks are union by rank and path compression. Robert Tarjan proved in 1975 how fast it is with both, and later it was shown that nobody can do better.</p>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">make</span>(n) {
-  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
-    parent[i] <span class="tk-op">&lt;-</span> i
-    rank[i] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+<pre><code><span class="tk-fn">start</span>(n) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> island i {
+    sign[i] <span class="tk-op">&lt;-</span> i          <span class="tk-com"># its own capital</span>
+    length[i] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>        <span class="tk-com"># of the ways below it</span>
   }
 }
 
-<span class="tk-fn">find</span>(x) {
-  <span class="tk-kw">let</span> root = x
-  <span class="tk-kw">while</span> parent[root] <span class="tk-op">!=</span> root
-    root <span class="tk-op">&lt;-</span> parent[root]
-
-  <span class="tk-com"># path compression: second walk, repointing at the root</span>
-  <span class="tk-kw">while</span> parent[x] <span class="tk-op">!=</span> root {
-    <span class="tk-kw">let</span> next = parent[x]
-    parent[x] <span class="tk-op">&lt;-</span> root
+<span class="tk-fn">capital</span>(x) {
+  c <span class="tk-op">&lt;-</span> x
+  <span class="tk-kw">while</span> sign[c] <span class="tk-op">!=</span> c: c <span class="tk-op">&lt;-</span> sign[c]
+  <span class="tk-kw">while</span> sign[x] <span class="tk-op">!=</span> c {    <span class="tk-com"># correct the signs</span>
+    next <span class="tk-op">&lt;-</span> sign[x]
+    sign[x] <span class="tk-op">&lt;-</span> c
     x <span class="tk-op">&lt;-</span> next
   }
-  <span class="tk-kw">return</span> root
+  <span class="tk-kw">return</span> c
 }
 
-<span class="tk-fn">union</span>(a, b) {
-  <span class="tk-kw">let</span> ra = <span class="tk-fn">find</span>(a)
-  <span class="tk-kw">let</span> rb = <span class="tk-fn">find</span>(b)
-  <span class="tk-kw">if</span> ra <span class="tk-op">==</span> rb <span class="tk-kw">then</span>
-    <span class="tk-kw">return</span>              <span class="tk-com"># already in the same group</span>
-
-  <span class="tk-com"># union by rank: shorter tree goes under the taller one</span>
-  <span class="tk-kw">if</span> rank[ra] &lt; rank[rb] <span class="tk-kw">then</span>
-    swap ra <span class="tk-kw">and</span> rb
-  parent[rb] <span class="tk-op">&lt;-</span> ra
-  <span class="tk-kw">if</span> rank[ra] <span class="tk-op">==</span> rank[rb] <span class="tk-kw">then</span>
-    rank[ra] <span class="tk-op">&lt;-</span> rank[ra] + <span class="tk-num">1</span>
+<span class="tk-fn">bridge</span>(a, b) {
+  a <span class="tk-op">&lt;-</span> <span class="tk-fn">capital</span>(a)
+  b <span class="tk-op">&lt;-</span> <span class="tk-fn">capital</span>(b)
+  <span class="tk-kw">if</span> a = b: <span class="tk-kw">return</span>        <span class="tk-com"># nothing new</span>
+  <span class="tk-kw">if</span> length[a] &lt; length[b]: swap a <span class="tk-kw">and</span> b
+  sign[b] <span class="tk-op">&lt;-</span> a            <span class="tk-com"># small joins large</span>
+  <span class="tk-kw">if</span> length[a] = length[b]: add <span class="tk-num">1</span> to length[a]
 }
 </code></pre>
-<p>A common one-pass variant, <em>path halving</em>, sets
-<code>parent[x] &lt;- parent[parent[x]]</code> while walking up. It
-has the same bound and needs no second loop.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\alpha(n))$ amortised" data-memory="$O(n)$">
@@ -193,10 +139,8 @@ has the same bound and needs no second loop.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can run a sequence of operations and see the resulting
-forest. Turn the heuristics off to watch the chains form.</p>
-<p>Then <em>break it</em>: let $b$ itself report to $a$, and not $b$'s root to $a$'s
-root. It is only a small shortcut. Who gets lost?</p>
+<p>Eight islands with the numbers $0$ to $7$. Build bridges and see where the signposts point. The grey number in a capital says how long the ways to it can be at most. Turn off both tricks, press "One after the other", and see the chain.</p>
+<p>Then <em>break it</em>. Let $b$ itself get the new signpost, and not its capital. It is only a small shortcut. Who gets lost?</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/viz.js" integrity="sha512-vnRdmX8ZxbU+IhA2gLhZqXkX1neJISG10xy0iP0WauuClu3AIMknxyDjYHEpEhi8fTZPyOCWgqUCnEafDB/jVQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/full.render.js" integrity="sha512-1zKK2bG3QY2JaUPpfHZDUMe3dwBwFdCDwXQ01GrKSd+/l0hqPbF+aak66zYPUZtn+o2JYi1mjXAqy5mW04v3iA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
@@ -254,7 +198,7 @@ function graphviz(uf, lost) {
     let out = 'digraph forest {\nrankdir=BT;\nnode [shape=circle, fontname="Times"];\n';
     lost.forEach(i => out += i + ' [style=dashed, color=red];\n');
     uf.parent.forEach((p, i) => {
-        if (p === i) out += i + ' [penwidth=2' + (uf.byRank && uf.roots ? ', xlabel=<<font color="gray">' + uf.rank[i] + '</font>>' : '') + '];\n';
+        if (p === i) out += i + ' [penwidth=2' + (uf.byRank && uf.roots ? ', label=<' + i + '<br/><font color="gray" point-size="11">' + uf.rank[i] + '</font>>' : '') + '];\n';
         else out += i + ' -> ' + p + ';\n';
     });
     return out + '}';
@@ -272,18 +216,18 @@ function run() {
     for (let op of ops) {
         let parts = op.split(/\s+/);
         let args = parts.slice(1).map(v => parseInt(v, 10));
-        if (args.some(v => !(v >= 0 && v < n))) { log.push('skipped "' + op + '": elements are 0 to ' + (n - 1)); continue; }
-        if (parts[0] === 'union' && args.length === 2) {
+        if (args.some(v => !(v >= 0 && v < n))) { log.push('there is no such island in "' + op + '"'); continue; }
+        if (parts[0] === 'bridge' && args.length === 2) {
             uf.union(args[0], args[1]); right.union(args[0], args[1]);
             if (!uf.roots && !first) { let l = leftBehind(right, uf, args[0]); if (l.length) first = { op, b: args[1], lost: l }; }
         }
-        else if (parts[0] === 'find' && args.length === 1) { finds++; log.push('find(' + args[0] + ') = ' + uf.find(args[0])); }
-        else log.push('skipped "' + op + '": use "union a b" or "find a"');
+        else if (parts[0] === 'ask' && args.length === 1) { finds++; log.push('The capital of ' + args[0] + ' is ' + uf.find(args[0])); }
+        else log.push('I don\'t understand "' + op + '", write "bridge 1 2" or "ask 1"');
     }
     let groups = f => f.parent.filter((p, i) => p === i).length, hops = uf.hops, names = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] + '';
-    log.push(groups(uf) + ' group(s), ' + hops + ' parent pointer(s) followed in total');
-    let verdict = uf.roots ? '' : !first ? 'No harm this time: the groups are right.' :
-        'There should be ' + groups(right) + ' group' + (groups(right) === 1 ? '' : 's') + '. It first went wrong at ' + first.op + ': ' + first.b + ' changed sides, but ' + names(first.lost) + (first.lost.length > 1 ? ' were' : ' was') + ' left behind.';
+    log.push('There ' + (groups(uf) === 1 ? 'is 1 country' : 'are ' + groups(uf) + ' countries') + ', and ' + hops + (hops === 1 ? ' sign was read' : ' signs were read') + ' in all');
+    let verdict = uf.roots ? '' : !first ? 'No harm this time, the countries are right.' :
+        'There should be ' + groups(right) + (groups(right) === 1 ? ' country' : ' countries') + '. It first went wrong at "' + first.op + '". ' + first.b + ' changed sides, but ' + names(first.lost) + (first.lost.length > 1 ? ' were' : ' was') + ' left behind.';
     if (first) lost = first.lost;
 
     new Viz().renderSVGElement(graphviz(uf, lost)).then(svg => {
@@ -296,7 +240,7 @@ function run() {
         el.innerHTML = '';
         el.appendChild(svg);
         let p = document.createElement('p');
-        p.textContent = log.join('; ') + '. ' + verdict;
+        p.textContent = log.join('. ') + '. ' + verdict;
         el.appendChild(p);
     }).catch(e => alert('dot: ' + e));
 }
@@ -304,7 +248,7 @@ function run() {
 function randomOps() {
     let n = parseInt(document.getElementById('n').value, 10) || 8;
     let ops = [];
-    for (let i = 0; i < n; i++) ops.push('union ' + Math.floor(Math.random() * n) + ' ' + Math.floor(Math.random() * n));
+    for (let i = 0; i < n; i++) ops.push('bridge ' + Math.floor(Math.random() * n) + ' ' + Math.floor(Math.random() * n));
     document.getElementById('ops').value = ops.join(', ');
     run();
 }
@@ -312,8 +256,8 @@ function randomOps() {
 function chainOps() {
     let n = parseInt(document.getElementById('n').value, 10) || 8;
     let ops = [];
-    for (let i = 0; i + 1 < n; i++) ops.push('union ' + i + ' ' + (i + 1));
-    ops.push('find 0');
+    for (let i = 0; i + 1 < n; i++) ops.push('bridge ' + i + ' ' + (i + 1));
+    ops.push('ask 0');
     document.getElementById('ops').value = ops.join(', ');
     run();
 }
@@ -327,16 +271,16 @@ function chainOps() {
 }
 </style>
 <div id="demo">
-  <label>elements <input type="number" id="n" value="8" min="1" max="200" style="width: 4em;" /></label>
-  <label><input type="checkbox" id="byRank" onchange="run()" checked /> union by rank</label>
-  <label><input type="checkbox" id="compress" onchange="run()" checked /> path compression</label>
+  <label>islands <input type="number" id="n" value="8" min="1" max="200" style="width: 4em;" /></label>
+  <label><input type="checkbox" id="byRank" onchange="run()" checked /> small joins large</label>
+  <label><input type="checkbox" id="compress" onchange="run()" checked /> correct the signs</label>
   <br />
-  <input type="text" id="ops" value="union 0 1, union 2 3, union 1 3, union 4 5, union 6 7, union 5 7, union 3 7, find 0" style="width: 100%;" />
+  <input type="text" id="ops" value="bridge 0 1, bridge 2 3, bridge 1 3, bridge 4 5, bridge 6 7, bridge 5 7, bridge 3 7, ask 7" style="width: 100%;" />
   <br />
-  <button onClick="run()">Run</button>
-  <button onClick="chainOps()">Chain</button>
-  <button onClick="randomOps()">Random unions</button>
-  <div class="break-it"><input type="checkbox" id="ufbreak" onchange="run()"/> <label for="ufbreak">break it</label> <code class="right">parent[rb] &lt;- ra</code> <span class="wrong">&rarr; <code>parent[b] &lt;- a</code></span></div>
+  <button onClick="run()">Build</button>
+  <button onClick="chainOps()">One after the other</button>
+  <button onClick="randomOps()">Other bridges</button>
+  <div class="break-it"><input type="checkbox" id="ufbreak" onchange="run()"/> <label for="ufbreak">break it</label> <code class="right">sign[capital(b)] &lt;- a</code> <span class="wrong">&rarr; <code>sign[b] &lt;- a</code></span></div>
   <div id="forest"></div>
 </div>
 <script>
@@ -354,13 +298,13 @@ run();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Ask for the chief. To merge, let one chief report to the other.</p>
-<details class="recall"><summary>Why hang the shorter tree under the taller one, and not the other way round?</summary>
-<p>The height of the taller tree then stays as it is. The other way round, everything in the taller tree would move one step further from the root.</p></details>
-<details class="recall"><summary>$\text{union}(3, 7)$ is called, but the two are in the same group already. What should happen?</summary>
-<p>Nothing. Both finds return the same root, so there is nothing to join. Kruskal's algorithm uses this to notice that an edge would close a cycle.</p></details>
+<p class="remember">Follow the signs to the capital. To join two countries, one capital gets a signpost to the other.</p>
+<details class="recall"><summary>Two countries join. Why does the one with the shorter ways get the signpost?</summary>
+<p>Everybody in it has one step more after that. If it is the one with the shorter ways, the longest way of all doesn't grow.</p></details>
+<details class="recall"><summary>A new bridge joins $C$ and $G$, and both have the same capital. What do you do?</summary>
+<p>Nothing. They hung together already. Kruskal's method uses this to notice that a cable would only close a circle.</p></details>
 <details class="recall"><summary>Can you also take a bridge away again?</summary>
-<p>Not easily. The pointers don't say which union put an element where, and path compression mixes the trees further. You need a version that writes down every change and undoes them in reverse order.</p></details>
+<p>Not easily. The signs don't tell you which bridge brought whom together. You would have to write down every change and undo them in reverse order.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -369,16 +313,12 @@ run();
 <li><a rel="external" href="https://dl.acm.org/doi/10.1145/364099.364331">An Improved Equivalence Algorithm</a> - Galler and Fischer (1964), where the forest representation comes from.</li>
 <li class="related"><a href="../karger-min-cut/index.html">Karger's Min Cut</a> - random contraction, tracked with union-find.</li>
 <li class="related"><a href="../partition-refinement/index.html">Partition Refinement</a> - the reverse: splitting classes instead of merging them.</li>
-<li class="related"><a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a> - connected components by searching the graph.</li>
 <li class="related"><a href="../flood-fill/index.html">Flood Fill</a> - counting the regions of an image.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="3" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="50.0" y1="33.0" x2="50.0" y2="25.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="50.0" y1="61.0" x2="50.0" y2="53.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="50.0" y1="89.0" x2="50.0" y2="81.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><circle cx="50.0" cy="14.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="50.0" cy="42.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="50.0" cy="70.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="50.0" cy="98.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><line x1="80.0" y1="56.0" x2="110.0" y2="56.0" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><line x1="137.2" y1="62.6" x2="163.7" y2="25.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="170.0" y1="61.0" x2="170.0" y2="27.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="202.8" y1="62.6" x2="176.3" y2="25.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="170.0" cy="16.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="132.0" cy="70.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="170.0" cy="70.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="208.0" cy="70.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(123.31,102.00) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-728l0 728l-88 0l0-728zM969-728l0 728l-88 0l0-728zM1864 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319zM2639 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3220 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3820 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4413-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Path compression: after one find from the bottom of a chain, every node on the path points straight at the root.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="find-and-union" data-moved="1"><img src="img/forest.svg" alt="forest after four unions" style="display: block; width: 100%;"/><figcaption>find walks to the root; union links one root under the other.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="union-by-rank" data-moved="1"><img src="img/rank.svg" alt="union by rank attaching a shorter tree under a taller one" style="display: block; width: 100%;"/><figcaption>Attach the shorter tree under the taller: height stays O(log n).</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="how-fast"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><path transform="translate(24.08,23.00) scale(0.012)" fill="gray" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1251 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1708-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1908-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2641 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2994 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><rect x="69.6" y="8.0" width="105.0" height="20.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><path transform="translate(178.60,23.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM668 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1494 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM2115-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(38.66,51.00) scale(0.012)" fill="blue" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM606 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1103-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1689-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/><rect x="69.6" y="36.0" width="1.5" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(73.60,51.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM551 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM754-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1439 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(7.72,79.00) scale(0.012)" fill="darkgreen" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1248 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2124 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2736 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3325 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3864 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4392 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="69.6" y="64.0" width="1.5" height="20.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1" rx="0"/><path transform="translate(73.70,79.00) scale(0.012)" fill="darkgreen" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1175 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM1786 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(38.04,107.00) scale(0.012)" fill="red" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1504-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1704-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><rect x="69.6" y="92.0" width="1.5" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="0"/><path transform="translate(73.60,107.00) scale(0.012)" fill="red" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1181 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM1801 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>Pointer hops per find over $400{,}000$ random operations: $5{,}251$ with neither heuristic, $0.83$ with both.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 128" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="96.0" y1="99.0" x2="96.0" y2="81.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="88.0" y1="55.8" x2="69.2" y2="31.8" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="32.0" y1="55.8" x2="50.8" y2="31.8" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="180.0" y1="79.0" x2="180.0" y2="55.0" stroke="#999999" stroke-width="2" marker-end="url(#cue-ar-gray)"/><circle cx="60.0" cy="20.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(55.17,25.00) scale(0.014)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="24.0" cy="66.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(19.42,71.00) scale(0.014)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="96.0" cy="66.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(90.89,71.00) scale(0.014)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="96.0" cy="112.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(90.95,117.00) scale(0.014)" fill="black" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><circle cx="180.0" cy="40.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(175.79,45.00) scale(0.014)" fill="blue" d="M88 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82z"/><circle cx="180.0" cy="92.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(175.87,97.00) scale(0.014)" fill="black" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314z"/></svg><figcaption>From $D$ and from $B$ the signs lead to $A$, so they belong together. From $F$ they lead to $E$.</figcaption></figure>
 </aside>
 </article>
       </div>

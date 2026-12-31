@@ -44,17 +44,17 @@ function kmpSteps(text, p) {
     const pi = prefixFunction(p), frames = [], hits = [];
     let k = 0;
     for (let i = 0; i < text.length; i++) {
-        frames.push({ line: 0, i, k, start: i - k, hits: hits.slice(), note: 'read text[' + i + '] = "' + text[i] + '" with ' + k + ' pattern characters matched' });
+        frames.push({ line: 0, i, k, start: i - k, hits: hits.slice(), note: 'the next letter is "' + text[i] + '", and ' + k + (k === 1 ? ' letter fits' : ' letters fit') + ' so far' });
         while (k > 0 && text[i] !== p[k]) {
             const from = k; k = pi[k - 1];
-            frames.push({ line: 1, i, k, start: i - k, from, hits: hits.slice(), note: '"' + text[i] + '" ≠ "' + p[from] + '": fall back from ' + from + ' to π[' + (from - 1) + '] = ' + k + ', shifting the pattern by ' + (from - k) });
+            frames.push({ line: 1, i, k, start: i - k, from, hits: hits.slice(), note: '"' + text[i] + '" is not "' + p[from] + '"; after ' + from + (from === 1 ? ' letter' : ' letters') + ' the note says ' + k + ', so push the word by ' + (from - k) });
         }
-        if (text[i] === p[k]) { k++; frames.push({ line: 2, i, k, start: i - k + 1, hits: hits.slice(), note: '"' + text[i] + '" matches: ' + k + ' characters matched' }); }
-        else frames.push({ line: 2, i, k, start: i, miss: true, hits: hits.slice(), note: '"' + text[i] + '" ≠ "' + p[0] + '": nothing matched, move on' });
+        if (text[i] === p[k]) { k++; frames.push({ line: 2, i, k, start: i - k + 1, hits: hits.slice(), note: '"' + text[i] + '" fits, and that makes ' + k }); }
+        else frames.push({ line: 2, i, k, start: i, miss: true, hits: hits.slice(), note: '"' + text[i] + '" is not "' + p[0] + '", so nothing fits; go on' });
         if (k === p.length) {
             hits.push(i - p.length + 1);
             const from = k; k = pi[k - 1];
-            frames.push({ line: 3, i, k, start: i - k + 1, from, hits: hits.slice(), note: 'match at ' + (i - p.length + 1) + '; continue from π[' + (from - 1) + '] = ' + k });
+            frames.push({ line: 3, i, k, start: i - k + 1, from, hits: hits.slice(), note: 'found it, from place ' + (i - p.length + 1) + '; keep ' + k + ' and go on' });
         }
     }
     return { pi, frames, hits };
