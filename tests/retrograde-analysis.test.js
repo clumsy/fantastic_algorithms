@@ -34,5 +34,11 @@ module.exports = (C, { R }) => {
         plies++;
     }
     ok(plies === 31 && KR.value[i] === -1, 'played out');
+    {
+    // the post's stones: who wins with 0 to 9 of them, and how long it takes
+    const first = [0], moves = []; for (let i = 0; i < 10; i++) { for (const d of [1, 2]) if (i >= d) moves.push(i - d); first.push(moves.length); }
+    const stones = C.retrograde(10, Int32Array.from(first), Int32Array.from(moves), i => i === 0, () => false);
+    ok([...stones.value].map(v => v > 0 ? 'w' : 'l').join('') === 'lwwlwwlwwl' && [...stones.depth].join('') === '0112334556', 'stones');
+    }
     return 'win, loss and draw values equal to a brute-force fixpoint on 300 random game graphs with cycles, depths consistent; 8 x 8 tablebases in ' + ms + ' ms: longest mates 10 moves with a queen and 16 with a rook, every position with white to move won, and the 31-ply rook mate played out';
 };

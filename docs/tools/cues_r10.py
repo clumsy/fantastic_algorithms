@@ -22,35 +22,6 @@ def bexp():
     return pic(*out, h=90)
 
 
-# ---------------------------------------------------------------- Poisson disk
-def pd_annulus():
-    rnd = random.Random(6); cx, cy, r = 110, 60, 22
-    out = [C(cx, cy, 2 * r, fill=LB, stroke=B, sw=1), C(cx, cy, r, fill="white", stroke=B, sw=1, dash=True)]
-    out.append(C(cx, cy, 4, fill="black", stroke="black"))
-    others = [(cx - 30, cy - 30), (cx + 38, cy + 16)]
-    for p in others:
-        out.append(C(*p, 3, fill="black", stroke="black")); out.append(C(*p, r, fill="none", stroke="#cccccc", sw=0.8))
-    for (dx, dy, ok) in ((30, -22, True), (-36, 10, True), (34, 20, False)):
-        col = G if ok else Rd
-        out.append(C(cx + dx, cy + dy, 3.5, fill=col, stroke=col))
-    out.append(lab(cx + 2 * r + 8, 20, "r..2r", B, anchor="start"))
-    return pic(*out, h=118)
-
-
-def pd_grid():
-    c = 26; x0, y0 = 40, 8
-    out = []
-    for i in range(5):
-        for j in range(5):
-            near = abs(i - 2) <= 2 and abs(j - 2) <= 2
-            out.append(R(x0 + j * c, y0 + i * c, c, c, fill=LB if near and not (i == 2 and j == 2) else "white", stroke="#bbbbbb", sw=0.6))
-    for (i, j) in ((0, 1), (1, 4), (3, 0), (4, 3), (2, 3)):
-        out.append(C(x0 + j * c + 9, y0 + i * c + 12, 3, fill="black", stroke="black"))
-    out.append(C(x0 + 2 * c + 13, y0 + 2 * c + 13, 4, fill=Rd, stroke=Rd))
-    out.append(lab(x0 + 5 * c + 6, y0 + 2 * c + 16, "r/√2", Gy, anchor="start"))
-    return pic(*out, h=y0 + 5 * c + 6)
-
-
 # ---------------------------------------------------------------- modular inverse (Montgomery's trick)
 def mi_clock():
     # a clock with 11 hours: steps of 3 from 0 reach 1 after four steps
@@ -71,40 +42,6 @@ def mi_clock():
     return pic(*out, h=160)
 
 
-# ---------------------------------------------------------------- Sprague-Grundy
-def sg_nim():
-    heaps = [3, 5, 6]
-    w = 22; x0 = 70
-    out = []
-    for k, hv in enumerate(heaps):
-        y = 8 + k * 24
-        out.append(lab(x0 - 8, y + 15, str(hv), anchor="end"))
-        out.append(boxes(x0, y, list(f"{hv:03b}"), w=w, h=22, size=12))
-    out.append(L(x0, 82, x0 + 3 * w, 82, color=Gy, w=1))
-    x = 3 ^ 5 ^ 6
-    out.append(lab(x0 - 8, 101, "xor", Rd, anchor="end")); out.append(boxes(x0, 86, list(f"{x:03b}"), w=w, h=22, size=12, hi={i: Rd for i in range(3)}))
-    out.append(lab(x0 + 3 * w + 10, 101, "lose", Rd, anchor="start"))
-    return pic(*out, h=114)
-
-
-def sg_mex():
-    out = [lab(40, 18, "moves to", anchor="middle"), boxes(70, 6, ["0", "1", "3"], w=26, h=22, size=12, hi={0: B, 1: B, 2: B})]
-    out.append(boxes(70, 48, ["0", "1", "2", "3"], w=26, h=22, size=12, hi={2: Rd}, fills={0: LB, 1: LB, 3: LB}))
-    out.append(lab(70 + 2.5 * 26, 92, "mex = 2", Rd))
-    return pic(*out, h=98)
-
-
-def sg_sum():
-    vals = [("1", B), ("2", G), ("3", O)]
-    out = []
-    for k, (v, c) in enumerate(vals):
-        out.append(boxes(30 + k * 56, 14, [v], w=34, h=26, hi={0: c}))
-        if k:
-            out.append(lab(30 + k * 56 - 11, 32, "⊕", Gy))
-    out.append(lab(110, 72, "1 ⊕ 2 ⊕ 3 = 0", Rd)); out.append(lab(110, 92, "mover loses", Rd))
-    return pic(*out, h=98)
-
-
 # ---------------------------------------------------------------- Mo's algorithm
 def mo_blocks():
     a = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8]
@@ -115,21 +52,6 @@ def mo_blocks():
         out.append(L(x0 + b * 4 * w, 10, x0 + b * 4 * w, 44, color=Gy, w=1.2))
     out.append(lab(x0 + 6 * w, 62, "whole block", B)); out.append(lab(x0 + 3 * w, 80, "loose", Rd)); out.append(lab(x0 + 9 * w, 80, "loose", Rd))
     return pic(*out, h=86)
-
-
-# ---------------------------------------------------------------- push-relabel
-def prl_heights():
-    pts = {"s": (20, 30, 4), "a": (80, 60, 1), "b": (140, 60, 2), "t": (200, 90, 0)}
-    Y = lambda h: 100 - h * 20
-    out = []
-    for k, (x, _, hgt) in pts.items():
-        y = Y(hgt)
-        out.append(R(x - 14, y, 28, 100 - y + 4, fill="#eeeeee", stroke="#cccccc", sw=0.6))
-        out.append(node(x, y, k, r=11, stroke=Rd if k == "a" else "black"))
-        out.append(lab(x, 118, f"h={hgt}", Rd if k == "a" else Gy))
-    out.append(arrow(32, Y(4) + 6, 70, Y(1) - 6, B)); out.append(arrow(148, Y(2) + 10, 190, Y(0) - 8, B))
-    out.append(arrow(80, Y(1) - 14, 80, Y(3) + 2, Rd)); out.append(lab(94, Y(3) + 4, "relabel", Rd, anchor="start"))
-    return pic(*out, h=124)
 
 
 # ---------------------------------------------------------------- Stern-Brocot Trees and Continued Fractions
@@ -288,7 +210,50 @@ def mq_push_out():
     return pic(*out, h=100)
 
 
+# ---------------------------------------------------------------- Poisson Disk Sampling
+def pd_two_rings():
+    # between the two circles a new place is looked for; one is too close to another tree
+    out = [C(96, 56, 24, fill="none", stroke=B, sw=1.4, dash=True), C(96, 56, 48, fill="none", stroke=B, sw=1.4, dash=True), C(96, 56, 5, fill="black"), C(138, 40, 5, fill="black"),
+           C(124, 66, 5, fill="white", stroke=O, sw=1.8), L(126, 61, 136, 45, color=O, w=1.6, dash=True), C(66, 80, 5, fill=B, stroke=B)]
+    return pic(*out, h=110)
+
+
+# ---------------------------------------------------------------- Push-Relabel Maximum Flow
+def prl_raise():
+    # a basin that is stuck is raised by one step, and its water runs on
+    out = []
+    for x0, y in ((8, 74), (118, 44)):
+        out += [L(x0, 74 + 13, x0 + 94, 74 + 13, color="#dddddd"), R(x0 + 6, y - 14, 38, 26, fill=LB, stroke=B, sw=1.8), lab(x0 + 25, y + 4, "5", B, size=16), R(x0 + 58, 60, 34, 26, fill="white", stroke="black", sw=1.4)]
+    return pic(*out, L(26 + 110, 60, 26 + 110, 84, color=Gy, w=1.4, dash=True), L(164, 48, 180, 58, color=B, w=2.2, arrow=True), L(82, 26, 128, 26, color=Gy, w=1.8, arrow=True), h=94)
+
+
+# ---------------------------------------------------------------- Nim and the Sprague-Grundy Theorem
+def sg_copy():
+    # two equal piles: what goes on the left goes on the right
+    out = []
+    for x in (60, 160):
+        for j in range(5): on = j < 2; out.append(C(x, 86 - (4 - j) * 17, 7.5, fill="#ffe2d9" if on and x == 60 else LB if on else "#bbbbbb", stroke=(O if x == 60 else B) if on else "#777777", sw=2 if on else 1.2, dash=on))
+    return pic(*out, L(74, 26, 146, 26, color="gray", w=1.6, arrow=True), T(110, 18, Plain("the same"), size=13, color="gray"), T(60, 112, Plain("you"), size=14, color=O), T(160, 112, Plain("me"), size=14, color=B), h=120)
+
+
+def sg_missing():
+    # a pile of five leads to values 2, 0 and 1, so 3 is the smallest that is missing
+    out = [R(18, 44, 40, 30, fill="white", sw=1.6), T(38, 65, Plain("5"), size=17), T(38, 38, Plain("stones"), size=12, color="gray")]
+    for k, (n, v) in enumerate(((4, 2), (2, 0), (1, 1))): y = 20 + k * 38; out += [L(60, 59, 100, y, color="gray", w=1.4, arrow=True), T(110, y + 5, Plain(str(n)), size=15), T(150, y + 5, Plain(f"worth {v}"), size=13, color=B)]
+    return pic(*out, T(196, 63, Plain("3"), size=20, color=O), h=112)
+
+
 CUES = {
+"sprague-grundy": [
+    ("intuition", sg_copy(), "With two equal piles, I do on the right what you do on the left."),
+    ("grundy-values", sg_missing(), "From five stones you get to 2, 0 and 1. The smallest that is missing is 3, so that is what it is worth."),
+],
+"push-relabel": [
+    ("intuition", prl_raise(), "On the left the water can't get on, because both are equally high. Raise the basin by one, and it runs."),
+],
+"poisson-disk": [
+    ("intuition", pd_two_rings(), "Look for a place between the two circles. The orange one is too close to the other tree, the blue one fits."),
+],
 "monotonic-queue": [
     ("intuition", mq_push_out(), "The last one is new. The two orange ones are smaller and have to go. The tall one in front stays."),
 ],
@@ -331,23 +296,11 @@ CUES = {
 "binary-exponentiation": [
     ("intuition", bexp(), "$13 = 8 + 4 + 1$, so $x^{13} = x^8 \\cdot x^4 \\cdot x$. The bits of $13$ say which squares you need."),
 ],
-"poisson-disk": [
-    ("growing-from-active-points", pd_annulus(), "Candidates around the active point land in the ring from $r$ to $2r$; one too close to an existing point (red) is rejected."),
-    ("growing-from-active-points", pd_grid(), "Cells $r/\\sqrt2$ wide hold one point at most; a candidate (red) checks only the $5 \\times 5$ cells around it (blue).", "Checking a candidate against every point"),
-],
 "modular-inverse": [
     ("intuition", mi_clock(), "Steps of $3$ on a clock with $11$ hours: $3$, $6$, $9$, and the fourth one ends at $1$. So $4$ undoes $3$."),
-],
-"sprague-grundy": [
-    ("intuition", sg_nim(), "Heaps $3, 5, 6$: their binary columns xor to $000$, every column even, so the player to move loses."),
-    ("grundy-values", sg_mex(), "A position with moves to values $0, 1, 3$ has Grundy value $\\text{mex} = 2$, the smallest missing.", "For any impartial game, define"),
-    ("grundy-values", sg_sum(), "Three independent games with values $1, 2, 3$: the sum has value $1 \\oplus 2 \\oplus 3 = 0$.", "The useful part is sums"),
 ],
 "mo-algorithm": [
     ("intuition", mo_cars(), "Four questions about nine cars. The red numbers are how far the window moves, $17$ in all."),
     ("blocks", mo_blocks(), "Whole blocks have a label. Only the loose ends are read one by one.", "Take $16$ numbers"),
-],
-"push-relabel": [
-    ("intuition", prl_heights(), "Excess runs only to a lower neighbour; $a$ is full with nothing below it, so it is relabelled up."),
 ],
 }

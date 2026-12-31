@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>0-1 BFS</title>
     <!-- preview -->
-    <meta name="description" content="Shortest paths with edges of weight 0 or 1 in linear time, using a deque instead of a heap."/>
+    <meta name="description" content="You are in a maze with a sledgehammer. Walking is free, but each wall is hard work. What is the fewest number of walls to get out? Keep all known cells in a row. If the way is free, the next one goes…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/zero-one-bfs/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="0-1 BFS"/>
-    <meta property="og:description" content="Shortest paths with edges of weight 0 or 1 in linear time, using a deque instead of a heap."/>
+    <meta property="og:description" content="You are in a maze with a sledgehammer. Walking is free, but each wall is hard work. What is the fewest number of walls to get out? Keep all known cells in a row. If the way is free, the next one goes…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/zero-one-bfs/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,56 +37,81 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You are in a maze with a sledgehammer. Walking is free, and breaking
-through a wall costs you one swing. What is the fewest swings that get
-you out?</p>
-<p>0-1 BFS answers this. It is a shortest-path algorithm for graphs
-whose edges all weigh $0$ or $1$. Dijkstra's algorithm works but pays
-$O(\log V)$ per step for its priority queue; 0-1 BFS replaces the queue
-with a double-ended queue and runs in $O(V + E)$. Such graphs are common:
-besides the maze, think of switching lines
-on a transit map, or flipping the fewest edge directions to reach a
-target. I'm fond of it because the deque is a priority queue that only
-ever needs to hold two priorities.</p>
+<p>You are in a maze and have a sledgehammer. Walking costs you nothing, you have all the time in the world. But breaking through a wall is hard work. <b>What is the fewest number of walls until you are out?</b></p>
+<p>The shortest way isn't what you want. It may lead through two walls, while a detour needs only one. So don't count the steps, count the swings.</p>
+<p>That happens more often than you think. On the underground you want to change as seldom as possible, and it doesn't matter how many stations you ride. In a town with one-way streets somebody asks how many signs you would have to turn round, so that you get from here to there.</p>
+<p>I like it because you hardly need to change anything in the usual method. You only let some of them jump the queue.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Breadth-first search works because its queue is always sorted by distance. A free edge reaches a vertex at the same distance as the current one, so put it at the front of the queue instead of the back. The queue stays sorted, now as a deque, and no priority queue is needed.</p>
+<p data-cue="0">The usual search has a queue in which those who are nearest stand in front. If a step costs nothing, the next cell is just as near as this one, so it may go to the front of the queue. If it costs one, it goes to the back. In this way the queue stays sorted by itself, and you always take the nearest one.</p>
 
-<h3 id="the-deque">The Deque</h3>
-<p>Ordinary BFS works because a queue holds vertices in order of
-distance, with at most two consecutive distances present. A $0$-edge
-breaks that: it reaches a vertex at the <em>same</em> distance as the
-current one. So put such vertices at the <em>front</em> of the deque,
-and vertices reached by a $1$-edge at the back. The deque still holds
-distances $d$ and $d + 1$ in order, its front is always a closest
-unsettled vertex, and each vertex is settled once.</p>
-<p>Say the vertex in hand has distance $3$, and the deque holds the
-distances $3, 3, 4$. A free edge leads to a vertex at distance $3$. Put
-it in front: $3, 3, 3, 4$. An edge of weight $1$ leads to distance $4$.
-Put it at the back: $3, 3, 3, 4, 4$. Nothing had to be sorted.</p>
-<p>Here, entering a dark
-cell costs $1$ and a light cell $0$, with distances from the top
-left:</p>
-<img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 45%; margin: 2em auto;"/>
-<p>Every light region connected to the start has distance $0$, found
-by pushing to the front; each dark wall crossed adds one. A vertex can
-enter the deque twice, when a later $0$-edge improves it, so the code
-skips copies of vertices already settled.</p>
-<p>On a $1000 \times 1000$ grid where each cell is dark with
-probability $\frac{1}{2}$, the demo's code found that reaching the far
-corner needs $129$ dark cells.</p>
+<h3 id="the-deque">A Small Maze</h3>
+<p>You begin at a and want to get to o. The dark ones are walls. In each cell stands how many walls you need to get there:</p>
+<img src="img/maze.svg" alt="a maze of three rows with five cells each, named a to o; c, f, h, j and n are walls; an orange way goes from a over b, g, l and m through the wall n to o, and in o stands 1"/>
+<p>Make a row of all the cells you know but haven't visited yet. In front stand those with the fewest walls. Always take the first one, and look where you can go from there:</p>
+<ul>
+<li><b>If the way is free,</b> the next cell needs no more walls than this one. So it goes <b>to the front</b>.</li>
+<li><b>If there is a wall,</b> it needs one more. So it goes <b>to the back</b>.</li>
+</ul>
+<p>Behind each letter stands how many walls it needs:</p>
+<table class="steps words">
+<thead><tr><th>take</th><th>free, to the front</th><th>wall, to the back</th><th>the row now</th></tr></thead>
+<tbody>
+<tr><td>a 0</td><td>b</td><td>f</td><td>b 0, f 1</td></tr>
+<tr><td>b 0</td><td>g</td><td>c</td><td>g 0, f 1, c 1</td></tr>
+<tr><td>g 0</td><td>l</td><td>h</td><td>l 0, f 1, c 1, h 1</td></tr>
+<tr><td>l 0</td><td>k, m</td><td></td><td>k 0, m 0, f 1, c 1, h 1</td></tr>
+<tr><td>k 0</td><td></td><td></td><td>m 0, f 1, c 1, h 1</td></tr>
+<tr><td>m 0</td><td></td><td>n</td><td>f 1, c 1, h 1, n 1</td></tr>
+</tbody>
+</table>
+<p>Now everything that you can reach without a single swing is done. Only then come those with one wall. When it is the turn of n, the way to o is free, and so <b>o has 1</b>. Along the top it would have been two.</p>
+
+<h3 id="why-it-works">Why Is the First One Always Right?</h3>
+<p>Look at the row at any moment. In it there are never more than <b>two different numbers</b>, and they are in order: first the smaller ones, then those with one more.</p>
+<p>It stays like that. Say you take one with 3. What is free has 3 as well and belongs in front. What lies behind a wall has 4 and belongs at the back, and nobody there has more than 4. So the row is sorted without anybody ever sorting it.</p>
+<p>And since the first one has the smallest number, you can't find a better way to it later. All the others in the row have at least as many walls already.</p>
+
+<h3 id="how-much">What Does It Save?</h3>
+<p>You could also use the general method for roads of any length. But it has to look for the right place for each new cell. With a million cells that takes up to twenty steps. Here it is always one, at the front or at the back.</p>
+<p>I tried it on a maze with a thousand times a thousand cells, half of them walls at random. To get from one corner to the opposite one you have to break 129 walls. The straight way would have been about 1,000.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Look at what the steps cost:</p>
+<ul>
+<li><b>Each step costs the same.</b> Then an ordinary queue is enough, and you search <a href="../bfs-dfs/index.html">in rings around the start</a>.</li>
+<li><b>Nothing or one.</b> Take this. It also works for nothing or five, as long as there are only these two.</li>
+<li><b>All kinds of costs.</b> Then take <a href="../dijkstra/index.html">Dijkstra's method</a>.</li>
+<li><b>You know in which direction the exit lies.</b> Then <a href="../a-star/index.html">A*</a> saves a lot of looking.</li>
+<li><b>Some steps even give you something back.</b> Then only <a href="../bellman-ford/index.html">Bellman-Ford</a> helps.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Settle a cell only when you take it out,</b> not when you put it in. In the row it may first stand at the back, and later somebody finds a free way to it.</p>
+<p><b>So a cell may stand in the row twice.</b> When it comes up the second time, just skip it.</p>
+<p><b>Only 0 and 1.</b> If a wall costs 2 and another 1, the row isn't sorted any more, and the answers are wrong.</p>
+<p><b>Does the wall count on the way in or on the way out?</b> Decide on one, otherwise you count each wall twice.</p>
+<p>It is called 0-1 BFS, because the steps cost 0 or 1. A row that is open at both ends is called a deque.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">zero_one_bfs</span>(G, s) {
-  <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> infinity; <span class="tk-fn">dist</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; deque <span class="tk-op">&lt;-</span> [s]
-  <span class="tk-kw">while</span> deque <span class="tk-kw">not</span> empty {
-    u <span class="tk-op">&lt;-</span> pop front
-    <span class="tk-kw">if</span> u already settled <span class="tk-kw">then</span> <span class="tk-kw">continue</span>; settle u
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v, w) with <span class="tk-fn">dist</span>(u) + w &lt; <span class="tk-fn">dist</span>(v) {
-      <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(u) + w
-      <span class="tk-kw">if</span> w = <span class="tk-num">0</span> <span class="tk-kw">then</span> push v to the front <span class="tk-kw">else</span> push v to the back
+<pre><code><span class="tk-fn">fewest_walls</span>(start) {
+  walls[<span class="tk-kw">each</span> cell] <span class="tk-op">&lt;-</span> infinity
+  walls[start] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  row <span class="tk-op">&lt;-</span> [start]
+  <span class="tk-kw">while</span> row isn't empty {
+    here <span class="tk-op">&lt;-</span> take the first of row
+    <span class="tk-kw">if</span> here is done: skip it
+    here is done
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbour next {
+      w <span class="tk-op">&lt;-</span> walls[here] + (<span class="tk-num">1</span> <span class="tk-kw">if</span> next is a wall, <span class="tk-kw">else</span> <span class="tk-num">0</span>)
+      <span class="tk-kw">if</span> w &lt; walls[next] {
+        walls[next] <span class="tk-op">&lt;-</span> w
+        <span class="tk-kw">if</span> next is free: next goes to the front of row
+        <span class="tk-kw">else</span>: next goes to the back of row
+      }
     }
   }
+  <span class="tk-kw">return</span> walls
 }
 </code></pre>
 
@@ -97,8 +122,7 @@ corner needs $129$ dark cells.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below, click cells to toggle walls on and off, and see how many walls
-must be broken to reach each cell from the top left.</p>
+<p>Here you can go through the small maze step by step. Below it lies the row. Can you say each time whether the next one goes to the front or to the back? The big maze underneath begins with the same corner. Click on a cell to build a wall or tear it down.</p>
 
 <script>
 
@@ -159,30 +183,37 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const ZB_CODE = ['dist(v) <- infinity; dist(s) <- 0; deque <- [s]', 'while deque not empty {', '  u <- pop front; skip it if already settled, else settle it', '  for each edge (u, v, w) with dist(u) + w < dist(v) {', '    dist(v) <- dist(u) + w; if w = 0: push v to the front', '    else: push v to the back', 'every reachable vertex is settled'];
-const ZBR = 4, ZBC = 6;
+const ZB_CODE = ['only the start is in the row, with 0 walls', 'as long as somebody is in the row', '  take the first one, it is done now', '  for each neighbour that gets a better number', '    the way is free: to the front', '    there is a wall: to the back', 'the row is empty, and all numbers are right'];
+const ZBR = 3, ZBC = 5;
 let zbPlayer = null, zbWall = [];
+const zbName = v => 'abcdefghijklmno'[v], zbWalls = n => n === 0 ? 'no wall' : n === 1 ? 'one wall' : n + ' walls';
+function zbNote(f) {
+    if (f.line === 0) return 'You stand at a. Nobody else is in the row yet.';
+    if (f.line === 6) return 'The row is empty. To get to o you need ' + zbWalls(f.dist[ZBR * ZBC - 1]) + '.';
+    if (f.v < 0) return /already/.test(f.note) ? zbName(f.u) + ' comes up a second time. It is done already, so skip it.' : 'Take ' + zbName(f.u) + ' from the front. To get there you need ' + zbWalls(f.dist[f.u]) + '.';
+    return f.w ? 'Between ' + zbName(f.u) + ' and ' + zbName(f.v) + ' you have to break a wall. So ' + zbName(f.v) + ' has ' + f.dist[f.v] + ' and goes to the back.' : 'From ' + zbName(f.u) + ' to ' + zbName(f.v) + ' the way is free. So ' + zbName(f.v) + ' has ' + f.dist[f.v] + ' and goes to the front.';
+}
 function zbDrawStep(f) {
     const S = 46, W = ZBC * S + 2, H = ZBR * S + 56;
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a grid maze with distances">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a small maze, and in each cell the number of walls to get there">';
     for (let i = 0; i < ZBR * ZBC; i++) {
         const x = 1 + (i % ZBC) * S, y = 1 + Math.floor(i / ZBC) * S, cur = i === f.u, nb = i === f.v;
         svg += '<rect x="' + x + '" y="' + y + '" width="' + S + '" height="' + S + '" fill="' + (zbWall[i] ? '#888' : f.done[i] ? '#dde6ff' : 'white') + '" stroke="black" stroke-width="1"/>';
-        if (cur || nb) svg += '<rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (S - 6) + '" height="' + (S - 6) + '" fill="none" stroke="' + (cur ? 'red' : 'darkorange') + '" stroke-width="3"/>';
+        if (cur || nb) svg += '<rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (S - 6) + '" height="' + (S - 6) + '" fill="none" stroke="' + (cur ? 'blue' : 'darkorange') + '" stroke-width="3"/>';
         svg += '<text x="' + (x + S / 2) + '" y="' + (y + S / 2 + 6) + '" text-anchor="middle" font-size="17" fill="' + (zbWall[i] ? 'white' : 'black') + '">' + (f.dist[i] === Infinity ? '' : f.dist[i]) + '</text>';
-        svg += '<text x="' + (x + 4) + '" y="' + (y + 12) + '" font-size="10" fill="' + (zbWall[i] ? 'white' : 'gray') + '">' + i + '</text>';
+        svg += '<text x="' + (x + 4) + '" y="' + (y + 12) + '" font-size="13" fill="' + (zbWall[i] ? 'white' : 'gray') + '">' + zbName(i) + '</text>';
     }
     const dy = ZBR * S + 20;
-    svg += '<text x="1" y="' + (dy + 16) + '" font-size="14" fill="gray">deque</text>';
-    f.dq.slice(0, 12).forEach((v, k) => svg += '<rect x="' + (52 + k * 30) + '" y="' + dy + '" width="28" height="24" fill="white" stroke="black"/><text x="' + (66 + k * 30) + '" y="' + (dy + 17) + '" text-anchor="middle" font-size="13">' + v + '</text>');
+    svg += '<text x="1" y="' + (dy + 16) + '" font-size="14" fill="gray">row</text>';
+    f.dq.slice(0, 12).forEach((v, k) => svg += '<rect x="' + (52 + k * 30) + '" y="' + dy + '" width="28" height="24" fill="white" stroke="black"/><text x="' + (66 + k * 30) + '" y="' + (dy + 17) + '" text-anchor="middle" font-size="13">' + zbName(v) + ' ' + f.dist[v] + '</text>');
     if (f.dq.length > 12) svg += '<text x="' + (52 + 12 * 30) + '" y="' + (dy + 17) + '" font-size="13">…</text>';
     return svg + '</svg>';
 }
 // the question before a step (player.js)
 function zbAsk(f, g) {
     if (g.line !== 4 && g.line !== 5) return null;
-    return { q: 'The edge from ' + g.u + ' to ' + g.v + ' weighs ' + g.w + '. Where in the deque does ' + g.v + ' go?', a: ['to the front', 'to the back'], right: g.w === 0 ? 0 : 1,
-        why: g.w === 0 ? 'It is as close as ' + g.u + ' itself, so nobody in the deque is closer.' : 'It is one step further than ' + g.u + ', so nobody in the deque is further.' };
+    return { q: (g.w ? 'Between ' + zbName(g.u) + ' and ' + zbName(g.v) + ' there is a wall' : 'From ' + zbName(g.u) + ' to ' + zbName(g.v) + ' the way is free') + '. Where in the row does ' + zbName(g.v) + ' go?', a: ['to the front', 'to the back'], right: g.w === 0 ? 0 : 1,
+        why: g.w === 0 ? 'It needs no more walls than ' + zbName(g.u) + ', so nobody in the row needs fewer.' : 'It needs one wall more than ' + zbName(g.u) + ', and nobody in the row needs more than that.' };
 }
 
 function zbPlay() {
@@ -192,11 +223,12 @@ function zbPlay() {
         const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < ZBR && cc < ZBC) adj[r * ZBC + c].push([rr * ZBC + cc, zbWall[rr * ZBC + cc] ? 1 : 0]);
     }
     if (!zbPlayer) zbPlayer = new Player(document.getElementById('zbplayer'), { code: ZB_CODE, frames: [], draw: zbDrawStep, ask: zbAsk });
-    zbPlayer.load(zeroOneSteps(ZBR * ZBC, adj, 0));
+    zbPlayer.load(zeroOneSteps(ZBR * ZBC, adj, 0).map(f => ({ ...f, note: zbNote(f) })));
 }
 
 const ZR = 12, ZC = 20;
 let zWall = Array.from({ length: ZR * ZC }, () => Math.random() < 0.45);
+['..#..', '#.#.#', '...#.'].forEach((l, r) => [...l].forEach((ch, c) => zWall[r * ZC + c] = ch === '#'));     // the corner is the maze of the text
 function zRun() {
     zWall[0] = false;
     const adj = Array.from({ length: ZR * ZC }, () => []);
@@ -211,16 +243,16 @@ function zRun() {
             html += '<td onclick="zWall[' + i + '] = !zWall[' + i + ']; zRun();" style="width: 1.4em; height: 1.4em; text-align: center; font-size: 0.6em; cursor: pointer; border: 1px solid #999; background: ' + (zWall[i] ? '#555' : 'rgb(' + shade + ',' + shade + ',255)') + '; color: ' + (zWall[i] ? 'white' : 'black') + ';">' + d[i] + '</td>'; }
         html += '</tr>';
     }
-    document.getElementById('zout').innerHTML = html + '</table><p>Walls to break to reach the bottom right: <b>' + d[ZR * ZC - 1] + '</b>.</p>';
+    document.getElementById('zout').innerHTML = html + '</table><p>To get to the bottom right you have to break <b>' + zbWalls(d[ZR * ZC - 1]) + '</b>.</p>';
     zbPlay();
 }
 
 </script>
 <script src="../player.js"></script>
 <div id="demo">
-  <p>The player runs the search on the top-left corner of the maze, where entering a wall (grey) costs $1$ and an open cell $0$. Settled cells are blue, the popped vertex is outlined red and the vertex just reached orange.</p>
+  <p>Walls are grey, and cells that are done are light blue. The one just taken has a blue frame and the neighbour an orange one.</p>
   <div id="zbplayer"></div>
-  <button onClick="zWall = zWall.map(() => Math.random() < 0.45); zRun();">New maze</button>
+  <button onClick="zWall = zWall.map(() => Math.random() < 0.45); zRun();">Another maze</button>
   <div id="zout"></div>
 </div>
 <script>
@@ -237,24 +269,23 @@ zRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Free moves go to the front, paid moves to the back.</p>
-<details class="recall"><summary>Why does ordinary BFS give wrong answers here?</summary>
-<p>It counts edges, not costs. A route of ten free edges is cheaper than a single paid one, but BFS finds the single edge first.</p></details>
-<details class="recall"><summary>How can a vertex be in the deque twice?</summary>
-<p>It was reached by a paid edge and put at the back, and then a free edge reached it at a lower cost and put it in front. The copy at the back is skipped later.</p></details>
-<details class="recall"><summary>Would it still work with weights $0$ and $5$?</summary>
-<p>Yes. The deque would hold the distances $d$ and $d + 5$, still in order. With three different weights it breaks, because some would belong in the middle.</p></details>
+<p class="remember">Free ones go to the front, and those behind a wall to the back.</p>
+<details class="recall"><summary>You take a cell that needs 3 walls. One neighbour is free and the other is a wall. Where do they go in the row?</summary>
+<p>The free one needs 3 as well and goes to the front. The wall needs 4 and goes to the back.</p></details>
+<details class="recall"><summary>Why is a cell done only when it is taken out of the row, and not when it is put in?</summary>
+<p>Somebody may still find a free way to it. Then it moves up to the front with a smaller number.</p></details>
+<details class="recall"><summary>On the underground you want to change as seldom as possible. What costs nothing, and what costs one?</summary>
+<p>To ride on to the next station costs nothing, and to change to another line costs one.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://cp-algorithms.com/graph/01_bfs.html">0-1 BFS</a> - cp-algorithms, with the generalisation to small integer weights (Dial's algorithm).</li>
 <li class="related"><a href="../shortest-cycle/index.html">Shortest Cycle</a> - another variation on breadth-first search.</li>
-<li class="related"><a href="../a-star/index.html">A* Search</a> - search guided by an estimate of the distance left.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 94" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="25.0" y="34.0" width="34.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(38.09,49.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(38.51,69.00) scale(0.012)" fill="gray" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><rect x="59.0" y="34.0" width="34.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(72.09,49.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(73.17,69.00) scale(0.012)" fill="gray" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><rect x="93.0" y="34.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(106.09,49.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><path transform="translate(107.14,69.00) scale(0.012)" fill="gray" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134z"/><rect x="127.0" y="34.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(140.09,49.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><path transform="translate(140.57,69.00) scale(0.012)" fill="gray" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239z"/><rect x="161.0" y="34.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(174.09,49.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><path transform="translate(174.92,69.00) scale(0.012)" fill="gray" d="M43-185q0-63 21-114t54-86t73-57t77-34t70-10h3q50 0 86 24t36 71q0 99-122 130q-54 15-147 16q-41 0-42 2q0 2-7 38t-7 64q0 52 23 82t69 30t102-21t101-72q10-11 14-11q4 0 14 10t11 15t-10 18t-33 29t-51 35t-69 27t-83 11q-87 0-135-58t-48-139zm367-203q-6-58-74-58q-37 0-68 16t-49 37t-32 45t-18 40t-5 21q0 1 22 1q124 0 174-26t50-76z"/><line x1="19.0" y1="16.0" x2="42.0" y2="32.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><path transform="translate(19.00,12.00) scale(0.012)" fill="blue" d="M638-424q0-23 21-42t46-21q20 0 36 19t18 63q0 32-21 127q-16 61-30 101t-38 89t-61 75t-79 25q-48 0-86-18t-53-47q-2 1-4 5q-45 60-110 60q-28 0-55-6t-52-21t-40-43t-16-70q0-59 38-160t38-129q0-1 0-2q0-10 0-13t-4-8t-12-4h-5q-25 0-46 20t-33 46t-18 46t-9 24q-2 2-18 2h-15q-7-6-7-10q0-6 9-30t25-57t49-57t71-25q47 0 73 27t25 64q0 20-36 119t-37 153q0 50 24 71t58 22q47 0 83-67l6-10v-25q0-3 0-10t1-9t1-7t1-10t4-15t3-18t6-27t9-35t12-47q32-126 37-135q14-30 47-30q21 0 28 11t9 21q0 14-32 141t-35 145q-2 12-2 38v8q0 16 3 32t21 32t50 17q78 0 124-134q10-25 22-71t13-66q0-37-14-58t-29-35t-14-31zM1155-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM2360-644q62-89 168-89q53 0 106 29t86 101q41 91 41 251q0 170-48 261q-22 46-60 73t-67 34t-56 8q-29 0-58-6t-67-36t-60-73q-48-91-48-261q0-191 63-292zm248-13q-33-35-78-35q-47 0-80 35q-27 29-36 79t-9 212q0 173 9 228t40 87q30 33 76 33q44 0 74-33q32-33 40-92t9-223q0-160-9-210t-36-81z"/><line x1="201.0" y1="16.0" x2="178.0" y2="32.0" stroke="darkorange" stroke-width="1.4" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(167.34,12.00) scale(0.012)" fill="darkorange" d="M638-424q0-23 21-42t46-21q20 0 36 19t18 63q0 32-21 127q-16 61-30 101t-38 89t-61 75t-79 25q-48 0-86-18t-53-47q-2 1-4 5q-45 60-110 60q-28 0-55-6t-52-21t-40-43t-16-70q0-59 38-160t38-129q0-1 0-2q0-10 0-13t-4-8t-12-4h-5q-25 0-46 20t-33 46t-18 46t-9 24q-2 2-18 2h-15q-7-6-7-10q0-6 9-30t25-57t49-57t71-25q47 0 73 27t25 64q0 20-36 119t-37 153q0 50 24 71t58 22q47 0 83-67l6-10v-25q0-3 0-10t1-9t1-7t1-10t4-15t3-18t6-27t9-35t12-47q32-126 37-135q14-30 47-30q21 0 28 11t9 21q0 14-32 141t-35 145q-2 12-2 38v8q0 16 3 32t21 32t50 17q78 0 124-134q10-25 22-71t13-66q0-37-14-58t-29-35t-14-31zM1155-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM2489-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q51-2 95-17t62-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t26 4t69 2h28v51h-12q-23-3-175-3q-149 0-172 3h-14v-51h29q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569z"/><path transform="translate(25.00,88.00) scale(0.012)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1028 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1494-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2212-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(167.35,88.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1483 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1915-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/></svg><figcaption>The deque stays sorted: a $0$-edge reaches the same distance and goes to the front, a $1$-edge to the back.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 82" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="62.0" y="40.0" width="24.0" height="26.0" fill="#dde6ff" stroke="black" stroke-width="1.3" rx="0"/><path transform="translate(69.06,59.00) scale(0.016)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="86.0" y="40.0" width="24.0" height="26.0" fill="#dde6ff" stroke="black" stroke-width="1.3" rx="0"/><path transform="translate(93.06,59.00) scale(0.016)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="110.0" y="40.0" width="24.0" height="26.0" fill="#dde6ff" stroke="black" stroke-width="1.3" rx="0"/><path transform="translate(117.06,59.00) scale(0.016)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="134.0" y="40.0" width="24.0" height="26.0" fill="#ffe2d9" stroke="black" stroke-width="1.3" rx="0"/><path transform="translate(140.83,59.00) scale(0.016)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><line x1="16.0" y1="53.0" x2="57.0" y2="53.0" stroke="blue" stroke-width="2.6" marker-end="url(#cue-ar-blue)"/><line x1="204.0" y1="53.0" x2="163.0" y2="53.0" stroke="darkorange" stroke-width="2.6" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(10.00,34.00) scale(0.014)" fill="blue" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1036 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1619 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1957 175l43-277l101 0l-76 277zM2774 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(166.89,34.00) scale(0.014)" fill="darkorange" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1048 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1545-728l0 728l-88 0l0-728zM1787-728l0 728l-88 0l0-728zM1926 175l43-277l101 0l-76 277zM2492-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Three walls so far. If the next one is free, it goes to the front, otherwise to the back.</figcaption></figure>
 </aside>
 </article>
       </div>

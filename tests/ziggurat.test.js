@@ -16,5 +16,10 @@ module.exports = (C) => {
     ok(Math.abs(tail / n - expTail) < 4 * Math.sqrt(expTail / n), 'tail ' + tail / n + ' vs ' + expTail);
     const fast = st.fast / (st.fast + st.slow);
     ok(Math.abs(fast - 0.9724) < 0.003, 'fast path ' + fast);       // the table predicts 97.24%
+    {
+    // the post's shares: 97 of 100 at once, two of three within one step of ten centimetres, one in 1,700 far outside
+    const rolls = { fast: 0, slow: 0 }; let near = 0, outside = 0; const many = 2000000; for (let i = 0; i < many; i++) { const x = Math.abs(C.zigguratNormal(rolls)); if (x < 1) near++; if (x > C.ZIG.R) outside++; }
+    ok(Math.abs(rolls.fast / (rolls.fast + rolls.slow) - 0.9724) < 0.002 && Math.abs(near / many - 0.6827) < 0.003 && Math.abs(many / outside - 1736) < 250, 'shares: ' + [rolls.fast, near, outside]);
+    }
     return 'KS distance ' + D.toExponential(2) + ', fast path ' + (100 * fast).toFixed(1) + '% of draws, tail beyond R ' + (tail / n).toExponential(2) + ' (expected ' + expTail.toExponential(2) + ')';
 };

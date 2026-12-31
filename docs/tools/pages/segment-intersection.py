@@ -2,106 +2,105 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A circuit board has twenty thousand straight wires. Does any of them
-touch another? There are two hundred million pairs to test, and most of
-those wires are nowhere near each other.</p>
-<p>The sweep-line algorithm of Shamos and Hoey decides whether any two of
-$n$ line segments in the plane intersect, in $O(n \log n)$ time instead
-of testing all $n(n - 1)/2$ pairs. A
-vertical line sweeps from left to right, and only segments that are
-next to each other along it are ever tested. Checking that a polygon
-does not cross itself, or that the edges of a map meet only at their
-ends, is the same question. I'm fond of it
-because it is the first of the sweep-line algorithms, and the idea that
-neighbours are enough carries over to many of the others.</p>
+<p>On a plan there are twenty thousand straight cables. No two of them may touch, or there will be a short circuit. Is the plan all right?</p>
+<p>You could compare each cable with every other. That makes two hundred million pairs. But most of them lie at quite different ends of the plan. They can't touch at all, and still you look at them.</p>
+<p>So take a ruler, hold it upright, and <b>push it slowly across the plan from left to right</b>. At each moment you see only the cables that lie under it. And among those only the ones side by side can touch next.</p>
+<p>In the same way a program checks whether a drawn shape crosses itself, or whether the roads on a map are put together properly.</p>
+<p>I like it because you only have to look at neighbours, and still you miss nothing.</p>
 
-<h3 id="the-sweep">The Sweep</h3>
-<p>Picture a vertical line moving from left to right. At any moment it
-crosses some of the segments, and as long as no two of them intersect,
-their order from bottom to top along the line stays the same. Keep that
-order, the <em>status</em>, in a balanced search tree. The line only
-needs to stop at the $2n$ endpoints: at a left end, insert the segment in
-the status and test it against the segments just above and below it;
-at a right end, remove the segment and test the two segments that have
-just become neighbours:</p>
-<img src="img/sweep.svg" alt="six segments A to F with a dashed vertical sweep line at x = 6, the order of the five segments it crosses, and segments A and C crossing just to its right" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="five-sticks">Five Sticks</h3>
+<p>Here are five sticks. A, B and C lie quite flat, D is steep, and E is at the bottom right:</p>
+<img src="img/sweep.svg" alt="five sticks; A at the bottom, B at the top, C short between them, D steep and crossing B, E at the bottom right; the dashed ruler stands where D begins"/>
+<p>Push the ruler from left to right. It has to stop only where a stick begins or ends. Remember the order from bottom to top. Whenever two become neighbours, look whether they touch:</p>
+<table class="steps words">
+<thead><tr><th>what happens</th><th>from bottom to top</th><th>new pairs</th><th>touch?</th></tr></thead>
+<tbody>
+<tr><td>A begins</td><td>A</td><td></td><td></td></tr>
+<tr><td>B begins</td><td>A, B</td><td>A and B</td><td>no</td></tr>
+<tr><td>C begins</td><td>A, C, B</td><td>A and C, C and B</td><td>no, no</td></tr>
+<tr><td>C ends</td><td>A, B</td><td>A and B</td><td>no</td></tr>
+<tr><td>D begins</td><td>A, B, D</td><td>B and D</td><td class="result">yes</td></tr>
+</tbody>
+</table>
+<p>So there is a crossing, and you are done. You have looked at five pairs, and there would have been ten. E wasn't even reached. With twenty thousand sticks it is about sixty thousand looks and not two hundred million.</p>
 
-<h3 id="why-neighbours-suffice">Why Neighbours Suffice</h3>
-<p>Two people in a queue can't swap places without first standing next to
-each other. It's the same with the segments along the sweep line.</p>
-<p>Take the intersection point with the smallest $x$, between two
-segments $s$ and $t$. Just before it, $s$ and $t$ are adjacent in the
-status: anything between them would have to cross one of them earlier.
-They became adjacent at some event to the left of the point, either
-when the later of them was inserted or when a segment between them was
-removed, and that event tested them. So the sweep reports an
-intersection no later than the event that makes the leftmost one
-visible, and stops there. Each event is an insertion or deletion with
-up to two tests, $O(\log n)$ with a balanced tree, for $O(n \log n)$ in
-all.</p>
-<p>The comparisons are exact: whether a point lies above a segment is
-the sign of a cross product, so with integer coordinates there is no
-rounding. Bentley and Ottmann extended the sweep in 1979 to report
-<em>all</em> $k$ intersections in $O((n + k) \log n)$, by also handling
-the crossing points as events where two neighbours swap. The demo's code
-keeps the status in an array with binary search, which is simpler but
-makes insertion $O(n)$; on $20{,}000$ stacked segments that all overlap
-in $x$ it made $59{,}920$ pair tests, about $3n$.</p>
+<h3 id="why-neighbours-suffice">Why Are Neighbours Enough?</h3>
+<p>Two people in a queue can't change places without standing next to each other first. It is the same with the sticks under the ruler.</p>
+<p>Think of the first crossing from the left. Just before it, the two sticks lie so close together that nothing fits between them. A third one in between would have to touch one of them even earlier. So they were neighbours. And when they became neighbours, you looked at them.</p>
+<p>They can become neighbours in only two ways. Either one of them has just begun, or one that lay between them has ended. At both moments you look.</p>
+
+<h3 id="the-order">How Do You Keep the Order?</h3>
+<p>When a stick begins, you have to find out where it belongs. For that you ask of a stick under the ruler, "is the new one above or below you?" With each answer half of them drop out, as with a dictionary. So the order is kept in a search tree. Then even with a thousand sticks under the ruler only ten questions are needed.</p>
+<p>Whether a point lies above a stick you see from the turn. Go along the stick and then on to the point. If you turn left, it is above. That needs two multiplications and no division, so with whole numbers nothing is ever rounded.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to know:</p>
+<ul>
+<li><b>Does anything touch at all?</b> Take this. It stops at the first crossing.</li>
+<li><b>Where are all the crossings?</b> Then go on. At a crossing the two sticks change places in the order, and both get a new neighbour. That is called the Bentley-Ottmann algorithm.</li>
+<li><b>Only a few hundred sticks.</b> Then compare each with each. That is four lines, and hardly anything can go wrong.</li>
+<li><b>All of them are short, and there are a great many.</b> Then lay a grid over the plan and compare only what lies in the same square.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Does touching count?</b> If two only share an end, as in a polygon, you usually don't want to call that a crossing. Decide it beforehand.</p>
+<p><b>Upright sticks.</b> They begin and end at the same place. Say that the lower end is the beginning.</p>
+<p><b>One ends where another begins.</b> At the same place let sticks begin first and end afterwards. Otherwise you miss that they touch.</p>
+<p><b>No rounding.</b> If a stick lands in the wrong place in the order because of a tiny mistake, everything after that is wrong. Calculate with whole numbers.</p>
+<p>Michael Shamos and Dan Hoey described it in 1976. The ruler is called a sweep line, and many other methods use it as well.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>any_intersection(segments) {
-  E <- all endpoints, sorted by x (left ends before right ends at equal x)
-  T <- empty status, ordered by height at the sweep line
-  for each event p in E {
-    s <- the segment of p
-    if p is a left end {
-      insert s into T
-      if s meets the segment above or below it in T then return yes
+<pre><code>do_any_touch(sticks) {
+  stops <- all beginnings and ends, from the left
+  order <- empty      # under the ruler, bottom to top
+  for each stop {
+    if a stick s begins {
+      put s into order where it belongs
+      look at s with the one below and above it
     } else {
-      a, b <- the segments above and below s in T
-      remove s from T
-      if a and b exist and meet then return yes
+      take s out of order
+      look at the two that are neighbours now
     }
+    if two that you look at touch: return them
   }
-  return no
+  return "none"
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the sweep on random segments. The sweep line is blue,
-the status is listed from top to bottom, and each tested pair is shown
-in orange, or red when it meets.</p>
+<p>Push the ruler across the five sticks step by step. On the right you see the order from top to bottom. The two that are being looked at are orange. Then take other sticks, and at last eight that don't touch. How many looks does it take there, and how many pairs would there be?</p>
 '''
 demo_js = ESC + r'''
 
-const SX_CODE = ['sort the endpoints by x; sweep from left to right', 'left end: insert the segment into the status', '  test it against its neighbours above and below', 'right end: remove it and test the two new neighbours', 'a pair meets, or the sweep ends: no intersection'];
+const SX_CODE = ['the ruler stops where a stick begins or ends', 'a stick begins: put it into the order', '  do the two new neighbours touch?', 'a stick ends: take it out of the order', 'two touch, or the ruler is through'];
 let sxPlayer = null, sxSegs = [];
 function sxDraw(f) {
     const S = sxSegs, W = 500, H = 320, X = x => 10 + x * 4.8, Y = y => H - 10 - y * 3;
     const name = i => String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : '');
-    let svg = '<svg viewBox="0 0 ' + (W + 120) + ' ' + H + '" width="' + (W + 120) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the segments, the sweep line and the status">';
+    let svg = '<svg viewBox="0 0 ' + (W + 120) + ' ' + H + '" width="' + (W + 120) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the sticks, the ruler and the order under it">';
     if (f.x !== undefined) svg += '<line x1="' + X(f.x) + '" y1="0" x2="' + X(f.x) + '" y2="' + H + '" stroke="blue" stroke-dasharray="5,3"/>';
     const pair = new Set(f.pair || []), inStatus = new Set(f.status || []);
     S.forEach(([p, q], i) => {
-        const col = pair.has(i) ? (f.hit ? 'red' : 'darkorange') : inStatus.has(i) ? 'black' : '#999999';
-        svg += '<line x1="' + X(p[0]) + '" y1="' + Y(p[1]) + '" x2="' + X(q[0]) + '" y2="' + Y(q[1]) + '" stroke="' + col + '" stroke-width="' + (pair.has(i) ? 3.5 : 2) + '"/>';
+        const col = pair.has(i) ? 'darkorange' : inStatus.has(i) ? 'black' : '#999999';
+        svg += '<line x1="' + X(p[0]) + '" y1="' + Y(p[1]) + '" x2="' + X(q[0]) + '" y2="' + Y(q[1]) + '" stroke="' + col + '" stroke-width="' + (pair.has(i) ? (f.hit ? 5 : 3.5) : 2) + '"/>';
         svg += '<text x="' + (X(Math.min(p[0], q[0])) - 4) + '" y="' + (Y(p[0] < q[0] ? p[1] : q[1]) + 4) + '" text-anchor="end" font-size="15" fill="' + col + '">' + name(i) + '</text>';
     });
-    svg += '<g transform="translate(' + (W + 20) + ',16)">' + /*text 14 gray start status, top down*/'' + '</g>';
-    (f.status || []).slice().reverse().forEach((i, k) => svg += '<text x="' + (W + 30) + '" y="' + (38 + k * 19) + '" font-size="16" fill="' + (pair.has(i) ? (f.hit ? 'red' : 'darkorange') : 'black') + '">' + name(i) + '</text>');
+    svg += '<text x="' + (W + 14) + '" y="16" font-size="15" fill="gray">top to bottom</text>';
+    (f.status || []).slice().reverse().forEach((i, k) => svg += '<text x="' + (W + 30) + '" y="' + (38 + k * 19) + '" font-size="16" fill="' + (pair.has(i) ? 'darkorange' : 'black') + '">' + name(i) + '</text>');
     return svg + '</svg>';
 }
 function sxLoad(segs) {
     sxSegs = segs;
     const trace = [], r = anyIntersection(segs, null, trace), name = i => String.fromCharCode(65 + i % 26);
-    const frames = [{ line: 0, status: [], note: segs.length + ' segments, ' + 2 * segs.length + ' endpoints to sweep' }];
-    trace.forEach(t => frames.push(t.op === 'insert' ? { line: 1, x: t.x, status: t.status, pair: [t.seg], note: 'x = ' + t.x + ': ' + name(t.seg) + ' starts; insert it' }
-        : t.op === 'remove' ? { line: 3, x: t.x, status: t.status, note: 'x = ' + t.x + ': ' + name(t.seg) + ' ends; remove it' }
-        : { line: 2, x: t.x, status: t.status, pair: t.pair, hit: t.hit, note: 'test neighbours ' + name(t.pair[0]) + ' and ' + name(t.pair[1]) + ': ' + (t.hit ? 'they meet' : 'they do not meet') }));
-    frames.push({ line: 4, status: [], pair: r ? r.pair : [], hit: !!r, note: r ? name(r.pair[0]) + ' and ' + name(r.pair[1]) + ' intersect, found after ' + trace.filter(t => t.op === 'test').length + ' tests' : 'no two segments meet, after ' + trace.filter(t => t.op === 'test').length + ' tests instead of ' + segs.length * (segs.length - 1) / 2 });
+    const frames = [{ line: 0, status: [], note: 'There are ' + segs.length + ' sticks. The ruler has to stop at most ' + 2 * segs.length + ' times.' }];
+    trace.forEach(t => frames.push(t.op === 'insert' ? { line: 1, x: t.x, status: t.status, pair: [t.seg], note: name(t.seg) + ' begins and is put into the order.' }
+        : t.op === 'remove' ? { line: 3, x: t.x, status: t.status, note: name(t.seg) + ' ends and is taken out.' }
+        : { line: 2, x: t.x, status: t.status, pair: t.pair, hit: t.hit, note: name(t.pair[0]) + ' and ' + name(t.pair[1]) + ' are neighbours now. ' + (t.hit ? 'They touch!' : 'They don’t touch.') }));
+    frames.push({ line: 4, status: [], pair: r ? r.pair : [], hit: !!r, note: (r ? name(r.pair[0]) + ' and ' + name(r.pair[1]) + ' touch.' : 'No two of them touch.') + ' That took ' + trace.filter(t => t.op === 'test').length + ' looks. There are ' + segs.length * (segs.length - 1) / 2 + ' pairs.' });
     if (!sxPlayer) sxPlayer = new Player(document.getElementById('sxplayer'), { code: SX_CODE, frames: [], draw: sxDraw });
     sxPlayer.load(frames);
 }
+function sxFive() { sxLoad([[[5, 20], [80, 30]], [[10, 80], [90, 60]], [[20, 50], [45, 55]], [[55, 90], [85, 40]], [[60, 5], [95, 12]]]); }
 function sxRandom() {
     const r = n => Math.floor(Math.random() * n);
     sxLoad(Array.from({ length: 9 }, () => { const a = [r(90), r(100)]; return [a, [a[0] + 5 + r(30), Math.max(0, Math.min(100, a[1] + r(50) - 25))]]; }));
@@ -114,8 +113,9 @@ function sxDisjoint() {
 demo_html = r'''
 <script src="../player.js"></script>
 <div id="demo">
-  <button onClick="sxRandom()">Random segments</button>
-  <button onClick="sxDisjoint()">Stacked, no crossings</button>
+  <button onClick="sxFive()">The five sticks</button>
+  <button onClick="sxRandom()">Nine others</button>
+  <button onClick="sxDisjoint()">Eight that don’t touch</button>
   <div id="sxplayer"></div>
 </div>'''
 further = [
@@ -123,4 +123,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1109/TC.1979.1675432">Algorithms for Reporting and Counting Geometric Intersections</a> - Bentley and Ottmann (1979), reporting every intersection.</li>',
  '<li><a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> - another sweep line, with a segment tree as its status.</li>',
 ]
-page('segment-intersection/index.html', 'Segment Intersection by Sweep', body, 'cores/segment-intersection.js', demo_js, demo_html, 'sxRandom();', further)
+page('segment-intersection/index.html', 'Segment Intersection by Sweep', body, 'cores/segment-intersection.js', demo_js, demo_html, 'sxFive();', further)

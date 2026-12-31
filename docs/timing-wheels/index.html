@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Hierarchical Timing Wheels</title>
     <!-- preview -->
-    <meta name="description" content="O(1) timers that cascade down wheels like the digits of an odometer."/>
+    <meta name="description" content="A night porter gets a thousand wake-up slips, and most of them are cancelled again. Sorting them would be a waste. So he hangs them on hooks: near ones by the minute, distant ones only by the ten or…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/timing-wheels/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Hierarchical Timing Wheels"/>
-    <meta property="og:description" content="O(1) timers that cascade down wheels like the digits of an odometer."/>
+    <meta property="og:description" content="A night porter gets a thousand wake-up slips, and most of them are cancelled again. Sorting them would be a waste. So he hangs them on hooks: near ones by the minute, distant ones only by the ten or…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/timing-wheels/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,137 +37,101 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Most timers never ring. A server sets a timeout for each request,
-the reply arrives, and the timeout is cancelled. Keeping all those
-timers in sorted order is work done for nothing.</p>
-<p>Timing wheels, proposed by Varghese and Lauck, don't sort. Starting a
-timer, cancelling it, and advancing the clock one tick are all $O(1)$.
-Kafka
-and Netty use them, and the Linux kernel used the hierarchical form for
-many years. I'm fond of them because the hierarchical version is an
-odometer: timers ride the digits of their expiry time and drop down a
-wheel each time a digit rolls over.</p>
+<p>You are the night porter in a very large hotel. All the time people ring and want to be woken: one in two minutes, another in four hours. Most of them ring again later and say they are up already. And every minute you have to know <b>who is to be woken now</b>.</p>
+<p>If you go through all the slips every minute, you do nothing else. You could sort them. But then you have to find the right place for each new slip, and most are thrown away before their turn comes.</p>
+<p>So hang them on hooks, roughly at first and exactly later. You touch each slip only a few times, no matter how many there are.</p>
+<p>A computer does this all the time. For every question it sends over the network it sets an alarm, in case no answer comes. Nearly always the answer comes, and the alarm is dropped. There may be millions of them.</p>
+<p>I like it because it works like the counter in an old car, on which one wheel after the other turns.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A clock does not track every second of the day separately: the second hand covers the current minute, the minute hand the current hour. Timers are stored the same way, each on the finest wheel that can hold it, so distant timers wait on coarse wheels. When time reaches them they drop to finer wheels, like an odometer rolling over. Each timer is handled a few times at most, however many timers are pending.</p>
+<p data-cue="0">A clock that counts in ones, tens and hundreds gives each digit a board with ten hooks. What is due soon hangs on the ones, and what is far away on the tens or hundreds. When a new ten begins, everything from its hook goes to the ones board. So each slip moves only a few times, and every minute you look at just one hook.</p>
 
-<h3 id="the-problem">The Problem</h3>
-<p data-cue="1">A network server may have a timeout for every connection, every
-request and every retransmission: millions of timers, nearly all of
-them cancelled in the end. The operations are:</p>
+<h3 id="one-wheel">Ten Hooks</h3>
+<p>The clock in this hotel just counts minutes. It shows 47. Somebody wants to be woken in 2 minutes, at 49. Take a board with ten hooks and hang the slip <b>on hook 9</b>, for that is the last digit.</p>
+<p>Each minute go one hook further. When the clock shows 49, you are at hook 9. Take down what hangs there, and ring those people up. You needn't look at any other slip.</p>
+<p>But ten hooks are only good for ten minutes. For a whole day you would need 1,440.</p>
+
+<h3 id="the-odometer">Three Boards</h3>
+<p>So take a second board for the tens and a third for the hundreds. That makes thirty hooks for a thousand minutes. A slip goes on the ones board only if everything but the last digit is right already. Otherwise it goes on a coarser one:</p>
+<table class="steps words">
+<thead><tr><th>slip</th><th>wake at</th><th>the clock shows 47</th><th>hang it on</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>49</td><td>the tens are right</td><td>ones, hook 9</td></tr>
+<tr><td>B</td><td>53</td><td>another ten</td><td>tens, hook 5</td></tr>
+<tr><td>C</td><td>75</td><td>another ten</td><td>tens, hook 7</td></tr>
+<tr><td>D</td><td>283</td><td>another hundred</td><td>hundreds, hook 2</td></tr>
+</tbody>
+</table>
+<img src="img/boards.svg" alt="three rows of ten hooks for the hundreds, the tens and the ones; the hooks 0, 4 and 7 are orange for the time 47, and the slips A, B, C and D hang on ones 9, tens 5, tens 7 and hundreds 2"/>
+
+<h3 id="cascading">What Happens Then</h3>
+<p>Each time a new ten begins, take down everything from the hook of that ten and <b>hang it on the ones board</b>. When a new hundred begins, empty its hook in the same way:</p>
+<table class="steps words">
+<thead><tr><th>clock</th><th>what you do</th></tr></thead>
+<tbody>
+<tr><td>49</td><td class="result">A is woken</td></tr>
+<tr><td>50</td><td>empty hook 5 of the tens, and B goes to ones, hook 3</td></tr>
+<tr><td>53</td><td class="result">B is woken</td></tr>
+<tr><td>70</td><td>empty hook 7 of the tens, and C goes to ones, hook 5</td></tr>
+<tr><td>75</td><td class="result">C is woken</td></tr>
+<tr><td>200</td><td>empty hook 2 of the hundreds, and D goes to tens, hook 8</td></tr>
+<tr><td>280</td><td>empty hook 8 of the tens, and D goes to ones, hook 3</td></tr>
+<tr><td>283</td><td class="result">D is woken</td></tr>
+</tbody>
+</table>
+<p>D was touched three times, and nobody more often. For it to be ready to the minute at 283, nobody had to think of minutes at 47.</p>
+<p>You do the same with your diary. An appointment next March is written down under March. Only when March comes do you put it on its day.</p>
+
+<h3 id="what-it-saves">What Do You Save?</h3>
+<p>Sorted slips are no trouble as long as there are few. With a million, each new one takes about twenty steps until it is in the right place. Here it is one, and to throw one away is one too.</p>
+<p>And most of them never move at all, for they are dropped before their hook has its turn.</p>
+<p>A new board makes the time ten times as long and needs only ten hooks more. With seconds instead of minutes, a whole year fits on eight boards, that is on eighty hooks.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many there are and what becomes of them:</p>
 <ul>
-<li><b>start</b>(delay): fire a callback after <code>delay</code> ticks.</li>
-<li><b>cancel</b>(timer): it isn't needed any more.</li>
-<li><b>tick</b>(): advance the clock and fire whatever is due.</li>
-</ul>
-<p>A priority queue gives $O(\log n)$ start and cancel. With millions
-of timers and most of them cancelled, that log factor and the heap's
-poor cache behaviour show up in profiles. Timing wheels trade exact
-ordering within a tick, which nobody needs, for constant time.</p>
-
-<h3 id="one-wheel">One Wheel</h3>
-<p>If every delay is less than $N$ ticks, use a circular array of $N$
-slots, each holding a list of timers. A timer due at time $t$ goes in
-slot $t \bmod N$. Each tick moves a pointer one slot forward and fires
-everything in the slot it lands on.</p>
-<img src="img/single.svg" alt="an eight-slot wheel at time 20 with two timers" style="display: block; width: 40%; margin: 2em auto;"/>
-<p>At time $20$ the pointer is at slot $20 \bmod 8 = 4$ (red). A
-timer started with delay $2$ (A) is due at $22$ and sits in slot $6$.
-One with delay $5$ (E) is due at $25$ and sits in slot $1$, which the
-pointer reaches after wrapping around. Start is an append to a list,
-cancel is an unlink (each timer remembers its slot), and tick
-empties one slot.</p>
-<p>The catch is the range. Supporting delays up to an hour at
-millisecond resolution would take $3.6$ million slots, mostly empty,
-and ticks over empty slots still cost time. Netty's
-<code>HashedWheelTimer</code> lets timers wrap around the wheel
-several times, with a count of remaining rounds that's checked as the
-pointer passes. That keeps the wheel small, but a slot may then hold
-timers that aren't due for many rounds.</p>
-
-<h3 id="the-odometer">The Odometer</h3>
-<p>You already do this on paper. An appointment in March goes on the
-March page of the calendar. When March comes you copy it to its day,
-and on that day to its hour. Nobody rules a line for every hour of the
-year in advance.</p>
-<p>The hierarchical version does the same with several wheels, each with
-coarser slots than the one below. With $8$ slots per wheel, a level
-$0$ slot is $1$ tick, a level $1$ slot is $8$ ticks and a level $2$
-slot is $64$ ticks. Three wheels of $8$ cover $512$ ticks with only
-$24$ slots.</p>
-<p>Write times in base $8$. The current time $20$ is $(0, 2, 4)$:
-digit $2$ is $0$, digit $1$ is $2$, digit $0$ is $4$. Each wheel's
-pointer is the corresponding digit of now. A timer goes on the
-<em>lowest</em> wheel whose higher digits already agree with now, in
-the slot given by its own digit there:</p>
-<img src="img/levels.svg" alt="three wheels at time 20 holding timers A, B, C and D" style="display: block; width: 100%; margin: 2em auto;"/>
-<ul>
-<li>A is due at $22 = (0, 2, 6)$. It agrees with now on digits $2$ and $1$, so it sits on level $0$ in slot $6$.</li>
-<li>B is due at $29 = (0, 3, 5)$. It differs from now in digit $1$, so it sits on level $1$ in slot $3$.</li>
-<li>C is due at $83 = (1, 2, 3)$ and D at $150 = (2, 2, 6)$. Both differ in digit $2$, so they sit on level $2$, in slots $1$ and $2$.</li>
+<li><b>Very many alarms, and most are cancelled.</b> Take this.</li>
+<li><b>A few hundred, or you always want to know which is the next.</b> Then take a <a href="../binary-heap/index.html">heap</a>. It is ready in most languages.</li>
+<li><b>All wait equally long,</b> for example thirty minutes each. Then an ordinary queue is enough. New ones go to the back, and the next one is always in front.</li>
+<li><b>Nearly all are short.</b> Then one board will do. For a longer one write on the slip how many more times to pass it by. The network library Netty works like that.</li>
 </ul>
 
-<h3 id="cascading">Cascading</h3>
-<p>Ticks only fire from level $0$. Whenever a lower digit of now
-rolls over to $0$, the pointer of the wheel above moves into a new
-slot, and the timers in that slot are re-placed one level down
-using the same rule. This is a <em>cascade</em>. Here's timer C, from
-start to firing:</p>
-<img src="img/life.svg" alt="timer C cascading from level 2 to level 0" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>At $64 = (1, 0, 0)$, digit $2$ of now becomes $1$, which matches
-C's, so C moves down to level $1$ slot $2$. At $80 = (1, 2, 0)$ digit
-$1$ matches too, and C moves to level $0$ slot $3$. Three ticks later
-it fires. These are exactly the cascades the demo's implementation
-reports when it runs this example.</p>
-<p><b>Cost.</b> Start and cancel are still $O(1)$. A timer moves down
-at most once per level, so with $L$ levels each timer costs $O(L)$ over
-its life, which is a constant for a fixed configuration. And since
-most timers are cancelled before their first cascade, most never
-move at all. Timers beyond the top wheel's range go into an overflow
-list that is re-placed whenever the top wheel completes a full
-turn.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Hang them up by the time on the clock,</b> not by how long they wait. "In 28 minutes" at 47 is 75, so hook 7 and not hook 2.</p>
+<p><b>Begin with the coarsest board.</b> At 200 empty the hundreds first and then the tens. A slip for 205 has to go all the way down to the ones in the same minute.</p>
+<p><b>On one hook there is no order.</b> Those who are woken in the same minute come in any order.</p>
+<p><b>Too far away for all the boards?</b> Put it into a box, and look through the box each time the coarsest board has gone round once.</p>
+<p><b>No minute may be left out.</b> If the computer has been asleep, you have to go through all the missed minutes.</p>
+<p>George Varghese and Tony Lauck described it in 1987 and called it timing wheels. The message system Kafka works in this way, and Linux did until 2016. Today a slip in Linux stays on its coarse hook, and is woken a little too late.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-kw">let</span> S = slots per wheel, L = number of wheels
-<span class="tk-kw">let</span> wheel[l][s] = empty list <span class="tk-kw">for</span> every level l <span class="tk-kw">and</span> slot s
-<span class="tk-kw">let</span> now = <span class="tk-num">0</span>
-
-<span class="tk-fn">digit</span>(t, l) = <span class="tk-fn">floor</span>(t / S^l) mod S
-
-<span class="tk-fn">place</span>(timer) {
-  <span class="tk-kw">let</span> t = timer.expiry
-  <span class="tk-kw">for</span> l <span class="tk-kw">in</span> <span class="tk-num">0</span> .. L-<span class="tk-num">1</span>
-    <span class="tk-kw">if</span> <span class="tk-fn">floor</span>(t / S^(l+<span class="tk-num">1</span>)) <span class="tk-op">==</span> <span class="tk-fn">floor</span>(now / S^(l+<span class="tk-num">1</span>)) <span class="tk-kw">then</span> {
-      append timer to wheel[l][<span class="tk-fn">digit</span>(t, l)]      <span class="tk-com"># higher digits agree</span>
-      <span class="tk-kw">return</span>
+<pre><code><span class="tk-fn">hang_up</span>(slip) {
+  <span class="tk-kw">for</span> board = ones, tens, hundreds {
+    <span class="tk-kw">if</span> all digits before this one are right already {
+      hook <span class="tk-op">&lt;-</span> the digit of slip.time <span class="tk-kw">for</span> this board
+      board[hook].<span class="tk-fn">add</span>(slip);  <span class="tk-kw">return</span>
     }
-  append timer to overflow
+  }
+  box.<span class="tk-fn">add</span>(slip)                    <span class="tk-com"># too far away</span>
 }
 
-<span class="tk-fn">start</span>(delay) { timer.expiry <span class="tk-op">&lt;-</span> now + delay; <span class="tk-fn">place</span>(timer) }
+<span class="tk-fn">next_minute</span>() {
+  clock <span class="tk-op">&lt;-</span> clock + <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> board = hundreds, tens {
+    <span class="tk-kw">if</span> all digits after this one are <span class="tk-num">0</span> {
+      hook <span class="tk-op">&lt;-</span> the digit of clock <span class="tk-kw">for</span> this board
+      take all slips from board[hook]:
+        wake those whose time is now
+        <span class="tk-fn">hang_up</span>(the others)
+    }
+  }
+  wake all on ones[last digit of clock]
+}
 
-<span class="tk-fn">cancel</span>(timer) { unlink timer from its list }
-
-<span class="tk-fn">tick</span>() {
-  now <span class="tk-op">&lt;-</span> now + <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> l from L-<span class="tk-num">1</span> down to <span class="tk-num">1</span>
-    <span class="tk-kw">if</span> now mod S^l <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">then</span>                     <span class="tk-com"># digit l just changed</span>
-      <span class="tk-kw">for</span> <span class="tk-kw">each</span> timer <span class="tk-kw">in</span> wheel[l][<span class="tk-fn">digit</span>(now, l)] (emptied first)
-        <span class="tk-kw">if</span> timer.expiry <span class="tk-op">==</span> now <span class="tk-kw">then</span> <span class="tk-fn">fire</span>(timer) <span class="tk-kw">else</span> <span class="tk-fn">place</span>(timer)
-  fire every timer <span class="tk-kw">in</span> wheel[<span class="tk-num">0</span>][<span class="tk-fn">digit</span>(now, <span class="tk-num">0</span>)], <span class="tk-kw">and</span> empty it
+<span class="tk-fn">cancel</span>(slip) {
+  take it off its hook            <span class="tk-com"># it knows which one</span>
 }
 </code></pre>
-<p>With $S$ a power of two, the divisions are shifts and masks. The
-demo's implementation was checked against a brute-force timer list
-over $300$ random runs, with cancellations and overflow: every timer
-fired on exactly its expiry tick.</p>
-
-<h3 id="in-practice">In Practice</h3>
-<ul>
-<li><b>Kafka</b> uses hierarchical wheels for request timeouts, creating each higher-level "overflow wheel" on demand.</li>
-<li><b>Netty</b> uses a single hashed wheel with round counts.</li>
-<li><b>Linux</b> used a cascading wheel for kernel timers until 2016. The current design drops cascading: a timer stays at the level it was placed on and may fire slightly late, at that level's granularity. Most kernel timers are timeouts that are cancelled anyway, and the occasional precise timer uses a separate high-resolution mechanism.</li>
-</ul>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(1)$ start, cancel and tick; $O(L)$ cascades per timer" data-memory="$O(Ls + n)$">
@@ -176,8 +140,7 @@ fired on exactly its expiry tick.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below is a hierarchy of three wheels with $8$ slots each. Start
-timers, advance the clock, and watch timers cascade down and fire.</p>
+<p>These are the three boards, bent into circles. The orange hook is the one whose turn it is. The slips A, B, C and D are blue. Let the clock run, and watch how D gets from one board to the next. Then set an alarm of your own, or cancel one.</p>
 <script>
 
 // BEGIN core
@@ -259,15 +222,16 @@ class TimingWheel {
 }
 // END core
 
+const BOARDS = ['ones', 'tens', 'hundreds', 'box'];
 let tw = null, names = new Map(), events = [];
 
 function reset() {
-    tw = new TimingWheel(8, 3);
+    tw = new TimingWheel(10, 3);
     names = new Map();
     events = [];
-    for (let i = 0; i < 20; i++) tw.tick();
-    [['A', 2], ['B', 9], ['C', 63], ['D', 130]].forEach(([n, d]) => names.set(tw.start(d), n));
-    events.push('now = 20: started A, B, C and D with delays 2, 9, 63 and 130');
+    for (let i = 0; i < 47; i++) tw.tick();
+    [['A', 2], ['B', 6], ['C', 28], ['D', 236]].forEach(([n, d]) => names.set(tw.start(d), n));
+    events.push('47: A, B, C and D want to be woken at 49, 53, 75 and 283.');
     render();
 }
 
@@ -276,7 +240,7 @@ function startTimer() {
     let name = String.fromCharCode(65 + (names.size % 26)) + (names.size >= 26 ? Math.floor(names.size / 26) : '');
     let id = tw.start(d);
     names.set(id, name);
-    events.push('now = ' + tw.now + ': started ' + name + ', due at ' + (tw.now + d));
+    events.push(tw.now + ': ' + name + ' wants to be woken at ' + (tw.now + d) + '.');
     render();
 }
 
@@ -284,8 +248,8 @@ function advance(k) {
     for (let i = 0; i < k; i++) {
         let log = [];
         let fired = tw.tick(log);
-        log.forEach(e => events.push('now = ' + tw.now + ': ' + names.get(e.id) + ' cascades from level ' + (e.from === 3 ? 'overflow' : e.from) + ' to ' + (e.to === 3 ? 'overflow' : 'level ' + e.to)));
-        if (fired.length) events.push('now = ' + tw.now + ': fired ' + fired.map(id => names.get(id)).join(', '));
+        log.forEach(e => events.push(tw.now + ': ' + names.get(e.id) + (e.from === e.to ? ' stays in the box.' : ' moves from the ' + BOARDS[e.from] + ' to the ' + BOARDS[e.to] + '.')));
+        if (fired.length) events.push(tw.now + ': ' + fired.map(id => names.get(id)).join(', ') + (fired.length === 1 ? ' is' : ' are') + ' woken.');
     }
     render();
 }
@@ -293,8 +257,8 @@ function advance(k) {
 function cancelTimer() {
     let name = document.getElementById('cname').value.trim();
     let id = [...names].find(([i, n]) => n === name && tw.where.has(i));
-    if (id && tw.cancel(id[0])) events.push('now = ' + tw.now + ': cancelled ' + name);
-    else events.push(name + ' is not pending');
+    if (id && tw.cancel(id[0])) events.push(tw.now + ': ' + name + ' is up already, and the slip is thrown away.');
+    else events.push('There is no slip ' + name + '.');
     render();
 }
 
@@ -307,35 +271,35 @@ function wheelSvg(level) {
         let p = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
         let [x0, y0] = p(a0, r), [x1, y1] = p(a1, r), [x2, y2] = p(a1, rin), [x3, y3] = p(a0, rin);
         let on = k === cur;
-        svg += '<path d="M' + x0 + ',' + y0 + ' A' + r + ',' + r + ' 0 0 1 ' + x1 + ',' + y1 + ' L' + x2 + ',' + y2 + ' A' + rin + ',' + rin + ' 0 0 0 ' + x3 + ',' + y3 + ' Z" fill="' + (on ? '#ffeeee' : 'white') + '" stroke="' + (on ? 'red' : 'black') + '" stroke-width="' + (on ? 2 : 1) + '"/>';
+        svg += '<path d="M' + x0 + ',' + y0 + ' A' + r + ',' + r + ' 0 0 1 ' + x1 + ',' + y1 + ' L' + x2 + ',' + y2 + ' A' + rin + ',' + rin + ' 0 0 0 ' + x3 + ',' + y3 + ' Z" fill="' + (on ? '#ffe2d9' : 'white') + '" stroke="' + (on ? 'darkorange' : 'black') + '" stroke-width="' + (on ? 2 : 1) + '"/>';
         let ids = [...tw.wheels[level][k]].map(id => names.get(id));
-        let [tx, ty] = p((a0 + a1) / 2, (r + rin) / 2);
+        let [tx, ty] = p((a0 + a1) / 2, r - 17), [hx, hy] = p((a0 + a1) / 2, rin + 10);
+        svg += '<text x="' + hx + '" y="' + (hy + 4) + '" text-anchor="middle" font-size="11" fill="gray">' + k + '</text>';
         if (ids.length) svg += '<text x="' + tx + '" y="' + (ty + 4) + '" text-anchor="middle" fill="blue">' + (ids.length > 2 ? ids.slice(0, 2).join(',') + '…' : ids.join(',')) + '</text>';
     }
-    svg += '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-style="italic">level ' + level + '</text>';
-    svg += '<text x="' + cx + '" y="222" text-anchor="middle">slot = ' + tw.size ** level + ' tick' + (level ? 's' : '') + '</text></svg>';
+    svg += '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-style="italic" font-size="15">' + BOARDS[level] + '</text>';
+    svg += '<text x="' + cx + '" y="222" text-anchor="middle">a hook: ' + tw.size ** level + ' minute' + (level ? 's' : '') + '</text></svg>';
     return svg;
 }
 
 function render() {
-    let html = '<div>' + [0, 1, 2].map(wheelSvg).join('') + '</div>';
-    let d = [2, 1, 0].map(l => tw.digit(tw.now, l)).join(', ');
+    let html = '<div>' + [2, 1, 0].map(wheelSvg).join('') + '</div>';
     let pending = [...tw.expiry].map(([id, t]) => names.get(id) + ' at ' + t).join(', ');
-    html += '<p>now = ' + tw.now + ', digits (' + d + ') in base 8. Pending: ' + (pending || 'none') + (tw.overflow.size ? '; ' + tw.overflow.size + ' in overflow' : '') + '.</p>';
+    html += '<p>The clock shows <b>' + tw.now + '</b>. ' + (pending ? 'To be woken: ' + pending : 'Nobody is to be woken') + (tw.overflow.size ? ', ' + tw.overflow.size + ' of them in the box' : '') + '.</p>';
     html += '<p style="font-size: 0.9em; color: #333;">' + events.slice(-6).join('<br/>') + '</p>';
     document.getElementById('wheels').innerHTML = html;
 }
 
 </script>
 <div id="demo">
-  <button onClick="advance(1)">Tick</button>
-  <button onClick="advance(8)">8 ticks</button>
-  <button onClick="advance(64)">64 ticks</button>
-  <label>delay <input type="number" id="delay" value="40" min="1" style="width: 5em;" /></label>
-  <button onClick="startTimer()">Start timer</button>
-  <label>name <input type="text" id="cname" value="D" size="3" /></label>
-  <button onClick="cancelTimer()">Cancel</button>
-  <button onClick="reset()">Reset</button>
+  <button onClick="advance(1)">1 minute</button>
+  <button onClick="advance(10)">10 minutes</button>
+  <button onClick="advance(100)">100 minutes</button>
+  <label>wake in <input type="number" id="delay" value="40" min="1" style="width: 5em;" /></label>
+  <button onClick="startTimer()">Hang it up</button>
+  <label>slip <input type="text" id="cname" value="D" size="3" /></label>
+  <button onClick="cancelTimer()">Is up already</button>
+  <button onClick="reset()">Back to 47</button>
   <div id="wheels"></div>
 </div>
 <script>
@@ -352,13 +316,13 @@ reset();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">File it under the month now, under the day when the month comes, and under the hour when the day comes.</p>
-<details class="recall"><summary>It is time $20$ and a timer is due at $29$, only $9$ ticks away. Why isn't it on the finest wheel?</summary>
-<p>In base $8$, $20$ is $(0, 2, 4)$ and $29$ is $(0, 3, 5)$. The middle digits differ, so it waits on level $1$. At time $24 = (0, 3, 0)$ they match, and it moves down.</p></details>
-<details class="recall"><summary>Why is a timer cheap to look after, however many others are pending?</summary>
-<p>Once on a wheel it only moves to finer ones, at most once per level, and no move looks at the other timers. Most timers are cancelled before their first move.</p></details>
-<details class="recall"><summary>What does a priority queue still do better?</summary>
-<p>It knows when the next timer is due, where the wheels have to tick through empty slots. It can also order timers within one tick, which wheels don't.</p></details>
+<p class="remember">Roughly at first, and exactly only when it is nearly time.</p>
+<details class="recall"><summary>The clock shows 47, and somebody wants to be woken at 62. On which hook does the slip go, and when does it move?</summary>
+<p>On the tens, hook 6. When the clock shows 60, it moves to the ones, hook 2.</p></details>
+<details class="recall"><summary>Why don’t you just sort the slips?</summary>
+<p>Each new one would need about twenty steps with a million slips, and most are thrown away before their time. Here hanging up and taking down are one step each.</p></details>
+<details class="recall"><summary>The clock goes from 199 to 200. Which board do you empty first?</summary>
+<p>The hundreds, hook 2. Some of its slips go to the tens, hook 0, and that one is emptied straight after. Otherwise somebody at 200 or 205 would be woken too late.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -371,8 +335,7 @@ reset();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(12.99,33.00) scale(0.012)" fill="gray" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1040 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM1654 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2095-728l0 728l-88 0l0-728zM2768 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="54.0" y="18.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(60.39,33.30) scale(0.012)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="74.0" y="18.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(80.39,33.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="94.0" y="18.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(100.39,33.30) scale(0.012)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="114.0" y="18.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(120.39,33.30) scale(0.012)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="134.0" y="18.0" width="20.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(140.39,33.30) scale(0.012)" fill="blue" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="154.0" y="18.0" width="20.0" height="22.0" fill="white" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(160.39,33.30) scale(0.012)" fill="red" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="174.0" y="18.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(180.39,33.30) scale(0.012)" fill="black" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="194.0" y="18.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(200.39,33.30) scale(0.012)" fill="black" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><path transform="translate(15.68,89.00) scale(0.012)" fill="gray" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1040 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM1654 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2095-728l0 728l-88 0l0-728zM2772-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="54.0" y="74.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(60.39,89.30) scale(0.012)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="74.0" y="74.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(80.39,89.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="94.0" y="74.0" width="20.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(100.39,89.30) scale(0.012)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="114.0" y="74.0" width="20.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(120.39,89.30) scale(0.012)" fill="red" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="134.0" y="74.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(140.39,89.30) scale(0.012)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="154.0" y="74.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(160.39,89.30) scale(0.012)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="174.0" y="74.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(180.39,89.30) scale(0.012)" fill="black" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="194.0" y="74.0" width="20.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(200.39,89.30) scale(0.012)" fill="black" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><line x1="144.0" y1="4.0" x2="144.0" y2="16.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><path transform="translate(95.84,11.00) scale(0.012)" fill="blue" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1373 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM2347 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM3197 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(109.28,112.00) scale(0.012)" fill="red" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0zM798 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM1298 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM2127 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><line x1="124.0" y1="72.0" x2="162.0" y2="43.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(158.00,62.00) scale(0.012)" fill="red" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM854-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1245 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1823-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Now $20 = (2, 4)_8$; timer B, due at $29 = (3, 5)_8$, waits in level-1 slot $3$ and drops to level-0 slot $5$ at $24$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-problem"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="14.0" y1="60.0" x2="206.0" y2="60.0" stroke="#999999" stroke-width="1"/><line x1="30.0" y1="60.0" x2="30.0" y2="34.0" stroke="red" stroke-width="1.6"/><path transform="translate(20.68,28.00) scale(0.012)" fill="red" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM689 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1278 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="52.0" y1="60.0" x2="52.0" y2="34.0" stroke="#999999" stroke-width="1.6"/><path transform="translate(46.68,28.00) scale(0.012)" fill="gray" d="M253-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/><line x1="70.0" y1="60.0" x2="70.0" y2="34.0" stroke="#999999" stroke-width="1.6"/><path transform="translate(64.68,28.00) scale(0.012)" fill="gray" d="M253-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/><line x1="92.0" y1="60.0" x2="92.0" y2="34.0" stroke="#999999" stroke-width="1.6"/><path transform="translate(86.68,28.00) scale(0.012)" fill="gray" d="M253-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/><line x1="118.0" y1="60.0" x2="118.0" y2="34.0" stroke="red" stroke-width="1.6"/><path transform="translate(108.68,28.00) scale(0.012)" fill="red" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM689 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1278 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="140.0" y1="60.0" x2="140.0" y2="34.0" stroke="#999999" stroke-width="1.6"/><path transform="translate(134.68,28.00) scale(0.012)" fill="gray" d="M253-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/><line x1="166.0" y1="60.0" x2="166.0" y2="34.0" stroke="#999999" stroke-width="1.6"/><path transform="translate(160.68,28.00) scale(0.012)" fill="gray" d="M253-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/><line x1="190.0" y1="60.0" x2="190.0" y2="34.0" stroke="#999999" stroke-width="1.6"/><path transform="translate(184.68,28.00) scale(0.012)" fill="gray" d="M253-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/><path transform="translate(90.42,80.00) scale(0.012)" fill="gray" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM404 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM646 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1752 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2846 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319z"/><path transform="translate(64.29,12.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM1200 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1832-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM2461 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM3351 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM3863 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM4360-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM5085 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM5664 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM6105-728l0 728l-88 0l0-728zM6347-728l0 728l-88 0l0-728zM6731 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM7289 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/></svg><figcaption>Most timers are cancelled before they fire, so adding and cancelling must be $O(1)$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="84.0" y="14.0" width="126.0" height="22.0" fill="#fafafa" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(17.93,30.00) scale(0.013)" fill="gray" d="M165-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM853 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1347-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2055 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2462 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3051 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3609 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM4202 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="84.0" y="50.0" width="126.0" height="22.0" fill="#fafafa" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(49.75,66.00) scale(0.013)" fill="gray" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM624 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1065-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1754 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="84.0" y="86.0" width="126.0" height="22.0" fill="#fafafa" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(46.07,102.00) scale(0.013)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM765-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1498 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2037 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="97.0" y="14.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(103.42,30.00) scale(0.015)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="171.0" y="50.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(177.36,66.00) scale(0.015)" fill="blue" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><rect x="115.0" y="86.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(121.36,102.00) scale(0.015)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="120.0" y1="30.0" x2="170.0" y2="54.0" stroke="darkorange" stroke-width="2.2" marker-end="url(#cue-ar-darkorange)"/><line x1="170.0" y1="68.0" x2="139.0" y2="90.0" stroke="darkorange" stroke-width="2.2" marker-end="url(#cue-ar-darkorange)"/></svg><figcaption>The slip for 283 goes from hook 2 to hook 8 to hook 3. Each move is one digit.</figcaption></figure>
 </aside>
 </article>
       </div>

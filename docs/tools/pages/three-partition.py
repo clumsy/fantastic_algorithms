@@ -2,70 +2,82 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Three pirates want to share a chest of jewels. No jewel can be cut, and
-nobody will take less than the others. Can it be done?</p>
-<p>In numbers: split a list of non-negative integers into three groups
-with equal sums. Dynamic programming over pairs of group sums finds the
-answer. The problem is NP-complete, yet when the numbers are small
-the table has only $(S + 1)^2$ cells for a group sum of $S$, so the
-algorithm runs in $O(n S^2)$, <em>pseudo-polynomial</em> time. Balancing
-the load of three machines is the same problem. It is a case of multiway number
-partitioning, not the "3-partition problem" of complexity theory, which
-splits numbers into triples. I'm fond of it because the third group needs
-no bookkeeping at all.</p>
+<p>Three friends come home from the shops with five bags. They weigh 4, 3, 2, 2 and 1 kilos. Nobody wants to carry more than the others, and nothing may be repacked. Can that be done?</p>
+<p>Together that is 12 kilos, so 4 for each. You try a little, and you find it. But with thirty bags you can try for ever. There are 200 million million ways to share them out.</p>
+<p>And what if you don't find anything? Then you still don't know whether there is nothing or whether you haven't tried long enough. The method here <b>always knows for certain</b>.</p>
+<p>The same thing turns up when three machines should finish their jobs at the same time, and when an inheritance is divided.</p>
+<p>I like it because you never have to ask about the third one. If the first two are right, the third is right too.</p>
 
-<h3 id="two-sums-are-enough">Two Sums Are Enough</h3>
-<p>If the total is not divisible by $3$, there is no split; otherwise
-each group must sum to $S = \text{total} / 3$. Process the numbers one
-at a time, keeping the set of pairs $(a, b)$ such that the numbers seen
-so far can be placed with sum $a$ in group $1$ and $b$ in group $2$.
-Group $3$ holds the rest, so its sum is determined. Each number either
-goes to group $1$, to group $2$, or to group $3$, which leaves the pair
-unchanged:</p>
-<img src="img/reach.svg" alt="reachable sum pairs on a 7 by 7 grid after each of six numbers; the top-right cell is reached" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>For $4, 5, 2, 3, 1, 3$, the total is $18$ and $S = 6$. The $4$ leads
-to $(4, 0)$, to $(0, 4)$ or, if it goes to group $3$, to $(0, 0)$. With
-the $5$ there are seven pairs: these three again, then $(5, 0)$,
-$(0, 5)$, $(4, 5)$ and $(5, 4)$. The pairs $(9, 0)$ and $(0, 9)$ are
-dropped, since they are over $6$ already. After the last
-number the pair $(6, 6)$ is reachable (red), so groups $1$ and $2$ sum
-to $6$ and so does group $3$. Remembering, for every reached cell, where
-the last number went lets the groups be read back: for example $\{5,
-1\}$, $\{4, 2\}$ and $\{3, 3\}$.</p>
-<p>Pairs with $a > S$ or $b > S$ can never lead to a solution, so the
-table stays $(S + 1)^2$. For $30$ numbers summing to $498$, it has
-$27{,}889$ cells per step and the demo's code answered in $6$
-milliseconds. With large numbers, $S^2$ is the problem, and meet in the
-middle or heuristics take over.</p>
+<h3 id="two-sums-are-enough">Five Bags</h3>
+<p>Take one bag after the other. After each one, write down <b>what the first and the second may be carrying by now</b>. The third has the rest, so you don't need to write him down.</p>
+<p>The bag with 4 kilos goes to the first, or to the second, or to the third. So the two have 4 and 0, or 0 and 4, or 0 and 0. The first two are mirror images, so I write down only one of them:</p>
+<table class="steps words">
+<thead><tr><th>bag</th><th>new, first and second</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>4 and 0</td></tr>
+<tr><td>3</td><td>3 and 0, 4 and 3</td></tr>
+<tr><td>2</td><td>2 and 0, 3 and 2, 4 and 2</td></tr>
+<tr><td>2</td><td>2 and 2, <b>4 and 4</b></td></tr>
+<tr><td>1</td><td>1 and 0, 2 and 1, 3 and 1, 4 and 1, 3 and 3</td></tr>
+</tbody>
+</table>
+<p>If somebody would have more than 4, you cross it out at once, for it can never come right again. After the fourth bag there is 4 and 4. So the first two are done, and the last bag goes to the third.</p>
+<p>And who gets what? For that you remember how you came to each entry. Before 4 and 4 there was 4 and 2, so the second got the bag with 2. Before that there was 4 and 0. So go back step by step: the first has the 4, the second has 2 and 2, and for the third there are 3 and 1. In this table each box says after how many bags you can get there. Only 1 and 1 never comes:</p>
+<img src="img/table.svg" alt="a table with five rows and five columns, how much the first and the second carry; in each box stands after how many bags it can be reached, and an orange way goes from 0 and 0 to 4 and 0, to 4 and 2 and to 4 and 4"/>
+
+<h3 id="how-much">Why Is That So Few?</h3>
+<p>There are 243 ways to give five bags to three people. But the table has only 25 boxes. Many ways lead to the same box, and <b>how you got there doesn't matter</b> for what comes after. So you need to go on from each box only once.</p>
+<p>With thirty bags, 498 kilos together, each has to carry 166. So the table has 167 times 167 boxes, not quite 28,000. You go through it thirty times. My computer needs a few thousandths of a second for that.</p>
+<p>The weight is what matters, then, and not the number of bags. If you weigh in grams instead of kilos, the table has a million times as many boxes. Then this doesn't work any more. For large numbers nobody knows a quick way at all.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Look at the numbers first:</p>
+<ul>
+<li><b>Small whole numbers, and it has to be exactly the same.</b> Take this.</li>
+<li><b>Only two people.</b> Then a <a href="../dynamic-programming/index.html">single row</a> is enough instead of a table.</li>
+<li><b>Large numbers, but only about thirty things.</b> Then divide the things into two halves and let them <a href="../meet-in-the-middle/index.html">meet in the middle</a>.</li>
+<li><b>Roughly the same is good enough.</b> Begin with the heaviest bag, and always give the next one to whoever has least. That is quick and mostly quite fair.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Can it be divided by three at all?</b> If all the bags together weigh 13 kilos, you needn't begin.</p>
+<p><b>Is one bag too heavy?</b> If one weighs more than a third, it doesn't work either.</p>
+<p><b>Don't use a bag twice.</b> With each bag go on only from entries that were there before it. Otherwise it is counted for the first and once more for the second.</p>
+<p><b>The same weight isn't the same number.</b> Somebody may get one heavy bag and another four light ones.</p>
+<p><b>Remember the way.</b> If you want to know who gets what, you need a table for each bag. That is most of the memory.</p>
+<p>In books this is called three-way partition. Something else is called 3-partition: there everybody has to get exactly three things.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>three_partition(xs) {
-  if sum(xs) mod 3 != 0 then return none
-  S <- sum(xs) / 3
-  reach <- {(0, 0)}
-  for x in xs {
-    reach <- { (a, b), (a + x, b), (a, b + x) for (a, b) in reach }
-             restricted to a <= S and b <= S
+<pre><code>share_out(bags) {
+  if the sum can't be divided by 3: return no
+  goal <- sum / 3
+  possible <- { (0, 0) }           # first and second
+  for bag in bags {
+    new <- a copy of possible     # the third takes it
+    for (a, b) in possible {
+      if a + bag &lt;= goal: new.add((a + bag, b))
+      if b + bag &lt;= goal: new.add((a, b + bag))
+    }
+    possible <- new
   }
-  return (S, S) in reach                  # group 3 then sums to S as well
+  return is (goal, goal) in possible?
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter numbers, or draw random ones, and split them into
-three groups of equal sum.</p>
+<p>These are the five bags. Change them, or let thirty bags be made up. For how many of your own examples is there no way?</p>
 '''
 demo_js = ESC + r'''
 
 function tpRun() {
     const xs = document.getElementById('tpx').value.split(/[\s,]+/).filter(Boolean).map(Number), out = document.getElementById('tpout');
-    if (!xs.length || xs.some(x => !Number.isInteger(x) || x < 0)) { out.innerHTML = '<p>enter non-negative integers</p>'; return; }
+    if (!xs.length || xs.some(x => !Number.isInteger(x) || x < 0)) { out.innerHTML = '<p>Type in whole numbers, none below zero.</p>'; return; }
     const total = xs.reduce((s, x) => s + x, 0);
-    if (total / 3 > 3000) { out.innerHTML = '<p>the group sum ' + total / 3 + ' is too large for the table in this demo</p>'; return; }
+    if (total / 3 > 3000) { out.innerHTML = '<p>Each would have to carry ' + Math.round(total / 3).toLocaleString() + '. The table for that would be too large for this page.</p>'; return; }
     const t = performance.now(), g = threePartition(xs), ms = performance.now() - t;
-    if (!g) { out.innerHTML = '<p><b>No split</b>: ' + (total % 3 ? 'the total ' + total + ' is not divisible by 3.' : 'the total is ' + total + ', but no three groups of ' + total / 3 + ' exist.') + ' ' + ms.toFixed(1) + ' ms.</p>'; return; }
+    if (!g) { out.innerHTML = '<p><b>It can’t be done.</b> ' + (total % 3 ? 'Together that is ' + total + ', and that can’t be divided by 3.' : 'Each would have to carry ' + total / 3 + ', but there is no way to share it out like that.') + ' It took ' + ms.toFixed(1) + ' thousandths of a second.</p>'; return; }
     const groups = [1, 2, 3].map(k => xs.filter((_, i) => g[i] === k));
-    out.innerHTML = '<p><b>Split</b> into three groups of ' + total / 3 + ': ' + groups.map(gr => '{' + gr.join(', ') + '}').join('  ') + '. ' + ms.toFixed(1) + ' ms.</p>';
+    out.innerHTML = '<p><b>Each carries ' + total / 3 + '.</b> ' + groups.map((gr, k) => ['The first', 'the second', 'the third'][k] + ' has ' + gr.join(', ')).join('; ') + '. It took ' + ms.toFixed(1) + ' thousandths of a second.</p>';
 }
 function tpRandom() {
     const xs = Array.from({ length: 30 }, () => 1 + Math.floor(Math.random() * 30));
@@ -75,8 +87,8 @@ function tpRandom() {
 '''
 demo_html = r'''
 <div id="demo">
-  <label>numbers <input type="text" id="tpx" value="4 5 2 3 1 3" size="40" oninput="tpRun()" /></label>
-  <button onClick="tpRandom()">30 random numbers</button>
+  <label>bags <input type="text" id="tpx" value="4 3 2 2 1" size="40" oninput="tpRun()" /></label>
+  <button onClick="tpRandom()">Thirty bags</button>
   <div id="tpout"></div>
 </div>'''
 further = [

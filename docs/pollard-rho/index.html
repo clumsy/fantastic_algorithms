@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Pollard's Rho</title>
     <!-- preview -->
-    <meta name="description" content="Factoring with a pseudo-random walk, the birthday paradox and the tortoise and hare."/>
+    <meta name="description" content="Which two numbers give 437 when you multiply them? Instead of trying all of them, hop around at random and wait until the hand of a clock that you can’t see stands at the same place twice. It happens…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/pollard-rho/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Pollard&#x27;s Rho"/>
-    <meta property="og:description" content="Factoring with a pseudo-random walk, the birthday paradox and the tortoise and hare."/>
+    <meta property="og:description" content="Which two numbers give 437 when you multiply them? Instead of trying all of them, hop around at random and wait until the hand of a clock that you can’t see stands at the same place twice. It happens…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/pollard-rho/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,80 +37,89 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Put $23$ people in a room, and two of them probably share a birthday,
-although there are $365$ days to choose from. Repeats come much sooner
-than you'd think. Pollard's rho algorithm factors numbers with this.</p>
-<p>It finds a factor $p$ of a composite number $n$ in about $\sqrt{p}$
-steps, using almost no memory. Trial division needs about $p$ steps to reach the same factor.
-For a $64$-bit number whose smallest factor has $31$ bits, that is
-tens of thousands of steps instead of two billion divisions. I'm fond
-of it because it factors numbers using the birthday paradox and <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>, and
-never needs to know $p$.</p>
+<p>Which two numbers have been multiplied to give 437? You can try them one by one, 2, 3, 5, 7 and so on. With 19 it works, and $437 = 19 \cdot 23$.</p>
+<p>But for a number with twenty digits you may have to try thousands of millions of them. And for a hundred digits nobody could ever do it that way. On this the secret keys on the internet are built.</p>
+<p>There is a much quicker way for numbers of middle length. You hop around at random and wait until you come to the same place twice. That sounds as if it could take for ever. But it happens surprisingly soon.</p>
+<p>You know that from birthdays. In a room with only 23 people it is quite likely that two have the same birthday, although a year has 365 days.</p>
+<p>I like it because you come to the same place without knowing it, and all the same you find out.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A random-looking walk through the numbers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $n$ is, at the same time, a walk modulo the unknown factor $p$. That smaller walk must repeat soon, after about the square root of $p$ steps, as in the birthday paradox. A repeat modulo $p$ shows up as a difference that $p$ divides, and a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> with $n$ pulls $p$ out, without ever knowing it.</p>
+<p data-cue="0">Somewhere in the number hides a smaller one, like a clock that you can’t see. If you hop around at random, its hand soon stands at the same place for the second time. You don’t notice that at once, because the numbers you see are different. But their difference is a whole number of rounds on the hidden clock, and what it has in common with your number is exactly the clock.</p>
 
-<h3 id="a-walk-modulo-a-hidden-factor">A Walk Modulo a Hidden Factor</h3>
-<p>Iterate a simple pseudo-random map such as $x \mapsto x^2 + 1 \bmod
-n$ from $x_0 = 2$. Whatever the sequence does modulo $n$, it also does
-modulo the unknown factor $p$, because reducing modulo $p$ commutes
-with squaring and adding. Modulo $p$ there are only $p$ possible
-values, so by the birthday paradox the sequence repeats after about
-$\sqrt{p}$ steps, and from then on it cycles. Drawn as a path it looks
-like the Greek letter $\rho$. Here is $n = 8383 = 83 \times 101$,
-showing each $x_i$ reduced modulo $83$:</p>
-<img src="img/rho.svg" alt="the sequence 2, 5, 26, 13, 4, 17, 41, 22, 70 modulo 83, which returns to 4" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>After a tail of $4$ steps the values cycle with period $5$: $x_9
-\equiv x_4 \pmod{83}$, although $x_9 \neq x_4$ as numbers modulo $n$.</p>
+<h3 id="a-walk-modulo-a-hidden-factor">A Clock You Can't See</h3>
+<p>Begin with 2. Multiply the number by itself, add 1, and if the result is larger than 437, take away 437 until it fits. Then do the same with the result, and so on:</p>
+<table class="steps">
+<tbody>
+<tr><td>the hops</td><td>2</td><td>5</td><td>26</td><td>240</td><td>354</td></tr>
+<tr><td>on a clock with 19 hours</td><td>2</td><td>5</td><td>7</td><td class="result">12</td><td class="result">12</td></tr>
+</tbody>
+</table>
+<p>In the second row you see the same hops on a clock with 19 hours. 26 is 7 there, and 240 is 12. After four hops the hand is at 12, and after five it is at 12 again. The two numbers are different, 240 and 354. But <b>on the clock with 19 hours they are the same</b>.</p>
+<p>Of course you don't know that there is a clock with 19 hours. That is just what you are looking for. But the two numbers give it away. Their difference is $354 - 240 = 114$, and this must be a whole number of rounds on the clock. So 19 divides 114, and it also divides 437. The greatest number that divides both is quickly found, with <a href="../extended-euclid/index.html">Euclid's method</a>. It is 19.</p>
 
-<h3 id="seeing-the-collision">Seeing the Collision</h3>
-<p>We cannot reduce modulo $p$ without knowing it. It's like a clock
-whose hand you can't see: two moments look different, and yet the hand
-is in the same place. But when $x_i
-\equiv x_j \pmod p$, the difference $x_i - x_j$ is a multiple of $p$,
-so $\gcd(|x_i - x_j|, n)$ is divisible by $p$. Usually the gcd is then
-exactly $p$, a factor of $n$.</p>
-<p data-cue="1">Comparing all pairs would need memory for the whole sequence.
-Floyd's cycle detection compares only $x_i$ with $x_{2i}$: a tortoise
-moves one step and a hare two, and once both are on the cycle the hare
-catches up. In the example the gcd first exceeds $1$ at $i = 5$,
-comparing $x_5$ with $x_{10}$, and equals $83$. If the gcd is $n$
-itself, the walk collided modulo every factor at once; retry with a
-different constant in $x^2 + c$.</p>
-<p>Factoring needs one more ingredient, a fast primality test, to know
-when to stop splitting. The demo's code uses Miller-Rabin with the
-first $13$ primes as bases, which gives exact answers for every
-number below $3.3 \times 10^{24}$. For $2147483629 \times 2147483647
-\approx 4.6 \times 10^{18}$, a product of two $31$-bit primes, it took
-$27{,}081$ steps and $10$ milliseconds in Node; $\sqrt{p}$ is
-$46{,}341$. Brent's variant speeds this up by replacing most gcds with
-one multiplication each.</p>
+<h3 id="seeing-the-collision">A Tortoise and a Hare</h3>
+<p>Which two numbers do you have to compare? You don't know when the hand comes to the same place. Comparing all with all would take too long.</p>
+<p>So let two run. The tortoise makes one hop each time, and the hare two. After each step look at the difference between them:</p>
+<table class="steps">
+<thead><tr><th>step</th><th>tortoise</th><th>hare</th><th>difference</th><th>divides it and 437</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>5</td><td>26</td><td>21</td><td>1</td></tr>
+<tr><td>2</td><td>26</td><td>354</td><td>328</td><td>1</td></tr>
+<tr><td>3</td><td>240</td><td>354</td><td>114</td><td class="result">19</td></tr>
+</tbody>
+</table>
+<p>Three steps, and 437 is taken apart. On a clock you must sooner or later go round in circles, and then the hare catches up with the tortoise from behind. You need to remember only two numbers for that.</p>
+<p>If you draw the way on the clock, it looks like the Greek letter ρ, first a tail and then a ring. That is where the name comes from. This is the way for 8383, on a clock with 83 hours:</p>
+<img src="img/rho.svg" alt="nine places on a clock with 83 hours; a tail of four places leads into a ring of five, and from the last one an orange arrow goes back to the first of the ring"/>
+
+<h3 id="how-long-does-it-take">How Long Does It Take?</h3>
+<p>On a clock with $p$ hours it takes about $\sqrt p$ hops until a place comes up twice. For 365 days that is about 20 people. If the smaller of the two numbers has ten digits, trying takes thousands of millions of steps, and hopping some ten thousand. In the demo a number with nineteen digits is done in a few thousandths of a second.</p>
+<p>And how do you know when you are finished? The two parts may be made up of others again. So before each try you ask whether the number is prime. For that there is a <a href="../miller-rabin/index.html">quick test</a>, which doesn't look for divisors at all.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how long the number is:</p>
+<ul>
+<li><b>Up to about ten digits.</b> Try 2, 3, 5, 7 and so on up to the root. That is simple and quick enough.</li>
+<li><b>Ten to about thirty digits.</b> Take this.</li>
+<li><b>Many numbers up to some millions.</b> Then prepare a <a href="../linear-sieve/index.html">list of smallest divisors</a>.</li>
+<li><b>Fifty digits and more.</b> For that there are far more complicated ways. With 300 digits nobody can do it today.</li>
+<li><b>You only want to know whether it is prime.</b> Then don't look for divisors, take the quick test.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Is the number itself prime?</b> Then you hop for ever. So test that first.</p>
+<p><b>Sometimes 437 itself comes out.</b> Then both clocks came to the same place at once. Begin again and add 2 or 3 instead of 1.</p>
+<p><b>The numbers get large in between.</b> If you multiply a number with nineteen digits by itself, it has thirty-eight. Your programming language must be able to do that.</p>
+<p><b>Take out small divisors first.</b> With 4 or 9 the hopping often finds nothing.</p>
+<p>John Pollard found this in 1975. With it a number with 78 digits was taken apart for the first time a few years later. One of its two parts had only sixteen.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">rho</span>(n) {
-  <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-num">1</span>, <span class="tk-num">2</span>, ... {
-    <span class="tk-kw">let</span> x = <span class="tk-num">2</span>, y = <span class="tk-num">2</span>, d = <span class="tk-num">1</span>
-    <span class="tk-kw">while</span> d = <span class="tk-num">1</span> {
-      x <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(x); y <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(<span class="tk-fn">f</span>(y))          <span class="tk-com"># f(x) = x^2 + c mod n</span>
-      d <span class="tk-op">&lt;-</span> <span class="tk-fn">gcd</span>(|x - y|, n)
+<pre><code><span class="tk-fn">take_apart</span>(n) {            <span class="tk-com"># n isn't prime</span>
+  <span class="tk-kw">for</span> c = <span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, ... {
+    tortoise <span class="tk-op">&lt;-</span> <span class="tk-num">2</span>
+    hare <span class="tk-op">&lt;-</span> <span class="tk-num">2</span>
+    <span class="tk-kw">repeat</span> {
+      tortoise <span class="tk-op">&lt;-</span> <span class="tk-fn">hop</span>(tortoise)
+      hare <span class="tk-op">&lt;-</span> <span class="tk-fn">hop</span>(<span class="tk-fn">hop</span>(hare))
+      d <span class="tk-op">&lt;-</span> greatest number that divides both
+           the difference of the two <span class="tk-kw">and</span> n
+      <span class="tk-kw">if</span> d = n: go on with the next c
+      <span class="tk-kw">if</span> d &gt; <span class="tk-num">1</span>: <span class="tk-kw">return</span> d
     }
-    <span class="tk-kw">if</span> d <span class="tk-op">!=</span> n <span class="tk-kw">then</span> <span class="tk-kw">return</span> d
   }
 }
 
-<span class="tk-fn">factor</span>(n) = <span class="tk-kw">if</span> <a href="../miller-rabin/index.html">is_prime</a>(n) <span class="tk-kw">then</span> [n] <span class="tk-kw">else</span> <span class="tk-fn">factor</span>(d) ++ <span class="tk-fn">factor</span>(n / d), with d = <span class="tk-fn">rho</span>(n)
+<span class="tk-fn">hop</span>(x) = x * x + c, minus n <span class="tk-kw">until</span> it fits
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="about $\sqrt{p}$ steps, $O(n^{1/4})$" data-memory="$O(1)$">
-<li><strong>Time:</strong> About $\sqrt{p}$ steps to find a factor $p$, so $O(n^{1/4})$ multiplications modulo $n$ for the smallest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The primes whose product is the number, each as often as it divides it: $360 = 2^3 \cdot 3^2 \cdot 5$.">prime factor</span>, heuristically. Each step is a BigInt multiplication and a gcd on numbers the size of $n$.</li>
+<li><strong>Time:</strong> About $\sqrt{p}$ steps to find a factor $p$, so $O(n^{1/4})$ multiplications <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $n$ for the smallest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The primes whose product is the number, each as often as it divides it: $360 = 2^3 \cdot 3^2 \cdot 5$.">prime factor</span>, heuristically. Each step is a BigInt multiplication and a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> on numbers the size of $n$.</li>
 <li><strong>Memory:</strong> $O(1)$ numbers, since Floyd's cycle detection keeps only the tortoise and the hare.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can factor any integer (up to about $25$ digits works
-well). The step count is the total number of tortoise steps over all
-the splits.</p>
+<p>Take 437 apart, and then the long numbers behind the buttons. How many hops does it take? Compare that with the smallest divisor. Can you find a number with twenty digits for which it takes longer than a second?</p>
 
 <script>
 
@@ -178,26 +187,26 @@ function escapeHtml(s) {
 
 function prRun() {
     const raw = document.getElementById('prn').value.replace(/[\s,_]/g, ''), out = document.getElementById('prout');
-    if (!/^\d+$/.test(raw) || raw.length > 40) { out.innerHTML = '<p>enter a positive integer of at most 40 digits</p>'; return; }
+    if (!/^\d+$/.test(raw) || raw.length > 40) { out.innerHTML = '<p>Type in a whole number with at most 40 digits.</p>'; return; }
     const n = BigInt(raw);
-    if (n < 2n) { out.innerHTML = '<p>' + raw + ' has no prime factors</p>'; return; }
+    if (n < 2n) { out.innerHTML = '<p>' + raw + ' can’t be taken apart.</p>'; return; }
     const st = { steps: 0 }, t = performance.now(), f = factor(n, st), ms = performance.now() - t;
     const grouped = []; f.forEach(p => { const g = grouped[grouped.length - 1]; if (g && g[0] === p) g[1]++; else grouped.push([p, 1]); });
     const small = f[0];
     out.innerHTML = '<p>' + escapeHtml(raw) + ' = <b>' + grouped.map(([p, e]) => p + (e > 1 ? '<sup>' + e + '</sup>' : '')).join(' × ') + '</b></p><p>' +
-        (f.length === 1 ? 'Prime (Miller-Rabin), no walk needed. ' : st.steps === 0 ? 'Every factor was a prime below 10, found by trial division; no walk needed. ' : st.steps.toLocaleString() + ' steps of the walk; √(smallest factor) ≈ ' + Math.round(Math.sqrt(Number(small))).toLocaleString() + '. ') +
-        ms.toFixed(1) + ' ms.</p>';
+        (f.length === 1 ? 'It is prime, so there is nothing to do. ' : st.steps === 0 ? 'All its parts are smaller than 10. They were found by trying. ' : 'It took ' + st.steps.toLocaleString() + (st.steps === 1 ? ' step' : ' steps') + '. The root of the smallest part is ' + Math.round(Math.sqrt(Number(small))).toLocaleString() + '. ') +
+        'All of it was done in ' + ms.toFixed(1) + ' ms.</p>';
 }
 function prExample(s) { document.getElementById('prn').value = s; prRun(); }
 
 </script>
 <div id="demo">
-  <label>n <input type="text" id="prn" value="8383" size="30" /></label>
-  <button onClick="prRun()">Factor</button><br/>
-  <button onClick="prExample('4611685975477714963')">two 31-bit primes</button>
-  <button onClick="prExample('998244359987710471')">998244353 × 1000000007</button>
-  <button onClick="prExample('18446744073709551617')">2^64 + 1</button>
-  <button onClick="prExample('1000000000000000000000000')">10^24</button>
+  <label>number <input type="text" id="prn" value="437" size="30" /></label>
+  <button onClick="prRun()">Take it apart</button><br/>
+  <button onClick="prExample('4611685975477714963')">two with ten digits</button>
+  <button onClick="prExample('998244359987710471')">998,244,353 × 1,000,000,007</button>
+  <button onClick="prExample('18446744073709551617')">2<sup>64</sup> + 1</button>
+  <button onClick="prExample('1000000000000000000000000')">10<sup>24</sup></button>
   <div id="prout"></div>
 </div>
 <script>
@@ -214,25 +223,25 @@ prRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">A walk modulo $n$ is secretly a walk modulo $p$. It repeats there first, and the gcd notices.</p>
-<details class="recall"><summary>Why does the walk repeat modulo $p$ long before it repeats modulo $n$?</summary>
-<p>If $p$ is about a million, a repeat modulo $p$ is due after about $1{,}000$ steps. Modulo $n$, with a trillion values, it takes about a million.</p></details>
-<details class="recall"><summary>$p$ is unknown. How can you tell that two values agree modulo $p$?</summary>
-<p>Their difference is then a multiple of $p$, and so is $n$. The gcd of the two is larger than $1$.</p></details>
-<details class="recall"><summary>The gcd comes out as $n$ itself. What happened?</summary>
-<p>The walk repeated modulo all the factors at the same moment, so they can't be told apart. Try again with another constant in $x^2 + c$.</p></details>
+<p class="remember">Hop around until the hand of a hidden clock stands at the same place twice. The difference gives it away.</p>
+<details class="recall"><summary>On a clock with 19 hours, 240 and 354 are the same place. What does their difference have to do with 19?</summary>
+<p>It is a whole number of rounds, so 19 divides it. $354 - 240 = 114 = 6 \cdot 19$.</p></details>
+<details class="recall"><summary>Why do a tortoise and a hare run, and not just one?</summary>
+<p>Then you only have to remember two numbers. As soon as both are on the ring, the hare catches up with the tortoise from behind.</p></details>
+<details class="recall"><summary>In a number the smaller part has about a million as its value. How many hops does it take?</summary>
+<p>About a thousand, the root of a million. That is the trick with the birthdays.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1007/BF01933667">A Monte Carlo Method for Factorization</a> - Pollard (1975), the original paper.</li>
 <li><a rel="external" href="https://doi.org/10.1007/BF01933190">An Improved Monte Carlo Factorization Algorithm</a> - Brent (1980), with batched gcds and his cycle-finding method.</li>
 <li><a rel="external" href="https://cp-algorithms.com/algebra/factorization.html">Integer factorization</a> - cp-algorithms, comparing trial division, Pollard's p − 1 and rho.</li>
+<li class="related"><a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a> - the cycle detection it relies on.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="25.0" y1="58.0" x2="28.0" y2="58.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="52.0" y1="58.0" x2="55.0" y2="58.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="79.0" y1="58.0" x2="82.0" y2="58.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="106.0" y1="58.0" x2="111.0" y2="58.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="130.5" y1="49.1" x2="145.4" y2="28.6" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="163.5" y1="21.5" x2="187.6" y2="29.3" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="200.0" y1="44.3" x2="200.0" y2="69.7" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="189.5" y1="86.1" x2="165.4" y2="93.9" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="146.6" y1="89.0" x2="131.6" y2="68.5" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><circle cx="14.0" cy="58.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(10.34,62.30) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="41.0" cy="58.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(37.44,62.30) scale(0.012)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="68.0" cy="58.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(60.62,62.30) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM925 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="95.0" cy="58.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(88.85,62.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM717 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="124.0" cy="58.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(120.12,62.30) scale(0.012)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="153.0" cy="18.1" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(147.16,22.40) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM505 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><circle cx="200.0" cy="33.3" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(193.80,37.60) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM945-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="200.0" cy="82.7" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(192.68,87.00) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM685 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="153.0" cy="97.9" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(145.91,102.30) scale(0.012)" fill="black" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM865 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(7.34,86.00) scale(0.012)" fill="gray" d="M57-318q8-46 60-107t127-61q39 0 71 20t47 49q46-69 111-69q41 0 70 24t31 65q0 32-15 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 55-69q-13-14-44-14q-15 0-21 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 80-36t54-89q4-11 7-12t18-2h4q16 0 16 8q0 2-2 13q-17 62-68 111t-118 48q-77 0-116-69q-45 68-104 68h-6q-54 0-77-29t-25-60q0-35 21-57t50-22q47 0 47 46q0 22-13 38t-25 22t-15 6l-3 1q0 1 7 4t17 8t21 3q40 0 68-49q10-18 26-75t31-119t17-72q6-30 6-43q0-31-17-44t-37-13q-44 0-83 35t-54 90q-2 10-5 11t-18 2h-15q-7-6-7-12zM740-290q44-63 119-63q37 0 75 20t60 72q29 64 29 177q0 121-33 184q-16 33-43 53t-47 24t-40 5q-20 0-41-5t-47-24t-43-53q-33-63-33-184q0-135 44-206zm175-9q-23-25-55-25q-33 0-56 25q-20 20-26 56t-6 149q0 123 6 162t28 61q22 24 54 24q31 0 53-24q22-23 28-65t6-158q0-113-6-149t-26-56z"/><path transform="translate(65.77,86.00) scale(0.012)" fill="red" d="M57-318q8-46 60-107t127-61q39 0 71 20t47 49q46-69 111-69q41 0 70 24t31 65q0 32-15 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 55-69q-13-14-44-14q-15 0-21 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 80-36t54-89q4-11 7-12t18-2h4q16 0 16 8q0 2-2 13q-17 62-68 111t-118 48q-77 0-116-69q-45 68-104 68h-6q-54 0-77-29t-25-60q0-35 21-57t50-22q47 0 47 46q0 22-13 38t-25 22t-15 6l-3 1q0 1 7 4t17 8t21 3q40 0 68-49q10-18 26-75t31-119t17-72q6-30 6-43q0-31-17-44t-37-13q-44 0-83 35t-54 90q-2 10-5 11t-18 2h-15q-7-6-7-12zM1025 165q-14-2-101-2q-90 0-104 2h-7v-36h24q16 0 21 0t14-1t10-4t6-6q1-2 1-42v-39h-202v-36l118-180q119-180 120-181q2-2 17-2h14l4 5v358h72v36h-72v39q0 32 0 38t5 9q6 5 44 6h23v36h-7zm-132-164v-260l-170 259l85 1h85zM1477-488q0-15 15-22h701q16 8 16 22q0 15-17 22h-698q-17-6-17-22zm0 227t0-14t15-22h701q16 9 16 22t-16 22h-701q-15-8-15-22zm0 199q0-16 17-22h698q17 7 17 22q0 14-16 22h-701q-15-7-15-22zM2634-318q7-46 59-107t128-61q38 0 70 20t47 49q46-69 111-69q41 0 71 24t31 65q0 32-16 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 55-69q-12-14-44-14q-14 0-21 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 81-36t54-89q3-11 6-12t18-2h4q17 0 17 8q0 2-2 13q-18 62-69 111t-117 48q-77 0-117-69q-45 68-103 68h-7q-54 0-77-29t-24-60q0-35 21-57t49-22q48 0 48 46q0 22-14 38t-25 22t-14 6l-4 1q0 1 7 4t18 8t21 3q39 0 68-49q10-18 25-75t31-119t17-72q6-30 6-43q0-31-17-44t-37-13q-44 0-82 35t-54 90q-3 10-6 11t-17 2h-16q-6-6-6-12zM3516-58q-38 59-94 59q-60 0-99-46t-47-98q-2-12-2-31v-6q0-73 54-126q47-47 103-47q1 0 4 0t7 1h3q9 0 19 1t29 10t37 25t33 45q33 69 33 176q0 109-46 185q-27 43-66 67t-80 25q-48 0-78-22t-31-67t41-44q17 0 29 11t11 30q0 14-7 24t-12 13t-10 4l-3 1q0 1 5 4t20 8t33 4h5q46 0 78-50q31-43 31-151v-5zm-84 30q37 0 59-38t24-103q0-61-6-88q-2-7-5-15t-11-20t-23-21t-37-8q-29 0-50 21q-17 17-21 40t-6 82q0 65 4 87t16 37q19 26 56 26z"/></svg><figcaption>$x \mapsto x^2 + 1$ on $n = 8383 = 83 \cdot 101$, shown modulo $83$: a tail of $4$, then a cycle of $5$, $x_9 \equiv x_4$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="seeing-the-collision"><svg class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(29.45,14.00) scale(0.012)" fill="gray" d="M202-660q0-26 21-46t49-21q20 0 33 13t14 33q0 25-22 46t-48 22q-17 0-31-11t-16-36zm-179 344q0-8 10-34t26-56t49-56t66-24q43 0 71 25t30 68q0 19-15 62t-44 115t-47 125q-5 24-5 35q0 27 19 27q10 0 21-3t25-15t29-39t28-65q3-13 6-15t18-2q22 0 22 11q0 9-10 34t-27 56t-50 55t-68 24q-35 0-65-23t-31-70q0-19 6-36t47-125q42-111 49-133t7-43q0-26-18-26h-3q-33 0-60 36t-42 92q-1 1-2 4t-1 3t-2 2t-4 1t-4 0t-9 0h-15q-7-6-7-10z"/><path transform="translate(55.56,14.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="40.0" y="20.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(54.39,35.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(90.34,14.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="76.0" y="20.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(90.39,35.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(126.29,14.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="112.0" y="20.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(126.39,35.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(162.12,14.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="148.0" y="20.0" width="36.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(162.39,35.30) scale(0.012)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(198.44,14.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="184.0" y="20.0" width="36.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(194.78,35.30) scale(0.012)" fill="red" d="M301-346q-66 0-102 37q-36 37-36 104q0 67 36 105q37 37 102 37q66 0 102-37q36-37 36-105q0-67-36-104q-37-37-102-37zm-86-41q-63-16-99-60q-35-44-35-106q0-87 59-138q59-51 161-51q102 0 161 51q59 51 59 138q0 62-35 106q-36 44-99 60q73 16 112 65q39 49 39 126q0 99-63 154q-63 56-174 56q-112 0-174-55q-63-56-63-154q0-78 39-127q39-49 112-65zm-36-157q0 59 31 89q32 31 91 31q59 0 91-31q31-30 31-89q0-60-31-91q-31-31-91-31q-59 0-91 31q-31 32-31 91zM981-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><path transform="translate(12.45,36.00) scale(0.012)" fill="gray" d="M298 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM912 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1466 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(73.60,66.00) scale(0.012)" fill="red" d="M57-318q8-46 60-107t127-61q39 0 71 20t47 49q46-69 111-69q41 0 70 24t31 65q0 32-15 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 55-69q-13-14-44-14q-15 0-21 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 80-36t54-89q4-11 7-12t18-2h4q16 0 16 8q0 2-2 13q-17 62-68 111t-118 48q-77 0-116-69q-45 68-104 68h-6q-54 0-77-29t-25-60q0-35 21-57t50-22q47 0 47 46q0 22-13 38t-25 22t-15 6l-3 1q0 1 7 4t17 8t21 3q40 0 68-49q10-18 26-75t31-119t17-72q6-30 6-43q0-31-17-44t-37-13q-44 0-83 35t-54 90q-2 10-5 11t-18 2h-15q-7-6-7-12zM793 43q0 19-12 31t-31 12h-5q36 62 95 62q54 0 79-47q15-25 15-99q0-80-21-108q-20-26-45-26h-5q-61 0-92 53q-3 5-5 6t-12 2q-13 0-15-5q-1-3-1-136v-101q0-38 4-38q1-2 3-2q1 0 16 6t43 13t58 6q55 0 106-22q6-3 10-3q6 0 6 14v10q-63 76-159 76q-24 0-44-5l-7-2v134q14-11 23-17t28-12t40-7q63 0 106 51t44 120q0 71-50 122t-121 51q-63 0-102-42t-38-95q0-18 9-29t18-14t18-3q19 0 32 13t12 31zM1626 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM2216 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2819-318q8-46 59-107t128-61q39 0 70 20t48 49q46-69 111-69q41 0 70 24t31 65q0 32-15 52t-30 24t-25 4q-21 0-34-12t-14-32q0-50 55-69q-12-14-44-14q-14 0-21 2q-41 17-61 72q-66 243-66 284q0 31 17 44t39 13q41 0 80-36t54-89q3-11 7-12t17-2h5q16 0 16 8q0 2-2 13q-18 62-68 111t-118 48q-77 0-116-69q-46 68-104 68h-6q-54 0-77-29t-25-60q0-35 21-57t50-22q47 0 47 46q0 22-13 38t-25 22t-15 6l-3 1q0 1 7 4t17 8t21 3q40 0 68-49q10-18 26-75t30-119t18-72q5-30 5-43q0-31-16-44t-37-13q-44 0-83 35t-54 90q-2 10-5 11t-18 2h-15q-7-6-7-12zM3593-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-16-2-124-2q-105 0-122 2h-9v-36h20q17 0 30 0t19-1t12-2t7-1t4-4t5-3v-403zM3891-290q43-63 119-63q37 0 75 20t60 72q29 64 29 177q0 121-33 184q-16 33-43 53t-48 24t-39 5q-21 0-41-5t-47-24t-43-53q-33-63-33-184q0-135 44-206zm175-9q-23-25-55-25q-33 0-56 25q-20 20-26 56t-6 149q0 123 6 162t28 61q22 24 54 24q31 0 53-24q22-23 28-65t6-158q0-113-6-149t-26-56zM4404 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM5138 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM5758 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>$\gcd(|x_i - x_{2i}|, 8383)$ for $i = 1..5$: the first one above $1$ is $83$, at $i = 5$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="22.0" x2="208.0" y2="22.0" stroke="gray" stroke-width="1.6"/><circle cx="110.0" cy="76.0" r="26.0" fill="white" stroke="black" stroke-width="1.6"/><circle cx="58.0" cy="22.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(44.90,13.00) scale(0.014)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM653-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1555 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="58.0" y1="30.0" x2="100.6" y2="47.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="168.0" cy="22.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(155.00,13.00) scale(0.014)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM909 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM1270-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><line x1="168.0" y1="30.0" x2="120.4" y2="47.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="110.0" y1="54.0" x2="110.0" y2="50.0" stroke="black" stroke-width="1"/><line x1="117.1" y1="55.2" x2="118.4" y2="51.4" stroke="black" stroke-width="1"/><line x1="123.5" y1="58.6" x2="126.0" y2="55.5" stroke="black" stroke-width="1"/><line x1="128.4" y1="64.0" x2="131.8" y2="61.8" stroke="black" stroke-width="1"/><line x1="131.3" y1="70.6" x2="135.2" y2="69.6" stroke="black" stroke-width="1"/><line x1="131.9" y1="77.8" x2="135.9" y2="78.1" stroke="black" stroke-width="1"/><line x1="130.1" y1="84.8" x2="133.8" y2="86.4" stroke="black" stroke-width="1"/><line x1="126.2" y1="90.9" x2="129.1" y2="93.6" stroke="black" stroke-width="1"/><line x1="120.5" y1="95.3" x2="122.4" y2="98.9" stroke="black" stroke-width="1"/><line x1="113.6" y1="97.7" x2="114.3" y2="101.6" stroke="black" stroke-width="1"/><line x1="106.4" y1="97.7" x2="105.7" y2="101.6" stroke="black" stroke-width="1"/><line x1="99.5" y1="95.3" x2="97.6" y2="98.9" stroke="black" stroke-width="1"/><line x1="93.8" y1="90.9" x2="90.9" y2="93.6" stroke="black" stroke-width="1"/><line x1="89.9" y1="84.8" x2="86.2" y2="86.4" stroke="black" stroke-width="1"/><line x1="88.1" y1="77.8" x2="84.1" y2="78.1" stroke="black" stroke-width="1"/><line x1="88.7" y1="70.6" x2="84.8" y2="69.6" stroke="black" stroke-width="1"/><line x1="91.6" y1="64.0" x2="88.2" y2="61.8" stroke="black" stroke-width="1"/><line x1="96.5" y1="58.6" x2="94.0" y2="55.5" stroke="black" stroke-width="1"/><line x1="102.9" y1="55.2" x2="101.6" y2="51.4" stroke="black" stroke-width="1"/><line x1="110.0" y1="76.0" x2="96.8" y2="88.2" stroke="darkorange" stroke-width="3"/></svg><figcaption>240 and 354 look different. But on a clock with 19 hours the hand stands at 12 both times.</figcaption></figure>
 </aside>
 </article>
       </div>

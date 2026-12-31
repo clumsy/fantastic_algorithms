@@ -19,65 +19,6 @@ def hp_box():
     return pic(*out, h=122)
 
 
-# ---------------------------------------------------------------- Prüfer code
-def pruf_tree():
-    pts = {1: (30, 30), 2: (30, 90), 3: (90, 60), 4: (150, 60), 5: (200, 30), 6: (200, 90)}
-    e = [(1, 3), (2, 3), (3, 4), (4, 5), (4, 6)]
-    out = [edge(*pts[a], *pts[b], r=11, color="#999999") for a, b in e]
-    order = {1: "#1", 2: "#2", 3: "#3", 5: "#4"}
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, str(k), r=11, stroke=Rd if k in order else "black"))
-        if k in order:
-            out.append(lab(x, y - 15 if y < 60 else y + 24, order[k], Rd))
-    out.append(lab(110, 118, "code: 3 3 4 4", B))
-    return pic(*out, h=122)
-
-
-def pruf_decode():
-    code = [3, 3, 4, 4]
-    w = 26; x0 = 70
-    deg = [code.count(v) + 1 for v in range(1, 7)]
-    out = [lab(x0 - 6, 21, "vertex", anchor="end"), boxes(x0, 6, [str(v) for v in range(1, 7)], w=w, stroke="#ffffff"),
-           lab(x0 - 6, 47, "degree", anchor="end"), boxes(x0, 32, [str(d) for d in deg], w=w, hi={i: G for i, d in enumerate(deg) if d == 1})]
-    out.append(lab(110, 80, "leaves: 1 2 5 6", G))
-    return pic(*out, h=86)
-
-
-# ---------------------------------------------------------------- Ukkonen
-def uk_tree():
-    n = {"r": (110, 14), "ab": (60, 52), "b": (160, 52)}
-    out = [edge(110, 14, 60, 52, r=8, color="#999999", label="ab", off=-10), edge(110, 14, 160, 52, r=8, color="#999999", label="b"),
-           edge(110, 14, 110, 70, r=8, r2=4, color="#999999", label="$")]
-    for (x, y) in n.values():
-        out.append(C(x, y, 6, fill="white", stroke="black", sw=1.2))
-    leaves = [((60, 52), (34, 96), "ab$", "0"), ((60, 52), (78, 96), "$", "2"), ((160, 52), (142, 96), "ab$", "1"), ((160, 52), (186, 96), "$", "3")]
-    for a, b, t, k in leaves:
-        out.append(edge(*a, *b, r=6, r2=4, color=B, label=t, lcol=B, off=10 if b[0] < a[0] else -10))
-        out.append(C(*b, 4, fill=B, stroke=B)); out.append(lab(b[0], b[1] + 16, k, B))
-    out.append(C(110, 70, 4, fill=B, stroke=B)); out.append(lab(110, 86, "4", B))
-    return pic(*out, h=118)
-
-
-def uk_leaves():
-    w = 22; x0 = rowx(6, w)
-    out = [boxes(x0, 10, list("abab$"), w=w)]
-    out.append(L(x0 + 2 * w, 50, x0 + 5 * w, 50, color=B, w=2.4, arrow=True)); out.append(lab(x0 + 2 * w, 66, "[2, end]", B, anchor="start"))
-    return pic(*out, h=72)
-
-
-# ---------------------------------------------------------------- stable roommates
-def sr_phase1():
-    prefs = {"A": "BCD", "B": "CAD", "C": "ABD", "D": "ABC"}
-    out = []
-    for k, (p, lst) in enumerate(prefs.items()):
-        y = 8 + k * 24
-        out.append(lab(30, y + 15, p, B, anchor="end"))
-        hi = {0: B}
-        out.append(boxes(40, y, list(lst), w=24, h=20, size=12, hi=hi))
-    out.append(lab(170, 20, "A→B", B)); out.append(lab(170, 44, "B→C", B)); out.append(lab(170, 68, "C→A", B)); out.append(lab(170, 92, "D→A ✗", Rd))
-    return pic(*out, h=8 + 4 * 24 + 4)
-
-
 # ---------------------------------------------------------------- Which 15 Puzzles Can Be Solved
 def fifteen_jump():
     # the 12 goes down: read in order, it jumps over 13, 14 and 15
@@ -230,7 +171,45 @@ def mk_boxes():
                R(x0 + 2 * u, y0 - 3 * u, u, 2 * u, fill="none", stroke=O, sw=1.6), C(x0 + 3 * u, y0 - 3 * u, 4.5, fill="black"), h=100)
 
 
+# ---------------------------------------------------------------- Prüfer Codes
+def pruf_missing():
+    # the towns that don't occur in the numbers were at the ends of roads
+    out = []
+    for i, v in enumerate((4, 4, 5, 5)): out += [R(44 + i * 34, 10, 30, 30, fill=LB, stroke=B, sw=1.5), lab(59 + i * 34, 31, str(v), B, size=17)]
+    for i in range(6):
+        t = i + 1; gone = t in (4, 5); out += [C(28 + i * 33, 74, 12, fill="white" if gone else "#ffe2d9", stroke="#bbbbbb" if gone else O, sw=1.6), lab(28 + i * 33, 79, str(t), "#bbbbbb" if gone else O, size=15)]
+    return pic(*out, h=94)
+
+
+# ---------------------------------------------------------------- Stable Roommates by Irving
+def sr_better_offer():
+    # one who says yes for now and lets go when a better one asks
+    return pic(R(84, 44, 52, 28, fill=LB, stroke=B, sw=1.8), T(110, 63, Plain("Clara"), size=14), T(28, 32, Plain("Ben"), size=14, color="gray"), T(192, 32, Plain("David"), size=14, color=O),
+               L(44, 34, 82, 52, color="gray", w=1.6, dash=True, arrow=True), L(170, 34, 139, 50, color=O, w=2.6, arrow=True), T(28, 70, Plain("let go"), size=13, color="gray"), T(192, 70, Plain("better"), size=13, color=O), h=88)
+
+
+# ---------------------------------------------------------------- Suffix Trees by Ukkonen's Algorithm
+def uk_fork():
+    # two endings that begin alike and part
+    return pic(L(12, 50, 96, 50, color=B, w=3.4), L(96, 50, 196, 20, w=1.8), L(96, 50, 196, 80, w=1.8), C(96, 50, 7, fill=LB, stroke=B, sw=2), T(52, 40, Plain("co"), size=17, color=B), T(150, 24, Plain("coa"), size=15), T(150, 86, Plain("a"), size=15), h=98)
+
+
+def uk_growing():
+    # an end that says to the last letter, so it grows with the text
+    return pic(L(12, 40, 128, 40, w=2), L(128, 40, 196, 40, color=O, w=2.4, dash=True, arrow=True), C(12, 40, 5, fill="black"), T(68, 30, Plain("from 2"), size=15), T(162, 30, Plain("to the last"), size=13, color=O), h=58)
+
+
 CUES = {
+"ukkonen": [
+    ("intuition", uk_fork(), "Two endings begin with co and then part. So co comes up twice."),
+    ("ukkonens-tricks", uk_growing(), "Nobody has to lengthen an end. It says that it goes to the last letter, wherever that is."),
+],
+"stable-roommates": [
+    ("intuition", sr_better_offer(), "Clara had said yes to Ben for now. Then David asks, and she likes him more."),
+],
+"prufer-code": [
+    ("intuition", pruf_missing(), "1, 2, 3 and 6 don't occur in the numbers. So these four towns were at the end of a road."),
+],
 "minkowski-sum": [
     ("intuition", mk_boxes(), "A table of 3 by 1 and a box of 1 by 2. Its dot has to stay off the large table of 4 by 3."),
 ],
@@ -272,16 +251,5 @@ CUES = {
 "half-plane-intersection": [
     ("intuition", hp_cut(), "The blue cut takes the orange corner away. So the dashed line is of no use any more."),
     ("what-to-watch-out-for", hp_box(), "Two cuts alone leave an area that is open below. A very large frame closes it.", "The area may be open"),
-],
-"prufer-code": [
-    ("intuition", pruf_tree(), "Snip the smallest leaf and write its neighbour: $1 \\to 3$, $2 \\to 3$, $3 \\to 4$, $5 \\to 4$; the code is $3, 3, 4, 4$."),
-    ("decoding", pruf_decode(), "From $3, 3, 4, 4$: each degree is one more than the count, so $1, 2, 5, 6$ are the leaves, and $1$ went first.", "The code says how many times each vertex appears"),
-],
-"ukkonen": [
-    ("intuition", uk_tree(), "The suffix tree of $abab\\$$: every suffix is a path from the root, and its leaf records where it starts."),
-    ("ukkonens-tricks", uk_leaves(), "A leaf edge is stored as $[2, \\text{end}]$, so every leaf grows with each new character for free.", "Adding the character"),
-],
-"stable-roommates": [
-    ("phase-1-proposals", sr_phase1(), "Each proposes to the head of their list; $A$ holds $C$, so $D$'s proposal to $A$ is rejected and $D$ moves on.", "Everyone proposes to the first person"),
 ],
 }

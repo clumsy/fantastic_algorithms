@@ -1,27 +1,19 @@
-"""The walk x -> x^2 + 1 for n = 8383 = 83 * 101, seen modulo the hidden factor 83."""
-from math import gcd
-N, P = 8383, 83
-f = lambda x: (x * x + 1) % N
-xs, x = [], 2
-for _ in range(14):
-    xs.append(x); x = f(x)
-mod = [v % P for v in xs]
-first = {}
-for i, v in enumerate(mod):
-    if v in first: mu, lam = first[v], i - first[v]; break
-    first[v] = i
-# Floyd: where tortoise and hare first agree modulo 83, the gcd reveals it
-t, h, steps = 2, 2, 0
-while True:
-    t, h, steps = f(t), f(f(h)), steps + 1
-    d = gcd(abs(t - h), N)
-    if d != 1: break
-with open("dot/rho.dot", "w") as out:
-    out.write('digraph rho {\n  rankdir=LR;\n  node [shape=circle, fontname="Times", width=0.66, fixedsize=true, fontsize=12];\n')
-    for i in range(mu + lam):
-        hl = ', penwidth=2, color=red, fontcolor=red' if i == mu else ''
-        out.write(f'  n{i} [label=<{mod[i]}<br/><font point-size="8" color="gray">x{i}={xs[i]}</font>>{hl}];\n')
-    for i in range(mu + lam - 1):
-        out.write(f"  n{i} -> n{i + 1};\n")
-    out.write(f"  n{mu + lam - 1} -> n{mu} [constraint=false];\n}}\n")
-print("mod 83:", mod, "tail", mu, "cycle", lam, "floyd steps", steps, "gcd", d)
+"""rho: the hops for 8383 on the clock with 83 hours: a tail of four places and a ring of five."""
+import math, sys
+sys.path.insert(0, "../tools")
+from svg import SVG, Plain
+
+at, x = [], 2
+while x % 83 not in at: at.append(x % 83); x = (x * x + 1) % 8383
+tail = at.index(x % 83)
+assert (tail, len(at) - tail) == (4, 5)
+P = [(36 + 66 * k, 150 - 8 * k) for k in range(tail)]
+P += [(410 + 92 * math.cos(a), 112 - 84 * math.sin(a)) for a in (math.pi - 2 * math.pi * k / 5 for k in range(5))]
+s = SVG(530, 226)
+for k in range(len(at)):
+    (x1, y1), (x2, y2) = P[k], P[k + 1] if k + 1 < len(at) else P[tail]
+    n = math.hypot(x2 - x1, y2 - y1); u, v = (x2 - x1) / n * 24, (y2 - y1) / n * 24; last = k == len(at) - 1
+    s.line(x1 + u, y1 + v, x2 - u, y2 - v, color="darkorange" if last else "black", sw=2.6 if last else 1.8)
+for k, (x, y) in enumerate(P):
+    ring = k >= tail; s.circle(x, y, 23, stroke="blue" if ring else "black", fill="#dde6ff" if ring else "white", sw=2); s.text(x, y + 7, Plain(str(at[k])), size=20)
+s.save("img/rho.svg")

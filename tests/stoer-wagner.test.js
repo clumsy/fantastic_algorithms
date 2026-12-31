@@ -17,5 +17,11 @@ module.exports = (C, { R }) => {
     const r = C.stoerWagner(W), side = new Set(r.side);
     ok(r.weight === 3 && [...Array(30).keys()].every(i => side.has(i) === side.has(0)), 'finds the bridge between the clusters');
     let phases = 0; C.stoerWagner(W, () => phases++);
+    {
+    // the post's five boats
+    const ropes = Array.from({ length: 5 }, () => new Array(5).fill(0)); for (const [u, v, w] of [[0, 1, 4], [1, 2, 3], [0, 2, 2], [2, 3, 2], [3, 4, 5], [0, 4, 1]]) ropes[u][v] = ropes[v][u] = w;
+    const rounds = [], weak = C.stoerWagner(ropes, p => rounds.push(p)); ok(weak.weight === 3 && weak.side.sort().join() === '3,4' && rounds.map(p => p.cut).join() === '6,3,6,7' && rounds[0].order.join() === '0,1,2,3,4', 'the rounds: ' + rounds.map(p => p.cut));
+    ok([0, 1, 2, 3, 4].map(b => C.cutWeight(ropes, [b])).join() === '7,7,7,7,6', 'each boat by itself');
+    }
     return 'two clusters of 30 joined by weight 3: found in ' + phases + ' phases';
 };

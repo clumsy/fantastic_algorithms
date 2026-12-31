@@ -1,45 +1,29 @@
+"""decks: a hundred places on ten decks, five of them free, with the sign of each deck and the list of decks."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-# U = 16 split into 4 clusters of 4; set {2, 3, 5, 14}
-S = {2, 3, 5, 14}
-U, C = 16, 4
-CW = 30
-s = SVG(40 + U * CW + 40, 230)
-X0 = 40
-mn = min(S)
-for x in range(U):
-    on = x in S
-    col = "red" if x == mn else ("black" if on else "gray")
-    s.rect(X0 + x * CW, 150, CW, 30, stroke="red" if x == mn else "black", sw=2 if x == mn else 1, fill="white" if on else "#f2f2f2")
-    s.text(X0 + x * CW + CW / 2, 170, "1" if on else "0", color=col)
-    s.text(X0 + x * CW + CW / 2, 196, x, size=10, color="gray")
-for c in range(C):
-    x1, x2 = X0 + c * C * CW + 4, X0 + (c + 1) * C * CW - 4
-    s.path(f"M{x1},{140} L{x1},{132} L{x2},{132} L{x2},{140}", color="blue", arrow=False)
-    s.text((x1 + x2) / 2, 124, f"cluster {c}", size=12, color="blue")
-    nonempty = any(v in S for v in range(c * C, (c + 1) * C) if v != mn)
-    sx = X0 + U * CW / 2 - 2 * CW + c * CW
-    s.rect(sx, 50, CW, 30, fill="white" if nonempty else "#f2f2f2")
-    s.text(sx + CW / 2, 70, "1" if nonempty else "0", color="blue" if nonempty else "gray")
-    s.text(sx + CW / 2, 96, c, size=10, color="gray")
-    s.line(sx + CW / 2, 82, (x1 + x2) / 2, 112, color="gray", dash=True, arrow=False)
-s.text(X0 + U * CW / 2 - 2 * CW - 12, 70, "summary", anchor="end", italic=True, size=13)
-s.text(X0, 222, f"min = {mn} is kept at the top and not stored in cluster 0", anchor="start", size=12, color="red")
-s.save("img/clusters.svg")
+FREE = [12, 15, 37, 38, 62]
+decks = {}
+for x in FREE: decks.setdefault(x // 10, []).append(x % 10)
 
-# recursion depth: universe bits halve each level
-s = SVG(640, 90 + 5 * 34)
-k, y = 32, 20
-lv = 0
-while True:
-    w = k * 14
-    s.rect(20, y, w, 24, fill="white")
-    s.text(20 + w + 10, y + 17, f"universe 2^{k}" + ("" if k > 1 else "  (base case)"), anchor="start", size=13)
-    if k == 1: break
-    k = k - k // 2
-    y += 34
-    lv += 1
-s.text(20, y + 56, f"{lv} levels of recursion for 32-bit keys: log₂ log₂ 2³² = 5", anchor="start", size=13, color="blue")
-s.save("img/depth.svg")
+
+def after(x):
+    d, p = divmod(x, 10)
+    if d in decks and max(decks[d]) > p: return d * 10 + min(q for q in decks[d] if q > p)
+    e = min((e for e in decks if e > d), default=None); return None if e is None else e * 10 + min(decks[e])
+
+
+assert [after(x) for x in (12, 15, 37, 38)] == FREE[1:] and list(decks) == [1, 3, 6]
+CW, CH, X0, Y0 = 30, 24, 66, 34
+s = SVG(X0 + 10 * CW + 122, Y0 + 10 * CH + 8)
+s.text(X0 + 5 * CW, 18, Plain("place"), size=16, color="gray"); s.text(X0 - 14, 18, Plain("deck"), size=16, color="gray", anchor="end"); s.text(X0 + 10 * CW + 58, 18, Plain("sign"), size=16, color="gray")
+for d in range(10):
+    y = Y0 + d * CH; on = d in decks
+    if on: s.rect(X0 - 38, y + 1, 26, CH - 2, stroke="darkorange", fill="#ffe2d9", sw=1.8)
+    s.text(X0 - 25, y + 18, Plain(str(d)), size=17, color="darkorange" if on else "gray")
+    for p in range(10):
+        f = on and p in decks[d]; s.rect(X0 + p * CW, y, CW, CH, stroke="#999999", fill="#dde6ff" if f else "white")
+        if f: s.text(X0 + p * CW + CW / 2, y + 18, Plain(str(p)), size=17, color="blue")
+    if on: a, b = min(decks[d]), max(decks[d]); s.rect(X0 + 10 * CW + 12, y + 1, 96, CH - 2, stroke="darkorange", fill="white", sw=1.6); s.text(X0 + 10 * CW + 60, y + 17, Plain(f"{a} to {b}" if a < b else f"only {a}"), size=16)
+s.save("img/decks.svg")

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Spigot for π</title>
     <!-- preview -->
-    <meta name="description" content="The digits of π one at a time, with nothing but integer arithmetic."/>
+    <meta name="description" content="3.14159 looks like pure chance. But on a clock with strange places, pi is simply 2.2222 and so on. To get the digits we know, you only have to translate, as if you turned hours, minutes and seconds…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/pi-spigot/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Spigot for π"/>
-    <meta property="og:description" content="The digits of π one at a time, with nothing but integer arithmetic."/>
+    <meta property="og:description" content="3.14159 looks like pure chance. But on a clock with strange places, pi is simply 2.2222 and so on. To get the digits we know, you only have to translate, as if you turned hours, minutes and seconds…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/pi-spigot/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,91 +36,90 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>The digits of $\pi$ look like noise. Written in a different number
-system, though, $\pi$ is $2.2222\ldots$, twos for ever. Computing its
-decimal digits is then only a matter of changing the base.</p>
-<p>That is what the spigot algorithm of Rabinowitz and Wagon does. It
-produces the digits one at a time, left to right, using only small
-integers: no big-number library and no floating point. It needs an array of about $\frac{10}{3} n$ integers for
-$n$ digits. I'm fond of it because it treats $\pi$ as a number written
-in a strange mixed-radix base where its digits are all $2$, and simply
-converts that to base ten.</p>
+<p>The digits of $\pi$ look as if somebody had thrown dice, 3.14159265 and so on. But that is only because we write numbers with tens. There is another way of writing in which $\pi$ is quite simple. <b>It is 2.2222 and so on, twos for ever.</b></p>
+<p>So to get the digits we know, you only have to translate from the one way of writing into the other. That is no more difficult than turning hours, minutes and seconds into decimal hours.</p>
+<p>The digits come out one after the other, like drops from a tap. You need no decimal numbers and no large ones either, only a row of small whole numbers. A pocket calculator from the 1980s could do it.</p>
+<p>There are quicker ways if you want millions of digits. But hardly any program is as short as this one, and that is what it is loved for.</p>
+<p>I like it because behind the most puzzling number of all there is a row of twos.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Write pi in an unusual number system in which every digit of pi is 2, and each place is worth a different fraction of the place before it. Converting to decimal then works like any change of base: multiply every digit by ten, carry from right to left, and the digit that falls out on the left is the next decimal digit of pi.</p>
+<p data-cue="0">Hours, minutes and seconds become a decimal number if you take the rest times ten again and again, tidy up from the right and write down the whole hours that come out. For the number pi there is a clock with strange places on which every place shows a 2. Do the same with it, and its digits drip out one by one.</p>
 
-<h3 id="a-strange-base">A Strange Base</h3>
-<p>One of the series for $\pi$ is</p>
-<p>$$
-\frac{\pi}{2} = 1 + \frac{1}{3} + \frac{1 \cdot 2}{3 \cdot 5} + \frac{1 \cdot 2 \cdot 3}{3 \cdot 5 \cdot 7} + \cdots
-$$</p>
-<p>Each term is the one before it times $\frac{1}{3}$, then
-$\frac{2}{5}$, then $\frac{3}{7}$, and so on. Double everything, and
-take each of these factors out of all the terms that contain it:</p>
-<p>$$
-\pi = 2 + \frac{1}{3}\left(2 + \frac{2}{5}\left(2 + \frac{3}{7}\left(2 + \frac{4}{9}\left(2 + \cdots\right)\right)\right)\right)
-$$</p>
-<p>Read it like a number system: in ordinary decimal each digit is worth
-$\frac{1}{10}$ of the one to its left; here digit $i$ is worth
-$\frac{i}{2i+1}$ of the one to its left. In this base, $\pi$ is
-written $2.2222\ldots$:</p>
-<img src="img/radix.svg" alt="the mixed-radix array, all twos, with the radix of each position" style="display: block; width: 80%; margin: 2em auto;"/>
+<h3 id="hours-and-minutes">1 Hour, 30 Minutes and 36 Seconds</h3>
+<p>How many hours is that as a decimal number? One hour, and then something. To find out the first digit after the point, take the rest times ten and see how many whole hours come out:</p>
+<table class="steps words">
+<thead><tr><th>rest</th><th>times ten</th><th>tidied up</th><th>digit</th></tr></thead>
+<tbody>
+<tr><td>30 min 36 s</td><td>300 min 360 s</td><td>5 h 6 min 0 s</td><td class="result">5</td></tr>
+<tr><td>6 min 0 s</td><td>60 min 0 s</td><td>1 h 0 min 0 s</td><td class="result">1</td></tr>
+</tbody>
+</table>
+<p>So it is 1.51 hours. When you tidy up, begin on the right. 360 seconds are 6 minutes, so pass 6 on to the left. There you have 306 minutes, and that is 5 hours with 6 minutes left over.</p>
+<p>That is all you need to know. For $\pi$ it is the same, only that the clock is a little strange.</p>
 
-<h3 id="converting-to-decimal">Converting to Decimal</h3>
-<p data-cue="1">To get the first decimal digit of a number in any base, multiply it
-by $10$ and take the integer part. For $\frac{3}{8}$, ten times is
-$\frac{30}{8}$, which is $3$ with $\frac{6}{8}$ left. Ten times that is
-$7$ with $\frac{4}{8}$ left, and ten times that is $5$. So
-$\frac{3}{8} = 0.375$.</p>
-<p>The array works the same way. Multiplying the array by $10$ is
-done digit by digit from the right: each position holds $10 \cdot a_i$
-plus the carry from its right neighbour, keeps the remainder <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> its
-own denominator $2i + 1$, and passes the quotient, times $i$, to its
-left. What comes out of the left end is the next decimal digit. Repeat
-$n$ times for $n$ digits.</p>
-<p>The array has to be about $\frac{10}{3} n$ long. Each position's
-radix is close to $\frac{1}{2}$, so each contributes about $\log_{10} 2
-\approx 0.3$ decimal digits of precision, and $n$ digits need about
-$n / 0.3$ positions before the truncated tail can no longer affect
-them.</p>
+<h3 id="a-strange-base">A Strange Clock</h3>
+<p>On our clock a minute is $\frac1{60}$ of an hour, and a second is $\frac1{60}$ of a minute. On the new clock each place is worth something different. The second is worth $\frac13$ of the first, the third is worth $\frac25$ of the second, then come $\frac37$, $\frac49$, $\frac5{11}$ and so on. And on every place there is a 2:</p>
+<img src="img/radix.svg" alt="five boxes in a row, each with a 2 in it; between them it says one third, two fifths, three sevenths and four ninths, what each place is worth of the one before it"/>
+<p>If you write that out, you get</p>
+<p>$$\pi = 2 + \frac13\left(2 + \frac25\left(2 + \frac37\left(2 + \frac49\left(2 + \cdots\right)\right)\right)\right).$$</p>
+<p>That this is $\pi$ comes from an old series, and here you have to believe it. But you can try it. With five places it makes $3.098$, with ten $3.1406$, and it gets closer all the time.</p>
 
-<h3 id="held-digits">Held Digits</h3>
-<p>One catch: a digit that comes out can be $10$, which means the
-previous digit should have been one larger. So digits are released with
-a delay. Each new digit is held back as a <em>predigit</em>; $9$s are
-counted rather than released, because a later carry could turn a run of
-$9$s into $0$s and bump the digit before them. When a digit that's not
-$9$ arrives, the held ones are released. $\pi$ has a famous run of six
-$9$s starting at decimal place $762$, the "Feynman point", which this
-mechanism handles; the demo's tests check the first $1{,}000$ digits
-against <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\frac{\pi}{4} = 4 \arctan\frac{1}{5} - \arctan\frac{1}{239}">Machin's formula</span> computed with big integers.</p>
-<p>The demo also computes a few extra digits beyond those requested
-and drops them, so that held $9$s at the very end are resolved.</p>
+<h3 id="converting-to-decimal">The First Digit</h3>
+<p>Take five places. Everything times ten, so on each of them there is 20. Then tidy up from the right. On the last place nine make four on the place before it, on the next one seven make three, and so on:</p>
+<table class="steps">
+<thead><tr><th>place</th><th>with what comes from the right</th><th>divided by</th><th>fits</th><th>stays</th><th>passes on</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>20</td><td>9</td><td>2</td><td>2</td><td>2 · 4 = 8</td></tr>
+<tr><td>4</td><td>20 + 8 = 28</td><td>7</td><td>4</td><td>0</td><td>4 · 3 = 12</td></tr>
+<tr><td>3</td><td>20 + 12 = 32</td><td>5</td><td>6</td><td>2</td><td>6 · 2 = 12</td></tr>
+<tr><td>2</td><td>20 + 12 = 32</td><td>3</td><td>10</td><td>2</td><td>10 · 1 = 10</td></tr>
+<tr><td>1</td><td>20 + 10 = 30</td><td>10</td><td class="result">3</td><td>0</td><td></td></tr>
+</tbody>
+</table>
+<p>A 3 comes out at the front. That is the first digit of $\pi$. For the next one take what has stayed, 0, 2, 2, 0 and 2, times ten again, and tidy up once more.</p>
+<p>With five places soon a wrong digit comes out, because the end of the row is missing. For each digit you need a little more than three places. So for a hundred digits it is about 340 small numbers.</p>
+
+<h3 id="held-digits">Careful with a Nine</h3>
+<p>Now and then a 10 comes out instead of a digit. That means that the digit before should have been one larger. But perhaps you have already written it down.</p>
+<p>So don't write down the last digit at once. Keep it in your hand until the next one is there. If a 9 comes, you have to keep that too, because a 10 behind it would turn 39 into 40. Only when a digit from 0 to 8 comes is everything before it certain.</p>
+<p>In $\pi$ there are six nines in a row, beginning at the 762nd place after the point. There the tap stops for a moment, and then seven digits come at once.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many digits you want:</p>
+<ul>
+<li><b>Some hundreds or thousands, with a short program.</b> Take this.</li>
+<li><b>You just need $\pi$ for calculating.</b> Then take the number your programming language has. It has sixteen digits, and that is more than anybody needs for a satellite.</li>
+<li><b>Millions of digits.</b> For each digit you have to go through the whole row here. With ten times as many digits it takes a hundred times as long. Records are made with other formulas and with <a href="../fft/index.html">quick multiplication of huge numbers</a>.</li>
+<li><b>Only the millionth digit.</b> There is a formula for that too, but it gives the digits in base 16.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Take a few places more than you need.</b> The last digits are wrong otherwise. The demo works out ten more and throws them away.</p>
+<p><b>Always tidy up from the right.</b> Each place needs to know what comes from its neighbour.</p>
+<p><b>Pass on the right amount.</b> Not simply how often it fits, but that times 1, 2, 3, 4 and so on, depending on the place.</p>
+<p><b>The first place is different.</b> There you divide by 10, and what fits is the digit.</p>
+<p>Stanley Rabinowitz and Stan Wagon published it in 1995 and called it a spigot, because the digits drip out of it.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">pi_digits</span>(n) {
-  <span class="tk-kw">let</span> len = <span class="tk-fn">floor</span>(<span class="tk-num">10</span> * n / <span class="tk-num">3</span>) + <span class="tk-num">1</span>, a[<span class="tk-num">1</span>..len] = <span class="tk-num">2</span>
-  <span class="tk-kw">let</span> nines = <span class="tk-num">0</span>, predigit = <span class="tk-num">0</span>
+<pre><code><span class="tk-fn">pi</span>(n digits) {
+  a <span class="tk-op">&lt;-</span> <span class="tk-num">10</span> * n / <span class="tk-num">3</span> + <span class="tk-num">1</span> places, <span class="tk-kw">each</span> with a <span class="tk-num">2</span>
   <span class="tk-kw">repeat</span> n times {
-    <span class="tk-kw">let</span> q = <span class="tk-num">0</span>
-    <span class="tk-kw">for</span> i from len down to <span class="tk-num">1</span> {          <span class="tk-com"># multiply by 10, right to left</span>
-      <span class="tk-kw">let</span> x = <span class="tk-num">10</span> * a[i] + q * i
-      a[i] <span class="tk-op">&lt;-</span> x mod (<span class="tk-num">2</span> * i - <span class="tk-num">1</span>)
-      q <span class="tk-op">&lt;-</span> x div (<span class="tk-num">2</span> * i - <span class="tk-num">1</span>)
+    carry <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> i from the last place down to <span class="tk-num">1</span> {
+      x <span class="tk-op">&lt;-</span> <span class="tk-num">10</span> * a[i] + carry
+      a[i] <span class="tk-op">&lt;-</span> the rest of x divided by <span class="tk-num">2</span>i + <span class="tk-num">1</span>
+      carry <span class="tk-op">&lt;-</span> how often it fits, times i
     }
-    a[<span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> q mod <span class="tk-num">10</span>;  q <span class="tk-op">&lt;-</span> q div <span class="tk-num">10</span>    <span class="tk-com"># q is the next digit</span>
-    <span class="tk-kw">if</span> q <span class="tk-op">==</span> <span class="tk-num">9</span> <span class="tk-kw">then</span> nines += <span class="tk-num">1</span>
-    <span class="tk-kw">else</span> <span class="tk-kw">if</span> q <span class="tk-op">==</span> <span class="tk-num">10</span> <span class="tk-kw">then</span> { output predigit + <span class="tk-num">1</span>, <span class="tk-kw">then</span> nines zeros; predigit <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; nines <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> }
-    <span class="tk-kw">else</span> { output predigit, <span class="tk-kw">then</span> nines nines; predigit <span class="tk-op">&lt;-</span> q; nines <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> }
+    x <span class="tk-op">&lt;-</span> <span class="tk-num">10</span> * a[<span class="tk-num">0</span>] + carry
+    a[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> the rest of x divided by <span class="tk-num">10</span>
+    d <span class="tk-op">&lt;-</span> how often it fits
+    <span class="tk-kw">if</span> d = <span class="tk-num">10</span>: the digit <span class="tk-kw">in</span> your hand gets one more,
+               nines after it become zeros
+    <span class="tk-kw">if</span> d = <span class="tk-num">9</span>: keep it too
+    <span class="tk-kw">else</span>: say what is <span class="tk-kw">in</span> your hand, <span class="tk-kw">and</span> keep d
   }
-  output predigit
 }
 </code></pre>
-<p>The algorithm is $O(n^2)$, much slower than the Chudnovsky series
-used for record computations, but its memory is a fixed array of small
-integers, which is why it shows up in microcontroller demos and
-programming puzzles. Gibbons' unbounded spigot removes the need to fix
-$n$ in advance, at the cost of big integers.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n^2)$ for $n$ digits" data-memory="$O(n)$">
@@ -129,9 +128,7 @@ $n$ in advance, at the cost of big integers.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can generate any number of digits of $\pi$ and check them
-against <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\frac{\pi}{4} = 4 \arctan\frac{1}{5} - \arctan\frac{1}{239}">Machin's formula</span>.</p>
-
+<p>Let the digits come out. With 800 of them you can also find the six nines. How long does it take if you want twice as many? A quite different formula checks whether all of them are right.</p>
 <script>
 
 // BEGIN core
@@ -170,14 +167,14 @@ function run() {
     const t0 = performance.now(), d = piDigits(n), t1 = performance.now(), ref = piMachin(n);
     const pretty = d[0] + '.' + d.slice(1).replace(/(.{10})/g, '$1 ').trim();
     const feynman = d.indexOf('999999');
-    document.getElementById('out').innerHTML = '<p style="font-family: monospace; word-break: break-all;">' + pretty + '</p><p>' + n.toLocaleString() + ' digits in ' + (t1 - t0).toFixed(0) + ' ms with an array of ' + (Math.floor(10 * (n + 10) / 3) + 1).toLocaleString() + ' small integers. ' +
-        (d === ref ? 'Matches Machin\'s formula.' : 'Differs from Machin\'s formula!') + (feynman >= 0 ? ' The six 9s start at decimal place ' + feynman + '.' : '') + '</p>';
+    document.getElementById('out').innerHTML = '<p style="font-family: monospace; word-break: break-all;">' + pretty + '</p><p>' + 'These are ' + n.toLocaleString() + ' digits. It took ' + (t1 - t0).toFixed(0) + ' ms with a row of ' + (Math.floor(10 * (n + 10) / 3) + 1).toLocaleString() + ' small numbers. ' +
+        (d === ref ? 'Another formula says the same.' : 'Another formula says something else!') + (feynman >= 0 ? ' The six nines begin at place ' + feynman + ' after the point.' : '') + '</p>';
 }
 
 </script>
 <div id="demo">
   <label>digits <input type="number" id="n" value="800" min="1" max="3000" style="width: 6em;" /></label>
-  <button onClick="run()">Compute</button>
+  <button onClick="run()">Turn on the tap</button>
   <div id="out"></div>
 </div>
 <script>
@@ -194,13 +191,13 @@ run();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">In the right base $\pi$ is all twos. The rest is changing the base.</p>
-<details class="recall"><summary>How do you get the next decimal digit of a fraction, whatever base it is written in?</summary>
-<p>Multiply it by ten. The whole part is the digit, and what is left over holds all the digits after it.</p></details>
-<details class="recall"><summary>Why is a digit held back before it is printed?</summary>
-<p>The next one can come out as $10$. Then the digit before it goes up by one, and any nines in between turn into zeros.</p></details>
-<details class="recall"><summary>Why does each decimal digit need about $3.3$ positions of the array?</summary>
-<p>Each position is worth about half of the one to its left, so it adds about one bit. A decimal digit is worth $\log_2 10 \approx 3.3$ bits.</p></details>
+<p class="remember">Times ten, tidy up from the right, and what comes out at the front is the next digit.</p>
+<details class="recall"><summary>How do you turn 45 minutes into a decimal number of hours?</summary>
+<p>Times ten it is 450 minutes, so 7 hours and 30 minutes. The first digit is 7. The rest times ten is 300 minutes, so 5 hours. That makes 0.75.</p></details>
+<details class="recall"><summary>Why don’t you write down a digit as soon as it comes out?</summary>
+<p>The next one might be a 10. Then the digit before it has to become one larger, and nines before that turn into zeros.</p></details>
+<details class="recall"><summary>Why do you need more places for more digits?</summary>
+<p>Each place is worth only about half of the one before it. To get one more decimal digit right, you need a little more than three of them.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -211,8 +208,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(13.57,21.00) scale(0.012)" fill="gray" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1152 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1544 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2001-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="44.0" y="6.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(52.09,21.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="68.0" y="6.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(76.09,21.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="92.0" y="6.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(100.09,21.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="116.0" y="6.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(124.09,21.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="140.0" y="6.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(148.09,21.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="164.0" y="6.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(172.09,21.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="188.0" y="6.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(196.09,21.70) scale(0.013)" fill="black" d="M39-149l123 0l0 149l-123 0zm400 0l123 0l0 149l-123 0zm-200 0l123 0l0 149l-123 0z"/><path transform="translate(5.48,50.00) scale(0.012)" fill="gray" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1099 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1477 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2084-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2284-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(53.56,50.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(71.69,50.00) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM1077 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(94.62,50.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM948-762l-234 871l-82 0l235-871zM1261 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(118.74,50.00) scale(0.012)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM956-762l-234 871l-82 0l235-871zM1076 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(142.24,50.00) scale(0.012)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM984-762l-234 871l-82 0l235-871zM1300 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><path transform="translate(165.40,50.00) scale(0.012)" fill="red" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM931-762l-234 871l-82 0l235-871zM1272-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1679-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>$\pi = 2 + \frac13(2 + \frac25(2 + \frac37(2 + \cdots)))$: every digit is $2$, and place $i$ is worth $\frac{i}{2i+1}$ of the one before.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="converting-to-decimal"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(17.60,21.00) scale(0.012)" fill="gray" d="M505-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1384 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="44.0" y="6.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(53.17,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168zM838-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="78.0" y="6.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(87.17,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168zM838-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="112.0" y="6.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.17,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168zM838-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="146.0" y="6.0" width="34.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(155.17,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168zM838-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><path transform="translate(10.34,75.00) scale(0.012)" fill="gray" d="M160-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM834 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1417 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1770 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><rect x="78.0" y="60.0" width="34.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(91.09,75.70) scale(0.013)" fill="blue" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="112.0" y="60.0" width="34.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(125.09,75.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="146.0" y="60.0" width="34.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(159.09,75.70) scale(0.013)" fill="blue" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><line x1="156.2" y1="32.0" x2="135.8" y2="46.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(128.62,54.00) scale(0.012)" fill="red" d="M290-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM977 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><line x1="122.2" y1="32.0" x2="101.8" y2="46.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(89.60,54.00) scale(0.012)" fill="red" d="M290-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1384 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="88.2" y1="32.0" x2="67.8" y2="46.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(55.60,54.00) scale(0.012)" fill="red" d="M290-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1384 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(40.70,92.00) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM933 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM2067 0l-57-57l103-102q20-19 42-39q23-20 47-41q25-20 47-38q23-18 42-32l-13 16q-20 3-41 7q-20 4-40 6q-21 2-41 2l-501 0l0-81l501 0q20 0 41 2q20 3 40 6q21 3 41 8l13 15q-25-19-57-44q-32-26-63-53q-32-28-58-53l-103-102l57-57l318 319zM3075 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>Four digits times ten: each place keeps $10a_i$ plus the carry modulo $2i + 1$, carries the rest left, and $3$ falls out.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="14.0" width="84.0" height="32.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="0"/><path transform="translate(31.71,35.00) scale(0.015)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM933 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1607 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2483 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2813-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><line x1="104.0" y1="30.0" x2="136.0" y2="30.0" stroke="gray" stroke-width="1.8" marker-end="url(#cue-ar-gray)"/><path transform="translate(106.13,20.00) scale(0.014)" fill="gray" d="M505-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM1262-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1665 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="142.0" y="14.0" width="66.0" height="32.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="0"/><path transform="translate(160.90,35.00) scale(0.015)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM933 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1564 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="175.0" y1="50.0" x2="175.0" y2="68.0" stroke="darkorange" stroke-width="1.8" marker-end="url(#cue-ar-darkorange)"/><circle cx="175.0" cy="86.0" r="14.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(169.96,92.00) scale(0.017)" fill="darkorange" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(136.80,92.00) scale(0.017)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19z"/></svg><figcaption>Half an hour times ten is 300 minutes. Five whole hours drop out, and that is the digit after the point.</figcaption></figure>
 </aside>
 </article>
       </div>

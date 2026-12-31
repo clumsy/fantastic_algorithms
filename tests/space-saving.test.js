@@ -13,4 +13,9 @@ module.exports = (C, { R }) => {
         }
         ok([...S.counts.values()].reduce((a, b) => a + b, 0) === n, 'counts sum to n');
     }
+    {
+    // the post's eleven calls with three lines
+    const book = new C.SpaceSaving(3), pages = [...'ABACABDAEAB'].map(x => { book.add(x); return [...book.counts].map(([k, v]) => k + v + (book.errors.get(k) || '')).sort().join(' '); });
+    ok(pages[5] === 'A3 B2 C1' && pages[6] === 'A3 B2 D21' && pages[8] === 'A4 D21 E32' && pages[10] === 'A5 B32 E32', 'three lines: ' + pages.join(', '));
+    }
 };

@@ -26,5 +26,9 @@ module.exports = (C, { R }) => {
     const st = { tests: 0 }, c = C.enclosingCircle(P, st);
     ok(covers(c, P) && c.r <= 1 + 1e-9, 'disk');
     ok(st.tests < 25 * n, 'expected linear ' + st.tests / n);
+    {
+    // the post's five houses, in hundreds of metres, and the order that needs so many questions
+    const village = C.welzlSteps([[2, 5], [8, 5], [5, 3.5], [4, 9], [6, 6]]), mast = village[village.length - 1]; ok(Math.abs(mast.c.x - 5) < 1e-9 && Math.abs(mast.c.y - 6) < 1e-9 && Math.abs(mast.c.r - Math.sqrt(10)) < 1e-9 && [...mast.fixed].sort().join() === '0,1,3' && village.length === 11, 'the mast');
+    }
     return 'points in a disk: ' + (st.tests / n).toFixed(2) + ' in-circle tests per point, radius ' + c.r.toFixed(4);
 };

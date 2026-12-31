@@ -14,14 +14,14 @@ function stableRoommates(pref, onStep = null) {
     const holder = new Array(n).fill(-1), queue = [...Array(n).keys()];
     while (queue.length) {
         const p = queue.shift();
-        if (!L[p].length) { snap('fail', p + ' has been rejected by everyone'); return null; }
+        if (!L[p].length) { snap('fail', 'Everybody has turned ' + p + ' down. So there is no plan'); return null; }
         const q = L[p][0], old = holder[q];
         holder[q] = p;
         if (old >= 0) queue.push(old);
         truncateAfter(q, p);
-        snap('propose', p + ' proposes to ' + q + (old >= 0 ? ', who drops ' + old : '') + '; ' + q + ' strikes everyone after ' + p);
+        snap('propose', p + ' asks ' + q + (old >= 0 ? ', who lets ' + old + ' go' : '') + '. ' + q + ' crosses out everybody after ' + p);
     }
-    if (L.some(l => !l.length)) { snap('fail', 'a list became empty'); return null; }
+    if (L.some(l => !l.length)) { snap('fail', 'Somebody has no name left. So there is no plan'); return null; }
     // phase 2: rotations
     for (;;) {
         const p0 = L.findIndex(l => l.length > 1);
@@ -31,11 +31,11 @@ function stableRoommates(pref, onStep = null) {
         for (;;) { const q = L[p][1], nx = L[q][L[q].length - 1]; if (seen.has(nx)) { ps.splice(0, seen.get(nx)); break; } seen.set(nx, ps.length); ps.push(nx); p = nx; }
         const qs = ps.map(x => L[x][1]);
         ps.forEach((x, i) => truncateAfter(qs[i], x));
-        snap('rotation', 'rotation (' + ps.join(' ') + '): each moves from its first choice to its second, ' + qs.join(' '));
-        if (L.some(l => !l.length)) { snap('fail', 'a list became empty: no stable matching'); return null; }
+        snap('rotation', 'A ring: ' + ps.map((x, i) => x + ' turns to ' + qs[i]).join(', '));
+        if (L.some(l => !l.length)) { snap('fail', 'Somebody has no name left. So there is no plan'); return null; }
     }
     const partner = L.map(l => l[0]);
-    snap('done', 'every list has one name left: the stable matching');
+    snap('done', 'Everybody has one name left');
     return partner;
 }
 

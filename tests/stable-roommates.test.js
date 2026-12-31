@@ -11,5 +11,13 @@ module.exports = (C, { R }) => {
     }
     // the classic instance with no stable matching: three who all rank someone above the others, and a fourth everyone ranks last
     ok(C.stableRoommates([[1, 2, 3], [2, 0, 3], [0, 1, 3], [0, 1, 2]]) === null, 'no stable matching');
+    {
+    // the post's friends: six questions and done, then the ring, then all cases with four people
+    const heard = []; ok(C.stableRoommates([[1, 2, 3], [2, 0, 3], [0, 3, 1], [2, 0, 1]], s => heard.push(s)).join() === '1,0,3,2' && heard.map(s => s.kind).join() === 'propose,propose,propose,propose,propose,propose,done', 'six questions');
+    const round = []; ok(C.stableRoommates([[1, 2, 3], [2, 0, 3], [3, 0, 1], [0, 1, 2]], s => round.push(s)).join() === '1,0,3,2' && round[4].note === 'A ring: 1 turns to 0, 3 turns to 2', 'the ring: ' + round[4].note);
+    const orders = a => a.length < 2 ? [a] : a.flatMap((x, i) => orders([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r])), lists = [0, 1, 2, 3].map(p => orders([0, 1, 2, 3].filter(x => x !== p)));
+    let cases = 0, without = 0; for (const a of lists[0]) for (const b of lists[1]) for (const c of lists[2]) for (const d of lists[3]) { cases++; if (!C.stableRoommates([a, b, c, d])) without++; }
+    ok(cases === 1296 && without === 48, 'no plan in ' + without + ' of ' + cases);
+    }
     return 'Irving matches brute force over all perfect matchings on 1500 random instances of up to 10 people: ' + some + ' had a stable matching, ' + none + ' had none';
 };

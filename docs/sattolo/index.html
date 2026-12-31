@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Fisher-Yates and Sattolo</title>
     <!-- preview -->
-    <meta name="description" content="The correct shuffle, the biased one, and the one-character change that makes a single random cycle."/>
+    <meta name="description" content="Shuffling cards on a computer takes three lines, and nearly everybody gets them slightly wrong at first. Change one character in the right version, and something quite different comes out. Friends…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/sattolo/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Fisher-Yates and Sattolo"/>
-    <meta property="og:description" content="The correct shuffle, the biased one, and the one-character change that makes a single random cycle."/>
+    <meta property="og:description" content="Shuffling cards on a computer takes three lines, and nearly everybody gets them slightly wrong at first. Change one character in the right version, and something quite different comes out. Friends…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/sattolo/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,119 +36,90 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Three loops look almost the same. Each walks along an array and
-swaps every element with a randomly chosen one, and only the range of
-the random number differs. One shuffles fairly, one is slightly
-biased, and one always produces a single big cycle.</p>
-<p>The fair one is the Fisher-Yates shuffle, the standard way to
-produce a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> in place. Sattolo's
-algorithm differs from it by a single character and picks uniformly
-among the permutations that are one big cycle. The biased one is the
-shuffle most people write first. I'm fond of
-these because the difference between right, wrong and "something else
-entirely" is the upper bound of one random number.</p>
+<p>How do you shuffle a pack of cards on a computer, so that every order is equally likely? It takes three lines. But nearly everybody who writes them down for the first time makes a small mistake. The result looks well shuffled, and it isn't fair.</p>
+<p>There is a second question, which sounds quite different. Four friends give each other presents. Everybody draws a name, but nobody should get their own. And the presents should go <b>once around all of them</b>, not back and forth between two.</p>
+<p>The surprising thing is that both are nearly the same program. They differ in a single character.</p>
+<p>Shuffling is needed in every card game, for playlists and for experiments. The big round is used to test how quick the memory of a computer is.</p>
+<p>I like it because right, wrong and something quite different lie so close together here.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Fisher-Yates shuffles by filling positions from the end, each with a random element from those not placed yet. Sattolo's one-character change forbids an element from staying where it is at its step. That small restriction guarantees a single cycle: following “where does this element go” from any start visits every element before coming back.</p>
+<p data-cue="0">Fill the places from the back. For each one draw a card from those that have no place yet. If the card that lies there may be drawn too, every order is equally likely. If it may not, nobody can stay alone, and each swap joins two small rounds to a larger one. In the end there is a single round through all. The whole difference lies in whether the place itself is included or not.</p>
 
-<h3 id="fisher-yates">Fisher-Yates</h3>
-<p>Fill the array from the back. Position $n-1$ gets a uniformly
-random element out of all $n$; position $n-2$ gets one of the $n-1$
-that remain; and so on. The unplaced elements always sit in $a[0..i]$,
-so "pick one of the remaining" is "pick $j$ uniformly from $[0, i]$
-and swap it into position $i$":</p>
-<img src="img/fy.svg" alt="Fisher-Yates on five elements, one swap per row" style="display: block; width: 50%; margin: 2em auto;"/>
-<p>Grey cells are settled and never touched again. When $j = i$ the
-element stays where it is, as at $i = 3$, and that case is
-necessary.</p>
-<p>Every permutation is produced by exactly one sequence of choices,
-and there are $n \cdot (n-1) \cdots 2 = n!$ equally likely sequences,
-so every permutation has probability $1/n!$. The work is $n - 1$
-swaps and random numbers.</p>
-<p>This in-place form is Durstenfeld's 1964 version. Fisher and
-Yates's original 1938 method was for shuffling by hand: strike out a
-random remaining number from a list and write it down.</p>
+<h3 id="fisher-yates">Shuffle Four Cards</h3>
+<p>The cards 1, 2, 3 and 4 lie in a row. First find out who gets the last place. Draw one of all four, and swap it with the card there. Now the last place is done, and nobody touches it again. For the third place draw from the three that are left, and so on. <b>A card may also be drawn for the place where it is.</b> Then it simply stays:</p>
+<table class="steps">
+<thead><tr><th>for place</th><th>draw from places</th><th>drawn</th><th>the row</th></tr></thead>
+<tbody>
+<tr><td></td><td></td><td></td><td>1 2 3 4</td></tr>
+<tr><td>4</td><td>1 to 4</td><td>2</td><td>1 4 3 <b>2</b></td></tr>
+<tr><td>3</td><td>1 to 3</td><td>3</td><td>1 4 <b>3</b> 2</td></tr>
+<tr><td>2</td><td>1 to 2</td><td>1</td><td class="result">4 1 3 2</td></tr>
+</tbody>
+</table>
+<p>For the last place there were four possibilities, then three, then two. That makes $4 \cdot 3 \cdot 2 = 24$, all equally likely. And four cards have just 24 orders. Each of them comes out in exactly one way. So it is fair.</p>
 
-<h3 id="the-naive-shuffle">The Naive Shuffle</h3>
-<p>The version that's easy to write by mistake swaps each position
-with <em>any</em> position:</p>
-<pre><code><span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span>:
-    j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, n)     <span class="tk-com"># should be [0, i] (or [i, n))</span>
-    swap a[i], a[j]
-</code></pre>
-<p>Take $n = 3$. Each of the three steps has three choices, so there
-are $27$ equally likely runs, to be shared among $6$ orders. That's
-$4.5$ each, and no order can come up four and a half times, so some
-must come up more often than others. Here are all $27$:</p>
-<img src="img/naive.svg" alt="naive shuffle frequencies for three elements" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>Three permutations come up $5$ times in $27$ and three only $4$
-times. The same argument rules out a fair result for every
-$n \geq 3$: the $n^n$ runs would have to split evenly among $n!$
-orders, but $n - 1$ divides $n!$ and shares no factor with $n^n$. The
-bias just becomes harder to see by eye. Every individual swap looks fair, which
-is why this bug survives code review.</p>
+<h3 id="the-naive-shuffle">The Usual Mistake</h3>
+<p>Many people write it like this. Go through all places, and swap each card with <em>any</em> other from the whole row. That looks even better shuffled. But count.</p>
+<p>With three cards there are three possibilities at each of three places, so $3 \cdot 3 \cdot 3 = 27$. They have to be shared out among six orders. That makes four and a half for each, and half a time doesn't exist. So some orders come more often than others:</p>
+<table class="steps">
+<thead><tr><th>order</th><th>123</th><th>132</th><th>213</th><th>231</th><th>312</th><th>321</th></tr></thead>
+<tbody>
+<tr><td>times out of 27</td><td>4</td><td>5</td><td>5</td><td>5</td><td>4</td><td>4</td></tr>
+</tbody>
+</table>
+<p>A game in which somebody can win money would be over with that. And you don't notice it just by looking.</p>
 
-<h3 id="sattolo">Sattolo's Algorithm</h3>
-<p>Now change $j$'s range from $[0, i]$ to $[0, i)$, so position $i$
-always receives a different element:</p>
-<pre><code><span class="tk-kw">for</span> i from n-<span class="tk-num">1</span> down to <span class="tk-num">1</span>:
-    j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, i)     <span class="tk-com"># strictly less than i</span>
-    swap a[i], a[j]
-</code></pre>
-<p>The result is not a uniform permutation; it can't be, because it
-makes only $(n-1)!$ choice sequences. It's a uniformly random
-<em>cyclic</em> permutation: following $i \to a[i]$ from any starting
-point visits every element before coming back. There are exactly
-$(n-1)!$ such cycles on $n$ elements, and each is produced once.</p>
-<p>Read as "element $i$ points to $a[i]$", a Fisher-Yates permutation
-usually splits into several cycles, including fixed points. Sattolo's
-never does:</p>
-<img src="img/cycles-fy.svg" alt="a Fisher-Yates permutation of eight elements with three cycles" style="display: inline-block; width: 40%; margin: 2em 4%; vertical-align: middle;"/>
-<img src="img/cycles-sattolo.svg" alt="a Sattolo permutation of eight elements forming one cycle" style="display: inline-block; width: 40%; margin: 2em 4%; vertical-align: middle;"/>
-<p><b>Why one cycle.</b> Before any swap, every element points to
-itself, so there are $n$ loops of length one. Swapping two entries
-that lie on different loops joins the loops: each now runs on into the
-other. So if every one of the $n - 1$ swaps joins two different loops,
-a single loop is left at the end.</p>
-<p>They do. Draw each swap as an edge between $i$ and $j_i$. Because
-$j_i < i$, every element except $0$ has exactly one edge to a smaller
-element, so the edges form a tree, and each edge of a tree connects
-two parts that nothing else connects. This works for the edges of any
-tree, in any order, a fact going back to Dénes (1959). In Fisher-Yates
-$j_i = i$ is allowed. Such a step joins nothing, and one more loop is
-left at the end.</p>
-<p><b>Why uniform.</b> As with Fisher-Yates, the choices can be read
-back off the result one position at a time, so different choice
-sequences give different cycles. That's $(n-1)!$ distinct cycles out
-of $(n-1)!$ possible, so each appears exactly once.</p>
+<h3 id="sattolo">One Round for Everybody</h3>
+<p>Now the presents. Ann, Bob, Cleo and Dan stand in a row. Under each stands the name of the one who gets a present from them. At first everybody has their own name. Then the same as before, only that you <b>may not draw the place itself</b>, but only those before it:</p>
+<table class="steps">
+<thead><tr><th>for</th><th>draw from</th><th>drawn</th><th>Ann</th><th>Bob</th><th>Cleo</th><th>Dan</th></tr></thead>
+<tbody>
+<tr><td></td><td></td><td></td><td>Ann</td><td>Bob</td><td>Cleo</td><td>Dan</td></tr>
+<tr><td>Dan</td><td>first three</td><td>Bob</td><td>Ann</td><td>Dan</td><td>Cleo</td><td><b>Bob</b></td></tr>
+<tr><td>Cleo</td><td>first two</td><td>Ann</td><td>Cleo</td><td>Dan</td><td><b>Ann</b></td><td>Bob</td></tr>
+<tr><td>Bob</td><td>only the first</td><td>Ann</td><td class="result">Dan</td><td class="result">Cleo</td><td class="result">Ann</td><td class="result">Bob</td></tr>
+</tbody>
+</table>
+<p>So Ann gives to Dan, Dan to Bob, Bob to Cleo, and Cleo to Ann. That is one round, and everybody is in it.</p>
+<p>With ordinary shuffling it can turn out quite differently. On the left Dan has drawn his own name, and Cleo and Finn only give to each other:</p>
+<img src="img/cycles.svg" alt="six friends twice; on the left after ordinary shuffling there are three loops, and one of them is Dan with himself; on the right after the other way a single round through all six"/>
 
-<h3 id="why-you-want-a-cycle">Why You'd Want a Cycle</h3>
+<h3 id="why-one-round">Why Is It Always One Round?</h3>
+<p>At the beginning everybody stands alone, each with their own name. That is one small round for each. If you now swap two names from <em>different</em> rounds, the two become one. You run through the first, and where it used to close, you go on into the second.</p>
+<p>And whenever it is somebody's turn, nobody has drawn them yet, because only names further in front are drawn. So they are still alone, and are joined to another round. With four people that happens three times. Out of four rounds you get a single one.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what the result should look like:</p>
 <ul>
-<li><b>Pointer chasing benchmarks.</b> To measure memory latency, make each cache line point to the next in a random order, and follow the chain. With a Fisher-Yates permutation, the cycle through the starting line covers only part of the buffer, on average about half, and sometimes a short loop that fits in cache. Sattolo's guarantees the walk visits every line.</li>
-<li><b>Secret Santa.</b> Everyone gives to $a[i]$, nobody draws themselves, and the giving forms a single chain rather than several small closed groups.</li>
-<li><b>Random derangements</b> of a special kind: a single cycle has no fixed points, though not every derangement is a single cycle.</li>
+<li><b>Any order, all equally likely.</b> Draw from all that are left, <em>including</em> the place itself. That is the Fisher-Yates shuffle.</li>
+<li><b>One round through all.</b> Leave the place itself out. That is Sattolo.</li>
+<li><b>Nobody gets themselves, but several rounds are all right.</b> Shuffle in the ordinary way, and if somebody has themselves, shuffle again. On average you need about three tries.</li>
+<li><b>You need only a few of many cards.</b> Then don't shuffle all. See <a href="../floyd-sampling/index.html">ten out of a thousand</a>.</li>
+<li><b>In your programming language there is a function for it.</b> Then take that one.</li>
 </ul>
 
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Look closely at the upper limit.</b> Up to and including the place, or only up to it? The whole difference lies in that.</p>
+<p><b>Don't sort by random answers.</b> Some people let a sorting program decide each comparison by chance. That isn't fair either, and it may even crash.</p>
+<p><b>Is the chance good enough?</b> A pack of 52 cards has more orders than most simple random generators can ever produce. For a game of money take one that is made for secrets.</p>
+<p><b>Test it with three cards.</b> Shuffle a hundred thousand times and count the six orders. A mistake shows at once.</p>
+<p>Ronald Fisher and Frank Yates described shuffling in 1938, for pencil and paper. The way with swapping is from 1964, and Sandra Sattolo found the big round in 1986.</p>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">fisher_yates</span>(a) {
-  <span class="tk-kw">for</span> i from n-<span class="tk-num">1</span> down to <span class="tk-num">1</span> {
-    <span class="tk-kw">let</span> j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, i]      <span class="tk-com"># inclusive</span>
-    swap a[i], a[j]
+<pre><code><span class="tk-fn">shuffle</span>(a) {                  <span class="tk-com"># fair</span>
+  <span class="tk-kw">for</span> i from the last place down to <span class="tk-num">2</span> {
+    j <span class="tk-op">&lt;-</span> a random place from <span class="tk-num">1</span> to i
+    swap a[i] <span class="tk-kw">and</span> a[j]
   }
 }
 
-<span class="tk-fn">sattolo</span>(a) {
-  <span class="tk-kw">for</span> i from n-<span class="tk-num">1</span> down to <span class="tk-num">1</span> {
-    <span class="tk-kw">let</span> j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, i)      <span class="tk-com"># exclusive</span>
-    swap a[i], a[j]
+<span class="tk-fn">one_round</span>(a) {
+  <span class="tk-kw">for</span> i from the last place down to <span class="tk-num">2</span> {
+    j <span class="tk-op">&lt;-</span> a random place from <span class="tk-num">1</span> to i - <span class="tk-num">1</span>   <span class="tk-com"># not i</span>
+    swap a[i] <span class="tk-kw">and</span> a[j]
   }
 }
 </code></pre>
-<p>The random integer itself needs care. <code>rand() % (i + 1)</code>
-is slightly biased unless $i + 1$ divides the generator's range, and
-<code>floor(random() * (i + 1))</code> inherits the float's limited
-resolution. Use the language's bounded-integer function when it
-exists, or rejection sampling when it doesn't.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n)$" data-memory="$O(1)$, in place">
@@ -157,9 +128,7 @@ exists, or rejection sampling when it doesn't.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below, each shuffle is run many times on the same small array,
-and the frequency of every outcome is plotted. The dashed line is
-what a uniform choice would give.</p>
+<p>Each of the three ways shuffles 120,000 times. A bar shows how often an order came out, and the dashed line is where all of them should be. The first way is the one with the mistake. Can you see it? In the third many orders never come, because they aren't a single round. For those that do, the line is higher.</p>
 <script>
 
 // BEGIN core
@@ -219,7 +188,7 @@ function run() {
     let names = { naive: naiveShuffle, fy: fisherYates, sattolo: sattolo };
     let all = permutations(n).map(p => p.join('')).sort();
     let html = '';
-    for (let [label, key] of [['Naive', 'naive'], ['Fisher-Yates', 'fy'], ['Sattolo', 'sattolo']]) {
+    for (let [label, key] of [['With the usual mistake', 'naive'], ['Shuffled fairly', 'fy'], ['One round for everybody', 'sattolo']]) {
         let counts = new Map(all.map(p => [p, 0]));
         let cyc = 0;
         for (let t = 0; t < T; t++) {
@@ -228,7 +197,7 @@ function run() {
             if (cycles(p).length === 1) cyc++;
         }
         html += plot(label, all, counts, T, key === 'sattolo' ? 1 / factorial(n - 1) : 1 / factorial(n), key === 'sattolo');
-        html += '<p>' + label + ': ' + (100 * cyc / T).toFixed(1) + '% of results were a single cycle (' + (100 / n).toFixed(1) + '% expected for a uniform shuffle).</p>';
+        html += '<p>In ' + (100 * cyc / T).toFixed(1) + '% of all cases it was a single round.' + (key === 'fy' ? ' With fair shuffling it should be ' + (100 / n).toFixed(1) + '%.' : '') + '</p>';
     }
     document.getElementById('plots').innerHTML = html;
 }
@@ -243,26 +212,23 @@ function plot(label, all, counts, T, target, cyclesOnly) {
     all.forEach((p, k) => {
         let f = counts.get(p) / T;
         let x = pad + k * bw;
-        svg += '<rect x="' + (x + bw * 0.1) + '" y="' + y(f) + '" width="' + (bw * 0.8) + '" height="' + (y(0) - y(f)) + '" fill="' + (bw < 6 ? 'black' : 'none') + '" stroke="black" stroke-width="' + (bw < 6 ? 0 : 1) + '"/>';
-        if (all.length <= 24) svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + p + '</text>';
+        svg += '<rect x="' + (x + bw * 0.1) + '" y="' + y(f) + '" width="' + (bw * 0.8) + '" height="' + (y(0) - y(f)) + '" fill="' + (bw < 6 ? 'blue' : '#dde6ff') + '" stroke="blue" stroke-width="' + (bw < 6 ? 0 : 1) + '"/>';
+        if (all.length <= 24) svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + [...p].map(c => +c + 1).join('') + '</text>';
     });
-    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(target) + '" y2="' + y(target) + '" stroke="' + (cyclesOnly ? 'blue' : 'red') + '" stroke-dasharray="5,2"/>';
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(target) + '" y2="' + y(target) + '" stroke="' + 'darkorange' + '" stroke-width="2" stroke-dasharray="5,2"/>';
     svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="black"/></svg>';
     return '<p><b>' + label + '</b></p>' + svg;
 }
 
 </script>
 <div id="demo">
-  <label>n <select id="n" onchange="run()"><option>3</option><option selected>4</option><option>5</option></select></label>
-  <button onClick="run()">Run 120,000 shuffles each</button>
+  <label>cards <select id="n" onchange="run()"><option>3</option><option selected>4</option><option>5</option></select></label>
+  <button onClick="run()">Shuffle again</button>
   <div id="plots"></div>
 </div>
 <script>
 run();
 </script>
-<p>For Sattolo the dashed blue line is $1/(n-1)!$, the uniform rate
-over single cycles; the bars that sit at zero are permutations it can
-never produce.</p>
 <br />
 
 <h3 id="where-to-use">Where to Use It</h3>
@@ -274,13 +240,13 @@ never produce.</p>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Draw from $[0, i]$ to shuffle, and from $[0, i)$ to get one big cycle.</p>
-<details class="recall"><summary>Swapping each element with any position looks fair at every step. Why is the result biased?</summary>
-<p>Three elements give $27$ equally likely runs and only $6$ orders. $27$ doesn't divide by $6$, so some orders must come up more often than others.</p></details>
-<details class="recall"><summary>You assign Secret Santas with a Fisher-Yates shuffle. What can go wrong that Sattolo's algorithm rules out?</summary>
-<p>Someone can draw themselves, and the giving can fall apart into small closed groups. Sattolo's always gives one chain through everybody.</p></details>
-<details class="recall"><summary>How many of the $6$ orders of three elements can Sattolo's algorithm produce?</summary>
-<p>Two, the $(3-1)!$ that are a single cycle. The other four leave at least one element in place.</p></details>
+<p class="remember">Including the place itself, it is a fair shuffle. Without it, one round goes through all.</p>
+<details class="recall"><summary>Why must a card also be allowed to stay where it is when you shuffle?</summary>
+<p>There are orders in which it has the same place as before. If that were forbidden, these could never come out, and it wouldn’t be fair.</p></details>
+<details class="recall"><summary>Somebody swaps each of three cards with any of the three. How do you see without trying that this isn’t fair?</summary>
+<p>There are 27 equally likely ways, and they would have to be shared out among 6 orders. 27 can’t be divided by 6.</p></details>
+<details class="recall"><summary>Four friends draw names, but nobody may draw the place itself. Why can’t two of them end up giving only to each other?</summary>
+<p>Each swap joins somebody who was still alone to another round. After three swaps there is only one left, with all four in it.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -288,7 +254,6 @@ never produce.</p>
 <li><a rel="external" href="https://doi.org/10.1016/0020-0190(86)90073-6">An Algorithm to Generate a Random Cyclic Permutation</a> - Sattolo (1986).</li>
 <li><a rel="external" href="https://danluu.com/sattolo/">Sattolo's algorithm</a> - Dan Luu, on the proof and the pointer-chasing use.</li>
 <li class="related"><a href="../reservoir-sampling/index.html">Reservoir Sampling</a> - sampling $k$ items from a stream instead of shuffling them.</li>
-<li class="related"><a href="../floyd-sampling/index.html">Floyd's Sampling Algorithm</a> - $k$ distinct items without shuffling all $n$.</li>
 <li class="related"><a href="../next-permutation/index.html">Next Permutation</a> - permutations in order instead of at random.</li>
 <li class="related"><a href="../burnside/index.html">Burnside’s Lemma and Pólya Counting</a> - counting with the cycles of permutations.</li>
 <li class="related"><a href="../inclusion-exclusion/index.html">Inclusion-Exclusion</a> - counting derangements, the permutations with no fixed point.</li>
@@ -296,7 +261,7 @@ never produce.</p>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="58.1" y1="31.5" x2="71.3" y2="72.1" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><circle cx="87.3" cy="30.5" r="6" fill="none" stroke="red" stroke-width="1.5"/><line x1="71.9" y1="74.0" x2="58.7" y2="33.4" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><line x1="31.9" y1="74.0" x2="26.4" y2="56.9" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><line x1="25.8" y1="55.0" x2="31.3" y2="72.1" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><circle cx="55.0" cy="22.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(51.21,26.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="87.3" cy="45.5" r="10.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(84.86,49.80) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="75.0" cy="83.5" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(71.34,87.80) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="35.0" cy="83.5" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(31.29,87.80) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="22.7" cy="45.5" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(18.82,49.80) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><line x1="161.9" y1="31.5" x2="148.7" y2="72.1" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="187.3" y1="45.5" x2="144.7" y2="45.5" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="181.9" y1="74.0" x2="168.7" y2="33.4" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="153.1" y1="77.6" x2="187.6" y2="52.5" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="140.8" y1="51.4" x2="175.3" y2="76.5" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><circle cx="165.0" cy="22.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(161.21,26.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="197.3" cy="45.5" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(194.86,49.80) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="185.0" cy="83.5" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(181.34,87.80) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="145.0" cy="83.5" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(141.29,87.80) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="132.7" cy="45.5" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(128.82,49.80) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(19.91,116.00) scale(0.012)" fill="gray" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314zM667 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1095 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1525-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2258 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2611 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3260-351l0 81l-320 0l0-81zM3544 0l0-298l-268-430l108 0l144 235q24 40 43 76q19 36 39 90l-37 0q20-55 39-92q19-36 42-74l143-235l107 0l-267 430l0 298zM4089 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM4713-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM5045 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM5584 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(145.26,116.00) scale(0.012)" fill="blue" d="M321 13q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28zM872 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1496-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1823-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2147 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2613-728l0 728l-88 0l0-728zM2989 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28z"/></svg><figcaption>Fisher-Yates may leave $1$ in place and split into cycles; Sattolo's $0 \to 3 \to 1 \to 4 \to 2 \to 0$ is always one cycle.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="15.0" y1="34.0" x2="15.0" y2="62.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><line x1="25.0" y1="62.0" x2="25.0" y2="34.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><line x1="81.0" y1="34.0" x2="81.0" y2="62.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><line x1="91.0" y1="62.0" x2="91.0" y2="34.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><circle cx="20.0" cy="22.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="20.0" cy="74.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="86.0" cy="22.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="86.0" cy="74.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="142.0" y1="22.0" x2="184.0" y2="22.0" stroke="darkorange" stroke-width="1.8" marker-end="url(#cue-ar-darkorange)"/><line x1="196.0" y1="34.0" x2="196.0" y2="62.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><line x1="184.0" y1="74.0" x2="142.0" y2="74.0" stroke="darkorange" stroke-width="1.8" marker-end="url(#cue-ar-darkorange)"/><line x1="130.0" y1="62.0" x2="130.0" y2="34.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><circle cx="130.0" cy="22.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="130.0" cy="74.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="196.0" cy="22.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="196.0" cy="74.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>On the left two small rounds. Swap who gets the two orange ones, and a single large round comes out.</figcaption></figure>
 </aside>
 </article>
       </div>

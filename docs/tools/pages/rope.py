@@ -2,96 +2,102 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Type one letter at the start of a megabyte of text. An ordinary
-string moves a million letters over to make room for it. A rope moves
-none of them. It changes a few links.</p>
-<p>A rope stores a long string as a binary
-tree of short strings. Concatenation becomes $O(1)$ node creation, and
-inserting or deleting in the middle of a megabyte of text costs
-$O(\log n)$ instead of a copy of everything after the cursor. Text
-editors and the string type of several garbage-collected languages use
-them. I'm fond of ropes because one small integer per node is enough to
-turn a tree of fragments back into an indexable string.</p>
+<p>You are writing a novel. At the very beginning you put in one more letter. In the computer the text lies in a long row, letter by letter. So all the letters behind it have to move up by one place, perhaps a million of them. And that at every stroke of a key.</p>
+<p>Wouldn't it be better to <b>cut the row there and put a new piece in between</b>? For that you must not have one long row but many short pieces. And you need something that tells you which piece comes when.</p>
+<p>Some text editors do that, and some programming languages store long texts in this way without your noticing.</p>
+<p>As a present you get "undo" for nothing. The old text is still there after every change.</p>
+<p>I like it because one small number at each fork is enough to make a text out of loose pieces.</p>
 
-<h3 id="the-tree">The Tree</h3>
-<p>Leaves hold the text. Each internal node holds its <em>weight</em>,
-the length of the text in its left subtree. It's a signpost at a fork:
-"this many letters to the left". Reading the leaves left to
-right gives the string. Here is "Hello_my_name_is_Simon", length $22$,
-in four leaves:</p>
-<img src="img/tree.svg" alt="a rope of four leaves with weights 11, 5 and 5" style="display: block; width: 50%; margin: 2em auto;"/>
-<p>To find character $12$, compare with the root's weight: $12 \geq
-11$, so go right with $12 - 11 = 1$. At the next node $1 < 5$, so go
-left, landing on leaf "me_is", whose character $1$ is "e". The walk
-(red) takes one comparison per level.</p>
+<h3 id="the-tree">Hello, My Name Is Simon</h3>
+<p>That is 22 letters, if you count the gaps as well. Here each gap is written as a _. We cut the text into four pieces and put signposts above them. On each signpost stands only <b>how many letters are on its left</b>:</p>
+<img src="img/tree.svg" alt="a tree with the signpost 11 at the top and two signposts 5 below it; at the bottom are the pieces Hello, _my_na, me_is and _Simon; the way to the thirteenth letter goes right and then left and is orange"/>
+<p>Where is the 13th letter? Begin at the top:</p>
+<table class="steps words">
+<thead><tr><th>signpost</th><th>you look for</th><th>so</th></tr></thead>
+<tbody>
+<tr><td>11</td><td>13</td><td>more than 11, go right. There it is number 13 − 11 = 2</td></tr>
+<tr><td>5</td><td>2</td><td>not more than 5, go left</td></tr>
+<tr><td>me_is</td><td>2</td><td class="result">the second letter is an e</td></tr>
+</tbody>
+</table>
+<p>If you go right, you have passed everything on the left. So take it away. That is all there is to it. With a million letters you pass about seventeen signposts.</p>
 
-<h3 id="split-and-concat">Split and Concat</h3>
-<p>Two operations do all the work. <em>Concat</em> makes a new node
-with the two ropes as children; its weight is the left rope's length.
-<em>Split</em> at position $i$ walks the same path as the lookup,
-cutting the leaf it lands in, and reassembles the pieces left of the
-path into one rope and the pieces right of it into another. Both touch
-$O(\text{depth})$ nodes.</p>
-<p>Everything else is built from them:</p>
-<pre><code>insert(i, s) = concat(concat(left, s), right)   where left, right = split(i)
-delete(i, j) = concat(left, right')             where left, _ = split(i)
-                                                  and right' = split(j) right part
-</code></pre>
-<p>Nodes are never modified in place, so the old rope stays valid after
-an edit. Undo is free: keep the old root.</p>
+<h3 id="split-and-concat">Put Something In</h3>
+<p>It should be "Hello, my <em>full</em> name is Simon". So "full_" has to go in after the 9th letter. For that you need only two moves:</p>
+<ul>
+<li><b>Cut.</b> Go to the 9th letter as before, and cut the piece there in two. "_my_na" becomes "_my_" and "na".</li>
+<li><b>Join.</b> Take two texts, and put a new signpost above them. On it write how long the left one is.</li>
+</ul>
+<p>So cut once and join twice, first the left part with "full_" and then that with the rest:</p>
+<img src="img/insert.svg" alt="the tree after the change; the pieces are now Hello, _my_, full_, na, me_is and _Simon; four signposts are new and blue"/>
+<p>Only the signposts on the way are new. The pieces "Hello", "me_is" and "_Simon" haven't been touched. Even if there were a million letters behind them, it would be just as quick.</p>
+<p>Taking something out goes in the same way. Cut twice, leave out the middle and join the two ends.</p>
 
-<h3 id="balance">Balance</h3>
-<p>Appending one character at a time builds a tree that leans
-to one side, like a linked list, and lookups degrade to linear. Boehm, Atkinson and Plass call a
-rope of depth $d$ balanced when its length is at least $F_{d+2}$, the
-$(d+2)$-th Fibonacci number. That keeps the depth below about $1.44
-\log_2 n$, as in an AVL tree. When an edit breaks the condition, the
-rope is rebuilt from its leaves into a balanced tree. The rebuild costs
-$O(n)$, but each one is preceded by many cheap edits. In the demo,
-appending $4{,}000$ single characters ends at depth $10$.</p>
-<p>Two practical details from the paper: short leaves are merged on
-concat, so a rope does not degrade into one node per character, and the
-leaves can be shared between many ropes, since none is ever
-changed.</p>
+<h3 id="undo">Going Back Costs Nothing</h3>
+<p>Never change an old signpost, always put up a new one. Then the old text is still there. Its top signpost still points to the old pieces, and the new one uses most of them too. So for "undo" you only have to remember the old one at the top.</p>
+
+<h3 id="balance">When It Leans to One Side</h3>
+<p>If you always put something at the end, each time there is one more signpost on top. After four thousand letters you would have to pass four thousand of them. Then nothing has been gained.</p>
+<p>So look now and then how high it has become. If it is too high for its length, build it anew from all the pieces, nicely in halves. That takes a moment, but it is needed only rarely. In the demo there are only ten signposts one above the other after four thousand single letters.</p>
+<p>It also helps to put two very short pieces together straight away.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you do with the text:</p>
+<ul>
+<li><b>A very long text that is changed in many places.</b> Take this.</li>
+<li><b>A text that is mostly read.</b> Then keep it in one row. Nothing is quicker to read.</li>
+<li><b>You write at one place for a while, and then at another.</b> For that many editors have a simpler trick. They leave a gap at the place where you are writing, and move it along.</li>
+<li><b>Only add something at the end, many times.</b> Then collect the pieces in a list and join them all at once at the end.</li>
+<li><b>Not letters but numbers, with sums over a stretch.</b> Then see the <a href="../treap/index.html">treap</a>. It can be cut and joined in the same way.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Pieces that are too short.</b> If each letter is a piece of its own, the signposts take up more room than the text. Some hundred letters for each is a good size.</p>
+<p><b>Reading letter by letter from the top</b> is slow. If you want everything, go through the pieces from left to right.</p>
+<p><b>Which signposts change?</b> If something is put in on the left, all signposts above it have to count more. On the right nothing changes.</p>
+<p><b>For short texts it isn't worth it.</b> A computer moves a thousand letters in less time than it takes to go down a tree.</p>
+<p>Hans Boehm, Russ Atkinson and Michael Plass described it in 1995. They called it a rope, because it is twisted together from many strings.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>char_at(node, i) {
-  while node is not a leaf {
-    if i < node.weight then node <- node.left
-    else { i <- i - node.weight; node <- node.right }
-  }
-  return node.text[i]
+<pre><code>letter(text, i) {             # the first is 1
+  if text is a single piece: return its i-th letter
+  if i &lt;= text.left_length
+    return letter(text.left, i)
+  return letter(text.right, i - text.left_length)
 }
 
-split(node, i) {
-  if node is a leaf then return (leaf(text[0..i)), leaf(text[i..]))
-  if i < node.weight {
-    let (a, b) = split(node.left, i)
-    return (a, concat(b, node.right))
+join(a, b) = new signpost, left a, right b,
+             with the length of a on it
+
+cut(text, i) {                # after i letters
+  if text is a single piece: cut it
+  if i &lt;= text.left_length {
+    a, b <- cut(text.left, i)
+    return a and join(b, text.right)
   }
-  if i > node.weight {
-    let (a, b) = split(node.right, i - node.weight)
-    return (concat(node.left, a), b)
-  }
-  return (node.left, node.right)
+  a, b <- cut(text.right, i - text.left_length)
+  return join(text.left, a) and b
+}
+
+put_in(text, i, new) {
+  a, b <- cut(text, i)
+  return join(join(a, new), b)
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can insert text at a position or delete a range, and watch
-the tree. Leaves hold at most $8$ characters here so the structure
-stays visible.</p>
+<p>This is the text from above. Put "full_" in after the 9th letter, and see which signposts there are now. Then take five letters out. The fourth button adds a thousand single letters at the end. How high does the tree get?</p>
 '''
 demo_js = ESC + r'''
 
-let rope = Rope.from('Hello_my_name_is_Simon'), ropeMsg = 'the rope from the figure';
+let rope = Rope.from('Hello_my_name_is_Simon'), ropeMsg = 'This is the text from above';
 function num(id) { return parseInt(document.getElementById(id).value, 10) || 0; }
 function ropeAct(op) {
     const n = rope.length;
-    if (op === 'ins') { const i = Math.max(0, Math.min(n, num('pos'))), s = document.getElementById('txt').value; rope = rope.insert(i, s); ropeMsg = 'inserted "' + s + '" at ' + i; }
-    else if (op === 'del') { const i = Math.max(0, Math.min(n, num('pos'))), j = Math.max(i, Math.min(n, i + num('cnt'))); rope = rope.remove(i, j); ropeMsg = 'deleted [' + i + ', ' + j + ')'; }
-    else if (op === 'app') { for (let k = 0; k < 1000; k++) rope = rope.insert(rope.length, 'x'); ropeMsg = 'appended 1000 single characters'; }
-    else { rope = Rope.from('Hello_my_name_is_Simon'); ropeMsg = 'reset'; }
+    if (op === 'ins') { const i = Math.max(0, Math.min(n, num('pos'))), s = document.getElementById('txt').value; rope = rope.insert(i, s); ropeMsg = '"' + s + '" now stands behind letter ' + i; }
+    else if (op === 'del') { const i = Math.max(0, Math.min(n, num('pos'))), j = Math.max(i, Math.min(n, i + num('cnt'))); rope = rope.remove(i, j); ropeMsg = (j - i === 1 ? 'One letter has' : (j - i) + ' letters have') + ' been taken out behind letter ' + i; }
+    else if (op === 'app') { for (let k = 0; k < 1000; k++) rope = rope.insert(rope.length, 'x'); ropeMsg = 'A thousand single letters have been added at the end'; }
+    else { rope = Rope.from('Hello_my_name_is_Simon'); ropeMsg = 'This is the text from above'; }
     ropeRender();
 }
 function ropeRender() {
@@ -102,8 +108,8 @@ function ropeRender() {
         nodes.push(me); edges.push([me, l], [me, r]); return me;
     };
     const out = document.getElementById('rope');
-    const info = '<p>' + escapeHtml(ropeMsg) + '. Length ' + rope.length + ', depth ' + rope.depth + ', ' + rope.leaves().length + ' leaves.</p>';
-    if (rope.length > 400) { out.innerHTML = info + '<p>(too large to draw)</p>'; return; }
+    const info = '<p>' + escapeHtml(ropeMsg) + '. It has ' + rope.length.toLocaleString() + ' letters in ' + rope.leaves().length + ' pieces, and at most ' + rope.depth + ' signposts are one above the other.</p>';
+    if (rope.length > 400) { out.innerHTML = info + '<p>It is too large to be drawn.</p>'; return; }
     walk(rope, 0);
     const leaves = x, W = 660, dx = Math.min(72, (W - 20) / Math.max(1, leaves)), dy = 44;
     const px = m => 10 + m.x * dx + dx / 2, py = m => 20 + m.d * dy, fs = Math.min(12, dx / 6);
@@ -118,13 +124,13 @@ function ropeRender() {
 '''
 demo_html = r'''
 <div id="demo">
-  <label>position <input type="number" id="pos" value="9" style="width: 5em;" /></label>
+  <label>behind letter <input type="number" id="pos" value="9" style="width: 5em;" /></label>
   <label>text <input type="text" id="txt" value="full_" size="10" /></label>
-  <button onClick="ropeAct('ins')">Insert</button>
-  <label>count <input type="number" id="cnt" value="5" style="width: 4em;" /></label>
-  <button onClick="ropeAct('del')">Delete</button>
-  <button onClick="ropeAct('app')">Append 1000 chars</button>
-  <button onClick="ropeAct('reset')">Reset</button>
+  <button onClick="ropeAct('ins')">Put in</button>
+  <label>how many <input type="number" id="cnt" value="5" style="width: 4em;" /></label>
+  <button onClick="ropeAct('del')">Take out</button>
+  <button onClick="ropeAct('app')">Add 1,000 letters</button>
+  <button onClick="ropeAct('reset')">Start again</button>
   <div id="rope"></div>
 </div>'''
 further = [

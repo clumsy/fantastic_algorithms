@@ -26,18 +26,6 @@ def mcts_ucb():
     return pic(*out, h=108)
 
 
-# ---------------------------------------------------------------- retrograde analysis
-def ra_label():
-    p = {"m": (190, 56, "L0", Rd), "a": (130, 26, "W1", B), "b": (130, 86, "W1", B), "c": (70, 56, "L2", Rd), "d": (16, 56, "W3", B)}
-    out = []
-    for a, b in (("a", "m"), ("b", "m"), ("c", "a"), ("c", "b"), ("d", "c")):
-        out.append(edge(*p[a][:2], *p[b][:2], r=13, color="#999999", arrow=True))
-    for k, (x, y, t, col) in p.items():
-        out.append(node(x, y, t, r=13, size=12, stroke=col))
-    out.append(lab(190, 86, "mate", Rd))
-    return pic(*out, h=106)
-
-
 # ---------------------------------------------------------------- multiplicative weights
 MW_DAYS = [(1, 0, 1), (1, 0, 0), (0, 0, 1), (1, 0, 0)]        # who was wrong: Ann, Bob, Carol
 
@@ -331,7 +319,21 @@ def hil_u():
     return pic(*out, *[lab(x, y + 6, str(k), "black", size=17) for k, (x, y) in q.items()], h=104)
 
 
+# ---------------------------------------------------------------- Retrograde Analysis
+def ra_two_rules():
+    # one arrow to a lost place is enough to win; all arrows to won places mean lost
+    out = []
+    for x0, ends, top, c, f in ((56, ("w", "l"), "won", B, LB), (164, ("w", "w"), "lost", O, "#ffe2d9")):
+        out += [R(x0 - 27, 6, 54, 26, fill=f, stroke=c, sw=1.8, rx=5), lab(x0, 24, top, c, size=15)]
+        for dx, e in zip((-26, 26), ends):
+            use = e == "l" or c == O; out += [L(x0 + dx * 0.4, 35, x0 + dx, 62, color=c if use else "#bbbbbb", w=2.4 if use else 1.2, arrow=True), R(x0 + dx - 22, 66, 44, 24, fill="white", stroke=O if e == "l" else B, sw=1.4, rx=5), lab(x0 + dx, 83, "lost" if e == "l" else "won", O if e == "l" else B, size=14)]
+    return pic(*out, h=96)
+
+
 CUES = {
+"retrograde-analysis": [
+    ("intuition", ra_two_rules(), "One way to a lost position is enough to win. If all ways lead to won ones, you lose."),
+],
 "hilbert-curve": [
     ("intuition", hil_u(), "First quarter $0$ is finished, then $1$, $2$ and $3$. Inside each it goes on in the same way."),
 ],
@@ -350,9 +352,6 @@ CUES = {
 "monte-carlo-tree-search": [
     ("intuition", mcts_two(), "A hundred random games. $A$ has done better, so it has had more of them."),
     ("the-ucb-rule", mcts_ucb(), "Share (blue) plus bonus (red). $b$ has the smallest share after $a$, but it was tried only three times.", "You don't need to remember that."),
-],
-"retrograde-analysis": [
-    ("labelling-backwards", ra_label(), "From the mate (LOSS $0$): positions with a move to it are WIN $1$; one whose every move reaches a win is LOSS $2$, and so on."),
 ],
 "multiplicative-weights": [
     ("intuition", mw_trust(), "The points after four days. Ann was wrong three times, Carol twice, and Bob never."),

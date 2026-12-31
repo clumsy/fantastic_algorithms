@@ -19,5 +19,10 @@ module.exports = (C, { R }) => {
     // stacked segments whose x-ranges overlap but which never cross: every one is in the sweep at once
     const n = 20000, segs = Array.from({ length: n }, (_, i) => [[R(1000), 10 * i], [1000 + R(1000), 10 * i + 3]]), st = { tests: 0 };
     ok(C.anyIntersection(segs, st) === null, 'stacked segments do not cross');
+    {
+    // the post's five sticks: the order under the ruler, and five looks
+    const sticks = [[[5, 20], [80, 30]], [[10, 80], [90, 60]], [[20, 50], [45, 55]], [[55, 90], [85, 40]], [[60, 5], [95, 12]]], way = [], five = C.anyIntersection(sticks, null, way);
+    ok(five.pair.slice().sort().join() === '1,3' && way.filter(t => t.op === 'test').length === 5 && way.filter(t => t.op !== 'test').map(t => t.status.map(i => 'ABCDE'[i]).join('')).join() === 'A,AB,ACB,AB,ABD', 'five sticks');
+    }
     return 'agrees with checking every pair on 3,300 random sets (' + none + ' of the 300 larger ones without an intersection); ' + n.toLocaleString() + ' overlapping, non-crossing segments in ' + st.tests.toLocaleString() + ' pair tests';
 };

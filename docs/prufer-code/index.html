@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Prüfer Codes</title>
     <!-- preview -->
-    <meta name="description" content="A labelled tree as n - 2 numbers and back: peel the smallest leaf and write its neighbour. Every sequence is one tree, so there are nⁿ⁻² of them."/>
+    <meta name="description" content="Five roads join six towns. How many numbers do you have to say on the phone so that a friend can draw the map? Four are enough. Strike out one town after the other and say where its last road leads.…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/prufer-code/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Prüfer Codes"/>
-    <meta property="og:description" content="A labelled tree as n - 2 numbers and back: peel the smallest leaf and write its neighbour. Every sequence is one tree, so there are nⁿ⁻² of them."/>
+    <meta property="og:description" content="Five roads join six towns. How many numbers do you have to say on the phone so that a friend can draw the map? Four are enough. Strike out one town after the other and say where its last road leads.…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/prufer-code/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,85 +37,93 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>In how many ways can you join four towns with three roads so that you
-can get from any one to any other? In $16$. Five towns and four roads give
-$125$ ways, six towns $1296$. These are $4^2$, $5^3$ and $6^4$. Such a neat
-pattern asks for a reason.</p>
-<p>Prüfer codes give one. They turn a tree on $n$ labelled
-vertices into a sequence of $n - 2$ labels and back, with every sequence
-giving exactly one tree. That one-to-one correspondence proves <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{labelled trees on } n \text{ vertices}\} = n^{n-2}">Cayley's
-formula</span>, that there are $n^{n-2}$ labelled trees on $n$ vertices,
-and it is practical too: a tree is stored or sent compactly, a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly
-random</span> tree is just a uniformly random sequence, and counting trees with
-given degrees becomes counting sequences, since each vertex appears in
-the code exactly one time less than its degree. Prüfer published the
-code in 1918. I like it because peeling leaves one at a time and writing
-down where each was attached loses nothing at all.</p>
+<p>Six towns are joined by five roads, just so many that you can get from each to every other. You want to tell a friend on the phone which roads there are. How many numbers do you have to say?</p>
+<p>For each road you could say both ends, so ten numbers. But <b>four are enough</b>. From them your friend can draw the whole map, without a mistake.</p>
+<p>In how many ways can you build five roads between six towns? With this trick you know that at once. It is $6 \cdot 6 \cdot 6 \cdot 6 = 1296$. It is also the quickest way to draw a network of roads at random, so that each has the same chance.</p>
+<p>I like it because you take the map apart bit by bit, write down hardly anything, and still nothing gets lost.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Keep snipping off the leaf with the smallest name and note down what it was attached to. The notes are enough to rebuild the tree: the names that never appear in them were leaves all along, and the smallest of those must have been snipped first, attached to the first name noted. Since any list of names rebuilds some tree, and only one, counting trees is the same as counting lists.</p>
+<p data-cue="0">Always strike out the smallest town that has only one road left, and write down where that road leads. These few numbers are enough to draw the whole map again. For the towns that don’t occur in them were at the end of a road, and the smallest of those was struck out first. So your friend goes the same way as you. And because every row of numbers gives a map, there are as many maps as rows.</p>
 
-<h3 id="encoding">Encoding</h3>
-<p>Take the leaf with the smallest label, write down the label of its only
-neighbour, and remove the leaf. Repeat until two vertices are left. The
-$n - 2$ labels written down are the code. A vertex is written once for
-each neighbour removed before it, so it appears $\deg(v) - 1$ times, and
-leaves never appear. A min-heap of the current leaves makes this
-$O(n \log n)$; a pointer sweep over the labels gets $O(n)$.</p>
-<img src="img/steps.svg" alt="an eight-vertex tree; the vertices 0, 2, 4, 3, 5 and 1 are removed in that order as the smallest leaf each time, labelled by step, and their neighbours 1, 3, 3, 6, 1, 6 form the Prüfer code; vertices 6 and 7 remain" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="encoding">Six Towns</h3>
+<p>The roads go from 1 to 4, from 2 to 4, from 3 to 5, from 4 to 5 and from 5 to 6. Now always look for the <b>smallest town at the end of a road</b>, that is, one with only a single road left. Write down where this road leads, and strike the town out:</p>
+<table class="steps">
+<thead><tr><th>at the end of a road</th><th>smallest</th><th>its road leads to</th></tr></thead>
+<tbody>
+<tr><td>1, 2, 3, 6</td><td>1</td><td class="result">4</td></tr>
+<tr><td>2, 3, 6</td><td>2</td><td class="result">4</td></tr>
+<tr><td>3, 4, 6</td><td>3</td><td class="result">5</td></tr>
+<tr><td>4, 6</td><td>4</td><td class="result">5</td></tr>
+</tbody>
+</table>
+<p>Now only two towns are left, 5 and 6, and there you stop. The last road is clear without saying. So you tell your friend 4, 4, 5, 5.</p>
+<img src="img/steps.svg" alt="the map with six towns, and beside it what is left after each step; the town that is struck out is orange; below it the numbers 4, 4, 5, 5"/>
 
-<h3 id="decoding">Decoding</h3>
-<p data-cue="1">The code says how many times each vertex appears, and so every
-vertex's degree: one more than its count. The vertices that do not
-appear are the leaves of the original tree, and the smallest of them was
-the first one removed, attached to the first label of the code. Join
-them, decrease that label's remaining degree, and if it has dropped to
-one it has become a leaf. Repeat with the next label of the code. The
-last two vertices with degree one are joined to finish.</p>
-<p>In the code $1, 3, 3, 6, 1, 6$ of the figure, the labels
-$0, 2, 4, 5, 7$ are missing. The smallest is $0$, so join it to $1$. Then
-$2$ goes to $3$, and $4$ goes to $3$. Now $3$ doesn't come up again, so it
-is a leaf itself, and as the smallest one it goes to $6$. And so on.</p>
-<p>Each step
-reconstructs exactly the leaf the encoder removed at the same step, which
-is why the two procedures are inverse to each other, and why every one of
-the $n^{n-2}$ sequences gives a different tree. The tests check this for
-every sequence up to $n = 7$ and round trip random trees with $3000$
-vertices.</p>
-<p>A consequence: a uniformly random tree on $n$ vertices has about $n/e$
-leaves, since a leaf is a label missing from $n - 2$ independent uniform
-choices, which happens with probability $(1 - 1/n)^{n-2} \approx 1/e$.
-On $2000$ random trees with $200$ vertices the average was $74.0$.</p>
+<h3 id="decoding">Your Friend Draws the Map</h3>
+<p>He has 4, 4, 5, 5. As there are four numbers, there must be six towns. Which ones don't occur? 1, 2, 3 and 6. <b>A town that doesn't occur is at the end of a road.</b> For if a town has more than one road, at some time a neighbour of it is struck out, and then it is written down.</p>
+<p>The smallest of them is 1, so you have struck that one out first, and its road leads to the first number, 4:</p>
+<table class="steps words">
+<thead><tr><th>numbers left</th><th>smallest that is missing</th><th>so a road</th></tr></thead>
+<tbody>
+<tr><td>4, 4, 5, 5</td><td>1</td><td>1 to 4</td></tr>
+<tr><td>4, 5, 5</td><td>2</td><td>2 to 4</td></tr>
+<tr><td>5, 5</td><td>3</td><td>3 to 5</td></tr>
+<tr><td>5</td><td>4, it doesn't occur any more</td><td>4 to 5</td></tr>
+<tr><td></td><td>5 and 6 are left</td><td class="result">5 to 6</td></tr>
+</tbody>
+</table>
+<p>These are exactly the five roads. Each of his steps is the same as yours. That is why nothing can go wrong.</p>
 
-<h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>André Joyal found a proof of <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{labelled trees on } n \text{ vertices}\} = n^{n-2}">Cayley's formula</span> in 1981 that draws a
-picture instead of peeling leaves. There are $n^n$ functions $f$ from the
-vertices to themselves. Draw each one as arrows $v \to f(v)$: every vertex
-has one arrow out, so the picture is a few cycles with trees hanging into
-them. Now list the vertices that lie on cycles in sorted order, here
-$1, 3, 4, 6$, and write their images $f(1), f(3), f(4), f(6) = 4, 3, 6, 1$
-as a path. Every other vertex keeps its arrow as an edge. The result is a
-tree with a marked start and a marked end, the two ends of the path. Going
-back is just as easy: the path from start to end lists the images, and
-sorting its labels says which vertex each image belongs to. So functions
-and trees with a start and an end are in one-to-one correspondence. There
-are $n^2$ ways to choose the start and the end, so the number of trees is
-$n^n / n^2 = n^{n-2}$:</p>
-<img src="img/joyal.svg" alt="left: the function 0 to 1, 1 to 4, 2 to 3, 3 to 3, 4 to 6, 5 to 4, 6 to 1, 7 to 5 as arrows, with the cycles 1, 4, 6 and the loop at 3 in red; right: the tree it becomes, with the path 4, 3, 6, 1 in red from start to end and the vertices 5, 7, 2 and 0 hanging off it" style="display: block; width: 90%; margin: 2em auto;"/>
+<h3 id="how-many-maps">How Many Maps Are There?</h3>
+<p>From every map come four numbers. And whatever four numbers from 1 to 6 you say, your friend can draw a map from them. Even from 3, 3, 3, 3. Then all the roads lead to town 3. So there are just as many maps as ways to say four numbers from 1 to 6.</p>
+<table class="steps">
+<thead><tr><th>towns</th><th>numbers</th><th>maps</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>1</td><td>3</td></tr>
+<tr><td>4</td><td>2</td><td>4 · 4 = 16</td></tr>
+<tr><td>5</td><td>3</td><td>5 · 5 · 5 = 125</td></tr>
+<tr><td>6</td><td>4</td><td class="result">1,296</td></tr>
+<tr><td>10</td><td>8</td><td>100,000,000</td></tr>
+</tbody>
+</table>
+<p>So for $n$ towns there are $n^{n-2}$. And if you want to draw one at random, simply throw a die four times.</p>
+<p>You also see at once how many roads a town has. It is one more than it occurs in the numbers. The 4 occurs twice, so three roads lead there.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to do:</p>
+<ul>
+<li><b>Draw a network of roads at random between towns that may all be joined.</b> Take this.</li>
+<li><b>Only certain roads are possible.</b> Then take a <a href="../wilson/index.html">walk without a goal</a>.</li>
+<li><b>Count the networks when only certain roads are possible.</b> For that there is a <a href="../matrix-tree/index.html">small table</a>.</li>
+<li><b>Store a network of roads.</b> Usually it is more practical to write down for each town where the road to the capital leads. That is hardly longer, and you can work with it at once.</li>
+<li><b>The cheapest network.</b> See <a href="../minimum-spanning-tree/index.html">seven villages</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Always the smallest one.</b> If you take any town at the end of a road, your friend can't know which one it was.</p>
+<p><b>A town can become the end of a road later.</b> When 1 and 2 are gone, only one road is left at 4. From then on it counts too.</p>
+<p><b>Stop at two towns.</b> If you go on, you say one number too many.</p>
+<p><b>With many towns don't search anew each time.</b> Put all ends into a <a href="../binary-heap/index.html">heap</a>. Then you find the smallest quickly.</p>
+<p>Heinz Prüfer published it in 1918. The number of maps was already known before that. It is named after Arthur Cayley.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">encode</span>(tree) {
-  leaves <span class="tk-op">&lt;-</span> min-heap of the degree-<span class="tk-num">1</span> vertices
+<pre><code><span class="tk-fn">say</span>(map with n towns) {
   <span class="tk-kw">repeat</span> n - <span class="tk-num">2</span> times {
-    v <span class="tk-op">&lt;-</span> pop smallest leaf; u <span class="tk-op">&lt;-</span> its neighbour
-    output u; remove v; <span class="tk-kw">if</span> <span class="tk-fn">deg</span>(u) = <span class="tk-num">1</span>: push u
+    t <span class="tk-op">&lt;-</span> the smallest town with a single road
+    say where its road leads
+    strike out t <span class="tk-kw">and</span> its road
   }
 }
-<span class="tk-fn">decode</span>(code) {
-  <span class="tk-fn">deg</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> + number of times v appears <span class="tk-kw">in</span> code
-  leaves <span class="tk-op">&lt;-</span> min-heap of the vertices with deg <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> u <span class="tk-kw">in</span> code { v <span class="tk-op">&lt;-</span> pop smallest leaf; add edge v-u; <span class="tk-fn">deg</span>(u) <span class="tk-op">&lt;-</span> <span class="tk-fn">deg</span>(u) - <span class="tk-num">1</span>; <span class="tk-kw">if</span> <span class="tk-fn">deg</span>(u) = <span class="tk-num">1</span>: push u }
-  add an edge between the last two leaves
+
+<span class="tk-fn">draw</span>(numbers) {
+  n <span class="tk-op">&lt;-</span> how many numbers there are + <span class="tk-num">2</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> number c, from the first {
+    t <span class="tk-op">&lt;-</span> the smallest town that isn't used up
+         <span class="tk-kw">and</span> doesn't occur <span class="tk-kw">in</span> c <span class="tk-kw">and</span> what follows
+    draw a road from t to c
+    t is used up
+  }
+  draw a road between the two that are left
 }
 </code></pre>
 
@@ -126,9 +134,7 @@ $n^n / n^2 = n^{n-2}$:</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type a code, any $n - 2$ numbers from $0$ to $n - 1$, and see its
-tree; or draw a random tree, which is just a random code. The encoder
-then reads the code back from the tree.</p>
+<p>Say some numbers and see which map comes out. For four numbers there are the towns 1 to 6. The blue ones are at the end of a road, and they don't occur in the numbers. Try 3, 3, 3, 3 and then 1, 2, 3, 4. Then have one drawn at random with thirty towns.</p>
 
 <script>
 
@@ -185,29 +191,29 @@ function pfDraw(n, E, seq) {
     const place = v => { if (!kids[v].length) { X[v] = c++; return; } kids[v].forEach(place); X[v] = (X[kids[v][0]] + X[kids[v][kids[v].length - 1]]) / 2; };
     place(root);
     const maxD = Math.max(...depth), px = v => 20 + X[v] / Math.max(1, c - 1) * 440, py = v => 20 + depth[v] * (220 / Math.max(1, maxD));
-    let svg = '<svg viewBox="0 0 480 260" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the tree">';
+    let svg = '<svg viewBox="0 0 480 260" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the map">';
     E.forEach(([a, b]) => svg += '<line x1="' + px(a) + '" y1="' + py(a) + '" x2="' + px(b) + '" y2="' + py(b) + '" stroke="black"/>');
     const r = n > 30 ? 6 : 12;
-    for (let v = 0; v < n; v++) svg += '<circle cx="' + px(v) + '" cy="' + py(v) + '" r="' + r + '" fill="' + (adj[v].length === 1 ? '#dde6ff' : 'white') + '" stroke="black"/>' + (n <= 30 ? '<text x="' + px(v) + '" y="' + (py(v) + 4) + '" text-anchor="middle" font-size="12">' + v + '</text>' : '');
+    for (let v = 0; v < n; v++) svg += '<circle cx="' + px(v) + '" cy="' + py(v) + '" r="' + r + '" fill="' + (adj[v].length === 1 ? '#dde6ff' : 'white') + '" stroke="black"/>' + (n <= 30 ? '<text x="' + px(v) + '" y="' + (py(v) + 4) + '" text-anchor="middle" font-size="13">' + (v + 1) + '</text>' : '');
     document.getElementById('pffig').innerHTML = svg + '</svg>';
 }
 function pfFromCode() {
     const out = document.getElementById('pfnote');
     try {
-        const seq = document.getElementById('pfc').value.split(/[\s,]+/).filter(Boolean).map(Number), n = seq.length + 2;
-        if (seq.some(v => !Number.isInteger(v) || v < 0 || v >= n)) throw new Error('a code of length ' + (n - 2) + ' uses the labels 0 to ' + (n - 1));
+        const seq = document.getElementById('pfc').value.split(/[\s,]+/).filter(Boolean).map(v => Number(v) - 1), n = seq.length + 2;
+        if (seq.some(v => !Number.isInteger(v) || v < 0 || v >= n)) throw new Error('With ' + (n - 2) + ' numbers there are ' + n + ' towns, so only 1 to ' + n + ' are possible.');
         const E = decode(seq, n), back = encode(n, E);
         pfDraw(n, E, seq);
         const leaves = Array.from({ length: n }, (_, v) => v).filter(v => !seq.includes(v));
-        out.innerHTML = n + ' vertices; the leaves (blue) are the labels missing from the code: ' + leaves.join(', ') + '. Encoding the tree gives back ' + back.join(', ') + (JSON.stringify(back) === JSON.stringify(seq) ? ', the same code.' : ', which DIFFERS.') + ' There are ' + n + '<sup>' + (n - 2) + '</sup> = ' + (BigInt(n) ** BigInt(n - 2)).toLocaleString('en') + ' trees on ' + n + ' vertices.';
+        out.innerHTML = 'There are ' + n + ' towns. The blue ones don’t occur in the numbers, ' + leaves.map(v => v + 1).join(', ') + '. If you take the map apart again, ' + (JSON.stringify(back) === JSON.stringify(seq) ? 'the same numbers come out' : 'OTHER NUMBERS COME OUT, ' + back.map(v => v + 1).join(', ')) + '. Between ' + n + ' towns there are ' + n + '<sup>' + (n - 2) + '</sup> = ' + (BigInt(n) ** BigInt(n - 2)).toLocaleString('en') + ' maps.';
     } catch (e) { out.textContent = String(e.message || e); }
 }
-function pfRandom() { const n = +document.getElementById('pfn').value; document.getElementById('pfc').value = Array.from({ length: n - 2 }, () => Math.floor(Math.random() * n)).join(', '); pfFromCode(); }
+function pfRandom() { const n = +document.getElementById('pfn').value; document.getElementById('pfc').value = Array.from({ length: n - 2 }, () => 1 + Math.floor(Math.random() * n)).join(', '); pfFromCode(); }
 
 </script>
 <div id="demo">
-  <p><label>code <input id="pfc" value="1, 3, 3, 6, 1, 6" size="30" onchange="pfFromCode()" /></label> <button onClick="pfFromCode()">Decode</button></p>
-  <p><label>random tree on <select id="pfn"><option>8</option><option selected>14</option><option>30</option><option>80</option></select> vertices</label> <button onClick="pfRandom()">Random</button></p>
+  <p><label>numbers <input id="pfc" value="4, 4, 5, 5" size="30" onchange="pfFromCode()" /></label> <button onClick="pfFromCode()">Draw the map</button></p>
+  <p><label>at random with <select id="pfn"><option>8</option><option selected>14</option><option>30</option><option>80</option></select> towns</label> <button onClick="pfRandom()">Draw one</button></p>
   <div id="pffig"></div>
   <p id="pfnote"></p>
 </div>
@@ -225,26 +231,24 @@ pfFromCode();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Snip the smallest leaf, and write down what it hung on.</p>
-<details class="recall"><summary>What is the code of a star, with one vertex in the middle and all the others attached to it?</summary>
-<p>The label of the middle, repeated $n - 2$ times. Every leaf that is snipped hangs on it.</p></details>
-<details class="recall"><summary>A label occurs three times in the code. How many neighbours does the vertex have?</summary>
-<p>Four. It is written down once for every neighbour but one.</p></details>
-<details class="recall"><summary>All the labels in a code are different. What does the tree look like?</summary>
-<p>It is a path. The $n - 2$ labels each have two neighbours, and the two that are missing are the ends.</p></details>
+<p class="remember">Strike out the smallest end and say where its road leads. That is all your friend needs.</p>
+<details class="recall"><summary>Your friend hears 2, 2, 2. How many towns are there, and what does the map look like?</summary>
+<p>Five, two more than the numbers. The towns 1, 3, 4 and 5 don’t occur, so each has a single road, and all of them lead to town 2.</p></details>
+<details class="recall"><summary>A town occurs three times in the numbers. How many roads does it have?</summary>
+<p>Four. It is written down for each neighbour that is struck out before it, and one road is left over in the end.</p></details>
+<details class="recall"><summary>How do you draw a network between ten towns at random, so that each has the same chance?</summary>
+<p>Draw eight numbers from 1 to 10 at random and make the map from them. Each row of numbers belongs to exactly one map.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li>Neuer Beweis eines Satzes über Permutationen - Heinz Prüfer, Archiv der Mathematik und Physik 27 (1918), the code and Cayley's formula.</li>
 <li><a href="../wilson/index.html">Wilson's Algorithm</a> - uniform spanning trees of any graph, not just of the complete one.</li>
 <li class="related"><a href="../burnside/index.html">Burnside’s Lemma and Pólya Counting</a> - counting objects up to symmetry.</li>
-<li class="related"><a href="../matrix-tree/index.html">Matrix-Tree Theorem</a> - Cayley's count from a determinant, for any graph.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="39.8" y1="34.9" x2="80.2" y2="55.1" stroke="#999999" stroke-width="1.2"/><line x1="39.8" y1="85.1" x2="80.2" y2="64.9" stroke="#999999" stroke-width="1.2"/><line x1="101.0" y1="60.0" x2="139.0" y2="60.0" stroke="#999999" stroke-width="1.2"/><line x1="159.4" y1="54.3" x2="190.6" y2="35.7" stroke="#999999" stroke-width="1.2"/><line x1="159.4" y1="65.7" x2="190.6" y2="84.3" stroke="#999999" stroke-width="1.2"/><circle cx="30.0" cy="30.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(27.35,34.70) scale(0.013)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(23.76,15.00) scale(0.012)" fill="red" d="M347 0l120-728l74 0l-119 728zm-330-201l12-73l545 0l-12 73zm75 201l119-728l74 0l-119 728zm-32-453l12-74l544 0l-12 74zM952-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="30.0" cy="90.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(26.04,94.70) scale(0.013)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(22.54,114.00) scale(0.012)" fill="red" d="M347 0l120-728l74 0l-119 728zm-330-201l12-73l545 0l-12 73zm75 201l119-728l74 0l-119 728zm-32-453l12-74l544 0l-12 74zM708 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="90.0" cy="60.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(85.98,64.70) scale(0.013)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(82.49,84.00) scale(0.012)" fill="red" d="M347 0l120-728l74 0l-119 728zm-330-201l12-73l545 0l-12 73zm75 201l119-728l74 0l-119 728zm-32-453l12-74l544 0l-12 74zM943 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="150.0" cy="60.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(145.80,64.70) scale(0.013)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="200.0" cy="30.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(196.15,34.70) scale(0.013)" fill="red" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(192.33,15.00) scale(0.012)" fill="red" d="M347 0l120-728l74 0l-119 728zm-330-201l12-73l545 0l-12 73zm75 201l119-728l74 0l-119 728zm-32-453l12-74l544 0l-12 74zM692-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="200.0" cy="90.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(195.97,94.70) scale(0.013)" fill="black" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(72.16,118.00) scale(0.012)" fill="blue" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1453 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2090 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2510 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM3245 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM4144 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM4792-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM5719-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Snip the smallest leaf and write its neighbour: $1 \to 3$, $2 \to 3$, $3 \to 4$, $5 \to 4$; the code is $3, 3, 4, 4$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="decoding"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(28.71,21.00) scale(0.012)" fill="gray" d="M235 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM849 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1202 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1809-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2141 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2427 0l215-314l0 67l-204-299l103 0l67 106q27 41 46 77q19 35 40 69l-46 0q21-34 38-69q18-36 44-77l70-106l100 0l-204 303l0-65l213 308l-102 0l-80-123q-26-40-45-74q-18-34-38-66l46 0q-20 32-37 66q-17 34-44 74l-81 123z"/><rect x="70.0" y="6.0" width="26.0" height="22.0" fill="white" stroke="#ffffff" stroke-width="0.8" rx="0"/><path transform="translate(79.09,21.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="96.0" y="6.0" width="26.0" height="22.0" fill="white" stroke="#ffffff" stroke-width="0.8" rx="0"/><path transform="translate(105.09,21.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="122.0" y="6.0" width="26.0" height="22.0" fill="white" stroke="#ffffff" stroke-width="0.8" rx="0"/><path transform="translate(131.09,21.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="148.0" y="6.0" width="26.0" height="22.0" fill="white" stroke="#ffffff" stroke-width="0.8" rx="0"/><path transform="translate(157.09,21.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="174.0" y="6.0" width="26.0" height="22.0" fill="white" stroke="#ffffff" stroke-width="0.8" rx="0"/><path transform="translate(183.09,21.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="200.0" y="6.0" width="26.0" height="22.0" fill="white" stroke="#ffffff" stroke-width="0.8" rx="0"/><path transform="translate(209.09,21.70) scale(0.013)" fill="black" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><path transform="translate(24.00,47.00) scale(0.012)" fill="gray" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM919 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1493 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1885 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2474 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3057 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="70.0" y="32.0" width="26.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8" rx="0"/><path transform="translate(79.09,47.70) scale(0.013)" fill="darkgreen" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="96.0" y="32.0" width="26.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8" rx="0"/><path transform="translate(105.09,47.70) scale(0.013)" fill="darkgreen" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="122.0" y="32.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(131.09,47.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="148.0" y="32.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(157.09,47.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="174.0" y="32.0" width="26.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8" rx="0"/><path transform="translate(183.09,47.70) scale(0.013)" fill="darkgreen" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="200.0" y="32.0" width="26.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8" rx="0"/><path transform="translate(209.09,47.70) scale(0.013)" fill="darkgreen" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(69.94,80.00) scale(0.012)" fill="darkgreen" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1065 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1617 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM2231 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2770 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3179 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM3923-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM4367 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM5474 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM6372 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/></svg><figcaption>From $3, 3, 4, 4$: each degree is one more than the count, so $1, 2, 5, 6$ are the leaves, and $1$ went first.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 94" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="44.0" y="10.0" width="30.0" height="30.0" fill="#dde6ff" stroke="blue" stroke-width="1.5" rx="0"/><path transform="translate(53.51,31.00) scale(0.017)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="78.0" y="10.0" width="30.0" height="30.0" fill="#dde6ff" stroke="blue" stroke-width="1.5" rx="0"/><path transform="translate(87.51,31.00) scale(0.017)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="112.0" y="10.0" width="30.0" height="30.0" fill="#dde6ff" stroke="blue" stroke-width="1.5" rx="0"/><path transform="translate(121.96,31.00) scale(0.017)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="146.0" y="10.0" width="30.0" height="30.0" fill="#dde6ff" stroke="blue" stroke-width="1.5" rx="0"/><path transform="translate(155.96,31.00) scale(0.017)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="28.0" cy="74.0" r="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6"/><path transform="translate(24.95,79.00) scale(0.015)" fill="darkorange" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="61.0" cy="74.0" r="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6"/><path transform="translate(56.42,79.00) scale(0.015)" fill="darkorange" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="94.0" cy="74.0" r="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6"/><path transform="translate(89.36,79.00) scale(0.015)" fill="darkorange" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="127.0" cy="74.0" r="12.0" fill="white" stroke="#bbbbbb" stroke-width="1.6"/><path transform="translate(122.16,79.00) scale(0.015)" fill="#bbbbbb" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="160.0" cy="74.0" r="12.0" fill="white" stroke="#bbbbbb" stroke-width="1.6"/><path transform="translate(155.55,79.00) scale(0.015)" fill="#bbbbbb" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="193.0" cy="74.0" r="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.6"/><path transform="translate(188.35,79.00) scale(0.015)" fill="darkorange" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/></svg><figcaption>1, 2, 3 and 6 don't occur in the numbers. So these four towns were at the end of a road.</figcaption></figure>
 </aside>
 </article>
       </div>

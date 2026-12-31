@@ -1,7 +1,5 @@
-"""King and rook against king on the 8 x 8 board: for each square of the defending king, the longest forced
-mate (in moves) over all positions with white to move, computed by the post's own code in
-tools/cores/retrograde-analysis.js (run with node). The worst cases are in the middle; from a corner the
-defender loses fastest."""
+"""krk: king and rook against king. For each square of the black king, how many moves it takes at most, worked out by the post's own code
+in tools/cores/retrograde-analysis.js (run with node)."""
 import json, subprocess, sys
 sys.path.insert(0, "../tools")
 from svg import Plain, SVG
@@ -16,21 +14,12 @@ console.log(JSON.stringify(mx));
 """
 mx = json.loads(subprocess.run(["node", "-e", JS], capture_output=True, text=True, check=True).stdout)
 assert max(mx) == 16 and mx[0] == 12
-s = SVG(420, 330)
-CELL, X0, Y0 = 34, 40, 14
+C, X0, Y0 = 50, 34, 6
+s = SVG(X0 + 8 * C + 8, Y0 + 8 * C + 34)
 lo, hi = min(mx), max(mx)
 for sq, v in enumerate(mx):
-    r, c = divmod(sq, 8)
-    x, y = X0 + c * CELL, Y0 + (7 - r) * CELL
-    op = 0.06 + 0.42 * (v - lo) / (hi - lo)
-    s.parts.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="red" fill-opacity="{op:.2f}" stroke="#999999" stroke-width="0.5"/>')
-    s.text(x + CELL / 2, y + CELL / 2 + 5, v, size=13)
-for c in range(8):
-    s.text(X0 + c * CELL + CELL / 2, Y0 + 8 * CELL + 16, "abcdefgh"[c], size=12, color="gray")
-for r in range(8):
-    s.text(X0 - 10, Y0 + (7 - r) * CELL + CELL / 2 + 5, r + 1, size=12, color="gray")
-s.text(X0 + 8 * CELL + 14, Y0 + 40, "longest mate,", size=12, color="gray", anchor="start")
-s.text(X0 + 8 * CELL + 14, Y0 + 56, "in moves, by the", size=12, color="gray", anchor="start")
-s.text(X0 + 8 * CELL + 14, Y0 + 72, "defending king's", size=12, color="gray", anchor="start")
-s.text(X0 + 8 * CELL + 14, Y0 + 88, Plain("square (K+R v K)"), size=12, color="gray", anchor="start")
+    r, c = divmod(sq, 8); x, y = X0 + c * C, Y0 + (7 - r) * C
+    s.parts.append(f'<rect x="{x}" y="{y}" width="{C}" height="{C}" fill="blue" fill-opacity="{0.03 + 0.3 * (v - lo) / (hi - lo):.2f}" stroke="#999999" stroke-width="1"/>')
+    s.text(x + C / 2, y + C / 2 + 7, Plain(str(v)), size=20)
+for k in range(8): s.text(X0 + k * C + C / 2, Y0 + 8 * C + 25, Plain("abcdefgh"[k]), size=19, color="gray"); s.text(17, Y0 + (7 - k) * C + C / 2 + 7, Plain(str(k + 1)), size=19, color="gray")
 s.save("img/krk.svg")

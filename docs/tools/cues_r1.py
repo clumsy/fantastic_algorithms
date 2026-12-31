@@ -60,56 +60,6 @@ def dp_digits():
     return pic(*out, h=102)
 
 
-# ---------------------------------------------------------------- sparse set
-def sparse_intuition():
-    w = 20; x0 = 52
-    sp = ["4", "6", "1", "1", "3", "0", "9", "2"]
-    out = [lab(x0 - 4, 25, "sparse", anchor="end")]
-    out.append(boxes(x0, 10, sp, w=w, hi={5: B, 2: B, 7: B, 3: Rd}, fills={0: "#eeeeee", 1: "#eeeeee", 4: "#eeeeee", 6: "#eeeeee"}, sub=[str(i) for i in range(8)]))
-    d0 = rowx(3, w)
-    out.append(boxes(d0, 74, ["5", "2", "7"], w=w, hi={0: B, 1: B, 2: B}, sub=["0", "1", "2"]))
-    for x, i in ((5, 0), (2, 1), (7, 2)):
-        out.append(L(x0 + x * w + w / 2, 47, d0 + i * w + w / 2, 72, color=B, w=1.2))
-    out.append(L(x0 + 3 * w + w / 2, 47, d0 + 1 * w + w / 2 - 4, 72, color=Rd, w=1.2, dash=True))
-    out.append(lab(d0 - 4, 89, "dense", anchor="end")); out.append(lab(d0 + 3 * w + 6, 89, "n = 3", anchor="start"))
-    return pic(*out, h=110)
-
-
-def sparse_bits():
-    bits = [0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
-    out = [boxes(rowx(16, 13), 10, [str(b) for b in bits], w=13, h=20, size=12, hi={i: B for i, b in enumerate(bits) if b})]
-    out.append(lab(110, 50, "3 members", B)); out.append(lab(110, 66, "clear: 16 writes", Rd))
-    return pic(*out, h=72)
-
-
-# ---------------------------------------------------------------- rendezvous hashing
-def rv_intuition():
-    return vbars([71, 93, 40, 58], hi={1: Rd, 0: B}, labels=["A", "B", "C", "D"], h=110, top=100)
-
-
-def rv_mod():
-    w = 14; x0 = 46
-    a = [str(k % 4) for k in range(12)]; b = [str(k % 3) for k in range(12)]
-    moved = {k: Rd for k in range(12) if k % 4 != k % 3}
-    out = [lab(x0 - 3, 23, "key", anchor="end"), boxes(x0, 10, [str(k) for k in range(12)], w=w, h=18, size=12, stroke="#ffffff", mono=False),
-           lab(x0 - 3, 47, "mod 4", anchor="end"), boxes(x0, 34, a, w=w, h=18, size=12),
-           lab(x0 - 3, 69, "mod 3", anchor="end"), boxes(x0, 56, b, w=w, h=18, size=12, hi=moved),
-           lab(110, 94, f"{len(moved)} of 12 move", Rd)]
-    return pic(*out, h=100)
-
-
-def rv_ring():
-    cx, cy, r = 110, 56, 40
-    out = [C(cx, cy, r, fill="none", stroke="#999999", sw=1.2)]
-    for name, t, col in (("A", -60, B), ("B", 60, "black"), ("C", 180, "black")):
-        x, y = cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t))
-        out.append(node(x, y, name, stroke=col, r=10, size=12))
-    kx, ky = cx + r * math.cos(math.radians(-130)), cy + r * math.sin(math.radians(-130))
-    out.append(C(kx, ky, 4, fill=Rd, stroke=Rd)); out.append(lab(kx - 8, ky - 4, "k", Rd, anchor="end"))
-    out.append(f'<path d="M{kx:.1f},{ky:.1f} A{r + 8},{r + 8} 0 0 1 {cx + (r + 8) * math.cos(math.radians(-68)):.1f},{cy + (r + 8) * math.sin(math.radians(-68)):.1f}" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#cue-ar-red)"/>')
-    return pic(*out, h=106)
-
-
 # ---------------------------------------------------------------- Sattolo
 def _ring_perm(cx, cy, perm, r=34, col=B):
     n = len(perm); out = []
@@ -123,12 +73,6 @@ def _ring_perm(cx, cy, perm, r=34, col=B):
     for i, (x, y) in enumerate(pos):
         out.append(node(x, y, str(i), r=10, size=12, stroke=Rd if perm[i] == i else "black"))
     return "".join(out)
-
-
-def sattolo_pair():
-    fy = [2, 1, 0, 4, 3]          # a Fisher-Yates outcome: a fixed point and two swaps
-    sat = [3, 4, 0, 1, 2]         # Sattolo: one cycle 0 -> 3 -> 1 -> 4 -> 2 -> 0
-    return pic(_ring_perm(55, 56, fy, col=Gy), _ring_perm(165, 56, sat), lab(55, 116, "Fisher-Yates"), lab(165, 116, "Sattolo", B), h=122)
 
 
 # ---------------------------------------------------------------- Floyd sampling
@@ -176,27 +120,6 @@ def welford_merge():
     out.append(arrow(X(5.5) + 2, 16, X(14.5) - 2, 16, Rd)); out.append(lab(X(10), 12, "δ = 9", Rd))
     out.append(lab(X(5.5), 88, "M₂ = 4.5", B)); out.append(lab(X(14.5), 88, "M₂ = 4.5", G))
     return pic(*out, h=94)
-
-
-# ---------------------------------------------------------------- timing wheels
-def tw_wheels():
-    w = 20; x0 = 54
-    out = [lab(x0 - 4, 33, "level 0", anchor="end"), boxes(x0, 18, [str(i) for i in range(8)], w=w, h=22, size=12, hi={4: B, 5: Rd}, fills={4: LB, 5: "white"}),
-           lab(x0 - 4, 89, "level 1", anchor="end"), boxes(x0, 74, [str(i) for i in range(8)], w=w, h=22, size=12, hi={2: B, 3: Rd})]
-    out.append(arrow(x0 + 4.5 * w, 4, x0 + 4.5 * w, 16, B)); out.append(lab(x0 + 4.5 * w - 6, 11, "now 20", B, anchor="end"))
-    out.append(lab(x0 + 3.5 * w, 112, "B: 29", Rd))
-    out.append(arrow(x0 + 3.5 * w, 72, x0 + 5.4 * w, 43, Rd)); out.append(lab(x0 + 5.2 * w, 62, "at 24", Rd, anchor="start"))
-    return pic(*out, h=118)
-
-
-def tw_cancelled():
-    out = [L(14, 60, 206, 60, color="#999999", w=1)]
-    xs = [(30, 1), (52, 0), (70, 0), (92, 0), (118, 1), (140, 0), (166, 0), (190, 0)]
-    for x, fire in xs:
-        out.append(L(x, 60, x, 34, color=Rd if fire else "#999999", w=1.6))
-        out.append(lab(x, 28, "fire" if fire else "✗", Rd if fire else Gy, size=12))
-    out.append(lab(110, 80, "time →")); out.append(lab(110, 12, "6 of 8 cancelled", Gy))
-    return pic(*out, h=86)
 
 
 # ---------------------------------------------------------------- count-min
@@ -301,7 +224,61 @@ def mc_steps():
     return pic(*out, lab(166, 74, Plain("8 cars, 8 up"), Gy, size=13), h=100)
 
 
+# ---------------------------------------------------------------- Rendezvous Hashing
+def rv_drop_out():
+    # the numbers of one coat as bars: a loser drops out, and the winner stays
+    out = [L(12, 84, 208, 84, w=1.4)]
+    for i, (n, v) in enumerate((("A", 56), ("B", 42), ("C", 19), ("D", 47))):
+        x = 26 + i * 46; win = n == "A"; off = n == "C"
+        out += [R(x, 84 - v * 1.1, 30, v * 1.1, fill=LB if win else "white", stroke=B if win else "#999999", sw=2 if win else 1.2), lab(x + 15, 102, n, B if win else Gy, size=15)]
+        if off: out += [L(x + 2, 54, x + 28, 82, color=O, w=2.6), L(x + 28, 54, x + 2, 82, color=O, w=2.6)]
+    return pic(*out, h=108)
+
+
+# ---------------------------------------------------------------- Fisher-Yates and Sattolo
+def sat_join():
+    # swapping two arrows of different rounds makes one round of the two
+    out = []
+    for x0, one in ((8, False), (118, True)):
+        P1 = [(x0 + 12, 22), (x0 + 12, 74)]; P2 = [(x0 + 78, 22), (x0 + 78, 74)]
+        if one: es = [(P1[0], P2[0], O), (P2[0], P2[1], B), (P2[1], P1[1], O), (P1[1], P1[0], B)]
+        else: es = [(P1[0], P1[1], B), (P1[1], P1[0], B), (P2[0], P2[1], B), (P2[1], P2[0], B)]
+        for k, ((x1, y1), (x2, y2), c) in enumerate(es):
+            d = 0 if one else 5 * (1 if k % 2 else -1)
+            u, v = (x2 - x1), (y2 - y1); n = (u * u + v * v) ** 0.5; out.append(L(x1 + u / n * 12 + d, y1 + v / n * 12, x2 - u / n * 12 + d, y2 - v / n * 12, color=c, w=1.8, arrow=True))
+        for x, y in P1 + P2: out.append(C(x, y, 9, fill="white", stroke="black"))
+    return pic(*out, h=96)
+
+
+# ---------------------------------------------------------------- Sparse Sets
+def ss_note_and_board():
+    # a true note and an old one, both leading to the same line
+    return pic(R(16, 14, 58, 26, fill=LB, stroke=B, sw=2), R(146, 14, 58, 26, fill="#ffe2d9", stroke=O, sw=2), T(45, 33, Plain("line 2"), size=14, color=B), T(175, 33, Plain("line 2"), size=14, color=O),
+               R(80, 76, 60, 26, fill="white", sw=1.8), T(110, 94, Plain("2"), size=16), P([(52, 42), (52, 70), (52, 89), (78, 89)], color=B, w=2.4), P([(168, 42), (168, 89), (142, 89)], color=O, w=2.4, dash=True), T(45, 10, Plain("child 2"), size=12), T(175, 10, Plain("child 4"), size=12), h=110)
+
+
+# ---------------------------------------------------------------- Hierarchical Timing Wheels
+def tw_down():
+    # a slip that moves from the coarse board to the fine one
+    out = []
+    for y, w in ((14, "hundreds"), (50, "tens"), (86, "ones")): out += [R(84, y, 126, 22, fill="#fafafa", stroke="#999999"), T(76, y + 16, Plain(w), size=13, color="gray", anchor="end")]
+    for x, y, d in ((108, 14, "2"), (182, 50, "8"), (126, 86, "3")): out += [R(x - 11, y, 22, 22, fill=LB, stroke=B, sw=1.8), T(x, y + 16, Plain(d), size=15, color=B)]
+    return pic(*out, L(120, 30, 170, 54, color=O, w=2.2, arrow=True), L(170, 68, 139, 90, color=O, w=2.2, arrow=True), h=116)
+
+
 CUES = {
+"timing-wheels": [
+    ("intuition", tw_down(), "The slip for 283 goes from hook 2 to hook 8 to hook 3. Each move is one digit."),
+],
+"sparse-set": [
+    ("intuition", ss_note_and_board(), "Both notes say line 2. But there stands child 2, so only that one is here."),
+],
+"sattolo": [
+    ("intuition", sat_join(), "On the left two small rounds. Swap who gets the two orange ones, and a single large round comes out."),
+],
+"rendezvous-hashing": [
+    ("intuition", rv_drop_out(), "Ann's numbers. A has won, and that stays so if C drops out."),
+],
 "morris-counter": [
     ("intuition", mc_steps(), "Each step is twice as high as the one before, and on average it takes twice as many cars to get there."),
 ],
@@ -331,28 +308,12 @@ CUES = {
     ("subsets-and-digits", dp_mask(), "$dp[\\text{mask}][v]$: which cities are done, and where we stand; not the order.", "Bitmask DP."),
     ("subsets-and-digits", dp_digits(), "Counting up to $N = 352$: a prefix equal to $N$'s caps the next digit; one below it frees the rest.", "Digit DP."),
 ],
-"sparse-set": [
-    ("intuition", sparse_intuition(), "$x$ is a member when $dense[sparse[x]] = x$; the garbage at $3$ points at slot $1$, which holds $2$, so $3$ is not."),
-    ("bit-vectors", sparse_bits(), "A bit vector of $U = 16$ holds three members, but clearing it touches all $16$ bits.", "The usual set of small integers"),
-],
-"rendezvous-hashing": [
-    ("intuition", rv_intuition(), "Scores $h(\\text{server}, k)$ for one key: $B$ wins with $93$; if $B$ leaves, $A$ takes over and no other key moves."),
-    ("the-problem", rv_mod(), "Keys $0..11$ under $h \\bmod 4$ and then $h \\bmod 3$: the red ones move.", "The trouble starts when"),
-    ("compared-with-consistent-hashing", rv_ring(), "Consistent hashing: key $k$ walks clockwise round the ring to server $A$.", "Consistent hashing places servers"),
-],
-"sattolo": [
-    ("intuition", sattolo_pair(), "Fisher-Yates may leave $1$ in place and split into cycles; Sattolo's $0 \\to 3 \\to 1 \\to 4 \\to 2 \\to 0$ is always one cycle."),
-],
 "floyd-sampling": [
     ("intuition", floyd_rows(), "$k = 3$ from $1..10$: at $j = 9$ the draw $5$ is taken, so the newest number, $9$, goes in instead."),
 ],
 "welford": [
     ("intuition", welford_run(), "Values $4, 7, 13, 16$: the mean steps $4, 5.5, 8, 10$ and $M_2$ grows by $(x - \\bar x_{\\text{old}})(x - \\bar x_{\\text{new}})$."),
     ("merging", welford_merge(), "$M_2 = 4.5 + 4.5 + \\delta^2 n_a n_b / n = 90$: the spread within each group plus the spread between them.", "The last term is the spread"),
-],
-"timing-wheels": [
-    ("intuition", tw_wheels(), "Now $20 = (2, 4)_8$; timer B, due at $29 = (3, 5)_8$, waits in level-1 slot $3$ and drops to level-0 slot $5$ at $24$."),
-    ("the-problem", tw_cancelled(), "Most timers are cancelled before they fire, so adding and cancelling must be $O(1)$.", "A network server may have"),
 ],
 "count-min": [
     ("intuition", cm_three(), "Three answers for lime. Nobody can have counted too little, so the smallest one is the best."),

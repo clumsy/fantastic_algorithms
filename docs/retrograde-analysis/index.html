@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Retrograde Analysis</title>
     <!-- preview -->
-    <meta name="description" content="Solving a game outright by working backwards from its end positions: one backward breadth-first search labels every position won, lost or drawn, with the distance to the end. How endgame tablebases…"/>
+    <meta name="description" content="Seven stones, and each of us takes one or two. Do you want to begin? Don’t try out all games. Begin at the end and go back step by step. In this way you can also find out, for every chess position…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/retrograde-analysis/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Retrograde Analysis"/>
-    <meta property="og:description" content="Solving a game outright by working backwards from its end positions: one backward breadth-first search labels every position won, lost or drawn, with the distance to the end. How endgame tablebases…"/>
+    <meta property="og:description" content="Seven stones, and each of us takes one or two. Do you want to begin? Don’t try out all games. Begin at the end and go back step by step. In this way you can also find out, for every chess position…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/retrograde-analysis/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,87 +37,86 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>There is a pile of stones. Two players take one or two in turn, and
-whoever can't move loses. Do you want to start with $7$ stones? Begin at the
-end. With $0$ you have lost. With $1$ or $2$ you take them all and win. With
-$3$ you must leave $1$ or $2$, so you lose. In the same way $6$ loses, and so
-with $7$ you take one and win.</p>
-<p>That is retrograde analysis: solving a game completely by
-working backwards from the positions where it ends. Forward search, like
-minimax or <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a>, starts at the current position and looks ahead as far as
-it can afford; retrograde analysis labels <em>every</em> position as won,
-lost or drawn, with the number of moves to the end, once and for all.
-Bellman proposed it for chess and checkers in 1965, Ströhlein computed the
-first chess endgames by computer in 1970, and Thompson's tables in the
-1980s overturned endgame theory that players had trusted for a century.
-Endgame tablebases built this way now cover every chess position with up
-to seven pieces; the same method solved checkers in 2007, and solves any
-game whose positions fit in memory: puzzles, board games, the endgames of
-others.</p>
-<p>I like it because perfect play falls out of a single
-breadth-first search, run backwards.</p>
+<p>There are seven stones on the table. We take turns, and each of us takes one or two. Whoever can't take any more has lost. Do you want to begin?</p>
+<p>You could try out everything that may happen. For seven stones that is possible. But for chess nobody has ever managed it, because there are far too many games.</p>
+<p>It is much easier <b>from the end</b>. When there are no stones left, it is clear who has lost. From there go back one step, then another one. For each number of stones you soon know who wins, and you never have to try anything twice.</p>
+<p>In this way computers have worked out every chess position with up to seven pieces. For these positions a computer knows the best move and how many moves it still takes. In draughts the whole game was solved like that in 2007.</p>
+<p>I like it because you turn the time round, and a game that seemed impossible to see through becomes a simple list.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Start from the positions where the game is over and the player to move has lost. Any position with a move into one of those is won: make that move. A position all of whose moves lead into won positions is lost, however long it holds out. Keep stepping backwards like this, one move at a time, and every position that can be forced either way gets its verdict and the number of moves it takes; whatever is never reached is a draw, because nobody can force anything from there.</p>
+<p data-cue="0">Begin where the game is over. There it is clear who has lost. If from a position one move leads there, it is won, because you simply make this move. If every move leads to a position that is good for the other one, it is lost. So go back step by step until nothing new comes. Whatever has no result then is a draw, because nobody can force anything.</p>
 
-<h3 id="labelling-backwards">Labelling Backwards</h3>
-<p data-cue="0">Treat the game as a graph: a node for each position with the player to
-move, an edge for each legal move. A position where the player to move
-has lost, such as checkmate, is a LOSS at depth $0$. Then:</p>
+<h3 id="seven-stones">Seven Stones</h3>
+<p>Ask for each number of stones what happens to whoever has to take next. With 0 stones he has lost. With 1 or 2 he takes them all, and the other one has lost:</p>
+<table class="steps words">
+<thead><tr><th>stones</th><th>whoever is next</th><th>because</th></tr></thead>
+<tbody>
+<tr><td>0</td><td class="result">loses</td><td>there is nothing left to take</td></tr>
+<tr><td>1</td><td>wins</td><td>takes one and leaves 0</td></tr>
+<tr><td>2</td><td>wins</td><td>takes two and leaves 0</td></tr>
+<tr><td>3</td><td class="result">loses</td><td>leaves 2 or 1, and both are good for the other</td></tr>
+<tr><td>4</td><td>wins</td><td>takes one and leaves 3</td></tr>
+<tr><td>5</td><td>wins</td><td>takes two and leaves 3</td></tr>
+<tr><td>6</td><td class="result">loses</td><td>leaves 5 or 4</td></tr>
+<tr><td>7</td><td>wins</td><td>takes one and leaves 6</td></tr>
+</tbody>
+</table>
+<p>So yes, begin, and take one. Whatever the other one does after that, you can always leave him 3 and then 0.</p>
+
+<h3 id="labelling-backwards">Two Rules Are Enough</h3>
+<p>The table shows how it always works:</p>
 <ul>
-<li>A position with a move into a LOSS is a WIN: make that move. Its depth
-is one more than the shallowest such LOSS, the quickest win.</li>
-<li>A position whose every move leads into a WIN is a LOSS. Its depth is one
-more than the deepest of those WINs, the longest resistance.</li>
-<li>Positions never labelled are DRAWs: neither side can force a result, as
-when play can repeat forever or ends in stalemate.</li>
+<li><b>One good move is enough to win.</b> If from here you can get to a position in which the other one loses, you win. Make that move.</li>
+<li><b>To lose, all your moves have to be bad.</b> If each of them leads to a position in which the other one wins, there is nothing you can do.</li>
 </ul>
-<p>So one good move is enough to win, but to lose, all of your moves must be
-bad.</p>
-<p>Breadth-first search over the reversed moves does this level by level.
-Each newly labelled position is examined once, from its predecessors: a
-LOSS makes each predecessor a WIN; a WIN decrements a counter of the
-predecessor's unresolved moves, and when the counter reaches zero the
-predecessor is a LOSS.</p>
-<p>Total time is linear in the number of positions
-and moves, and cycles in the game graph need no special care: positions on
-a cycle that nobody can escape profitably are simply never labelled.</p>
+<p>Now do that backwards. Begin with all positions in which the game is over and lost. Every position from which you get there with one move is won. Then look at those from which you get only to won ones. They are lost. And so on, step by step.</p>
+<p>For each position you remember how many of its moves are still open. If one of them turns out to be bad, count one down. When nothing is left, it is lost. So each move is looked at only once, even if there are millions.</p>
+<p>And because you go back step by step, you also know <b>how long it still takes</b>. Whoever wins wants it to be over soon, and whoever loses wants to hold out as long as possible.</p>
 
-<h3 id="chess-endgames">Chess Endgames</h3>
-<p>King and rook against king has $2 \times 64^3 = 524{,}288$ index
-values for the three squares and the side to move, of which
-$399{,}112$ are legal positions. The demo's code generates the moves of every position, inverts
-them, and runs the backward search: on the $8 \times 8$ board, for both
-king and queen and king and rook, it took under a second in Node. The
-longest forced mate is $10$ moves with a queen and $16$ with a rook, the
-known values, and every legal position with the stronger side to move is
-won. For each square of the defending king, the longest mate with a
-rook:</p>
-<img src="img/krk.svg" alt="an 8 by 8 board giving, for each square of the defending king, the longest forced mate by king and rook in moves: 16 in the middle, 14 along the edges and 12 in the corners" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>The depths also give perfect play: from a WIN, move to a LOSS one ply
-shallower; from a LOSS, move to the deepest WIN available. The code
-checked its random game graphs, with cycles, against a brute-force
-fixpoint of the three rules, and played the deepest rook position out to
-mate in exactly $31$ plies.</p>
+<h3 id="draws">And If Neither of Them Wins?</h3>
+<p>In many games you can go back and forth for ever. Two kings alone on a chessboard could walk around for all eternity.</p>
+<p>With this method that takes care of itself. Such positions are simply never reached from the end. When nothing new comes any more, <b>everything that is left over is a draw</b>. Nobody can force anything there.</p>
+
+<h3 id="chess-endgames">King and Rook Against King</h3>
+<p>That is the first ending everybody learns in chess. There are three pieces and 64 squares, so together with whose turn it is $2 \cdot 64 \cdot 64 \cdot 64 = 524{,}288$ positions. For a computer that is little. The demo works out all of them in less than a second, only from the rules.</p>
+<p>The result is that White always wins, and it never takes more than 16 moves. How long it takes at most depends on where the black king stands:</p>
+<img src="img/krk.svg" alt="a chessboard with a number on each square, how many moves it takes at most if the black king stands there; in the corners it is 12, and in the middle up to 16"/>
+<p>In the corner it is quickest. For that is where he has to go in the end anyway.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many positions the game has:</p>
+<ul>
+<li><b>So few that all of them fit into memory.</b> Take this. Afterwards you can play perfectly.</li>
+<li><b>Too many, as in chess with all the pieces.</b> Then look only a few moves ahead. Or <a href="../monte-carlo-tree-search/index.html">play very many games at random</a> and see what goes well.</li>
+<li><b>Several piles of stones at once.</b> Then you needn't look at all piles together. See <a href="../sprague-grundy/index.html">a number for each pile</a>.</li>
+<li><b>A puzzle for one player.</b> Then nobody plays against you, and it is simply the shortest way. See the <a href="../fifteen-puzzle/index.html">fifteen puzzle</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Whose turn it is belongs to the position.</b> The same stones may be won for one and lost for the other.</p>
+<p><b>No moves doesn't always mean lost.</b> In chess the king may be unable to move without being attacked. Then it is a draw. So look closely who has lost at the end.</p>
+<p><b>Going backwards you need the moves the other way round.</b> From where can one have come here? That is often harder to write down than the ordinary moves. If there is enough memory, first go through all of them forwards and turn them round.</p>
+<p><b>Rules that depend on the past.</b> In chess it is a draw if nothing is taken for fifty moves. That can't be seen from the position.</p>
+<p>Richard Bellman suggested it for chess in 1965. In the 1980s Ken Thompson worked out many endings with it, and some turned out quite different from what had been in the books for a hundred years.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">retrograde</span>(positions, moves) {
-  left[p] <span class="tk-op">&lt;-</span> number of moves from p
-  queue <span class="tk-op">&lt;-</span> positions where the mover has lost
-  label them LOSS, depth <span class="tk-num">0</span>
-  <span class="tk-kw">while</span> queue is <span class="tk-kw">not</span> empty {
-    take q from queue
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> predecessor p of q, unlabelled {
-      <span class="tk-kw">if</span> q is LOSS:
-        p <span class="tk-op">&lt;-</span> WIN, depth q + <span class="tk-num">1</span>; enqueue p
-      <span class="tk-kw">else</span> {
-        left[p] <span class="tk-op">&lt;-</span> left[p] - <span class="tk-num">1</span>
-        <span class="tk-kw">if</span> left[p] = <span class="tk-num">0</span>:
-          p <span class="tk-op">&lt;-</span> LOSS, depth q + <span class="tk-num">1</span>; enqueue p
+<pre><code><span class="tk-fn">solve</span>(game) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> position p
+    open[p] <span class="tk-op">&lt;-</span> how many moves there are from p
+  known <span class="tk-op">&lt;-</span> all positions <span class="tk-kw">in</span> which whoever is next
+           has lost already, with length <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> p <span class="tk-kw">in</span> known, also those that come later
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> q from which one move leads to p
+      <span class="tk-kw">if</span> q has no result yet {
+        <span class="tk-kw">if</span> p is lost
+          q is won, length of p + <span class="tk-num">1</span>, add q to known
+        <span class="tk-kw">else</span> {
+          open[q] <span class="tk-op">&lt;-</span> open[q] - <span class="tk-num">1</span>
+          <span class="tk-kw">if</span> open[q] = <span class="tk-num">0</span>
+            q is lost, length of p + <span class="tk-num">1</span>, add it too
+        }
       }
-    }
-  }
-  unlabelled positions are DRAWs
+  whatever has no result now is a draw
 }
 </code></pre>
 
@@ -128,10 +127,7 @@ mate in exactly $31$ plies.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can build the table for king and queen or king and rook
-against a lone king, on boards from $4 \times 4$ to $8 \times 8$, and
-watch perfect play from the deepest position, or from a random one. White
-mates as fast as possible; Black resists as long as possible.</p>
+<p>All positions with a king and a rook against a king are being worked out. Then you see the one that takes longest. Go through it with the arrows. Both sides always play the best move. Try it with a queen, or begin with a position at random. How long does it take then?</p>
 
 <script>
 
@@ -231,7 +227,7 @@ function raBuild() {
     const ms = performance.now() - t0;
     let deep = -1, legal = 0, won = 0;
     for (let i = 0; i < raT.n; i += 2) if (raT.legal[i]) { legal++; if (raT.value[i] === 1) { won++; if (deep < 0 || raT.depth[i] > raT.depth[deep]) deep = i; } }
-    raT.info = N + ' × ' + N + ', K' + piece + ' v K: ' + legal.toLocaleString('en-US') + ' legal positions with White to move, ' + won.toLocaleString('en-US') + ' won; built in ' + ms.toFixed(0) + ' ms.';
+    raT.info = 'There are ' + legal.toLocaleString('en-US') + ' positions in which it is White’s turn, and ' + (won === legal ? 'all' : won.toLocaleString('en-US')) + ' of them are won. Working out everything took ' + ms.toFixed(0) + ' ms.';
     raT.deep = deep;
     raPlay(deep);
 }
@@ -256,24 +252,24 @@ function raDraw() {
     let svg = '<svg viewBox="0 0 ' + (N * S + 30) + ' ' + (N * S + 24) + '" width="' + (N * S + 30) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) svg += '<rect x="' + (20 + c * S) + '" y="' + ((N - 1 - r) * S) + '" width="' + S + '" height="' + S + '" fill="gray" fill-opacity="' + ((r + c) % 2 ? 0.08 : 0.3) + '"/>';
     const piece = (sq, ch, col) => { const r = Math.floor(sq / N), c = sq % N; svg += '<text x="' + (20 + c * S + S / 2) + '" y="' + ((N - 1 - r) * S + S * 0.72) + '" text-anchor="middle" font-size="' + (S * 0.72) + '" fill="' + col + '">' + ch + '</text>'; };
-    piece(p.wk, '♔', 'blue'); piece(p.wq, T.piece === 'Q' ? '♕' : '♖', 'blue'); piece(p.bk, '♚', 'red');
+    piece(p.wk, '♔', 'blue'); piece(p.wq, T.piece === 'Q' ? '♕' : '♖', 'blue'); piece(p.bk, '♚', 'darkorange');
     for (let c = 0; c < N; c++) svg += '<text x="' + (20 + c * S + S / 2) + '" y="' + (N * S + 16) + '" text-anchor="middle" font-size="11" fill="gray">' + 'abcdefgh'[c] + '</text>';
     for (let r = 0; r < N; r++) svg += '<text x="10" y="' + ((N - 1 - r) * S + S / 2 + 4) + '" text-anchor="middle" font-size="11" fill="gray">' + (r + 1) + '</text>';
     document.getElementById('rafig').innerHTML = svg + '</svg>';
     const v = T.value[i], d = T.depth[i], side = p.side === 0 ? 'White' : 'Black';
-    const status = v === 0 ? 'drawn (stalemate, the ' + (T.piece === 'Q' ? 'queen' : 'rook') + ' can be taken, or no forced win)' : d === 0 ? 'checkmate' : (v === 1 ? side + ' to move mates in ' + (d + 1) / 2 : side + ' to move is mated in ' + d / 2) + ' move' + ((v === 1 ? (d + 1) / 2 : d / 2) === 1 ? '' : 's');
-    document.getElementById('ranote').textContent = T.info + ' Ply ' + raK + ' of ' + (raLine.length - 1) + ': ' + status + '.';
+    const status = v === 0 ? 'It is ' + side + '’s turn, and it will be a draw' : d === 0 ? 'Checkmate' : 'It is ' + side + '’s turn, and ' + (v === 1 ? 'White wins in ' + (d + 1) / 2 : 'Black loses in ' + d / 2) + ' move' + ((v === 1 ? (d + 1) / 2 : d / 2) === 1 ? '' : 's');
+    document.getElementById('ranote').textContent = status + '. This is step ' + raK + ' of ' + (raLine.length - 1) + '. ' + T.info;
 }
 
 </script>
 <div id="demo">
   <label>board <select id="ran"><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label>
   <label>piece <select id="rap"><option value="Q">queen</option><option value="R" selected>rook</option></select></label>
-  <button onClick="raBuild()">Build table</button>
-  <button onClick="raPlay(raT.deep)">Deepest</button>
-  <button onClick="raRandom()">Random position</button>
-  <button onClick="raStep(-1)">&larr;</button>
-  <button onClick="raStep(1)">&rarr;</button>
+  <button onClick="raBuild()">Work it out</button>
+  <button onClick="raPlay(raT.deep)">The longest</button>
+  <button onClick="raRandom()">Any position</button>
+  <button onClick="raStep(-1)" aria-label="back">&larr;</button>
+  <button onClick="raStep(1)" aria-label="on">&rarr;</button>
   <div id="rafig"></div>
   <p id="ranote"></p>
 </div>
@@ -291,26 +287,25 @@ raBuild();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Start where the game is over. One move into a loss wins, and only when every move leads into a win is it lost.</p>
-<details class="recall"><summary>Why does a lost position need a counter, when a won one doesn't?</summary>
-<p>One good move settles a win at once. A loss is certain only when the last of the moves has turned out bad, so you count how many are still open.</p></details>
-<details class="recall"><summary>Who should start with $9$ stones, taking one or two each time?</summary>
-<p>The other player. Multiples of $3$ are lost for whoever is to move: whatever you take, the other one makes it three.</p></details>
-<details class="recall"><summary>Why are the positions that never get a label draws?</summary>
-<p>If one could be won or lost by force, the end would be a certain number of moves away, and the search would have reached it. So from there each side can always avoid losing.</p></details>
+<p class="remember">Begin at the end. One good move wins, and only if all are bad do you lose.</p>
+<details class="recall"><summary>There are 9 stones, and each takes one or two. Should you begin?</summary>
+<p>No. From 9 you leave 8 or 7, and with both of them the other one can leave you 6. Multiples of three are lost.</p></details>
+<details class="recall"><summary>From a position three moves are possible, and two of them have turned out to be bad. What do you know?</summary>
+<p>Nothing yet. The third may be good, and then the position is won. Only if that is bad too is it lost.</p></details>
+<details class="recall"><summary>How do you find out with this method that a game is a draw?</summary>
+<p>You don’t look for it at all. When nothing new comes any more, everything without a result is a draw.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1073/pnas.53.2.244">On the Application of Dynamic Programming to the Determination of Optimal Play in Chess and Checkers</a> - Bellman (1965).</li>
 <li>Retrograde Analysis of Certain Endgames - Thompson (1986), ICCA Journal 9.</li>
 <li><a rel="external" href="https://doi.org/10.1126/science.1144079">Checkers Is Solved</a> - Schaeffer et al. (2007), with retrograde endgame databases of up to ten pieces.</li>
-<li class="related"><a href="../sprague-grundy/index.html">Nim and the Sprague-Grundy Theorem</a> - the values of impartial games, also computed backwards.</li>
 <li class="related"><a href="../zero-one-bfs/index.html">0-1 BFS</a> - another breadth-first search with a twist.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="labelling-backwards"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="141.6" y1="31.8" x2="176.6" y2="49.3" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="141.6" y1="80.2" x2="176.6" y2="62.7" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="81.6" y1="50.2" x2="116.6" y2="32.7" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="81.6" y1="61.8" x2="116.6" y2="79.3" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><line x1="29.0" y1="56.0" x2="55.0" y2="56.0" stroke="#999999" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><circle cx="190.0" cy="56.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(182.62,60.30) scale(0.012)" fill="red" d="M251-701q-38 0-40-4q-1-2-1-9q0-26 12-36q2-1 17-1q59 3 139 3q156 0 179-3h13q6 6 6 10t-2 19q-5 17-10 21h-42q-75 1-89 10q-7 5-15 31t-74 290q-17 72-37 152t-30 121l-10 40q0 4 10 4t65 2h19q35 0 56-1t54-7t55-20t48-38t46-60q18-33 33-74t19-46q6-3 19-3h14q7 10 7 12t-22 65t-49 132t-28 81q-3 6-5 7t-17 3t-48 1q-12 0-83 0t-137-1h-195q-93 0-93-11q0-8 2-15q6-21 11-24q5-1 17-1h7q29 0 66-3q15-3 20-13q4-5 80-306t76-318q0-7-63-10zM860-290q44-63 119-63q37 0 75 20t60 72q29 64 29 177q0 121-33 184q-16 33-43 53t-48 24t-39 5q-20 0-41-5t-47-24t-43-53q-33-63-33-184q0-135 44-206zm175-9q-23-25-55-25q-33 0-56 25q-20 20-26 56t-6 149q0 123 6 162t28 61q22 24 54 24q31 0 53-24q22-23 28-65t6-158q0-113-6-149t-26-56z"/><circle cx="130.0" cy="26.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(120.89,30.30) scale(0.012)" fill="blue" d="M480-751q15 0 55 1t73 2q56 0 94-1t43-1q20 0 20 9q0 4-4 16q-5 20-10 22t-24 2q-27 1-44 6t-23 9t-3 10q0 13 17 261t18 263l2-3q2-3 7-11t13-21t19-33t26-45t33-59t43-74q114-203 130-231t16-35q0-17-21-27t-46-10q-15 0-15-11q0-3 2-14q4-18 7-21t15-3q3 0 19 0t43 0t59 1q72 0 93-2q16 0 16 12q0 6-3 18t-8 17t-11 3q-24 0-44 7t-33 15t-21 19t-13 18l-5 6l-186 326q-184 325-185 326q-7 8-27 8q-16 0-21-5q-3-4-21-271t-18-276l-14 20q-24 40-140 245q-159 277-161 279t-5 5q-6 3-20 3q-21 0-23-8q0-3-25-350t-25-350q-2-10-11-12t-43-5h-26q-8-7-8-12q1-25 14-38h14q46 3 110 3q137 0 150-3h11q7 6 7 10t-2 19q-6 17-10 21h-23q-67 4-72 19q33 506 38 532l258-455l-2-41q-3-46-11-49q-7-5-46-6q-21 0-28-2t-6-10q0-2 2-13q1-4 2-10t1-8t3-4t5-2t9-1zM1240-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q37-2 68-12t43-19t22-17q2-2 9-2q7 0 14 5v232l0 234q6 5 10 7t18 3t49 1h20v36h-9q-16-2-123-2q-106 0-123 2h-9v-36h20q17 0 30 0t19-1t13-2t6-1t5-4t4-3v-403z"/><circle cx="130.0" cy="86.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(120.89,90.30) scale(0.012)" fill="blue" d="M480-751q15 0 55 1t73 2q56 0 94-1t43-1q20 0 20 9q0 4-4 16q-5 20-10 22t-24 2q-27 1-44 6t-23 9t-3 10q0 13 17 261t18 263l2-3q2-3 7-11t13-21t19-33t26-45t33-59t43-74q114-203 130-231t16-35q0-17-21-27t-46-10q-15 0-15-11q0-3 2-14q4-18 7-21t15-3q3 0 19 0t43 0t59 1q72 0 93-2q16 0 16 12q0 6-3 18t-8 17t-11 3q-24 0-44 7t-33 15t-21 19t-13 18l-5 6l-186 326q-184 325-185 326q-7 8-27 8q-16 0-21-5q-3-4-21-271t-18-276l-14 20q-24 40-140 245q-159 277-161 279t-5 5q-6 3-20 3q-21 0-23-8q0-3-25-350t-25-350q-2-10-11-12t-43-5h-26q-8-7-8-12q1-25 14-38h14q46 3 110 3q137 0 150-3h11q7 6 7 10t-2 19q-6 17-10 21h-23q-67 4-72 19q33 506 38 532l258-455l-2-41q-3-46-11-49q-7-5-46-6q-21 0-28-2t-6-10q0-2 2-13q1-4 2-10t1-8t3-4t5-2t9-1zM1240-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q37-2 68-12t43-19t22-17q2-2 9-2q7 0 14 5v232l0 234q6 5 10 7t18 3t49 1h20v36h-9q-16-2-123-2q-106 0-123 2h-9v-36h20q17 0 30 0t19-1t13-2t6-1t5-4t4-3v-403z"/><circle cx="70.0" cy="56.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(62.62,60.30) scale(0.012)" fill="red" d="M251-701q-38 0-40-4q-1-2-1-9q0-26 12-36q2-1 17-1q59 3 139 3q156 0 179-3h13q6 6 6 10t-2 19q-5 17-10 21h-42q-75 1-89 10q-7 5-15 31t-74 290q-17 72-37 152t-30 121l-10 40q0 4 10 4t65 2h19q35 0 56-1t54-7t55-20t48-38t46-60q18-33 33-74t19-46q6-3 19-3h14q7 10 7 12t-22 65t-49 132t-28 81q-3 6-5 7t-17 3t-48 1q-12 0-83 0t-137-1h-195q-93 0-93-11q0-8 2-15q6-21 11-24q5-1 17-1h7q29 0 66-3q15-3 20-13q4-5 80-306t76-318q0-7-63-10zM870-169q-21 0-33-14t-13-34q0-55 42-96t102-40q71 0 118 44t49 112q0 34-16 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h32v2q-1 3-11 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 27-28t26-29t23-26t21-26t18-24t17-24t11-23t10-25t6-23t2-26q0-49-26-85t-76-35q-25 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14z"/><circle cx="16.0" cy="56.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(6.89,60.30) scale(0.012)" fill="blue" d="M480-751q15 0 55 1t73 2q56 0 94-1t43-1q20 0 20 9q0 4-4 16q-5 20-10 22t-24 2q-27 1-44 6t-23 9t-3 10q0 13 17 261t18 263l2-3q2-3 7-11t13-21t19-33t26-45t33-59t43-74q114-203 130-231t16-35q0-17-21-27t-46-10q-15 0-15-11q0-3 2-14q4-18 7-21t15-3q3 0 19 0t43 0t59 1q72 0 93-2q16 0 16 12q0 6-3 18t-8 17t-11 3q-24 0-44 7t-33 15t-21 19t-13 18l-5 6l-186 326q-184 325-185 326q-7 8-27 8q-16 0-21-5q-3-4-21-271t-18-276l-14 20q-24 40-140 245q-159 277-161 279t-5 5q-6 3-20 3q-21 0-23-8q0-3-25-350t-25-350q-2-10-11-12t-43-5h-26q-8-7-8-12q1-25 14-38h14q46 3 110 3q137 0 150-3h11q7 6 7 10t-2 19q-6 17-10 21h-23q-67 4-72 19q33 506 38 532l258-455l-2-41q-3-46-11-49q-7-5-46-6q-21 0-28-2t-6-10q0-2 2-13q1-4 2-10t1-8t3-4t5-2t9-1zM1173-195q-21 0-32-13t-13-35q0-42 38-76t90-33q27 0 34 1q58 9 88 41t31 69q0 40-26 79t-73 55l-3 1q0 1 7 3t23 7t29 16q64 41 64 109q0 61-48 107t-122 46q-62 0-108-33t-45-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-2 15t-6 13t-8 9t-10 6t-7 4t-7 2l-3 1q40 35 97 35q43 0 64-42q14-25 14-78v-16q0-74-50-98q-12-5-48-6l-32-1l-3-1q-1-3-1-13q0-14 6-14q22 0 45-4q27-3 48-32t22-87v-7q0-44-27-61q-17-11-37-11q-25 0-46 9t-29 18t-9 9h3q2 1 6 1t8 4t9 6t8 8t6 12t2 16q0 17-11 30t-35 14z"/><path transform="translate(175.97,86.00) scale(0.012)" fill="red" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1106 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1730-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2062 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>From the mate (LOSS $0$): positions with a move to it are WIN $1$; one whose every move reaches a win is LOSS $2$, and so on.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="29.0" y="6.0" width="54.0" height="26.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="5"/><path transform="translate(41.07,24.00) scale(0.015)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1099 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1565-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><line x1="45.6" y1="35.0" x2="30.0" y2="62.0" stroke="#bbbbbb" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="8.0" y="66.0" width="44.0" height="24.0" fill="white" stroke="blue" stroke-width="1.4" rx="5"/><path transform="translate(16.06,83.00) scale(0.014)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1099 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1565-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><line x1="66.4" y1="35.0" x2="82.0" y2="62.0" stroke="blue" stroke-width="2.4" marker-end="url(#cue-ar-blue)"/><rect x="60.0" y="66.0" width="44.0" height="24.0" fill="white" stroke="darkorange" stroke-width="1.4" rx="5"/><path transform="translate(70.12,83.00) scale(0.014)" fill="darkorange" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1105 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1662-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="137.0" y="6.0" width="54.0" height="26.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8" rx="5"/><path transform="translate(151.27,24.00) scale(0.015)" fill="darkorange" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1105 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1662-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><line x1="153.6" y1="35.0" x2="138.0" y2="62.0" stroke="darkorange" stroke-width="2.4" marker-end="url(#cue-ar-darkorange)"/><rect x="116.0" y="66.0" width="44.0" height="24.0" fill="white" stroke="blue" stroke-width="1.4" rx="5"/><path transform="translate(124.06,83.00) scale(0.014)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1099 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1565-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><line x1="174.4" y1="35.0" x2="190.0" y2="62.0" stroke="darkorange" stroke-width="2.4" marker-end="url(#cue-ar-darkorange)"/><rect x="168.0" y="66.0" width="44.0" height="24.0" fill="white" stroke="blue" stroke-width="1.4" rx="5"/><path transform="translate(176.06,83.00) scale(0.014)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1099 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1565-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>One way to a lost position is enough to win. If all ways lead to won ones, you lose.</figcaption></figure>
 </aside>
 </article>
       </div>

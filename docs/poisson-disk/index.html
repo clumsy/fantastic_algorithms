@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Poisson Disk Sampling</title>
     <!-- preview -->
-    <meta name="description" content="Random points no two closer than r, packed until almost no room is left, in O(n) by Bridson&#x27;s algorithm: grow from active points and check a small grid."/>
+    <meta name="description" content="Plant trees in a meadow so that it looks like a real wood, without rows, but never two of them too close. If you throw stones all over the meadow, it takes for ever. Look near the trees that already…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/poisson-disk/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Poisson Disk Sampling"/>
-    <meta property="og:description" content="Random points no two closer than r, packed until almost no room is left, in O(n) by Bridson&#x27;s algorithm: grow from active points and check a small grid."/>
+    <meta property="og:description" content="Plant trees in a meadow so that it looks like a real wood, without rows, but never two of them too close. If you throw stones all over the meadow, it takes for ever. Look near the trees that already…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/poisson-disk/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,81 +37,69 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Scatter a hundred trees over a meadow at random, and some will stand
-on top of each other while whole corners stay bare. A real forest doesn't
-look like that. The trees keep their distance, and yet nobody planted
-them in rows.</p>
-<p>Poisson disk sampling gives such points: random, but no two closer
-than a distance $r$, and packed until there is almost no room for
-another. Bridson's algorithm finds them quickly. Points drawn
-independently and uniformly clump together and leave holes; Poisson
-disk points look random but evenly spread, like cells in a
-retina. Graphics uses them to place objects, to choose
-pixel samples for antialiasing and to make stippled drawings, and games
-use them to scatter rocks and plants. Throwing random darts and keeping
-those far enough from all accepted ones gets the same result but slows
-down badly as the region fills. Bridson's algorithm, from a one-page
-SIGGRAPH sketch in 2007, takes $O(n)$ time for $n$ points, in any
-dimension. I like it because it grows the sample outward from points
-already placed, so it only ever looks where there might still be
-room.</p>
+<p>You want to plant trees in a meadow, and it should look like a real wood. If you put them in rows, it looks like a plantation. If you throw stones at random and plant a tree where each one lands, some of them stand on top of each other, and somewhere else nothing grows at all.</p>
+<p>In a real wood the trees keep their distance, and yet there is no order in it. So the rule is, at random, but <b>never two of them closer than three metres</b>. And there should be no room left for another one.</p>
+<p>Games do that for grass and stones. Printers do it for tiny dots of ink, so that grey looks even. The cells in our eyes stand like this too.</p>
+<p>I like it because the wood grows by itself, from tree to tree.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="2">Purely random points clump in some places and leave holes in others. Bridson's method grows the pattern from points already placed: around a point that may still have space, try a few random spots at a distance between $r$ and $2r$, keep the first one that is far enough from everything, and give up on that point once the tries keep failing. A grid with at most one point per cell makes each check look at only a few neighbours.</p>
+<p data-cue="0">Don’t look for a place all over the meadow but near a tree that already stands. There, at the right distance, is most likely still room. Try a few places at random, and take the first that is far enough from all the others. If nothing is found any more, this tree is done. So the wood grows outwards from the first tree until nothing fits in any more.</p>
 
-<h3 id="clumps-and-holes">Clumps and Holes</h3>
-<p>Uniform random points are independent: where one lands says nothing
-about the next, so some land almost on top of each other and some
-regions stay empty by chance. The Poisson disk condition, every pair at
-least $r$ apart, removes the clumps. Asking for a <em>maximal</em> set, one
-where no further point fits, removes the holes: every spot in the region
-is then within $r$ of some point. The result has a spectrum without low
-frequencies, which is why it looks pleasant to the eye and works well as
-a sampling pattern: there is no regular grid to cause aliasing, and no
-large gap to miss detail.</p>
-<img src="img/compare.svg" alt="two squares with 104 points each: on the left uniform random points with clumps and empty patches, on the right evenly spread Poisson disk points with one point's ring between r and 2r drawn dashed" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="the-first-trees">The First Trees</h3>
+<p>Plant the first one anywhere, say at (5, 5). For the next one don't look all over the meadow but near this tree, where there is still room. It must be at least 3 metres away, and more than 6 would leave too large a gap. So choose a place at random between 3 and 6 metres from it, and measure the distance to all trees so far:</p>
+<table class="steps words">
+<thead><tr><th>place</th><th>distance to the trees</th><th></th></tr></thead>
+<tbody>
+<tr><td>(5, 5)</td><td></td><td class="result">tree 1</td></tr>
+<tr><td>(8, 6)</td><td>3.2</td><td class="result">tree 2</td></tr>
+<tr><td>(7, 8)</td><td>3.6 and 2.2</td><td>too close to tree 2</td></tr>
+<tr><td>(4, 9)</td><td>4.1 and 5.0</td><td class="result">tree 3</td></tr>
+<tr><td>(2, 4)</td><td>3.2, 6.3 and 5.4</td><td class="result">tree 4</td></tr>
+</tbody>
+</table>
+<p>It goes on like this. If thirty tries around a tree have failed, there is probably no room near it any more. Then you are done with this tree and go on with another. When you are done with all of them, the meadow is full.</p>
 
-<h3 id="growing-from-active-points">Growing from Active Points</h3>
-<p data-cue="0">Start with one random point and mark it <em>active</em>. Repeatedly
-pick a random active point and try up to $k$ candidates (Bridson uses
-$k = 30$) uniformly in the ring between $r$ and $2r$ around it. A
-candidate that is at least $r$ from every existing point joins the
-sample and becomes active. If all $k$ fail, the area around the point is
-probably full, and it is retired. The sample is complete when no active
-point remains. New points are never closer than $r$ to anything, and they
-appear next to existing ones, so the sample grows like a crystal from
-its seed.</p>
-<p data-cue="1">Checking a candidate against every point would cost $O(n)$. Instead
-lay a grid of square cells $r / \sqrt{2}$ wide over the region. A cell's
-diagonal is then $r$, so it holds at most one point, and any point
-within $r$ of a candidate lies in the $5 \times 5$ block of cells around
-it: two cells to either side are $1.41\,r$ wide, so everything beyond them
-is too far away to matter. A check costs $O(1)$. Each point is added once and retired once,
-after at most $k$ failed candidates, so the whole sample takes $O(kn)$.
-The grid needs $O(A / r^2)$ cells for area $A$, which is $O(n)$ since a
-maximal sample has about one point per $r^2$ of area. In $d$ dimensions
-the cells are $r / \sqrt{d}$ wide and the work per check grows with $d$,
-but the method is the same.</p>
-<p>"Almost no room" is a probabilistic promise: a point is retired after
-$k$ misses, and a small sliver near it may still have fit a point. In
-the tests here, at most $1.8\%$ of the area was left with room for
-another point. Dart throwing until $20{,}000$ consecutive misses packs
-slightly more densely ($767$ points against $707$ in a $100 \times 100$
-square with $r = 3$), at far greater cost.</p>
+<h3 id="clumps-and-holes">What Is the Difference?</h3>
+<p>On the left the trees have been planted wherever a stone fell. On the right there are just as many with this rule:</p>
+<img src="img/compare.svg" alt="two squares with equally many points; on the left some lie on top of each other and there are large holes; on the right they are spread at random but none is close to another"/>
+<p>On the left you see groups and holes, although nobody has made them on purpose. That is what pure chance looks like. On the right you can't see any pattern either. But there are no two close together, and no large hole.</p>
+
+<h3 id="growing-from-active-points">Without Measuring to Every Tree</h3>
+<p>With a thousand trees you would have to measure a thousand distances for each new place. But only the ones close by matter.</p>
+<p>So lay a net over the meadow, with squares just so small that <b>only one tree has room in each</b>. For three metres the squares have to be about 2.1 metres wide, because then the diagonal is exactly 3. In each square write down which tree stands there.</p>
+<p>For a new place look only at its own square and at the two rings of squares around it. That is 25 squares, and most of them are empty. All the others are too far away anyway. So it doesn't matter whether there are a hundred trees or a million. Each new one takes the same time.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want it for:</p>
+<ul>
+<li><b>At random, but never too close, and without holes.</b> Take this.</li>
+<li><b>You have to stop at any time, and it should be even up to then.</b> Then <a href="../low-discrepancy/index.html">count and read the number backwards</a>. That looks more regular.</li>
+<li><b>A given number of points, neither more nor less.</b> Then put one point into each square of a grid, at random within the square. It isn't quite as even, but easy.</li>
+<li><b>Really independent points,</b> for example for a statistic. Then don't take this. Here each tree knows where the others are.</li>
+<li><b>Denser in some places than in others.</b> Let the distance depend on the place. Then the squares of the net have to fit the smallest distance.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Now and then a small gap is left.</b> Thirty tries may all miss it. If you want it fuller, try more often.</p>
+<p><b>You don't know beforehand how many trees there will be.</b> For a distance of 3 metres it is about one for every 14 square metres.</p>
+<p><b>Stay inside the meadow.</b> A place beyond the fence doesn't count, even if it is far enough from all trees.</p>
+<p><b>The picture shall repeat, as with a wallpaper?</b> Then measure across the edge as well, as if the right side were joined to the left.</p>
+<p>Robert Bridson described it in 2007 on a single page. In books it is called Poisson disk sampling.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">poisson_disk</span>(w, h, r, k = <span class="tk-num">30</span>) {
-  grid <span class="tk-op">&lt;-</span> cells of side r / <span class="tk-fn">sqrt</span>(<span class="tk-num">2</span>), all empty
-  add a uniformly random point; active <span class="tk-op">&lt;-</span> [it]
-  <span class="tk-kw">while</span> active is <span class="tk-kw">not</span> empty {
-    p <span class="tk-op">&lt;-</span> a random active point
-    <span class="tk-kw">repeat</span> up to k times {
-      q <span class="tk-op">&lt;-</span> uniform <span class="tk-kw">in</span> the ring r <span class="tk-op">&lt;=</span> |q - p| <span class="tk-op">&lt;=</span> <span class="tk-num">2</span> * r
-      <span class="tk-kw">if</span> q is inside <span class="tk-kw">and</span> no point <span class="tk-kw">in</span> the <span class="tk-num">5</span> x <span class="tk-num">5</span> cells around q is within r {
-        add q to the sample, the grid <span class="tk-kw">and</span> active; stop trying
+<pre><code><span class="tk-fn">plant</span>(meadow, r) {
+  plant the first tree anywhere
+  open <span class="tk-op">&lt;-</span> this tree            <span class="tk-com"># may have room near it</span>
+  <span class="tk-kw">while</span> there is a tree t <span class="tk-kw">in</span> open {
+    try up to <span class="tk-num">30</span> times {
+      p <span class="tk-op">&lt;-</span> a place at random, r to <span class="tk-num">2</span>r away from t
+      <span class="tk-kw">if</span> p is <span class="tk-kw">in</span> the meadow <span class="tk-kw">and</span> no tree <span class="tk-kw">in</span> the
+          <span class="tk-num">25</span> squares around p is closer than r {
+        plant a tree at p, add it to open
+        stop trying
       }
     }
-    <span class="tk-kw">if</span> no candidate was added: remove p from active
+    <span class="tk-kw">if</span> all <span class="tk-num">30</span> have failed: take t out of open
   }
 }
 </code></pre>
@@ -123,11 +111,7 @@ square with $r = 3$), at far greater cost.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through Bridson's algorithm. Active points are red, retired
-points black, and each step shows the ring around the point being
-grown. The growth chart compares it with dart throwing (keep a random
-point if it is at least $r$ from all accepted points, stop after $3000$
-consecutive misses) on regions sized for $n$ points.</p>
+<p>Watch the wood grow. Around the tree whose turn it is you see two circles, and between them a new place is looked for. Orange trees may still have room near them, and black ones are done. How many trees fit in if the distance is half as large? Below, throwing stones all over the meadow races against this way.</p>
 
 <script>
 
@@ -185,13 +169,13 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const PD_CODE = ['pick a random active point', 'try up to k points in the ring [r, 2r]', 'one fits: add it and make it active', 'all k failed: retire the point', 'no active points left: done'];
+const PD_CODE = ['take a tree that may still have room near it', 'try up to 30 places between the two circles', 'one is far enough from all: plant a tree', 'all 30 failed: this tree is done', 'all trees are done: the meadow is full'];
 let pdPlayer = null, pdW = 440, pdH = 260, pdR = 24;
 function pdDraw(f) {
-    let svg = '<svg viewBox="0 0 ' + (pdW + 20) + ' ' + (pdH + 20) + '" width="' + (pdW + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the sample so far">';
+    let svg = '<svg viewBox="0 0 ' + (pdW + 20) + ' ' + (pdH + 20) + '" width="' + (pdW + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the meadow so far">';
     svg += '<rect x="10" y="10" width="' + pdW + '" height="' + pdH + '" fill="none" stroke="#999999"/>';
     if (f.ring) { const [x, y] = f.pts[f.ring]; svg += '<circle cx="' + (10 + x) + '" cy="' + (10 + y) + '" r="' + pdR + '" fill="none" stroke="blue" stroke-dasharray="4,3"/><circle cx="' + (10 + x) + '" cy="' + (10 + y) + '" r="' + 2 * pdR + '" fill="none" stroke="blue" stroke-dasharray="4,3"/>'; }
-    for (let i = 0; i < f.n; i++) { const [x, y] = f.pts[i]; svg += '<circle cx="' + (10 + x).toFixed(1) + '" cy="' + (10 + y).toFixed(1) + '" r="' + (i === f.last ? 5 : 3.5) + '" fill="' + (f.active.has(i) ? 'red' : 'black') + '"/>'; }
+    for (let i = 0; i < f.n; i++) { const [x, y] = f.pts[i]; svg += '<circle cx="' + (10 + x).toFixed(1) + '" cy="' + (10 + y).toFixed(1) + '" r="' + (i === f.last ? 5 : 3.5) + '" fill="' + (f.active.has(i) ? 'darkorange' : 'black') + '"/>'; }
     return svg + '</svg>';
 }
 function pdRun() {
@@ -201,14 +185,14 @@ function pdRun() {
     const res = poissonDisk(pdW, pdH, pdR, 30, Math.random, s => steps.push(s));
     const pts = res.points;
     let n = 1;
-    frames.push({ line: 0, pts, n, active: new Set(active), ring: null, last: 0, note: 'one random point to start, active' });
+    frames.push({ line: 0, pts, n, active: new Set(active), ring: null, last: 0, note: 'The first tree stands anywhere.' });
     steps.forEach(s => {
-        if (s.kind === 'add') { n++; active.add(s.point); frames.push({ line: 2, pts, n, active: new Set(active), ring: s.from, last: s.point, note: 'point ' + s.point + ' fits in the ring around point ' + s.from + '; ' + active.size + ' active' }); }
-        else { active.delete(s.point); frames.push({ line: 3, pts, n, active: new Set(active), ring: s.point, last: -1, note: '30 tries around point ' + s.point + ' failed: retired; ' + active.size + ' active' }); }
+        if (s.kind === 'add') { n++; active.add(s.point); frames.push({ line: 2, pts, n, active: new Set(active), ring: s.from, last: s.point, note: 'Tree ' + (s.point + 1) + ' is planted near tree ' + (s.from + 1) + '. ' + (active.size === 1 ? '1 tree' : active.size + ' trees') + ' may still have room near ' + (active.size === 1 ? 'it.' : 'them.') }); }
+        else { active.delete(s.point); frames.push({ line: 3, pts, n, active: new Set(active), ring: s.point, last: -1, note: '30 places near tree ' + (s.point + 1) + ' were all too close to others. It is done, and ' + active.size + (active.size === 1 ? ' is' : ' are') + ' left.' }); }
     });
     let closest = Infinity;
     for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) closest = Math.min(closest, Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]));
-    frames.push({ line: 4, pts, n, active: new Set(), ring: null, last: -1, note: pts.length + ' points after ' + res.tries + ' candidate tries; the closest pair is ' + closest.toFixed(1) + ' apart, r = ' + pdR });
+    frames.push({ line: 4, pts, n, active: new Set(), ring: null, last: -1, note: 'The meadow is full. There are ' + pts.length + ' trees, and ' + res.tries.toLocaleString() + ' places were tried. The two closest are ' + closest.toFixed(1) + ' apart, and ' + pdR + ' was the least allowed.' });
     if (!pdPlayer) pdPlayer = new Player(document.getElementById('pdplayer'), { code: PD_CODE, frames: [], draw: pdDraw });
     pdPlayer.load(frames);
     pdPlayer.go(1e9);
@@ -217,16 +201,16 @@ function pdGrowth() {
     // a square with room for about n points at r = 1 (a maximal sample has about 0.63 points per r^2)
     growthChart(document.getElementById('pdgrowth'), { sizes: [500, 2000, 8000],
         make: n => Math.sqrt(n / 0.63),
-        methods: [{ name: 'Bridson', run: s => poissonDisk(s, s, 1).points.length, order: n => n },
-                  { name: 'dart throwing', run: s => dartThrowing(s, s, 1).points.length, order: n => n * n }] });
+        methods: [{ name: 'near the other trees', run: s => poissonDisk(s, s, 1).points.length, order: n => n },
+                  { name: 'all over the meadow', run: s => dartThrowing(s, s, 1).points.length, order: n => n * n }] });
 }
 
 </script>
 <script src="../player.js"></script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>r <select id="pdr" onchange="pdRun()"><option>16</option><option selected>24</option><option>36</option></select></label>
-  <button onClick="pdRun()">New sample</button>
+  <label>distance <select id="pdr" onchange="pdRun()"><option>16</option><option selected>24</option><option>36</option></select></label>
+  <button onClick="pdRun()">Another wood</button>
   <div id="pdplayer"></div>
   <div id="pdgrowth"></div>
 </div>
@@ -244,13 +228,13 @@ pdRun(); pdGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Grow from the points you have, keep your distance, and give up on a point when there is no room left.</p>
-<details class="recall"><summary>Why are new points tried between $r$ and $2r$ from an existing one?</summary>
-<p>Closer than $r$ isn't allowed. Further away than $2r$ would leave a gap in between that is wide enough for another point.</p></details>
-<details class="recall"><summary>Why can a grid cell never hold two points?</summary>
-<p>It is so small that even its diagonal is no longer than $r$. Two points in the same cell would be closer than that.</p></details>
-<details class="recall"><summary>A point is retired after $30$ failed tries. Is the space around it certainly full?</summary>
-<p>No. A small gap may have been missed. In the tests, at most $1.8\%$ of the area still had room. More tries find more of the gaps and take longer.</p></details>
+<p class="remember">Look near the trees you have. Not too close, not too far, and try a few times.</p>
+<details class="recall"><summary>Why do you look between 3 and 6 metres from a tree, and not anywhere?</summary>
+<p>Closer than 3 metres is not allowed. And if you go further than 6, there might be room for another tree in between.</p></details>
+<details class="recall"><summary>The squares of the net are so small that only one tree fits into each. What is that good for?</summary>
+<p>For a new place you only have to look at the 25 squares around it, and in each there is at most one tree. All others are too far away to matter.</p></details>
+<details class="recall"><summary>Thirty places near a tree were all too close to others. Is there certainly no room?</summary>
+<p>No, only probably. A small gap may have been missed. If you try more often, fewer gaps are left.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -258,14 +242,11 @@ pdRun(); pdGrowth();
 <li><a rel="external" href="https://doi.org/10.1145/7529.8927">Stochastic Sampling in Computer Graphics</a> - Cook (1986), on why such patterns avoid aliasing.</li>
 <li><a href="../welzl/index.html">Welzl's Smallest Enclosing Circle</a> - another randomised algorithm on points in the plane.</li>
 <li class="related"><a href="../closest-pair/index.html">Closest Pair of Points</a> - the closest pair, which here is never below r.</li>
-<li class="related"><a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a> - deterministic points that fill a square evenly.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="2" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="35.4" cy="59.0" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="47.3" cy="64.4" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="70.3" cy="15.9" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="15.2" cy="85.4" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="37.3" cy="31.1" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="103.6" cy="52.3" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="89.3" cy="52.9" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="71.5" cy="23.6" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="71.1" cy="88.1" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="61.1" cy="76.7" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="74.4" cy="15.8" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="82.2" cy="63.2" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="41.1" cy="12.8" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="91.9" cy="52.5" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="78.7" cy="89.1" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="78.3" cy="92.9" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="49.5" cy="82.1" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="54.0" cy="94.2" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="93.1" cy="18.8" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="26.2" cy="29.5" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="100.9" cy="49.3" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="70.4" cy="37.1" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="59.7" cy="44.7" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="45.6" cy="62.7" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="66.6" cy="91.4" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="75.4" cy="93.6" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="91.1" cy="99.2" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="74.4" cy="24.7" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="91.5" cy="96.8" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="95.4" cy="61.2" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="78.2" cy="29.0" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="88.8" cy="61.6" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="39.6" cy="15.7" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="90.9" cy="99.1" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="22.0" cy="82.1" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="50.9" cy="23.6" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="40.5" cy="79.2" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="92.5" cy="14.0" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="69.3" cy="14.0" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="78.7" cy="39.8" r="2.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="199.3" cy="98.3" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="165.5" cy="99.9" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="147.9" cy="16.9" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="174.0" cy="12.8" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="137.8" cy="46.7" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="174.9" cy="24.1" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="123.8" cy="88.1" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="148.2" cy="96.3" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="200.7" cy="44.0" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="161.4" cy="56.8" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="177.9" cy="63.6" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="204.7" cy="55.6" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="158.8" cy="74.8" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="121.8" cy="65.4" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="176.5" cy="52.0" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="181.1" cy="41.7" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="183.6" cy="76.4" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="122.0" cy="15.5" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="180.8" cy="96.7" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="152.8" cy="38.1" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="189.5" cy="12.4" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="171.2" cy="76.2" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="192.3" cy="31.5" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="192.6" cy="85.5" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="136.5" cy="35.1" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="192.7" cy="67.8" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="202.9" cy="24.0" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="121.2" cy="77.1" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="135.4" cy="81.3" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="124.5" cy="34.4" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="144.2" cy="57.5" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="207.7" cy="86.9" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="127.8" cy="55.2" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="158.3" cy="89.2" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="189.1" cy="56.0" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="146.6" cy="73.5" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="163.2" cy="44.4" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="132.9" cy="99.2" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="162.1" cy="30.7" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="206.5" cy="70.6" r="2.4" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(37.30,116.00) scale(0.012)" fill="red" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM606 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1103-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1811 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2440 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2818 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344z"/><path transform="translate(129.39,116.00) scale(0.012)" fill="blue" d="M88 0l0-728l249 0q85 0 140 31q55 31 81 84q27 52 27 117q0 65-27 118q-26 52-81 84q-55 31-140 31l-176 0l0-82l172 0q58 0 93-20q35-19 51-54q16-34 16-77q0-43-16-77q-16-34-51-53q-36-20-94-20l-151 0l0 646zM933 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1311 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1739 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2267 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2831 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3297-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM4286 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM4693 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM5121 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5546-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/></svg><figcaption>Forty random points clump and leave holes (red); forty with a minimum spacing spread evenly (blue).</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="growing-from-active-points"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="110.0" cy="60.0" r="44.0" fill="#dde6ff" stroke="blue" stroke-width="1"/><circle cx="110.0" cy="60.0" r="22.0" fill="white" stroke="blue" stroke-width="1" stroke-dasharray="3 2"/><circle cx="110.0" cy="60.0" r="4.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="80.0" cy="30.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="80.0" cy="30.0" r="22.0" fill="none" stroke="#cccccc" stroke-width="0.8"/><circle cx="148.0" cy="76.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="148.0" cy="76.0" r="22.0" fill="none" stroke="#cccccc" stroke-width="0.8"/><circle cx="140.0" cy="38.0" r="3.5" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="74.0" cy="70.0" r="3.5" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="144.0" cy="80.0" r="3.5" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(162.00,20.00) scale(0.012)" fill="blue" d="M23-316q1-3 2-8t6-25t11-34t16-36t22-33t29-24t36-10q32 0 56 13t34 24t13 22q2 7 3 7t9-8q52-57 122-57h3q53 0 79 45q9 21 9 41q0 33-14 53t-29 25t-27 4q-22 0-36-12t-13-32q0-53 62-70q-24-15-40-15q-61 0-113 82q-11 18-17 36t-37 146q-37 154-43 164q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 44-189t44-195q0-43-28-43q-23 0-40 31t-26 67t-12 40q-2 2-18 2h-15q-7-6-7-10zM582-66q0-26 19-46t47-20q26 0 46 18t21 47q0 27-19 47t-47 20t-47-19t-20-47zM888-66q0-26 18-46t48-20q26 0 46 18t21 47q0 27-19 47t-47 20t-47-19t-20-47zM1228-472q-30 0-48-20t-17-48q0-78 58-135t145-58q100 0 167 62t69 159q0 48-22 91t-53 75t-88 81q-40 34-110 101l-65 62l84 1q172 0 183-6q8-2 27-98v-3h44v3q-2 4-15 100t-16 102v3h-408v-21v-13q0-8 6-17t33-38q32-35 55-62q10-11 38-40t37-41t32-36t31-38t25-33t23-35t17-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20zM1681-316q1-3 2-8t5-25t12-34t16-36t22-33t29-24t36-10q32 0 56 13t34 24t12 22q2 7 3 7t9-8q53-57 122-57h4q53 0 79 45q9 21 9 41q0 33-15 53t-28 25t-28 4q-22 0-35-12t-13-32q0-53 62-70q-25-15-40-15q-62 0-113 82q-11 18-17 36t-37 146q-38 154-43 164q-14 30-48 30q-14 0-23-6t-12-14t-2-11q0-14 44-189t44-195q0-43-29-43q-23 0-39 31t-27 67t-12 40q-2 2-17 2h-16q-6-6-6-10z"/></svg><figcaption>Candidates around the active point land in the ring from $r$ to $2r$; one too close to an existing point (red) is rejected.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="growing-from-active-points"><svg class="fig" viewBox="0 0 220 144" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="8.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="66.0" y="8.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="92.0" y="8.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="118.0" y="8.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="144.0" y="8.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="40.0" y="34.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="66.0" y="34.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="92.0" y="34.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="118.0" y="34.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="144.0" y="34.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="40.0" y="60.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="66.0" y="60.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="92.0" y="60.0" width="26.0" height="26.0" fill="white" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="118.0" y="60.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="144.0" y="60.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="40.0" y="86.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="66.0" y="86.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="92.0" y="86.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="118.0" y="86.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="144.0" y="86.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="40.0" y="112.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="66.0" y="112.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="92.0" y="112.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="118.0" y="112.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><rect x="144.0" y="112.0" width="26.0" height="26.0" fill="#dde6ff" stroke="#bbbbbb" stroke-width="0.6" rx="0"/><circle cx="75.0" cy="20.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="153.0" cy="46.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="49.0" cy="98.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="127.0" cy="124.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="127.0" cy="72.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="105.0" cy="73.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(176.00,76.00) scale(0.012)" fill="gray" d="M23-316q1-3 2-8t6-25t11-34t16-36t22-33t29-24t36-10q32 0 56 13t34 24t13 22q2 7 3 7t9-8q52-57 122-57h3q53 0 79 45q9 21 9 41q0 33-14 53t-29 25t-27 4q-22 0-36-12t-13-32q0-53 62-70q-24-15-40-15q-61 0-113 82q-11 18-17 36t-37 146q-37 154-43 164q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 44-189t44-195q0-43-28-43q-23 0-40 31t-26 67t-12 40q-2 2-18 2h-15q-7-6-7-10zM961-825q10 0 17 7t6 15q0 5-190 530t-197 537q-7 11-18 11q-8 0-15-5t-6-16q0-11 191-537t195-531q4-11 17-11zM2104-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-52 75t-88 81q-40 34-110 101l-65 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-16 102v3h-409v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t31-38t25-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20zM1151-306q-7 0-16-9t-10-16t34-33t73-55t42-31q2-3 5-3h1q7 0 16 19t59 129q21 47 34 76l94 203q1 0 114-234t227-472t118-243q6-16 22-16q7 0 13 7t7 13v7l-256 531l-258 535q-5 7-21 7q-10 0-13-3q-3-2-108-233l-106-231l-17 12q-17 13-35 26t-19 14zM1984-925h550v-66h-550z"/></svg><figcaption>Cells $r/\sqrt2$ wide hold one point at most; a candidate (red) checks only the $5 \times 5$ cells around it (blue).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="96.0" cy="56.0" r="24.0" fill="none" stroke="blue" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="96.0" cy="56.0" r="48.0" fill="none" stroke="blue" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="96.0" cy="56.0" r="5.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="138.0" cy="40.0" r="5.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="124.0" cy="66.0" r="5.0" fill="white" stroke="darkorange" stroke-width="1.8"/><line x1="126.0" y1="61.0" x2="136.0" y2="45.0" stroke="darkorange" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="66.0" cy="80.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/></svg><figcaption>Look for a place between the two circles. The orange one is too close to the other tree, the blue one fits.</figcaption></figure>
 </aside>
 </article>
       </div>

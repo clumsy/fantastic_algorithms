@@ -21,4 +21,9 @@ module.exports = (C, { R }) => {
     // Petersen graph: girth 5
     const P = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 5], [1, 6], [2, 7], [3, 8], [4, 9], [5, 7], [7, 9], [9, 6], [6, 8], [8, 5]];
     ok(C.shortestCycle(10, P).length === 5, 'Petersen');
+    {
+    // the post's six villages, with and without the road from B to D
+    const ringE = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]], short6 = C.shortestCycle(6, [...ringE, [1, 3]]);
+    ok(short6.length === 3 && short6.cycle.slice().sort().join() === '1,2,3' && C.shortestCycle(6, ringE).length === 6, 'six villages');
+    }
 };

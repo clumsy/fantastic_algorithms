@@ -2,76 +2,77 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Two emergency rooms merge, and each has a queue ordered by urgency.
-Joining two binary heaps means building a new one from all the patients.
-Two skew heaps join in $O(\log n)$ amortised time, by a walk down one
-edge of each.</p>
-<p>A skew heap is a priority queue in which every operation is a single
-recursive <em>meld</em> of two heaps. Unlike a leftist heap it stores no
-balance information at all. I'm fond of it because the balancing rule is "always swap the
-children", which sounds like it shouldn't work.</p>
+<p>Two hospitals merge. In each waiting room there is an order for who is most urgent. The numbers say how urgent, and 1 comes first. Now a single waiting room should become of the two, and it should still be clear at any moment who is next.</p>
+<p>In an ordinary <a href="../binary-heap/index.html">heap</a> everybody has a fixed place in a row. If two of them are to be joined, everybody has to line up anew. With a thousand people in each that is a lot of work.</p>
+<p>Here is another way. It only knows <b>one single move, joining two waiting rooms</b>. Everything else follows from that. If one person comes, that is a tiny waiting room of its own. If the most urgent one is called, two parts are left, and they are joined.</p>
+<p>You need that where groups keep merging, for example in networks in which parts grow together.</p>
+<p>I like it because the rule that keeps it in balance sounds like nonsense. Always swap left and right. And it works.</p>
 
-<h3 id="meld">Meld</h3>
-<p>A skew heap is a binary tree in heap order: every node's key is at
-most its children's keys. To meld two heaps, walk down their right
-spines (red) in sorted order, the way a merge sort merges two lists,
-and hang each heap's remaining right part below the other:</p>
-<img src="img/meld.svg" alt="two skew heaps A and B with their right spines marked" style="display: block; width: 35%; margin: 2em auto;"/>
-<p>The merged spine is $1, 2, 3, 7, 8$. The skew-heap twist is that at
-every node on that path, after merging into its right child, the left
-and right children are swapped. The visited nodes (blue) end up on the
-left side:</p>
-<img src="img/result.svg" alt="the melded heap with the visited path along the left" style="display: block; width: 35%; margin: 2em auto;"/>
-<p>Insert is meld with a one-node heap. Delete-min removes the root and
-melds its two children. There is nothing else to the structure.</p>
+<h3 id="meld">Joining Two Waiting Rooms</h3>
+<p>Each person has at most two others below them, and those are never more urgent. So the most urgent stands at the top. In the first room there are 1, 5, 3, 9 and 7, in the second 2, 4 and 8:</p>
+<img src="img/meld.svg" alt="two trees; on the left 1 at the top with 5 and 3 below it, and 9 and 7 below the 3; on the right 2 with 4 and 8; the way always to the right, 1, 3, 7 and 2, 8, is orange"/>
+<p>Go in both of them from the top <b>always to the right</b>. In the first that is 1, 3, 7, and in the second 2, 8. Only these five have anything to do. Push the two rows together like two sorted piles of cards:</p>
+<table class="steps words">
+<thead><tr><th>on top are</th><th>more urgent</th><th>keeps on the left</th></tr></thead>
+<tbody>
+<tr><td>1 and 2</td><td>1</td><td>5</td></tr>
+<tr><td>3 and 2</td><td>2</td><td>4</td></tr>
+<tr><td>3 and 8</td><td>3</td><td>9</td></tr>
+<tr><td>7 and 8</td><td>7</td><td>nobody</td></tr>
+<tr><td>only 8</td><td>8</td><td>nobody</td></tr>
+</tbody>
+</table>
+<p>So on the right there is now a long row, 1, 2, 3, 7, 8. If you left it like that, it would get longer each time, and soon everybody would stand in a single row. So comes the second rule. For each one you have been to, <b>swap left and right</b>:</p>
+<img src="img/result.svg" alt="the tree after joining; the row 1, 2, 3, 7, 8 now runs down on the left and is blue; 5, 4 and 9 hang on the right"/>
+<p>The long row is on the left now. Next time you go to the right again, and there you find only the 5. So the way is short.</p>
 
-<h3 id="why-it-works">Why It Works</h3>
-<p>Meld costs the length of the two right spines. A leftist heap keeps
-those short by storing each node's distance to a missing child and
-swapping only when needed. The skew heap swaps unconditionally, which
-can make a right spine long, and a single meld can take $O(n)$ time.
-Sleator and Tarjan showed the long paths pay for themselves.</p>
-<p>Call a node <em>heavy</em> if its right subtree is bigger than its
-left, and <em>light</em> otherwise. Follow a right spine down:</p>
+<h3 id="come-and-go">Come and Go</h3>
+<p>The other two things are nearly for free:</p>
 <ul>
-<li><b>Light nodes are few.</b> Below a light node the right side holds at most half of what is left, so a spine has at most $\log_2 n$ of them.</li>
-<li><b>Heavy nodes are used up.</b> A meld makes the bigger right side bigger still, and then swaps it to the left. The node is light now.</li>
+<li><b>Somebody comes with number 6.</b> That is a waiting room with one person. Join it to the other.</li>
+<li><b>The most urgent is called.</b> Take away the 1 at the top. Two parts are left, one with 2 and one with 5 at the top. Join them.</li>
 </ul>
-<p>So a long walk is a walk past many heavy nodes, and it removes all of
-them. A meld can create new ones only from the light nodes it passed, at
-most $\log_2 n$ per spine. Heavy nodes can't be used up faster than they
-are made, which bounds the amortised cost of a meld by $O(\log n)$. In
-the language of amortised analysis, the potential is the number of heavy
-nodes.</p>
-<p>Measured over $65{,}536$ pushes followed by as many pops, the
-average was $13.2$ recursive steps per operation for random keys and
-$15.3$ for keys inserted in ascending order, against $\log_2 n = 16$.
-Descending order costs almost nothing, since each new key becomes the
-root.</p>
-<p>The recursion can be as deep as the longest right spine, so
-production versions meld top-down with a loop. The swap-everything rule
-also makes skew heaps a natural fit for persistent, functional code,
-where they appear as the textbook mergeable heap.</p>
+
+<h3 id="why-it-works">Why Does That Work?</h3>
+<p>Blindly swapping looks careless. It may even happen that the way to the right gets long because of that. Then a single join takes long.</p>
+<p>But it can't happen often. The way to the right is long only if many people stand there. After the join they all stand on the left. So a long way uses itself up. To build up a new one, many short joins are needed first.</p>
+<p>So on average it is quick, no matter in which order people come. In a test with sixty-five thousand people it took 13 steps on average for each one who came or went.</p>
+<p>There is an older brother that is more careful. It writes down for everybody how far it is to the end, and swaps only if that is necessary. That needs one more number for each. Here you need none.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on whether queues have to be joined:</p>
+<ul>
+<li><b>Two queues become one again and again.</b> Take this.</li>
+<li><b>Just one queue, people come and go.</b> Then take an ordinary heap. It is quicker, because everybody stands in one row in memory.</li>
+<li><b>No single step may take long.</b> Then take the careful brother, the leftist heap.</li>
+<li><b>Somebody suddenly gets more urgent.</b> With this one that isn't easy. See the queue used for <a href="../dijkstra/index.html">Dijkstra</a>.</li>
+<li><b>You also want to know who is in the middle.</b> Then you need a search tree, such as a <a href="../treap/index.html">treap</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Always swap.</b> Not only if it seems useful. If you leave it out once, the promise doesn't hold any more.</p>
+<p><b>Don't use the old rooms any more.</b> After joining, their people belong to the new one. Nobody may still be looking at the second one.</p>
+<p><b>A very long way.</b> If the program calls itself for each step, a single long way may be too much for it. Then write it as a loop.</p>
+<p><b>Equal numbers.</b> Decide which one comes first. Here it makes no difference to the rest.</p>
+<p>Daniel Sleator and Robert Tarjan published it in 1986. It is a relative of the <a href="../splay-tree/index.html">splay tree</a>, which also keeps itself in order without writing anything down.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>meld(a, b) {
-  if a is empty then return b
-  if b is empty then return a
-  if b.key < a.key then swap(a, b)
-  let m = meld(a.right, b)
-  a.right <- a.left
-  a.left <- m
+<pre><code>join(a, b) {
+  if one of them is empty: return the other
+  if b's top is more urgent: swap a and b
+  rest <- join(a.right, b)
+  a.right <- a.left          # swap left and right
+  a.left <- rest
   return a
 }
 
-push(heap, key) = meld(heap, node(key))
-pop(heap)       = (heap.key, meld(heap.left, heap.right))
+come(room, x)     = join(room, x alone)
+call_next(room)   = the top, and what is left is
+                    join(room.left, room.right)
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can push and pop keys or meld in a second random heap,
-and watch the tree change shape. The counter shows the meld steps of
-the last operation and the running average.</p>
+<p>This is the waiting room after the two have been joined. Let somebody come with a number of your own, or ten at once, and call the most urgent. Then join it with another room. How many steps does it take on average?</p>
 '''
 demo_js = ESC + r'''
 
@@ -80,14 +81,14 @@ function shReset() {
     sh = new SkewHeap(); shOps = 0;
     sh.root = new SkewNode(1); sh.root.left = new SkewNode(5); sh.root.right = new SkewNode(3); sh.root.right.left = new SkewNode(9); sh.root.right.right = new SkewNode(7);
     const B = new SkewHeap(); B.root = new SkewNode(2); B.root.left = new SkewNode(4); B.root.right = new SkewNode(8); B.size = 3; sh.size = 5;
-    sh.meldWith(B); shOps = 1; shMsg = 'melded A and B from the figures'; shRender(sh.stats.steps);
+    sh.meldWith(B); shOps = 1; shMsg = 'The two waiting rooms from above have been joined'; shRender(sh.stats.steps);
 }
 function shAct(op) {
     const before = sh.stats.steps;
-    if (op === 'push') { const k = parseInt(document.getElementById('shkey').value, 10); if (!Number.isFinite(k)) return; sh.push(k); shMsg = 'pushed ' + k; }
-    else if (op === 'rand') { for (let i = 0; i < 10; i++) sh.push(Math.floor(Math.random() * 100)); shOps += 9; shMsg = 'pushed 10 random keys'; }
-    else if (op === 'pop') { if (!sh.size) return; shMsg = 'popped ' + sh.pop(); }
-    else if (op === 'meld') { const o = new SkewHeap(); for (let i = 0; i < 8; i++) o.push(Math.floor(Math.random() * 100)); const before2 = sh.stats.steps; sh.meldWith(o); shMsg = 'melded with a random 8-key heap'; shOps++; shRender(sh.stats.steps - before2); return; }
+    if (op === 'push') { const k = parseInt(document.getElementById('shkey').value, 10); if (!Number.isFinite(k)) return; sh.push(k); shMsg = 'Somebody with number ' + k + ' has come'; }
+    else if (op === 'rand') { for (let i = 0; i < 10; i++) sh.push(Math.floor(Math.random() * 100)); shOps += 9; shMsg = 'Ten more have come'; }
+    else if (op === 'pop') { if (!sh.size) return; shMsg = 'Number ' + sh.pop() + ' has been called'; }
+    else if (op === 'meld') { const o = new SkewHeap(); for (let i = 0; i < 8; i++) o.push(Math.floor(Math.random() * 100)); const before2 = sh.stats.steps; sh.meldWith(o); shMsg = 'Another room with 8 people has been joined on'; shOps++; shRender(sh.stats.steps - before2); return; }
     shOps++; shRender(sh.stats.steps - before);
 }
 function shRender(last) {
@@ -99,17 +100,17 @@ function shRender(last) {
     let svg = '<svg viewBox="0 0 ' + W + ' ' + (40 + H * dy) + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
     edges.forEach(([a, b]) => svg += '<line x1="' + px(a) + '" y1="' + py(a) + '" x2="' + px(b) + '" y2="' + py(b) + '" stroke="black"/>');
     nodes.forEach(m => svg += '<circle cx="' + px(m) + '" cy="' + py(m) + '" r="' + R + '" fill="white" stroke="black"/><text x="' + px(m) + '" y="' + (py(m) + 4) + '" text-anchor="middle" font-size="' + Math.max(8, R * 0.8) + '">' + m.t.key + '</text>');
-    document.getElementById('sh').innerHTML = svg + '</svg><p>' + escapeHtml(shMsg) + '. ' + sh.size + ' keys, minimum ' + (sh.size ? sh.peek() : '-') + '. Last operation: ' + last + ' meld steps; average ' + (sh.stats.steps / Math.max(1, shOps)).toFixed(1) + ' over ' + shOps + ' operations.</p>';
+    document.getElementById('sh').innerHTML = svg + '</svg><p>' + escapeHtml(shMsg) + '. ' + (sh.size ? 'There ' + (sh.size === 1 ? 'is 1 person' : 'are ' + sh.size + ' people') + ' waiting, and number ' + sh.peek() + ' is next. ' : 'Nobody is waiting. ') + 'That took ' + last + (last === 1 ? ' step' : ' steps') + '. On average it has been ' + (sh.stats.steps / Math.max(1, shOps)).toFixed(1) + '.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>key <input type="number" id="shkey" value="6" style="width: 5em;" /></label>
-  <button onClick="shAct('push')">Push</button>
-  <button onClick="shAct('rand')">Push 10 random</button>
-  <button onClick="shAct('pop')">Pop min</button>
-  <button onClick="shAct('meld')">Meld random heap</button>
-  <button onClick="shReset()">Reset</button>
+  <label>number <input type="number" id="shkey" value="6" style="width: 5em;" /></label>
+  <button onClick="shAct('push')">Somebody comes</button>
+  <button onClick="shAct('rand')">Ten come</button>
+  <button onClick="shAct('pop')">Call the next one</button>
+  <button onClick="shAct('meld')">Join another room</button>
+  <button onClick="shReset()">Start again</button>
   <div id="sh"></div>
 </div>'''
 further = [

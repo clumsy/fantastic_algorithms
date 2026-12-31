@@ -13,4 +13,10 @@ module.exports = (C, { R }) => {
     }
     ok(C.lit(3) === 6 && C.neg(3) === 7, 'literal encoding');
     return sat + ' of 1000 random formulas satisfiable, all agreeing with brute force';
+    {
+    // the post's party: Ann, Bob, Cy and Dora are 0 to 3
+    const party = [[C.lit(0), C.lit(1)], [C.neg(0), C.lit(2)], [C.neg(1), C.neg(2)], [C.neg(2), C.lit(3)], [C.neg(3), C.lit(1)]], holds = (l, v) => l & 1 ? !v[l >> 1] : v[l >> 1];
+    ok(C.twoSat(4, party).join() === 'false,true,false,false' && C.twoSat(4, [...party, [C.lit(0), C.lit(0)]]) === null, 'Bob comes, and with Ann there is no list');
+    let lists = 0; for (let m = 0; m < 16; m++) { const v = [0, 1, 2, 3].map(k => m >> k & 1); if (party.every(([a, b]) => holds(a, v) || holds(b, v))) lists++; } ok(lists === 2, 'Bob, or Bob and Dora: ' + lists);
+    }
 };

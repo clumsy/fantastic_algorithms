@@ -2,78 +2,85 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A router sees a million flows and has room to remember a thousand.
-Tomorrow someone will ask how many bytes went to one port, or to one
-country, and you don't know yet which question it will be. Which
-thousand do you keep?</p>
-<p>Priority sampling, by Duffield, Lund and Thorup, keeps $k$ items
-from a stream of weighted items, such as
-network flows and their byte counts, so that the total weight of
-<em>any</em> subset chosen later can be estimated without bias. The
-subset is not known in advance: all traffic to one port, from one
-country, in one minute. A uniform sample of flows misses the few huge
-ones that carry most of the bytes; priority sampling keeps them, and
-its variance is close to the best any $k$-item sample can achieve. I'm
-fond of it because the whole estimator is one threshold.</p>
+<p>A million invoices come in, and there is room for only a thousand. Tomorrow somebody will ask how much was spent on travelling. Or on paper, or in March. Which question it will be nobody knows yet. Which thousand invoices do you keep?</p>
+<p>If you pick them at random, the largest ones are probably missing. A single one over a million counts for more than ten thousand small ones. If you keep only the largest, you know nothing about all the small ones, and together they may be a lot.</p>
+<p>So the large ones should nearly always stay, and of the small ones a few, <b>which then stand for the others</b>. The question is how much each of them has to count, so that the sum is right on average.</p>
+<p>That is what happens in large networks. Millions of connections run through a device, and it can remember only a few. Still, in the evening you want to know who has used how much.</p>
+<p>I like it because a single number does the whole calculation in the end.</p>
 
-<h3 id="priorities">Priorities</h3>
-<p>Give item $i$ with weight $w_i$ the priority $q_i = w_i / u_i$,
-where $u_i$ is uniform in $(0, 1]$. Keep the $k$ items with the highest
-priorities, and remember $\tau$, the $(k+1)$-th highest priority. Heavy
-items get high priorities and are nearly always kept; light ones are
-kept only when their random draw is small. Here are ten items with
-$k = 4$:</p>
-<img src="img/priorities.svg" alt="ten items with their priorities; the top four are kept and the fifth priority is the threshold" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>The sample is f, a, e and c, and $\tau = 22.3$ is item j's
-priority. Each sampled item stands for $\max(w_i, \tau)$: a and f
-are heavier than $\tau$ and count as themselves, while e and c, with
-weights $7$ and $12$, each stand for $22.3$, covering the light items
-that were not kept. The estimated total is $109.6$, against a true
-$118$.</p>
+<h3 id="priorities">Six Invoices, and Three May Stay</h3>
+<p>The invoices are over 90, 40, 10, 8, 6 and 6 euros. Together that is 160. For each of them draw a number between 0 and 1 at random, and <b>divide the amount by it</b>. Whoever gets the most points stays:</p>
+<table class="steps">
+<thead><tr><th>invoice</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+<tbody>
+<tr><td>amount</td><td>90</td><td>40</td><td>10</td><td>8</td><td>6</td><td>6</td></tr>
+<tr><td>drawn</td><td>0.6</td><td>0.5</td><td>0.8</td><td>0.2</td><td>0.3</td><td>0.9</td></tr>
+<tr><td>points</td><td class="result">150</td><td class="result">80</td><td>12.5</td><td class="result">40</td><td>20</td><td>6.7</td></tr>
+</tbody>
+</table>
+<p>A, B and D stay. A large amount gets many points almost whatever number it draws. A small one needs luck, and this time D was lucky.</p>
+<p>Now remember one more number, the points of the first one that didn't make it. That is E with 20. <b>That is the bar.</b> Whoever is larger than the bar counts as it is. Whoever is smaller counts as much as the bar:</p>
+<table class="steps">
+<thead><tr><th>stays</th><th>amount</th><th>counts as</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>90</td><td>90</td></tr>
+<tr><td>B</td><td>40</td><td>40</td></tr>
+<tr><td>D</td><td>8</td><td class="result">20</td></tr>
+<tr><td>together</td><td></td><td>150</td></tr>
+</tbody>
+</table>
+<p>In truth it was 160. D was only over 8, but it stands for C, E and F too, which were thrown away.</p>
+<img src="img/priorities.svg" alt="six columns with the points of the invoices and a dashed orange line at 20; A, B and D are above it and blue, the others are grey"/>
 
-<h3 id="why-it-is-unbiased">Why It Is Unbiased</h3>
-<p>Suppose the threshold is $20$ and an item weighs $5$. Its priority
-beats the threshold one time in four, and then it counts as $20$. A
-quarter of $20$ is $5$, so on average it counts exactly what it weighs.
-An item that weighs $30$ is always kept and counts as $30$.</p>
-<p>For the general case, fix item $i$ and pretend the other items' draws are known. Then
-$i$ is kept exactly when its priority beats the $k$-th highest of the
-others, call it $\tau'$, which happens with probability $\min(1, w_i /
-\tau')$. When it is kept, $\tau$ equals $\tau'$, so its estimate is
-$\max(w_i, \tau')$. The expected contribution is
-$$ \min\!\left(1, \frac{w_i}{\tau'}\right) \cdot \max(w_i, \tau') = w_i. $$
-Since this holds for every value of $\tau'$, it holds on average, and
-adding over the items of any subset gives an unbiased estimate of its
-total. Over $20{,}000$ runs on the test data, the mean estimate was
-within $0.12\%$ of the truth.</p>
-<p>The variance is the real selling point. On $10{,}000$ items with
-heavy-tailed weights, estimating the total of every seventh item with
-$k = 1{,}000$ gave a root-mean-square relative error of $5\%$; a uniform
-sample of the same size, scaled up, gave $33\%$. Szegedy proved that
-no other scheme with $k$ items does better than priority sampling with
-$k + 1$.</p>
-<p>In a stream, keep the $k + 1$ highest priorities in a min-heap; the
-smallest of them is $\tau$. That is the same shape of algorithm as <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>, with a different key and an estimator attached.</p>
+<h3 id="asking">Now the Question Comes</h3>
+<p>Somebody asks how much was spent on travelling. Look through the invoices that you have kept, take those for travelling, and add up what they count. That's all. You needn't have known the question when you threw the others away.</p>
+<p>Whether it is about a day, a town or a person, the answer is right on average. The more is spent on it, the more exact it is.</p>
+
+<h3 id="why-it-is-unbiased">Why Is It Right on Average?</h3>
+<p>Say the bar is at 20, and an invoice is over 5 euros. For it to get past the bar, $5$ divided by the number drawn has to be more than $20$. So it must draw less than $\frac14$, and that happens in one case out of four. Then it counts as 20.</p>
+<p>In one of four cases 20, and otherwise nothing. On average that is</p>
+<p>$$\tfrac14 \cdot 20 = 5,$$</p>
+<p>and that is exactly its amount. An invoice over 30 always gets past the bar and counts as 30. So that is right too. It holds for each of them, whatever the bar is, and so it also holds for every sum.</p>
+<p>How much does it help? In the demo there are ten thousand invoices, and a hundred may stay. If you choose them so, you are usually off by about a sixth. If you simply pick a hundred at random, you can be off by more than the whole sum.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to ask later:</p>
+<ul>
+<li><b>Sums over parts that you don't know yet.</b> Take this.</li>
+<li><b>You know the question already.</b> Then simply add up while the invoices come in.</li>
+<li><b>Only how many there are, not how much.</b> Then each counts the same, and a <a href="../reservoir-sampling/index.html">fair sample</a> is enough.</li>
+<li><b>You want to draw some by their weight, but not add up anything.</b> See <a href="../weighted-reservoir/index.html">a lottery with tickets</a>. It works in nearly the same way.</li>
+<li><b>Only the largest ones matter.</b> Then keep a <a href="../space-saving/index.html">notebook with a few lines</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Keep one more than you need.</b> You need the points of the first one that didn't make it. In a stream, always keep one more and throw out the last of them.</p>
+<p><b>Draw anew for each invoice.</b> If the number depends on the amount, everything gets skewed.</p>
+<p><b>Never draw exactly 0.</b> You can't divide by that.</p>
+<p><b>On average doesn't mean always.</b> For a very small part perhaps none of its invoices is left, and the answer is 0. You can't expect more from a hundred of ten thousand.</p>
+<p>Nick Duffield, Carsten Lund and Mikkel Thorup invented it for the network of a telephone company. Mario Szegedy proved in 2006 that hardly anything better is possible.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>priority_sample(stream, k) {
-  heap <- empty min-heap on q
-  for each item (key, w) {
-    let q = w / uniform(0, 1]
-    if size(heap) < k + 1 then push (key, w, q)
-    else if q > min(heap).q then replace min with (key, w, q)
+<pre><code>keep(invoices, k) {
+  for each invoice {
+    u <- a random number, more than 0, up to 1
+    points <- its amount / u
+    remember it, but only the k + 1 with most points
   }
-  let tau = min(heap).q; remove it
-  return each remaining item with estimate max(w, tau)
+  bar <- the lowest points of these k + 1
+  throw that one away
 }
 
-estimate(subset) = sum of estimates of the sampled items in the subset
+how_much(which ones) {
+  sum <- 0
+  for each kept invoice that belongs to them
+    sum <- sum + max(its amount, bar)
+  return sum
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below, $10{,}000$ flows get heavy-tailed byte counts. Each run draws
-a new sample of $k$ flows and estimates the bytes of every seventh flow,
-by priority sampling and by a uniform sample of the same size.</p>
+<p>There are ten thousand invoices, many small ones and a few huge ones. The question is how much every seventh of them is over together. Two hundred times a few are kept, once with points and once simply at random. How far off are the answers? Then keep more of them.</p>
 '''
 demo_js = ESC + r'''
 
@@ -97,18 +104,18 @@ function psRun() {
     }
     const rms = a => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length), mean = a => a.reduce((s, x) => s + x, 0) / a.length;
     const heavy = psItems.slice().sort((a, b) => b.w - a.w).slice(0, 5).map(it => it.w.toLocaleString()).join(', ');
-    document.getElementById('psout').innerHTML = '<p>Total ' + total.toLocaleString() + ' bytes; the five largest flows: ' + heavy + '. True bytes in every seventh flow: ' + truth.toLocaleString() + '.</p>' +
-        '<table class="trace"><tr><th></th><th>first run</th><th>mean error</th><th>RMS error</th></tr>' +
-        '<tr><td>priority sampling</td><td>' + Math.round(subsetEstimate(shown, pred)).toLocaleString() + '</td><td>' + (100 * mean(ep)).toFixed(1) + '%</td><td><b>' + (100 * rms(ep)).toFixed(1) + '%</b></td></tr>' +
-        '<tr><td>uniform sample</td><td>' + Math.round(firstUniform).toLocaleString() + '</td><td>' + (100 * mean(eu)).toFixed(1) + '%</td><td><b>' + (100 * rms(eu)).toFixed(1) + '%</b></td></tr></table>' +
-        '<p>Over ' + runs + ' runs with k = ' + k + '; threshold τ in the first run: ' + shown.tau.toFixed(1) + '.</p>';
+    document.getElementById('psout').innerHTML = '<p>All together are over ' + total.toLocaleString() + ' euros, and the five largest over ' + heavy + '. Every seventh together makes ' + truth.toLocaleString() + '.</p>' +
+        '<table class="trace"><tr><th></th><th>first answer</th><th>wrong on average by</th><th>usually off by</th></tr>' +
+        '<tr><td>with points</td><td>' + Math.round(subsetEstimate(shown, pred)).toLocaleString() + '</td><td>' + (100 * mean(ep)).toFixed(1) + '%</td><td><b>' + (100 * rms(ep)).toFixed(1) + '%</b></td></tr>' +
+        '<tr><td>simply at random</td><td>' + Math.round(firstUniform).toLocaleString() + '</td><td>' + (100 * mean(eu)).toFixed(1) + '%</td><td><b>' + (100 * rms(eu)).toFixed(1) + '%</b></td></tr></table>' +
+        '<p>Each time ' + k + ' of ' + n.toLocaleString() + ' were kept. In the first try the bar was at ' + shown.tau.toFixed(1) + '.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>k <select id="psk"><option>30</option><option selected>100</option><option>300</option><option>1000</option></select></label>
-  <button onClick="psRun()">Sample</button>
-  <button onClick="psData()">New flows</button>
+  <label>keep <select id="psk"><option>30</option><option selected>100</option><option>300</option><option>1000</option></select></label>
+  <button onClick="psRun()">Choose again</button>
+  <button onClick="psData()">Other invoices</button>
   <div id="psout"></div>
 </div>'''
 further = [

@@ -9,16 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- rectangle union
-def ru_tree():
-    ys = [0, 1, 3, 4, 6]
-    w = 40; x0 = 44
-    out = [lab(x0 - 6, 22, "cover", anchor="end"), boxes(x0, 8, ["1", "0", "1", "0"], w=w, hi={0: B, 2: B}, sub=["0-1", "1-3", "3-4", "4-6"])]
-    out.append(lab(x0, 74, "covered length", anchor="start")); out.append(lab(x0 + 4 * w, 74, "2", B, anchor="end"))
-    out.append(brace(x0, x0 + 2 * w, 84, "node 0-3: 1", Gy))
-    return pic(*out, h=106)
-
-
 # ---------------------------------------------------------------- largest rectangle
 def lr_grid():
     g = ["1011", "1111", "0111"]
@@ -53,17 +43,6 @@ def gj_pivot():
         out.append(boxes(x0, 8 + i * 24, r, w=w, h=22, size=12, hi={0: Rd} if i == 2 else {}, mono=False))
     out.append(lab(x0 + 3 * w + 6, 74, "largest", Rd, anchor="start"))
     return pic(*out, h=84)
-
-
-# ---------------------------------------------------------------- three partition
-def tp_sums():
-    nums = [3, 1, 1, 2, 2, 3]
-    g = [B, B, G, O, O, G]
-    w = 26; x0 = rowx(6, w)
-    out = [boxes(x0, 10, [str(v) for v in nums], w=w, hi={i: g[i] for i in range(6)})]
-    out.append(lab(40, 62, "4", B)); out.append(lab(110, 62, "4", G)); out.append(lab(180, 62, "4", O))
-    out.append(lab(40, 78, "s₁", B)); out.append(lab(110, 78, "s₂", G)); out.append(lab(180, 78, "rest", O))
-    return pic(*out, h=86)
 
 
 # ---------------------------------------------------------------- Ranking Permutations
@@ -179,7 +158,31 @@ def np_tail():
     return pic(*out, h=98)
 
 
+# ---------------------------------------------------------------- Area of a Union of Rectangles
+def ru_stick():
+    # two posters overlap; on the stick the shared piece counts once
+    out = [R(20, 34, 76, 48, fill=LB, stroke=B, sw=1.6), R(58, 12, 80, 48, fill="none", stroke=Gy, sw=1.6), L(77, 12, 77, 82, color=O, w=5)]
+    out += [L(168, 12, 168, 82, color=O, w=5), lab(180, 52, Plain("once"), O, anchor="start", size=15), L(100, 70, 156, 60, color=Gy, w=1.4, dash=True)]
+    return pic(*out, h=94)
+
+
+# ---------------------------------------------------------------- Three-Way Partition
+def tp_third_rest():
+    # the bags of the first and the second, and the rest for the third
+    out = []
+    for x, bags, col in ((40, (4,), B), (110, (2, 2), B), (180, (3, 1), O)):
+        y = 90
+        for b in bags: y -= b * 15; out.append(R(x - 20, y, 40, b * 15 - 2, fill=LB if col == B else "#ffe2d9", stroke=col, sw=1.8)); out.append(T(x, y + b * 7.5 + 4, Plain(str(b)), size=14 if b > 1 else 12))
+    return pic(*out, L(10, 91, 210, 91, w=1.4), T(40, 108, Plain("first"), size=13, color=B), T(110, 108, Plain("second"), size=13, color=B), T(180, 108, Plain("the rest"), size=13, color=O), h=116)
+
+
 CUES = {
+"three-partition": [
+    ("intuition", tp_third_rest(), "The first two have 4 each. So the rest is 4 as well."),
+],
+"rectangle-union": [
+    ("intuition", ru_stick(), "Where both posters are, the stick is covered from top to bottom. The part they share counts only once."),
+],
 "next-permutation": [
     ("intuition", np_tail(), "The blue tail only falls, so it can't get any larger. The orange 3 in front of it has to go up."),
 ],
@@ -208,17 +211,11 @@ CUES = {
 "permutation-rank": [
     ("intuition", prank_book(), "Four chapters with six lines each. Cat, Ann, Dan, Bob is the second line of Cat's chapter."),
 ],
-"rectangle-union": [
-    ("the-covered-length", ru_tree(), "Elementary intervals $0$-$1$, $1$-$3$, $3$-$4$, $4$-$6$ with cover counts $1, 0, 1, 0$: the covered length is $1 + 1 = 2$."),
-],
 "largest-rectangle": [
     ("grids", lr_grid(), "Seen from the third row, $0, 2, 3$ and $3$ free tiles lie one behind the other. The largest carpet that ends here has $2 \\times 3 = 6$."),
 ],
 "gauss-jordan": [
     ("intuition", gj_cafe(), "Take the smaller bill away from the larger one. What is left is one coffee, and it costs $3$."),
     ("small-numbers", gj_pivot(), "In the first column the last line has the largest number. Begin with that one.", "So always begin with the line"),
-],
-"three-partition": [
-    ("intuition", tp_sums(), "$3, 1, 1, 2, 2, 3$ into three groups of $4$: the table tracks only the pair $(s_1, s_2)$, and the third group is whatever is left."),
 ],
 }

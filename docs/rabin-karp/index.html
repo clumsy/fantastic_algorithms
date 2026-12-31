@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Rabin-Karp</title>
     <!-- preview -->
-    <meta name="description" content="Pattern search by rolling hash, and why the base must be random."/>
+    <meta name="description" content="Has somebody copied this paragraph? Comparing letter by letter takes too long. So give each piece of text a number and compare the numbers. If you move on by one letter, the new number follows from…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/rabin-karp/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Rabin-Karp"/>
-    <meta property="og:description" content="Pattern search by rolling hash, and why the base must be random."/>
+    <meta property="og:description" content="Has somebody copied this paragraph? Comparing letter by letter takes too long. So give each piece of text a number and compare the numbers. If you move on by one letter, the new number follows from…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/rabin-karp/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,75 +36,93 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Was this paragraph copied from somewhere? Comparing it letter by
-letter with every place it could have come from is slow. Comparing two
-numbers is quick. So turn each stretch of text into a number, and
-compare those.</p>
-<p>The Rabin-Karp algorithm finds a pattern
-in a text by comparing <em>hashes</em> of text windows with the hash of
-the pattern. A rolling hash moves from one window to the next in
-constant time, so the search is linear on average, and characters are
-compared only where the hashes agree. Its real strength is beyond
-single-pattern search: the same rolling hash finds repeated substrings,
-compares many windows at once, and underlies plagiarism detection and
-<code>rsync</code>-style chunking. I'm fond of it because it turns
-string comparison into arithmetic.</p>
+<p>Has this paragraph been copied from somewhere? To find out, you would have to compare it with every place in every other text, letter by letter. That takes long.</p>
+<p>It would be better to have <b>one number for each piece of text</b>. Two numbers can be compared at once. If they are different, the pieces are different too, and you needn't read a single letter.</p>
+<p>But where do you get all these numbers from? If you calculate each of them from the start, nothing is gained. The trick is that you move on by just one letter each time. Then hardly anything changes, and from the old number you get the new one with a tiny calculation.</p>
+<p>That is how programs look for copied homework. And if you store a large file again, a similar trick finds the parts that have stayed the same.</p>
+<p>I like it because it turns reading into arithmetic.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Instead of comparing the pattern with every window letter by letter, compare one number: a hash of each. Sliding the window by one letter updates its hash with a single subtraction, multiplication and addition. Equal hashes are only a hint, so the letters are checked then, and with a randomly chosen hash such false alarms almost never happen.</p>
+<p data-cue="0">Give each piece of the text a number. If it is a different one from the number of what you are looking for, you needn’t read the piece at all. When you move on by one letter, the first goes out and a new one comes in at the back, and all the others stay. So the new number follows from the old one with a short sum. Only if the numbers agree do you look at the letters.</p>
 
-<h3 id="a-rolling-hash">A Rolling Hash</h3>
-<p>Read a window of $m$ characters as a number in base $b$, <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a
-prime $q$:
-$$ h(s_i \ldots s_{i+m-1}) = \left(s_i b^{m-1} + s_{i+1} b^{m-2} + \cdots + s_{i+m-1}\right) \bmod q. $$
-Sliding the window by one drops the leading character and appends a
-new one:
-$$ h_{i+1} = \left( (h_i - s_i b^{m-1})\, b + s_{i+m} \right) \bmod q, $$
-one subtraction, one multiplication and one addition, whatever the
-window length. Here is the textbook example with decimal digits,
-$b = 10$ and $q = 13$, searching for $31415$, whose hash is $7$:</p>
-<img src="img/windows.svg" alt="the hash of every 5-digit window modulo 13; two windows hash to 7" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Two windows hash to $7$. At position $6$ the digits really are
-31415 (blue). At position $12$ they are 67399, which is also $7$ modulo
-$13$ (red): a <em>spurious hit</em>, caught by comparing the
-characters.</p>
-<p>Now slide the window from $31415$ to $14152$. The $3$ in front is
-worth $3 \cdot 10^4$, and $10^4$ is $3$ modulo $13$, so take away $9$:
-$7 - 9 = -2$. Shift by one digit: $-20$. Add the new $2$: $-18$, which
-is $8$ modulo $13$. And indeed $14152 = 13 \cdot 1088 + 8$. The three
-digits in the middle were never looked at.</p>
+<h3 id="adding-digits">Where Is 314?</h3>
+<p>Let us look for 314 in the digits 1432718314. As a number for each piece we take something very simple, the <b>sum of its digits</b>. For 314 that is 8. Now go through all the pieces with three digits:</p>
+<table class="steps">
+<tbody>
+<tr><td>piece</td><td>143</td><td>432</td><td>327</td><td>271</td><td>718</td><td>183</td><td>831</td><td>314</td></tr>
+<tr><td>sum</td><td class="result">8</td><td>9</td><td>12</td><td>10</td><td>16</td><td>12</td><td>12</td><td class="result">8</td></tr>
+</tbody>
+</table>
+<p>You don't have to add up three digits each time. From 143 to 432 the 1 goes out at the front, and a 2 comes in at the back. So $8 - 1 + 2 = 9$. That is always the same amount of work, even for pieces with a thousand digits.</p>
+<p>Twice there is an 8. The last one is right. The first is a <b>false alarm</b>, because 143 has the same digits, only in another order. So whenever the number fits, you look at the digits themselves. All the others you never have to look at.</p>
 
-<h3 id="choosing-the-base">Choosing the Base</h3>
-<p data-cue="1">With a large prime $q$ and a base $b$ chosen <em>at random</em>,
-two different strings of length $m$ collide with probability at most
-about $m / q$: their difference is a polynomial in $b$ of degree below
-$m$, which has fewer than $m$ roots modulo $q$. With $q = 2^{31} - 1$
-that is negligible, and an adversary who does not know $b$ cannot
-construct collisions. A fixed, bad base shows what can go wrong: with
-$b = 1$ the hash is just the sum of the characters, and in $20{,}000$
-random characters the demo's code met $1{,}875$ spurious hits; with a
-random base it met none in $10^6$.</p>
-<p>The demo's code keeps every product below $2^{53}$, the largest
-integer a JavaScript double holds exactly, by splitting the multiplier
-into $16$-bit halves.</p>
+<h3 id="a-rolling-hash">A Better Number</h3>
+<p>With the sum there are too many false alarms. It would be better if the order mattered. So take the piece as the number it is, three hundred and fourteen, but keep only what is left when you divide it by 7. For 314 that is 6:</p>
+<table class="steps">
+<tbody>
+<tr><td>piece</td><td>143</td><td>432</td><td>327</td><td>271</td><td>718</td><td>183</td><td>831</td><td>314</td></tr>
+<tr><td>left over</td><td>3</td><td>5</td><td>5</td><td>5</td><td>4</td><td>1</td><td>5</td><td class="result">6</td></tr>
+</tbody>
+</table>
+<p>This time there is only one 6. And you can get it from the one before as well. From 831 to 314:</p>
+<ul>
+<li>831 has 5 left over. The 8 in front is worth 800, and that has 2 left over. Take it away, and 3 is left.</li>
+<li>Everything moves one place to the left, so times ten. That makes 30.</li>
+<li>The 4 comes in at the back. 34, and divided by 7 that leaves 6.</li>
+</ul>
+<img src="img/windows.svg" alt="the digits 1432718314 with a frame that moves from 831 to 314; the 8 leaves at the front and is orange, the 4 comes in at the back and is blue"/>
+<p>For letters it is the same. In a computer each letter is a number anyway.</p>
 
-<h3 id="beyond-one-pattern">Beyond One Pattern</h3>
-<p data-cue="2">Because a window's hash does not depend on the pattern, all windows
-of the text can be hashed once and put in a set. That finds a
-substring of length $L$ that occurs twice in linear expected time, and
-with a binary search on $L$ gives the longest repeated substring in
-$O(n \log n)$. Comparing hashes of all $k$ patterns of one length
-against each window searches for many patterns of that length at
-once.</p>
+<h3 id="choosing-the-base">How Often Is There a False Alarm?</h3>
+<p>If you divide by 7, there are only seven different results. So one piece in seven fits by chance. That is far too many for a long text. So you divide by a very large number, for example $2{,}147{,}483{,}647$. Then a false alarm hardly ever happens. In a million letters the demo hasn't found a single one.</p>
+<p>And instead of times ten, multiply by a number that you have drawn at random. Then nobody can choose a text on purpose that causes false alarms all the time.</p>
+<p>How much better that is you see from the simple sum. In a text with twenty thousand letters it had nearly two thousand false alarms.</p>
+
+<h3 id="beyond-one-pattern">What Else You Can Do with It</h3>
+<p>The number of a piece has nothing to do with what you are looking for. That makes more possible:</p>
+<ul>
+<li><b>Look for many words at once.</b> If all have the same length, put their numbers into a list. For each piece of the text look once whether its number is in it.</li>
+<li><b>Does a text contain the same thing twice?</b> Put the number of every piece into a list. If one comes again, you have found it.</li>
+<li><b>What is the longest passage that two texts share?</b> Try a length. If something is found, try a longer one, and otherwise a shorter one.</li>
+</ul>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you are looking for:</p>
+<ul>
+<li><b>Many pieces of the same length, or repeats.</b> Take this.</li>
+<li><b>One single word.</b> Use the search your programming language has. If you write it yourself, <a href="../kmp/index.html">KMP</a> needs no luck.</li>
+<li><b>Many words of different lengths.</b> For that there is a <a href="../aho-corasick/index.html">machine for all words</a>.</li>
+<li><b>Texts that are only similar.</b> See <a href="../minhash/index.html">short signatures</a>.</li>
+<li><b>You will search the same text again and again.</b> Then prepare it once with a <a href="../suffix-array/index.html">sorted list of all endings</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>When you take something away, it may get negative.</b> Add the number you divide by once more. In many programming languages the rest would otherwise be negative too.</p>
+<p><b>Large numbers in between.</b> Two numbers with ten digits multiplied have twenty. In some languages that doesn't fit, and then the result is wrong without a warning.</p>
+<p><b>Always check.</b> Equal numbers are only a hint. If you leave the check out, you may be wrong once in a very long while.</p>
+<p><b>Which digit goes out?</b> It is the first of the old piece, and it is worth the most. This is where most mistakes are made.</p>
+<p>Richard Karp and Michael Rabin published it in 1987. In books such a number is called a rolling hash.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">rabin_karp</span>(text, pat) {
-  pick a random base b; q is a large prime
-  hp <span class="tk-op">&lt;-</span> <span class="tk-fn">hash</span>(pat); ht <span class="tk-op">&lt;-</span> <span class="tk-fn">hash</span>(text[<span class="tk-num">0</span> .. m)); top <span class="tk-op">&lt;-</span> b^(m-<span class="tk-num">1</span>) mod q
-  <span class="tk-kw">for</span> s <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-m {
-    <span class="tk-kw">if</span> ht = hp <span class="tk-kw">and</span> text[s .. s+m) = pat <span class="tk-kw">then</span> report s
-    ht <span class="tk-op">&lt;-</span> ((ht - text[s] * top) * b + text[s + m]) mod q
+<pre><code><span class="tk-fn">find</span>(word, text) {          <span class="tk-com"># q large, b at random</span>
+  m <span class="tk-op">&lt;-</span> length of word
+  top <span class="tk-op">&lt;-</span> b^(m - <span class="tk-num">1</span>), rest by q
+  w <span class="tk-op">&lt;-</span> number of word
+  h <span class="tk-op">&lt;-</span> number of the first m letters of text
+  <span class="tk-kw">for</span> i = <span class="tk-num">0</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, ... to the last piece {
+    <span class="tk-kw">if</span> h = w <span class="tk-kw">and</span> the letters are really the same
+      say <span class="tk-str">"found at i"</span>
+    <span class="tk-com"># move on by one letter</span>
+    h <span class="tk-op">&lt;-</span> h - text[i] * top
+    h <span class="tk-op">&lt;-</span> h * b + text[i + m]
+    h <span class="tk-op">&lt;-</span> the rest of h divided by q
   }
+}
+
+<span class="tk-fn">number</span>(piece) {
+  h <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> letter c: h <span class="tk-op">&lt;-</span> rest of h * b + c by q
+  <span class="tk-kw">return</span> h
 }
 </code></pre>
 
@@ -115,8 +133,7 @@ once.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can search a pattern in a text and see how many windows
-had a matching hash. Base $1$ shows what a weak hash does.</p>
+<p>Look for 314, and then for something in a text of your own. Below it says how often the numbers agreed, and how often that was a false alarm. Then switch to the simple sum. What happens in a long text?</p>
 
 <script>
 
@@ -182,11 +199,11 @@ function rkRun() {
     const weak = document.getElementById('rkweak').checked, st = { checks: 0, collisions: 0 };
     const hits = rabinKarp(text, pat, weak ? 1 : undefined, st);
     const cover = new Uint8Array(text.length); hits.forEach(h => cover.fill(1, h, h + pat.length));
-    const marked = text.length <= 3000 ? Array.from(text).map((c, i) => cover[i] ? '<span style="color: red; font-weight: bold;">' + escapeHtml(c) + '</span>' : escapeHtml(c)).join('') : '(long text)';
+    const marked = text.length <= 3000 ? Array.from(text).map((c, i) => cover[i] ? '<span style="color: darkorange; font-weight: bold;">' + escapeHtml(c) + '</span>' : escapeHtml(c)).join('') : '(long text)';
     let rep = '';
-    for (let L = Math.min(40, text.length); L >= 2; L--) { const p = repeatedSubstring(text, L); if (p >= 0) { rep = '"' + escapeHtml(text.substr(p, L)) + '" (length ' + L + ')'; break; } }
-    document.getElementById('rkout').innerHTML = '<p style="font-family: monospace; word-break: break-all;">' + marked + '</p><p>' + hits.length + ' matches' + (hits.length ? ' at ' + hits.slice(0, 20).join(', ') : '') +
-        '. Windows whose hash matched: ' + st.checks + ', of which spurious: ' + st.collisions + '.' + (rep ? ' Longest repeated substring up to 40 characters: ' + rep + '.' : '') + '</p>';
+    for (let L = Math.min(40, text.length); L >= 2; L--) { const p = repeatedSubstring(text, L); if (p >= 0) { rep = '"' + escapeHtml(text.substr(p, L)) + '", with ' + L + ' letters'; break; } }
+    document.getElementById('rkout').innerHTML = '<p style="font-family: monospace; word-break: break-all;">' + marked + '</p><p>' + (hits.length ? 'Found ' + (hits.length === 1 ? 'once' : hits.length + ' times') + ', beginning at letter ' + hits.slice(0, 20).map(h => h + 1).join(', ') + (hits.length > 20 ? ' and so on' : '') : 'Not found') +
+        '. The numbers agreed ' + (st.checks === 1 ? 'once' : st.checks + ' times') + ', and ' + (st.collisions === 0 ? 'there was no false alarm.' : st.collisions + (st.collisions === 1 ? ' of these was a false alarm.' : ' of these were false alarms.')) + (rep ? ' The longest piece that comes twice is ' + rep + '.' : '') + '</p>';
 }
 function rkRandom() {
     document.getElementById('rktext').value = Array.from({ length: 2000 }, () => 'abcd'[Math.floor(Math.random() * 4)]).join('');
@@ -196,10 +213,10 @@ function rkRandom() {
 
 </script>
 <div id="demo">
-  <label>pattern <input type="text" id="rkpat" value="31415" size="12" oninput="rkRun()" /></label>
-  <label><input type="checkbox" id="rkweak" onchange="rkRun()" /> base 1 (a weak hash)</label>
-  <button onClick="rkRandom()">Random text</button><br/>
-  <textarea id="rktext" rows="3" cols="60" oninput="rkRun()">2359023141526739921</textarea>
+  <label>look for <input type="text" id="rkpat" value="314" size="12" oninput="rkRun()" /></label>
+  <label><input type="checkbox" id="rkweak" onchange="rkRun()" /> only add up</label>
+  <button onClick="rkRandom()">A long text</button><br/>
+  <textarea id="rktext" rows="3" cols="50" style="max-width: 100%;" aria-label="the text" oninput="rkRun()">1432718314</textarea>
   <div id="rkout"></div>
 </div>
 <script>
@@ -216,27 +233,24 @@ rkRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Compare numbers first, and letters only when the numbers agree.</p>
-<details class="recall"><summary>The hashes agree. Why compare the letters as well?</summary>
-<p>Different strings can have the same hash, as $67399$ and $31415$ do modulo $13$. If the hashes differ, on the other hand, the strings certainly do.</p></details>
-<details class="recall"><summary>What goes wrong with base $1$?</summary>
-<p>The hash is then just the sum of the characters, so all rearrangements of a word look the same: stop, pots and tops can't be told apart.</p></details>
-<details class="recall"><summary>Why choose the base at random?</summary>
-<p>Whoever knows the base can construct a text full of false alarms. If it is drawn at random after the text is fixed, hardly any base is bad for that text.</p></details>
+<p class="remember">One number for each piece. Move on by a letter, and only a little has to be worked out.</p>
+<details class="recall"><summary>You use the sum of the digits. The piece 527 has 14. What is the sum of the next piece if a 9 comes?</summary>
+<p>18. The 5 goes out and the 9 comes in, so $14 - 5 + 9$. You don’t have to look at the 2 and the 7.</p></details>
+<details class="recall"><summary>The numbers agree. Have you found it?</summary>
+<p>Not for certain. Two different pieces can have the same number, such as 143 and 314 with the sum. So you check the letters.</p></details>
+<details class="recall"><summary>Why is the sum of the letters not a good number for a piece?</summary>
+<p>It doesn’t notice the order, and there are only a few different sums. So there are many false alarms.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1147/rd.312.0249">Efficient Randomized Pattern-Matching Algorithms</a> - Karp and Rabin (1987), the original paper.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Rabin%E2%80%93Karp_algorithm">Rabin-Karp algorithm</a> - Wikipedia, including multiple-pattern search.</li>
-<li class="related"><a href="../kmp/index.html">Knuth-Morris-Pratt</a> - matching without hashing, in guaranteed linear time.</li>
 <li class="related"><a href="../sha-256/index.html">SHA-256</a> - a hash meant to resist an adversary.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="18.0" width="28.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(50.09,33.70) scale(0.013)" fill="red" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="68.0" y="18.0" width="28.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(78.09,33.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="96.0" y="18.0" width="28.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(106.09,33.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="124.0" y="18.0" width="28.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(134.09,33.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="152.0" y="18.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(162.09,33.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><polyline points="40.0,16.0 40.0,12.0 124.0,12.0 124.0,16.0" fill="none" stroke="gray" stroke-width="1.2"/><path transform="translate(71.97,8.84) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM937-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1084-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><polyline points="68.0,44.0 68.0,48.0 152.0,48.0 152.0,44.0" fill="none" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(101.36,60.00) scale(0.012)" fill="darkgreen" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM466-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1352-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(61.97,86.00) scale(0.012)" fill="darkgreen" d="M234-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q2-4 14-4q9 0 18 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM1058 0q-20-3-142-3q-127 0-147 3h-10v-51h34q22 0 30 0t19-2t15-5t8-9q1-2 1-60v-55h-285v-50l166-254q168-255 170-257q3-2 23-2h20l7 7v506h101v50h-101v57q0 45 0 52t7 14q8 7 62 8h32v51h-10zm-186-232v-368l-241 367l120 1h121zM1430-275q0-26 19-46t47-20q27 0 46 18t21 47q0 27-18 47t-48 20t-47-19t-20-47zM2129-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h28v51h-12q-23-3-175-3q-149 0-172 3h-14v-51h29q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569zM2550-644q62-89 169-89q52 0 105 29t86 101q41 91 41 251q0 170-48 261q-22 46-60 73t-67 34t-56 8q-29 0-58-6t-67-36t-60-73q-47-91-47-261q0-191 62-292zm248-13q-33-35-78-35q-47 0-80 35q-27 29-36 79t-9 212q0 173 9 228t40 87q31 33 76 33q44 0 74-33q32-33 40-92t9-223q0-160-9-210t-36-81zM3301-261t0-14t15-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM4574-636l-15 6q-15 5-44 11t-63 7h-21v-50h21q51-2 95-17t62-26t31-24q2-4 13-4q10 0 19 7v329l1 330q7 8 13 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h29q24 0 42 0t27-1t18-3t8-2t7-6t7-4v-569zM5257-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM6591-636l-15 6q-15 5-44 11t-64 7h-20v-50h20q52-2 96-17t62-26t31-24q2-4 13-4q10 0 18 7v329l2 330q7 8 13 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h29q24 0 41 0t28-1t18-3t8-2t7-6t7-4v-569zM7414 0q-19-3-141-3q-128 0-148 3h-10v-51h34q22 0 30 0t19-2t15-5t8-9q1-2 1-60v-55h-285v-50l166-254q168-255 171-257q2-2 23-2h20l6 7v506h101v50h-101v57q0 45 0 52t7 14q9 7 62 8h32v51h-10zm-185-232v-368l-241 367l120 1h121zM7691-636l-15 6q-15 5-44 11t-64 7h-20v-50h20q52-2 96-17t62-26t31-24q2-4 13-4q10 0 18 7v329l2 330q7 8 13 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h29q24 0 41 0t28-1t18-3t8-2t7-6t7-4v-569z"/></svg><figcaption>Sliding from $314$ to $141$: drop the $3$, shift, add the $1$, a constant amount of work per step.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="choosing-the-base"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="45.0" x2="208.0" y2="45.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,80.0 13.6,77.2 15.3,74.5 16.9,71.9 18.5,69.4 20.2,67.0 21.8,64.8 23.4,62.6 25.1,60.5 26.7,58.6 28.3,56.7 30.0,54.9 31.6,53.2 33.2,51.6 34.9,50.1 36.5,48.7 38.1,47.4 39.8,46.2 41.4,45.0 43.0,43.9 44.7,42.9 46.3,42.0 47.9,41.1 49.6,40.4 51.2,39.6 52.8,39.0 54.5,38.4 56.1,37.9 57.7,37.5 59.4,37.1 61.0,36.8 62.6,36.5 64.3,36.3 65.9,36.1 67.5,36.0 69.2,36.0 70.8,35.9 72.4,36.0 74.1,36.1 75.7,36.2 77.3,36.3 79.0,36.5 80.6,36.8 82.2,37.0 83.9,37.3 85.5,37.7 87.1,38.0 88.8,38.4 90.4,38.8 92.0,39.3 93.7,39.7 95.3,40.2 96.9,40.7 98.6,41.2 100.2,41.7 101.8,42.2 103.5,42.8 105.1,43.3 106.7,43.9 108.4,44.4 110.0,45.0 111.6,45.6 113.3,46.1 114.9,46.7 116.5,47.2 118.2,47.8 119.8,48.3 121.4,48.8 123.1,49.3 124.7,49.8 126.3,50.3 128.0,50.7 129.6,51.2 131.2,51.6 132.9,52.0 134.5,52.3 136.1,52.7 137.8,53.0 139.4,53.2 141.0,53.5 142.7,53.7 144.3,53.8 145.9,53.9 147.6,54.0 149.2,54.1 150.8,54.0 152.5,54.0 154.1,53.9 155.7,53.7 157.4,53.5 159.0,53.2 160.6,52.9 162.3,52.5 163.9,52.1 165.5,51.6 167.2,51.0 168.8,50.4 170.4,49.6 172.1,48.9 173.7,48.0 175.3,47.1 177.0,46.1 178.6,45.0 180.2,43.8 181.9,42.6 183.5,41.3 185.1,39.9 186.8,38.4 188.4,36.8 190.0,35.1 191.7,33.3 193.3,31.4 194.9,29.5 196.6,27.4 198.2,25.2 199.8,23.0 201.5,20.6 203.1,18.1 204.7,15.5 206.4,12.8 208.0,10.0" fill="none" stroke="blue" stroke-width="1.8"/><circle cx="41.4" cy="45.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="110.0" cy="45.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="178.6" cy="45.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(69.72,102.00) scale(0.012)" fill="red" d="M763 12t0 9t-6 15t-11 8q-8 0-170-76t-319-151l-158-75q-8-6-8-17q0-12 9-18q630-301 646-301q3 0 10 7t7 16t-7 15q-1 2-297 142l-293 139l293 139q296 140 297 142q7 6 7 15zM1184-316q2-6 4-17t13-42t22-52t35-41t49-18t47 7t33 20t17 24t9 21l2 8q0 2 2 2l12-12q66-70 155-70q18 0 34 2t28 8t21 11t17 13t11 14t9 14t4 14t3 10t3 7l8-11q70-82 164-82q60 0 96 29t37 87q0 56-41 174t-42 141q1 15 5 21t17 5q31 0 57-33t43-90q3-12 6-14t18-2q22 0 22 8q0 2-4 17q-9 32-25 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 40-132t40-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-8t-12-13t-4-11q0-12 38-157l39-161q4-16 4-42q0-64-49-64h-5q-95 0-160 111l-7 13l-37 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-2-11q0-14 42-180q42-170 42-177q4-17 4-30q0-40-28-40q-24 0-40 31t-26 67t-13 40q-2 2-18 2h-15q-7-6-7-10zM2485 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3066 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3666 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4259-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM4547 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5170 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM5500-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM6244-173q0-111 83-211t188-101q66 0 102 57q1-1 5-7t12-12t18-13q37-26 50-26q5 0 8 3t3 6q0 9-75 313q-79 312-79 317q0 9 50 10h27q7 9 7 10t-3 20q-5 14-11 20h-15q-34-2-118-2q-31 0-56 0t-41 0t-19 1q-15 0-15-8q0-4 2-17q4-18 8-21t22-3q52 0 63-8q9-5 31-97t23-93q0-1-7 3q-53 43-110 43q-61 0-107-44t-46-140zm351-186q-26-87-83-87q-38 0-74 35t-55 89q-31 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q60 0 122-79l9-12l60-239z"/></svg><figcaption>Two different strings collide only at roots of a polynomial of degree $&lt; m$, at most $m - 1$ of the $q$ bases.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="beyond-one-pattern"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="32.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(41.09,23.70) scale(0.013)" fill="black" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="58.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(67.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="84.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(93.09,23.70) scale(0.013)" fill="black" d="M513-339l0 339l-90 0l0-339q0-74-26-108q-26-35-81-35q-63 0-97 45q-34 44-34 128l0 309l-90 0l0-547l90 0l0 82q24-47 65-71q41-24 97-24q84 0 125 55q41 55 41 166z"/><rect x="110.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(119.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="136.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(145.09,23.70) scale(0.013)" fill="black" d="M513-339l0 339l-90 0l0-339q0-74-26-108q-26-35-81-35q-63 0-97 45q-34 44-34 128l0 309l-90 0l0-547l90 0l0 82q24-47 65-71q41-24 97-24q84 0 125 55q41 55 41 166z"/><rect x="162.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(171.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><polyline points="58.0,34.0 58.0,38.0 136.0,38.0 136.0,34.0" fill="none" stroke="blue" stroke-width="1.2"/><path transform="translate(86.71,50.00) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1383 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><polyline points="110.0,58.0 110.0,62.0 188.0,62.0 188.0,58.0" fill="none" stroke="red" stroke-width="1.2"/><path transform="translate(138.71,74.00) scale(0.012)" fill="red" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1383 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(79.39,96.00) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM758 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1167 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2273 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2995-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3651 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM4246 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4676-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>Hash every window of length $3$ in $banana$ once: $ana$ comes up twice, at $1$ and $3$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="50.0" y="12.0" width="30.0" height="34.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8" rx="0"/><path transform="translate(61.13,36.00) scale(0.019)" fill="darkorange" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="80.0" y="12.0" width="30.0" height="34.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(88.86,36.00) scale(0.019)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="110.0" y="12.0" width="30.0" height="34.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(119.13,36.00) scale(0.019)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="140.0" y="12.0" width="30.0" height="34.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(149.21,36.00) scale(0.019)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="46.0" y1="28.0" x2="24.0" y2="28.0" stroke="darkorange" stroke-width="2" marker-end="url(#cue-ar-darkorange)"/><line x1="196.0" y1="28.0" x2="174.0" y2="28.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><path transform="translate(56.65,80.00) scale(0.018)" fill="black" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM1460-327l0 84l-457 0l0-84zM2162-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM2821-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM3549 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM4475-350l0-81l442 0l0 81zm0 212l0-81l442 0l0 81zM5602 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/></svg><figcaption>From 143 to 432. The 1 goes out, the 2 comes in, and the 4 and the 3 needn't be looked at.</figcaption></figure>
 </aside>
 </article>
       </div>

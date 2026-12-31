@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Space-Saving</title>
     <!-- preview -->
-    <meta name="description" content="The top-k most frequent items of a stream in k counters, with a guaranteed error bound."/>
+    <meta name="description" content="Which songs were asked for most often today? There are thousands of them, and your notebook has only a few lines. When it is full, the new song takes the line of the one with the smallest number. In…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/space-saving/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Space-Saving"/>
-    <meta property="og:description" content="The top-k most frequent items of a stream in k counters, with a guaranteed error bound."/>
+    <meta property="og:description" content="Which songs were asked for most often today? There are thousands of them, and your notebook has only a few lines. When it is full, the new song takes the line of the one with the smallest number. In…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/space-saving/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,74 +37,72 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You want today's most used hashtags. There are millions of different
-ones, and you have room for a few hundred counters. A new hashtag turns
-up and every counter is taken. Which one do you give up?</p>
-<p>Space-Saving, by Metwally, Agrawal and El Abbadi, gives up the
-smallest, and it writes down how wrong that may turn out to be. It
-finds the most frequent items in a stream with $k$ counters. It is the "replace the minimum" cousin of
-<a href="../majority-vote/index.html">Majority Vote and Misra-Gries</a>: instead of
-decrementing every counter when a new item arrives, it gives the new
-item the smallest counter and remembers how much of that count might
-not be its own. I'm fond of it because the estimates come with their
-own error bars, item by item.</p>
+<p>All day long people call a radio station and wish for a song. In the evening you want to know which ones were asked for most often. But you have only a notebook with a few lines, and there are thousands of different songs.</p>
+<p>As long as there is room, it is easy. A new song gets a line, and for a known one you add one. But then all the lines are full, and somebody wants a song that isn't there. What do you do?</p>
+<p><b>Cross out the song that has been asked for least often</b>, and give its line to the new one. That sounds unfair. Perhaps it would have come more often later on. But you also write down how far you may be wrong now. And in the end the most popular ones are certainly there.</p>
+<p>That is how networks find out who is using them most, and how short messages with a # are counted.</p>
+<p>I like it because it openly says how exact each number is.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Keep a fixed number of counters. A new item without a counter takes over the smallest one and adds one to it, inheriting that count as a possible overestimate. An item that appears often soon outgrows the smallest counter and keeps its place, and every estimate is too high by at most what it inherited.</p>
+<p data-cue="0">The notebook has only a few lines. If a new song comes and all are taken, it gets the line of the one with the smallest number and goes on counting there. So its number may be a little too high, and you write down by how much. Whoever comes often soon grows out of the lower lines and is never crossed out again. In the end the most popular ones are there for certain.</p>
 
-<h3 id="the-rule">The Rule</h3>
-<p>Keep at most $k$ (item, count, error) triples. For each arriving
-item:</p>
-<ul>
-<li>If it has a counter, increment it.</li>
-<li>If there's a free counter, start it at $1$ with error $0$.</li>
-<li>Otherwise take the counter with the smallest count $c_\text{min}$, give it to the new item with count $c_\text{min} + 1$, and record error $c_\text{min}$: the new item may have appeared at most that many times before without being counted.</li>
-</ul>
-<p>With $k = 3$ on the stream a b a c a b d a e a b:</p>
-<img src="img/trace.svg" alt="a trace of Space-Saving with three counters" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>At step $7$, d takes over c's counter, which had count $1$, so d
-gets count $2$ with error $1$. At the end a has $5$, exactly right,
-and b's $3$ might include up to $2$ inherited counts. Its true count is
-$3$, within the bounds.</p>
+<h3 id="the-rule">A Notebook with Three Lines</h3>
+<p>There are only three lines. One after the other these songs are asked for, A B A C A B D A E A B:</p>
+<table class="steps words">
+<thead><tr><th>song</th><th>what you do</th><th>the notebook</th></tr></thead>
+<tbody>
+<tr><td>A, B, A, C, A, B</td><td>there is room for all three</td><td>A 3, B 2, C 1</td></tr>
+<tr><td>D</td><td>C has the fewest, 1. D takes its line and goes on counting there</td><td>A 3, B 2, <b>D 2</b> (1 of them unsure)</td></tr>
+<tr><td>A</td><td>one more</td><td>A 4, B 2, D 2 (1)</td></tr>
+<tr><td>E</td><td>B has the fewest, 2. E takes its line</td><td>A 4, D 2 (1), <b>E 3</b> (2)</td></tr>
+<tr><td>A</td><td>one more</td><td>A 5, D 2 (1), E 3 (2)</td></tr>
+<tr><td>B</td><td>D has the fewest, 2. B takes its line</td><td class="result">A 5, E 3 (2), B 3 (2)</td></tr>
+</tbody>
+</table>
+<p>Why does D get a 2 and not a 1? It may be that D was already asked for once earlier, before it had a line. You don't know that any more. So you give it the benefit of the doubt, and in brackets you write how much of it is unsure.</p>
+<p>In the end A stands there with 5, and that is exactly right. For B it says "3, and 2 of them unsure". So at least one and at most three. In truth it was three.</p>
 
-<h3 id="guarantees">Guarantees</h3>
-<p data-cue="1">The counts always add up to $n$, the number of items seen, because
-every arrival adds exactly one. So the smallest of the $k$ counts is at
-most $n / k$, which gives:</p>
+<h3 id="guarantees">What You Can Rely On</h3>
+<p>Each call adds exactly one to some line. So all the numbers together make as many as there were calls, here $5 + 3 + 3 = 11$. From this a lot follows:</p>
 <ul>
-<li>Every count overestimates by at most its recorded error, and every error is at most $n / k$: $f(x) \leq \text{count}(x) \leq f(x) + n/k$.</li>
-<li>Each counter also gives a guaranteed lower bound, $\text{count} - \text{error}$.</li>
-<li>Any item with true frequency above $n / k$ holds a counter at the end. An item loses its counter only when its count is the smallest, and the smallest count never goes down, so an item without a counter has appeared at most $c_\text{min} \leq n / k$ times.</li>
+<li><b>No number is too small.</b> At worst it is too large, and by no more than what stands in brackets.</li>
+<li><b>The smallest number is never large.</b> With three lines it is at most a third of all calls, and with a hundred lines a hundredth. No song can be wrong by more than that.</li>
+<li><b>Whoever comes often is there.</b> If a song made up more than a hundredth of all calls, it has a line for certain. For the smallest number never gets smaller, and whoever has been crossed out was at the smallest at that moment.</li>
 </ul>
-<p>The bound matches Misra–Gries with the same number of counters, but
-the per-item errors let you certify answers: if an item's lower bound
-exceeds the next item's count, it is definitely more frequent. In
-practice Space-Saving's estimates are usually much tighter than the
-bound, because the error of a heavy hitter was fixed when it entered,
-typically early and small. The demo's tests check the bounds on $200$
-random streams.</p>
+<p>In practice it is far more exact. The really popular songs get their line early in the morning, when all the numbers are still small. So hardly anything about them is unsure.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to know in the evening:</p>
+<ul>
+<li><b>Which come most often, and about how often?</b> Take this.</li>
+<li><b>Is there one that makes up more than half?</b> For that a single line is enough. See <a href="../majority-vote/index.html">more than half of the votes</a>.</li>
+<li><b>How often did this one song come, whichever I name?</b> Take <a href="../count-min/index.html">shared boxes</a>.</li>
+<li><b>Only a few thousand different ones.</b> Then give each of them a line. Room is no problem.</li>
+<li><b>Which were popular in the last hour?</b> Then keep a small notebook for every five minutes, and put the last twelve together.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't begin a new song with 1.</b> It takes over the number of the one that is crossed out. Otherwise the promise doesn't hold any more.</p>
+<p><b>The lower lines are shaky.</b> At the bottom there are songs that have come just once by chance at the end, such as E here. Look at the number in brackets before you believe it.</p>
+<p><b>Find the smallest quickly.</b> With many lines you don't want to look for it each time. Keep all lines with the same number together.</p>
+<p><b>You can't take anything back.</b> If somebody calls off a wish, it can't be done.</p>
+<p>Ahmed Metwally, Divyakant Agrawal and Amr El Abbadi published it in 2005. They called it Space-Saving.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">add</span>(x) {
-  <span class="tk-kw">if</span> x has a counter <span class="tk-kw">then</span> count[x] += <span class="tk-num">1</span>
-  <span class="tk-kw">else</span> <span class="tk-kw">if</span> fewer than k counters <span class="tk-kw">then</span> { count[x] = <span class="tk-num">1</span>; error[x] = <span class="tk-num">0</span> }
+<pre><code>notebook <span class="tk-op">&lt;-</span> k empty lines    <span class="tk-com"># song, number, unsure</span>
+
+<span class="tk-fn">somebody_wants</span>(song) {
+  <span class="tk-kw">if</span> the song has a line
+    its number <span class="tk-op">&lt;-</span> its number + <span class="tk-num">1</span>
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> a line is empty
+    write <span class="tk-str">"song, 1, 0"</span> there
   <span class="tk-kw">else</span> {
-    <span class="tk-kw">let</span> y = the item with the smallest count
-    <span class="tk-kw">let</span> c = count[y]
-    remove y
-    count[x] = c + <span class="tk-num">1</span>
-    error[x] = c                  <span class="tk-com"># x was seen at most c times before</span>
+    m <span class="tk-op">&lt;-</span> the smallest number <span class="tk-kw">in</span> the notebook
+    cross out a song that has it
+    write <span class="tk-str">"song, m + 1, m"</span> there
   }
 }
-
-<span class="tk-fn">top</span>(m) = the m items with the largest counts, <span class="tk-kw">each</span> with [count - error, count]
 </code></pre>
-<p>The original paper's <em>stream summary</em> keeps counters in
-buckets of equal count in a doubly linked list, so finding the minimum
-and incrementing are both $O(1)$. A min-heap gives $O(\log k)$; the
-demo uses a linear scan for brevity. Space-Saving and its merged
-variants are the standard top-$k$ sketch in stream processing
-systems.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log k)$ per item with a heap" data-memory="$O(k)$">
@@ -113,10 +111,7 @@ systems.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a skewed stream of $50{,}000$ items is summarised with $k$
-counters. The table compares each reported item's true count with its
-estimate and guaranteed range.</p>
-
+<p>Fifty thousand calls come in, for nearly two thousand different songs. You see the twelve at the top of the notebook with their true number beside it. How far apart are the two with ten lines, and how far with two hundred?</p>
 <script>
 
 // BEGIN core
@@ -151,18 +146,18 @@ class SpaceSaving {
 
 function run() {
     const k = parseInt(document.getElementById('k').value, 10), n = 50000, S = new SpaceSaving(k), truth = new Map();
-    for (let i = 0; i < n; i++) { const x = 'item' + Math.floor(Math.random() ** 3 * 2000); S.add(x); truth.set(x, (truth.get(x) || 0) + 1); }
-    const rows = S.top(12).map(t => '<tr><td>' + t.item + '</td><td>' + (truth.get(t.item) || 0).toLocaleString() + '</td><td>' + t.count.toLocaleString() + '</td><td>' + t.low.toLocaleString() + ' … ' + t.count.toLocaleString() + '</td></tr>').join('');
+    for (let i = 0; i < n; i++) { const x = 'song ' + (1 + Math.floor(Math.random() ** 3 * 2000)); S.add(x); truth.set(x, (truth.get(x) || 0) + 1); }
+    const rows = S.top(12).map(t => '<tr><td>' + t.item + '</td><td>' + (truth.get(t.item) || 0).toLocaleString() + '</td><td>' + t.count.toLocaleString() + '</td><td>' + t.low.toLocaleString() + ' and ' + t.count.toLocaleString() + '</td></tr>').join('');
     const realTop = [...truth].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([x]) => x);
     const found = realTop.filter(x => S.counts.has(x)).length;
-    document.getElementById('out').innerHTML = '<table class="trace"><tr><th>item</th><th>true</th><th>estimate</th><th>guaranteed range</th></tr>' + rows + '</table><p>' +
-        truth.size.toLocaleString() + ' distinct items, ' + k + ' counters. ' + found + ' of the true top 12 hold a counter. Bound n/k = ' + Math.round(n / k).toLocaleString() + '.</p>';
+    document.getElementById('out').innerHTML = '<table class="trace"><tr><th>song</th><th>in truth</th><th>notebook</th><th>certainly between</th></tr>' + rows + '</table><p>' +
+        'People asked for ' + truth.size.toLocaleString() + ' different songs, and the notebook has ' + k + ' lines. Of the twelve most popular ones ' + found + ' are in it. No number is wrong by more than ' + Math.round(n / k).toLocaleString() + '.</p>';
 }
 
 </script>
 <div id="demo">
-  <label>k <select id="k"><option>10</option><option selected>20</option><option>50</option><option>200</option></select></label>
-  <button onClick="run()">New stream</button>
+  <label>lines <select id="k"><option>10</option><option selected>20</option><option>50</option><option>200</option></select></label>
+  <button onClick="run()">Another day</button>
   <div id="out"></div>
 </div>
 <script>
@@ -179,26 +174,24 @@ run();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">The newcomer takes the smallest counter, and its count as a possible debt.</p>
-<details class="recall"><summary>Why does a new item inherit the old count and not start at $1$?</summary>
-<p>It may have been counted before and lost its counter. It has appeared at most as often as the smallest count says, so inheriting that count means the estimate is never too low.</p></details>
-<details class="recall"><summary>A counter shows $120$ with error $20$. What do you know about the item?</summary>
-<p>It appeared at least $100$ and at most $120$ times. If every other count is below $100$, it is certainly the most frequent.</p></details>
-<details class="recall"><summary>How many counters do you need to catch every item that makes up more than $1\%$ of the stream?</summary>
-<p>A hundred. With $k = 100$, any item that appears more than $n / 100$ times holds a counter at the end.</p></details>
+<p class="remember">All lines full? Then the new one takes over the smallest, together with its number.</p>
+<details class="recall"><summary>The notebook says A 7, B 4 and C 2, and D comes. What does it say after that?</summary>
+<p>A 7, B 4 and D 3, and 2 of these are unsure. D has taken over the line of C and goes on counting there.</p></details>
+<details class="recall"><summary>Why don’t you begin with 1 for D?</summary>
+<p>D may have been there before, without a line. It can’t have been more than twice, because then it would have had one. So the 2 is the worst case.</p></details>
+<details class="recall"><summary>There are fifty lines and ten thousand calls. By how much can a number be wrong at most?</summary>
+<p>By 200. All the numbers together make 10,000, so the smallest of the fifty is at most 200.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#misra-gries-or-space-saving">Misra-Gries</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1007/978-3-540-30570-5_27">Efficient Computation of Frequent and Top-k Elements in Data Streams</a> - Metwally, Agrawal and El Abbadi (2005).</li>
 <li><a rel="external" href="https://doi.org/10.1145/2213556.2213562">Mergeable Summaries</a> - Agarwal et al. (2012), merging Space-Saving and Misra–Gries summaries.</li>
-<li class="related"><a href="../count-min/index.html">Count-Min Sketch</a> - heavy hitters from a sketch instead of counters.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(7.06,23.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM919 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1526-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1835 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2213 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2802 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="50.0" y="8.0" width="40.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.38,23.30) scale(0.012)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1134 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="90.0" y="8.0" width="40.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(100.93,23.30) scale(0.012)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1203 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="130.0" y="8.0" width="40.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(141.23,23.30) scale(0.012)" fill="red" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM927 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(26.87,67.00) scale(0.012)" fill="blue" d="M62-261t0-14t15-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM1258-751q2 0 80-6t80-6q13 0 13 8q0 8-80 333t-83 331t-1 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q16 0 16 8q0 6-3 18q-14 55-33 89t-31 44t-31 18q-8 2-26 2q-37 0-63-17t-33-34l-6-16q-1-1-5 1q-2 2-4 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 103-87t94-24q61 0 92 46q6 7 6 4q1-4 29-120t31-122q0-14-8-17t-42-6h-24q-6-6-6-9t2-20q6-21 14-21zm-15 392q-25-87-83-87q-38 0-73 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 19 69t48 19q59 0 122-79l9-12l59-239z"/><rect x="50.0" y="52.0" width="40.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(61.38,67.30) scale(0.012)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1134 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="90.0" y="52.0" width="40.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(100.93,67.30) scale(0.012)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1203 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="130.0" y="52.0" width="40.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(140.93,67.30) scale(0.012)" fill="blue" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM1203 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="150.0" y1="32.0" x2="150.0" y2="50.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><path transform="translate(129.94,92.00) scale(0.012)" fill="blue" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM660 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1052 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2373-700q9 0 16 7t6 17t-7 15q-1 1-297 142l-293 138l273 130q317 150 321 155q3 7 3 12q0 20-19 22h-7l-317-149q-319-151-321-153q-8-6-8-19q1-12 15-19q8-4 314-148t312-147q4-3 9-3zm-649 830q0-11 17-22h637q17 6 17 22q0 13-16 22h-639q-16-8-16-22zM2913-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-64 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t30-38t26-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20z"/></svg><figcaption>Counters $a{:}5, b{:}3, c{:}2$: the newcomer $d$ takes $c$'s counter as $3$, at most $2$ too high.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="guarantees"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><rect x="67.0" y="18.0" width="26.0" height="66.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(76.44,14.00) scale(0.012)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(76.63,97.00) scale(0.012)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><rect x="97.0" y="44.4" width="26.0" height="39.6" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(106.29,40.40) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(106.33,97.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><rect x="127.0" y="44.4" width="26.0" height="39.6" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(136.29,40.40) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(136.33,97.00) scale(0.012)" fill="gray" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><line x1="63.0" y1="35.6" x2="157.0" y2="35.6" stroke="red" stroke-width="1.2" stroke-dasharray="4 3"/></svg><figcaption>The counts add up to $n = 11$, so the smallest of the $k = 3$ is at most $n/k$ (dashed), the most any estimate is over.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="10.0" y="8.0" width="86.0" height="24.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(24.48,26.00) scale(0.016)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><path transform="translate(71.06,26.00) scale(0.016)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="10.0" y="36.0" width="86.0" height="24.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(24.77,54.00) scale(0.016)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><path transform="translate(71.12,54.00) scale(0.016)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="10.0" y="64.0" width="86.0" height="24.0" fill="white" stroke="black" stroke-width="1.8" rx="0"/><path transform="translate(24.16,82.00) scale(0.016)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><path transform="translate(72.74,82.00) scale(0.016)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="124.0" y="8.0" width="86.0" height="24.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(138.48,26.00) scale(0.016)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><path transform="translate(185.06,26.00) scale(0.016)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="124.0" y="36.0" width="86.0" height="24.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(138.77,54.00) scale(0.016)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><path transform="translate(185.12,54.00) scale(0.016)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="124.0" y="64.0" width="86.0" height="24.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8" rx="0"/><path transform="translate(138.22,82.00) scale(0.016)" fill="darkorange" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><path transform="translate(185.12,82.00) scale(0.016)" fill="darkorange" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="100.0" y1="76.0" x2="120.0" y2="76.0" stroke="darkorange" stroke-width="1.8" marker-end="url(#cue-ar-darkorange)"/></svg><figcaption>D comes, and all lines are full. It takes the line of C, which has the smallest number, and goes on counting there.</figcaption></figure>
 </aside>
 </article>
       </div>

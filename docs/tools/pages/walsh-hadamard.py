@@ -2,87 +2,90 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>I am thinking of two numbers. Their sum is $10$ and their difference is
-$4$. You know them at once: $7$ and $3$. Sum and difference contain everything,
-just arranged in another way. Do the same with many numbers, pair by pair and
-round after round, and you have this transform.</p>
-<p>This is the Walsh-Hadamard transform, the Fourier transform of functions on bit vectors. For a
-vector $f$ of length $N = 2^n$, indexed by $n$-bit numbers, it computes
-$$\hat f(S) = \sum_{T} (-1)^{|S \,\&\, T|} f(T),$$
-where $|S \,\&\, T|$ counts the bits that $S$ and $T$ share, with $n N$ additions and subtractions and no
-multiplications.</p>
-<p>As <a href="../fft/index.html">Fast Fourier Transform</a> does for ordinary convolution, it turns the
-<em>XOR convolution</em> $h(S) = \sum_{A \oplus B = S} f(A)\, g(B)$ into a pointwise product, which counts
-pairs, sequences and game positions by their XOR. Cryptographers use it to measure how close a Boolean
-function, such as one output bit of a block cipher's S-box, is to a linear one. It also spreads a vector's
-energy evenly over all coordinates, which <a href="../johnson-lindenstrauss/index.html">Johnson-Lindenstrauss Random Projections</a> relies on, and it
-decodes the Reed-Muller codes that carried the Mariner 9 pictures of Mars.</p>
-<p>I like it because it is the FFT with every
-complex root of unity replaced by $\pm 1$, and so it has nothing left that could round.</p>
+<p>I am thinking of two numbers. Together they are 10, and the first is 4 more than the second. You have them at once: 7 and 3. <b>So sum and difference tell you everything,</b> only in another way.</p>
+<p>What is that good for? Some things are laborious with the numbers themselves and quite easy with sum and difference. Then you go across, do it there, and come back.</p>
+<p>That is the case with lamps and switches, for example. Somebody presses switches at random, a thousand times. How likely is it that the lamp is on in the end? With a hundred lamps and many kinds of switches that gets confusing. With sums and differences it stays a few lines.</p>
+<p>It is used to look into ciphers and see whether they give something away. And in 1971 the space probe Mariner 9 sent its pictures of Mars in this way, so that a wrong dot now and then did no harm.</p>
+<p>I like it because there is nothing in it but adding and subtracting. So nothing is ever rounded.</p>
 
-<h3 id="one-butterfly-per-bit">One Butterfly per Bit</h3>
-<p>The sign $(-1)^{|S \& T|}$ is a product over the bits: $-1$ for each bit set in both. So the transform factors
-into $n$ rounds, one per bit, and round $i$ only mixes entries whose indices differ in bit $i$. Each pair
-$(a, b)$, with the bit clear in $a$'s index and set in $b$'s, becomes $(a + b,\ a - b)$. As a matrix, the
-transform is the $n$-fold Kronecker power of $\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, Sylvester's
-Hadamard matrix of order $2^n$:</p>
-<img src="img/matrix.svg" alt="the 16 by 16 Hadamard matrix with plus one as white cells and minus one as dark cells; red lines split it into quarters, three of which repeat the 8 by 8 matrix and the bottom right one is its negative" style="display: block; width: 40%; margin: 2em auto;"/>
-<p>Its rows are orthogonal and have length $\sqrt N$, so applying the transform twice multiplies every entry by
-$N$: the inverse is the same butterfly followed by a division by $N$. And sums of squares grow by exactly $N$,
-Parseval's identity for this transform. For integer input every step is exact. With two entries,
-$(7, 3)$ becomes $(10, 4)$, and that becomes $(14, 6)$, which is twice $(7, 3)$.</p>
-<img src="img/butterfly.svg" alt="the transform of eight values 1, 0, 1, 0, 0, 1, 1, 0 in three rounds, for bits 0, 1 and 2; in each round blue and red lines join the pairs of entries whose indices differ in that bit, giving the sum and the difference; the result is 4, 2, 0, minus 2, 0, 2, 0, 2" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="one-lamp">One Lamp and Ten Cards</h3>
+<p>A lamp is off. In a bag are ten cards. On seven it says "leave it", and on three "press the switch". You draw one, do what it says, and put it back. Then you draw once more. In how many of the 100 cases is the lamp off afterwards?</p>
+<p>You can count it directly. It is off if you leave it twice or press twice, so 7 times 7 and 3 times 3, that is 58. In the other 42 it is on.</p>
+<p>And now with sum and difference:</p>
+<table class="steps words">
+<thead><tr><th></th><th>off</th><th>on</th></tr></thead>
+<tbody>
+<tr><td>the cards</td><td>7</td><td>3</td></tr>
+<tr><td>sum and difference</td><td>10</td><td>4</td></tr>
+<tr><td>each times itself, for two draws</td><td>100</td><td>16</td></tr>
+<tr><td>sum and difference again</td><td>116</td><td>84</td></tr>
+<tr><td>halve</td><td class="result">58</td><td class="result">42</td></tr>
+</tbody>
+</table>
+<p>With two draws that isn't worth it. But draw three times. Then you only take 10 · 10 · 10 and 4 · 4 · 4 in the middle, and get 532 and 468. It is just as easy for a thousand draws. You see at once, too, that it gets more and more even. The 4 falls further and further behind the 10.</p>
 
-<h3 id="xor-convolution">XOR Convolution</h3>
-<p>The transform of a single entry at $A$ is the row $(-1)^{|S \& A|}$ over $S$, and multiplying the rows of $A$
-and $B$ gives the row of $A \oplus B$, because a bit shared with $S$ by both $A$ and $B$ contributes two minus signs.
-So $\widehat{f * g} = \hat f \cdot \hat g$ for the XOR convolution, just as for the cyclic convolution and the
-FFT. Transform both, multiply pointwise, transform back: $O(N \log N)$ instead of $N^2$ for the double
-loop.</p>
-<p>Powers come almost free. The number of ways to choose $k$ values from a multiset, in order, so that their
-XOR is $S$, is entry $S$ of the $k$-fold XOR power of the multiset's count vector. Raising each transformed entry
-to the $k$-th power, modulo a prime for large counts, gives all of them at once, in $O(N \log N + N \log k)$.
-By <a href="../sprague-grundy/index.html">Nim and the Sprague-Grundy Theorem</a>, a game of $k$ Nim heaps is lost for the
-player to move exactly when the heaps' XOR is $0$, so entry $0$ counts the losing positions.</p>
-<p>The same butterfly with other $2 \times 2$ matrices gives the other bitwise convolutions. $(a, b) \mapsto
-(a,\ a + b)$ sums over subsets, the zeta transform of <a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>, and diagonalises the OR convolution.
-$(a, b) \mapsto (a + b,\ b)$ sums over supersets and diagonalises the AND convolution.</p>
+<h3 id="why-it-works">Why Is That Right?</h3>
+<p>Say one bag has <i>a</i> cards for leaving and <i>b</i> for pressing, and another has <i>c</i> and <i>d</i>. The lamp stays off in <i>ac</i> + <i>bd</i> cases, and it is on in <i>ad</i> + <i>bc</i>.</p>
+<ul>
+<li>The <b>sum</b> of the two is (<i>a</i> + <i>b</i>) · (<i>c</i> + <i>d</i>).</li>
+<li>The <b>difference</b> is (<i>a</i> − <i>b</i>) · (<i>c</i> − <i>d</i>).</li>
+</ul>
+<p>Multiply it out, and you see it. So instead of four products you need only two, one for the sums and one for the differences.</p>
 
-<h3 id="the-walsh-spectrum">The Walsh Spectrum</h3>
-<p>Write a Boolean function $f$ on $n$ bits as the vector of $(-1)^{f(x)}$. Its transform, the <em>Walsh
-spectrum</em>, has $W(a) = \sum_x (-1)^{f(x) \oplus a \cdot x}$: the number of inputs where $f$ agrees with the
-linear function $a \cdot x$ minus the number where it disagrees. A linear function has a single spike of
-height $2^n$. The <em>nonlinearity</em> of $f$, its distance to the nearest affine function, is
-$2^{n-1} - \max_a |W(a)| / 2$. Parseval says the squares of the spectrum always add up to $4^n$, so no
-function can keep every $|W(a)|$ small. The flattest functions, with $|W(a)| = 2^{n/2}$ everywhere, are
-called <em>bent</em>.</p>
-<p>Matsui's linear cryptanalysis of DES (presented in 1993) exploits an S-box output bit that agrees with a linear function of
-its input bits noticeably more often than half the time. AES was designed against it: every output bit of its
-S-box, and every XOR of output bits, has nonlinearity $112$ out of a possible $120$, the largest
-known for a permutation of bytes. The demo's code computes the S-box from its definition, inversion in
-GF$(2^8)$ and an affine map, and checks the $112$ with the transform.</p>
+<h3 id="one-butterfly-per-bit">Two Lamps</h3>
+<p>Now there are a left and a right lamp, and four kinds of cards: 4 say "nothing", 3 "right", 2 "left" and 1 "both". Do the same as before, <b>first for the right lamp and then for the left</b>. Each time, two numbers that differ only in this one lamp make a pair:</p>
+<img src="img/rounds.svg" alt="the numbers 4, 3, 2, 1 for nothing, right, left and both; after the round for the right lamp 7, 1, 3, 1, and after the round for the left one 10, 2, 4, 0; blue lines lead to the sums and orange ones to the differences"/>
+<p>Each of these numbers has a meaning. The 10 are all cards. The 4 says that four more cards leave the left lamp alone than press it. And the 0 says that both lamps get a change of the same kind just as often as a different one.</p>
+<p>The rest goes as before. Take each times itself: 100, 4, 16 and 0. Do both rounds again, and divide by 4, since there are four numbers. That gives 30, 28, 22 and 20 of 100 cases.</p>
+
+<h3 id="xor-convolution">What Do You Save?</h3>
+<p>With ten lamps there are 1,024 kinds of cards. If you combine each with each, that is a million products. Here there are ten rounds with 1,024 numbers each, there and back again, so about thirty thousand steps.</p>
+<p>With twenty lamps it is a million kinds. My computer needs less than a tenth of a second for that. Each with each would take it a quarter of an hour.</p>
+<p>It works for everything in which <b>twice the same thing cancels out</b>. The piles in the <a href="../sprague-grundy/index.html">game of Nim</a> are like that too. So you can count for how many of all beginnings the first player has lost.</p>
+
+<h3 id="the-walsh-spectrum">Can It Be Guessed?</h3>
+<p>There is a second use. A machine has four switches and a lamp, and you don't know how it works inside. You try a simple guess: the lamp is on whenever <b>an odd number of these switches</b> is on, say of the first and the third. How often is that right?</p>
+<p>There are 16 such guesses. This method checks all of them at once. Write a 1 where the lamp is off and a −1 where it is on, and do the rounds. Then each number says how much more often a guess is right than wrong.</p>
+<p>A good cipher mustn't have any good guess. In AES, which protects most of the internet, the best one is right in 144 of 256 cases. By just tossing a coin you get 128. In an older cipher, DES, it was more. In 1994 Mitsuru Matsui used that to break it, with twelve computers in fifty days.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>The question is what happens when two things come together:</p>
+<ul>
+<li><b>Twice the same cancels out,</b> as with switches. Take this.</li>
+<li><b>They add up,</b> as with two dice. Then take the <a href="../fft/index.html">fast Fourier transform</a>.</li>
+<li><b>What is there once stays there,</b> as with stamps in a book. Then take <a href="../subset-convolution/index.html">sums over all parts</a>. There the pair becomes <i>a</i> and <i>a</i> + <i>b</i>.</li>
+<li><b>There are only a few kinds.</b> Then combine each with each. That is shorter to write.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Divide only at the end,</b> once, by how many numbers there are.</p>
+<p><b>There have to be 2, 4, 8, 16 and so on.</b> If a kind of card doesn't exist, put a 0 there.</p>
+<p><b>The right pairs.</b> They aren't always neighbours. In the round for the left lamp, "nothing" goes with "left", and "right" with "both".</p>
+<p><b>The numbers get large.</b> With many draws, work with remainders or with shares instead of cards, so 0.7 and 0.3.</p>
+<p>It is named after Jacques Hadamard and Joseph Walsh, who studied such patterns of plus and minus in 1893 and 1923.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fwht(f[0..N-1]) {                  # N = 2^n, in place
-  for len in 1, 2, 4, ..., N/2 {
-    for each block i of 2 len entries {
-      for j in i .. i + len - 1 {
-        a <- f[j]; b <- f[j + len]
-        f[j] <- a + b; f[j + len] <- a - b
-      }
+<pre><code>rounds(f) {               # f has 2, 4, 8, ... numbers
+  for each lamp {
+    for each pair i, j that differs only in it {
+      a <- f[i];  b <- f[j]     # j is the one with it
+      f[i] <- a + b
+      f[j] <- a - b
     }
   }
 }
 
-xor_convolution(f, g) {
-  F <- fwht(f); G <- fwht(g)
-  return fwht(F * G) / N           # pointwise product, then the inverse
+after_draws(cards, k) {
+  f <- rounds(cards)
+  each number in f to the power k
+  f <- rounds(f)
+  divide each number by how many there are
+  return f
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Type a Boolean function as the hexadecimal digits of its truth table, with the value for input $0$ in the
-lowest bit, or pick one. The bars show its Walsh spectrum, and the line below gives its nonlinearity.</p>
+<p>Four kinds of cards for two lamps: nothing, right, left and both. Draw twice, and then ten times. Does it get even? Then try 7 and 3 for a single lamp, or eight numbers for three lamps. Below you can see how well a machine with switches can be guessed. Each bar is one guess. A long one is a good one, and if it points down, the opposite is right.</p>
 '''
 demo_js = ESC + r'''
 
@@ -92,30 +95,41 @@ function whAesBit() {
     do { p = p ^ ((p << 1) & 0xff) ^ (p & 0x80 ? 0x1b : 0); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 0xff; if (q & 0x80) q ^= 0x09; s[p] = (q ^ ((q << 1) | (q >> 7)) & 0xff ^ ((q << 2) | (q >> 6)) & 0xff ^ ((q << 3) | (q >> 5)) & 0xff ^ ((q << 4) | (q >> 4)) & 0xff ^ 0x63) & 0xff; } while (p !== 1);
     s[0] = 0x63; return s;
 }
+function whDraw() {
+    const out = document.getElementById('whbag'), c = document.getElementById('whcards').value.split(/[\s,]+/).filter(Boolean).map(Number), k = +document.getElementById('whk').value, N = c.length, all = c.reduce((s, v) => s + v, 0);
+    if (N < 2 || N > 16 || (N & (N - 1)) || c.some(v => !Number.isInteger(v) || v < 0) || !all) { out.innerHTML = '<p>Type in 2, 4, 8 or 16 whole numbers, one for each kind of card.</p>'; return; }
+    if (!(k >= 1) || N * all ** k > 2 ** 53) { out.innerHTML = '<p>The numbers get too large. Take fewer cards or fewer draws.</p>'; return; }
+    const n = Math.log2(N), f = fwht(c.slice()), g = f.map(v => v ** k), h = ifwht(g.slice()), num = v => v.toLocaleString();
+    const name = i => n === 1 ? ['nothing', 'the lamp'][i] : n === 2 ? ['nothing', 'right', 'left', 'both'][i] : i ? 'lamp ' + [...Array(n).keys()].filter(b => i >> b & 1).map(b => b + 1).join(' and ') : 'nothing';
+    out.innerHTML = '<div style="overflow-x: auto;"><table class="trace"><tr><th>changes</th><th>after ' + (n === 1 ? 'the round' : n + ' rounds') + '</th><th>for ' + k + (k === 1 ? ' draw' : ' draws') + '</th><th>and back</th><th>share</th></tr>' +
+        c.map((v, i) => '<tr><td>' + name(i) + '</td><td>' + num(f[i]) + '</td><td>' + num(g[i]) + '</td><td>' + num(h[i]) + '</td><td>' + (100 * h[i] / all ** k).toFixed(1) + '%</td></tr>').join('') + '</table></div>';
+}
 function whRun() {
     const txt = document.getElementById('whin').value.trim().toLowerCase(), out = document.getElementById('whout');
     let n, f;
     if (txt === 'aes') { const S = whAesBit(); n = 8; f = x => S[x] & 1; }
     else {
-        if (!/^[0-9a-f]+$/.test(txt) || txt.length > 64 || (txt.length & (txt.length - 1))) { out.textContent = 'Use 1, 2, 4, 8, 16, 32 or 64 hexadecimal digits (a function of 2 to 8 bits), or "aes".'; return; }
+        if (!/^[0-9a-f]+$/.test(txt) || txt.length > 64 || (txt.length & (txt.length - 1))) { out.textContent = 'A machine is written as 1, 2, 4, 8, 16, 32 or 64 of the digits 0 to 9 and a to f. Each digit says for four positions of the switches whether the lamp is on.'; return; }
         const bits = []; for (let i = txt.length - 1; i >= 0; i--) { const d = parseInt(txt[i], 16); for (let b = 0; b < 4; b++) bits.push(d >> b & 1); }
         n = Math.log2(bits.length); f = x => bits[x];
     }
     const W = walshSpectrum(f, n), N = W.length, top = N, H = 150, bw = Math.min(30, 460 / N);
-    let svg = '<svg viewBox="0 0 ' + (N * bw + 20) + ' ' + (2 * H + 20) + '" width="' + (N * bw + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the Walsh spectrum">';
+    let svg = '<svg viewBox="0 0 ' + (N * bw + 20) + ' ' + (2 * H + 20) + '" width="' + (N * bw + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="how good each guess is">';
     svg += '<line x1="10" y1="' + (H + 10) + '" x2="' + (N * bw + 10) + '" y2="' + (H + 10) + '" stroke="gray"/>';
-    W.forEach((v, a) => { const h = Math.abs(v) / top * H; svg += '<rect x="' + (10 + a * bw + 0.5) + '" y="' + (v >= 0 ? H + 10 - h : H + 10) + '" width="' + Math.max(0.5, bw - 1) + '" height="' + h + '" fill="' + (v >= 0 ? '#2962ff' : '#d63031') + '"/>'; });
+    W.forEach((v, a) => { const h = Math.abs(v) / top * H; svg += '<rect x="' + (10 + a * bw + 0.5) + '" y="' + (v >= 0 ? H + 10 - h : H + 10) + '" width="' + Math.max(0.5, bw - 1) + '" height="' + h + '" fill="' + (v >= 0 ? 'blue' : 'darkorange') + '"/>'; });
     svg += '</svg>';
-    const m = Math.max(...W.map(Math.abs)), best = W.findIndex(v => Math.abs(v) === m), sq = W.reduce((s, v) => s + v * v, 0);
-    out.innerHTML = svg + '<p>' + escapeHtml(n + ' input bits. Largest |W(a)| = ' + m + ' at a = ' + best.toString(2).padStart(n, '0') + ', so the function agrees with that linear function on ' + (N + (W[best] > 0 ? m : -m)) / 2 + ' of ' + N + ' inputs. Nonlinearity ' + nonlinearity(f, n) + ' of at most ' + (N / 2 - Math.sqrt(N) / 2) + '. Sum of squares ' + sq + ' = 4^' + n + '.') + '</p>';
+    const m = Math.max(...W.map(Math.abs)), best = W.findIndex(v => Math.abs(v) === m), on = [...Array(n).keys()].filter(b => best >> b & 1).map(b => b + 1), names = on.length > 1 ? on.slice(0, -1).join(', ') + ' and ' + on[on.length - 1] : on[0];
+    out.innerHTML = svg + '<p>' + escapeHtml('There are ' + n + ' switches and ' + N + ' guesses. One of the best: the lamp is ' + (!on.length ? 'always ' + (W[best] > 0 ? 'off' : 'on') : on.length === 1 ? (W[best] > 0 ? 'on' : 'off') + ' when switch ' + names + ' is on' : 'on when an ' + (W[best] > 0 ? 'odd' : 'even') + ' number of the switches ' + names + ' is on') + '. That is right in ' + (N + m) / 2 + ' of ' + N + ' cases. By tossing a coin it would be ' + N / 2 + '.') + '</p>';
 }
 function whPick(k) { const v = WH_FN[k]; document.getElementById('whin').value = v === null ? Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('') : v; whRun(); }
 '''
 demo_html = r'''
 <div id="demo">
-  truth table <input id="whin" value="7888" size="20"/> <button onClick="whRun()">Transform</button>
-  <button onClick="whPick('majority')">Majority of 3</button> <button onClick="whPick('parity')">Parity</button>
-  <button onClick="whPick('bent')">Bent</button> <button onClick="whPick('random')">Random 6-bit</button> <button onClick="whPick('aes')">AES S-box bit</button>
+  <label>cards <input id="whcards" value="4 3 2 1" size="16" oninput="whDraw()"/></label> <label>draws <input type="number" id="whk" value="2" min="1" max="20" style="width: 4em;" oninput="whDraw()"/></label>
+  <div id="whbag"></div>
+  <label>machine <input id="whin" value="7888" size="20"/></label> <button onClick="whRun()">Check all guesses</button>
+  <button onClick="whPick('majority')">Two of three</button> <button onClick="whPick('parity')">Very easy to guess</button>
+  <button onClick="whPick('bent')">As hard as possible</button> <button onClick="whPick('random')">Six switches, at random</button> <button onClick="whPick('aes')">Out of the cipher AES</button>
   <div id="whout"></div>
 </div>'''
 further = [
@@ -125,4 +139,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1016/0097-3165(76)90024-8">On "Bent" Functions</a> - Rothaus (1976), Journal of Combinatorial Theory A.</li>',
  '<li><a rel="external" href="https://doi.org/10.1007/978-3-662-04722-4">The Design of Rijndael</a> - Daemen and Rijmen (2002), on choosing the S-box against linear and differential cryptanalysis.</li>',
 ]
-page('walsh-hadamard/index.html', 'Walsh-Hadamard Transform', body, 'cores/walsh-hadamard.js', demo_js, demo_html, 'whRun();', further)
+page('walsh-hadamard/index.html', 'Walsh-Hadamard Transform', body, 'cores/walsh-hadamard.js', demo_js, demo_html, 'whDraw(); whRun();', further)

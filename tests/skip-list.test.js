@@ -20,5 +20,10 @@ module.exports = (C, { R, rng }) => {
     for (let i = 0; i < n; i++) s.insert(R(1e9));
     let steps = 0; for (let q = 0; q < 1000; q++) { const tr = []; s.search(R(1e9), tr); steps += tr.length; }
     ok(steps / 1000 < 4 * Math.log2(n), 'logarithmic search');
+    {
+    // the post's railway: the way to 21 with rides and changes
+    const rail = new C.SkipList(8); [3, 7, 9, 12, 19, 21, 25, 26].forEach((k, i) => rail.insert(k, [2, 1, 4, 1, 3, 1, 2, 1][i]));
+    const ways = []; ok(rail.search(21, ways) && ways.length === 6 && [...new Set(ways.map(([n]) => n.key))].slice(1).join() === '9,19', 'the way to 21: ' + ways.map(([n, l]) => n.key + '/' + l));
+    }
     return '100,000 keys: ' + (steps / 1000).toFixed(1) + ' nodes visited per search (2 log2 n = ' + (2 * Math.log2(n)).toFixed(1) + ')';
 };

@@ -1,24 +1,27 @@
-"""The reachable (sum of group 1, sum of group 2) pairs after each number, for 4 5 2 3 1 3."""
+"""table: what the first and the second may carry, and after how many bags; the way to 4 and 4 is orange."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
-XS = [4, 5, 2, 3, 1, 3]
-S = sum(XS) // 3
-reach = {(0, 0)}
-stages = [set(reach)]
-for x in XS:
-    reach = {p for a, b in reach for p in [(a, b), (a + x, b), (a, b + x)] if p[0] <= S and p[1] <= S}
-    stages.append(set(reach))
-CS, G = 18, 14
-s = SVG(20 + len(stages) * ((S + 1) * CS + G) + 10, (S + 1) * CS + 70)
-for k, st in enumerate(stages):
-    x0 = 20 + k * ((S + 1) * CS + G)
-    s.text(x0 + (S + 1) * CS / 2, 16, "start" if k == 0 else f"after {XS[k - 1]}", size=11, color="gray")
-    for a in range(S + 1):
-        for b in range(S + 1):
-            on = (a, b) in st
-            goal = (a, b) == (S, S) and k == len(stages) - 1
-            s.rect(x0 + b * CS, 24 + (S - a) * CS, CS, CS, stroke="red" if goal and on else "#cccccc", fill="blue" if on else "white", sw=2 if goal and on else 1)
-s.text(20, (S + 1) * CS + 50, Tex(f"grid cell $(a, b)$: group 1 sums to $a$, group 2 to $b$; each total is {S}, so the top-right cell means a solution"), anchor="start", size=12, color="gray")
-s.save("img/reach.svg")
-print(S, [len(x) for x in stages], (S, S) in reach)
+from svg import SVG, Plain
+
+BAGS = [4, 3, 2, 2, 1]
+G = sum(BAGS) // 3
+when = {(0, 0): 0}
+for k, x in enumerate(BAGS, 1):
+    for a, b in list(when):
+        for q in ((a + x, b), (a, b + x)):
+            if max(q) <= G: when.setdefault(q, k)
+assert when[(4, 4)] == 4 and len(when) == 24
+WAY = [(0, 0), (4, 0), (4, 2), (4, 4)]
+CW, CH, X0, Y0 = 62, 44, 104, 44
+s = SVG(X0 + 5 * CW + 8, Y0 + 5 * CH + 10)
+X = lambda a: X0 + a * CW + CW / 2; Y = lambda b: Y0 + b * CH + CH / 2
+for a in range(5):
+    s.text(X(a), Y0 - 9, Plain(str(a)), size=17, color="gray")
+    for b in range(5):
+        on = (a, b) in WAY; w = when.get((a, b))
+        s.rect(X0 + a * CW, Y0 + b * CH, CW, CH, stroke="#777777", fill="#ffe2d9" if on else "white" if w is not None else "#dddddd", sw=1.2)
+        if w is not None: s.text(X(a) + 18, Y(b) + 16, Plain(str(w)), size=17, color="darkorange" if on else "black")
+for b in range(5): s.text(X0 - 12, Y(b) + 6, Plain(str(b)), size=17, color="gray", anchor="end")
+s.text(X0 + 2.5 * CW, 16, Plain("the first has"), size=16, color="gray"); s.text(X0 - 30, Y(2) + 6, Plain("second"), size=16, color="gray", anchor="end")
+for (a, b), (c, d) in zip(WAY, WAY[1:]): s.line(X(a) - 6 + (8 if d == b else 0), Y(b) - 7 + (8 if c == a else 0), X(c) - 6 - (6 if d == b else 0), Y(d) - 7 - (6 if c == a else 0), color="darkorange", sw=3)
+s.save("img/table.svg")

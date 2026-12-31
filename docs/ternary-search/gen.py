@@ -1,26 +1,18 @@
-import math, sys
+"""path: the path of 21 kilometres with the first two measurements at 8 and 13; what can be dropped is grey."""
+import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-f = lambda x: -(x - 6.3) ** 2 / 6 + 5 + 0.6 * math.sin(x / 1.3)
-lo, hi = 0.0, 10.0
-W, H, L, B = 560, 270, 40, 40
-xs = [lo + (hi - lo) * i / 400 for i in range(401)]
-ymin, ymax = min(f(x) for x in xs) - 0.3, max(f(x) for x in xs) + 0.6
-px = lambda x: L + (x - lo) / (hi - lo) * (W - L - 20)
-py = lambda y: H - B - (y - ymin) / (ymax - ymin) * (H - B - 20)
-m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
-s = SVG(W, H)
-# discarded third (f(m1) < f(m2): drop [lo, m1])
-s.rect(px(lo), 20, px(m1) - px(lo), H - B - 20, stroke="none", fill="#f1e1e1")
-s.text((px(lo) + px(m1)) / 2, 40, "discarded", size=12, color="red")
-s.line(L, H - B, W - 10, H - B, arrow=False)
-s.path("M" + " L".join(f"{px(x):.1f},{py(f(x)):.1f}" for x in xs), arrow=False, sw=1.5)
-for x, name in [(m1, "m₁"), (m2, "m₂")]:
-    s.line(px(x), H - B, px(x), py(f(x)), color="blue", dash=True, arrow=False)
-    s.circle(px(x), py(f(x)), 4, stroke="blue", fill="blue")
-    s.text(px(x), H - B + 18, name, size=13, color="blue")
-s.text(px(lo), H - B + 18, "lo", size=13); s.text(px(hi), H - B + 18, "hi", size=13)
-s.text(px(m2) + 8, py(f(m2)) - 8, "f(m₁) < f(m₂)", size=12, color="blue", anchor="start")
-s.save("img/step.svg")
-print("m1", round(m1, 2), round(f(m1), 2), "m2", round(m2, 2), round(f(m2), 2))
+h = lambda x: 300 + 50 * x if x < 15 else 1050 - 40 * (x - 15)
+assert h(8) == 700 and h(13) == 950 and max(range(22), key=h) == 15
+X = lambda x: 30 + x * 21; Y = lambda m: 214 - (m - 200) * 0.2
+s = SVG(500, 262)
+s.rect(X(0), 24, X(8) - X(0), 190, stroke="none", fill="#eeeeee"); s.text(X(4), 48, Plain("not here"), size=18, color="gray")
+s.line(X(0), 214, X(21), 214, color="black", arrow=False, sw=1.4)
+s.line(X(0), Y(h(0)), X(15), Y(h(15)), color="#777777", arrow=False, sw=2.4); s.line(X(15), Y(h(15)), X(21), Y(h(21)), color="#777777", arrow=False, sw=2.4)
+for x in (8, 13):
+    s.line(X(x), Y(h(x)), X(x), 214, color="darkorange", arrow=False, dash=True, sw=1.8); s.circle(X(x), Y(h(x)), 6.5, stroke="darkorange", fill="darkorange")
+    s.text(X(x) - 11, Y(h(x)) - 9, Plain(str(h(x))), size=18, color="darkorange", anchor="end"); s.text(X(x), 235, Plain(str(x)), size=18, color="darkorange")
+for x in (0, 21): s.text(X(x), 235, Plain(str(x)), size=18, color="gray")
+s.text(X(17), 256, Plain("kilometres"), size=16, color="gray")
+s.save("img/path.svg")

@@ -15,5 +15,9 @@ module.exports = (C, { R }) => {
     const n = 1e6, x = Array.from({ length: n }, () => R(50)), tr = [];
     const w = C.windowsKDistinct(x.slice(0, 10000), 10, tr);
     ok(tr.length <= 2 * 10000 + w.length, 'each pointer moves at most n times');
+    {
+    // the post's eleven trees with two baskets
+    const trees = [...'AAPAPCPPCCA']; ok(JSON.stringify(C.windowsKDistinct(trees, 2)) === '[[0,5],[4,10],[8,11]]' && JSON.stringify(C.longestAtMostK(trees, 2)) === '[4,10]', 'eleven trees');
+    }
     return 'a million values from 50: ' + C.countExactlyK(x, 10).toLocaleString() + ' windows with exactly 10 distinct values';
 };

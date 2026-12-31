@@ -2,89 +2,95 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>In how many ways can you join four towns with three roads so that you
-can get from any one to any other? In $16$. Five towns and four roads give
-$125$ ways, six towns $1296$. These are $4^2$, $5^3$ and $6^4$. Such a neat
-pattern asks for a reason.</p>
-<p>Prüfer codes give one. They turn a tree on $n$ labelled
-vertices into a sequence of $n - 2$ labels and back, with every sequence
-giving exactly one tree. That one-to-one correspondence proves Cayley's
-formula, that there are $n^{n-2}$ labelled trees on $n$ vertices,
-and it is practical too: a tree is stored or sent compactly, a uniformly
-random tree is just a uniformly random sequence, and counting trees with
-given degrees becomes counting sequences, since each vertex appears in
-the code exactly one time less than its degree. Prüfer published the
-code in 1918. I like it because peeling leaves one at a time and writing
-down where each was attached loses nothing at all.</p>
+<p>Six towns are joined by five roads, just so many that you can get from each to every other. You want to tell a friend on the phone which roads there are. How many numbers do you have to say?</p>
+<p>For each road you could say both ends, so ten numbers. But <b>four are enough</b>. From them your friend can draw the whole map, without a mistake.</p>
+<p>In how many ways can you build five roads between six towns? With this trick you know that at once. It is $6 \cdot 6 \cdot 6 \cdot 6 = 1296$. It is also the quickest way to draw a network of roads at random, so that each has the same chance.</p>
+<p>I like it because you take the map apart bit by bit, write down hardly anything, and still nothing gets lost.</p>
 
-<h3 id="encoding">Encoding</h3>
-<p>Take the leaf with the smallest label, write down the label of its only
-neighbour, and remove the leaf. Repeat until two vertices are left. The
-$n - 2$ labels written down are the code. A vertex is written once for
-each neighbour removed before it, so it appears $\deg(v) - 1$ times, and
-leaves never appear. A min-heap of the current leaves makes this
-$O(n \log n)$; a pointer sweep over the labels gets $O(n)$.</p>
-<img src="img/steps.svg" alt="an eight-vertex tree; the vertices 0, 2, 4, 3, 5 and 1 are removed in that order as the smallest leaf each time, labelled by step, and their neighbours 1, 3, 3, 6, 1, 6 form the Prüfer code; vertices 6 and 7 remain" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="encoding">Six Towns</h3>
+<p>The roads go from 1 to 4, from 2 to 4, from 3 to 5, from 4 to 5 and from 5 to 6. Now always look for the <b>smallest town at the end of a road</b>, that is, one with only a single road left. Write down where this road leads, and strike the town out:</p>
+<table class="steps">
+<thead><tr><th>at the end of a road</th><th>smallest</th><th>its road leads to</th></tr></thead>
+<tbody>
+<tr><td>1, 2, 3, 6</td><td>1</td><td class="result">4</td></tr>
+<tr><td>2, 3, 6</td><td>2</td><td class="result">4</td></tr>
+<tr><td>3, 4, 6</td><td>3</td><td class="result">5</td></tr>
+<tr><td>4, 6</td><td>4</td><td class="result">5</td></tr>
+</tbody>
+</table>
+<p>Now only two towns are left, 5 and 6, and there you stop. The last road is clear without saying. So you tell your friend 4, 4, 5, 5.</p>
+<img src="img/steps.svg" alt="the map with six towns, and beside it what is left after each step; the town that is struck out is orange; below it the numbers 4, 4, 5, 5"/>
 
-<h3 id="decoding">Decoding</h3>
-<p>The code says how many times each vertex appears, and so every
-vertex's degree: one more than its count. The vertices that do not
-appear are the leaves of the original tree, and the smallest of them was
-the first one removed, attached to the first label of the code. Join
-them, decrease that label's remaining degree, and if it has dropped to
-one it has become a leaf. Repeat with the next label of the code. The
-last two vertices with degree one are joined to finish.</p>
-<p>In the code $1, 3, 3, 6, 1, 6$ of the figure, the labels
-$0, 2, 4, 5, 7$ are missing. The smallest is $0$, so join it to $1$. Then
-$2$ goes to $3$, and $4$ goes to $3$. Now $3$ doesn't come up again, so it
-is a leaf itself, and as the smallest one it goes to $6$. And so on.</p>
-<p>Each step
-reconstructs exactly the leaf the encoder removed at the same step, which
-is why the two procedures are inverse to each other, and why every one of
-the $n^{n-2}$ sequences gives a different tree. The tests check this for
-every sequence up to $n = 7$ and round trip random trees with $3000$
-vertices.</p>
-<p>A consequence: a uniformly random tree on $n$ vertices has about $n/e$
-leaves, since a leaf is a label missing from $n - 2$ independent uniform
-choices, which happens with probability $(1 - 1/n)^{n-2} \approx 1/e$.
-On $2000$ random trees with $200$ vertices the average was $74.0$.</p>
+<h3 id="decoding">Your Friend Draws the Map</h3>
+<p>He has 4, 4, 5, 5. As there are four numbers, there must be six towns. Which ones don't occur? 1, 2, 3 and 6. <b>A town that doesn't occur is at the end of a road.</b> For if a town has more than one road, at some time a neighbour of it is struck out, and then it is written down.</p>
+<p>The smallest of them is 1, so you have struck that one out first, and its road leads to the first number, 4:</p>
+<table class="steps words">
+<thead><tr><th>numbers left</th><th>smallest that is missing</th><th>so a road</th></tr></thead>
+<tbody>
+<tr><td>4, 4, 5, 5</td><td>1</td><td>1 to 4</td></tr>
+<tr><td>4, 5, 5</td><td>2</td><td>2 to 4</td></tr>
+<tr><td>5, 5</td><td>3</td><td>3 to 5</td></tr>
+<tr><td>5</td><td>4, it doesn't occur any more</td><td>4 to 5</td></tr>
+<tr><td></td><td>5 and 6 are left</td><td class="result">5 to 6</td></tr>
+</tbody>
+</table>
+<p>These are exactly the five roads. Each of his steps is the same as yours. That is why nothing can go wrong.</p>
 
-<h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>André Joyal found a proof of Cayley's formula in 1981 that draws a
-picture instead of peeling leaves. There are $n^n$ functions $f$ from the
-vertices to themselves. Draw each one as arrows $v \to f(v)$: every vertex
-has one arrow out, so the picture is a few cycles with trees hanging into
-them. Now list the vertices that lie on cycles in sorted order, here
-$1, 3, 4, 6$, and write their images $f(1), f(3), f(4), f(6) = 4, 3, 6, 1$
-as a path. Every other vertex keeps its arrow as an edge. The result is a
-tree with a marked start and a marked end, the two ends of the path. Going
-back is just as easy: the path from start to end lists the images, and
-sorting its labels says which vertex each image belongs to. So functions
-and trees with a start and an end are in one-to-one correspondence. There
-are $n^2$ ways to choose the start and the end, so the number of trees is
-$n^n / n^2 = n^{n-2}$:</p>
-<img src="img/joyal.svg" alt="left: the function 0 to 1, 1 to 4, 2 to 3, 3 to 3, 4 to 6, 5 to 4, 6 to 1, 7 to 5 as arrows, with the cycles 1, 4, 6 and the loop at 3 in red; right: the tree it becomes, with the path 4, 3, 6, 1 in red from start to end and the vertices 5, 7, 2 and 0 hanging off it" style="display: block; width: 90%; margin: 2em auto;"/>
+<h3 id="how-many-maps">How Many Maps Are There?</h3>
+<p>From every map come four numbers. And whatever four numbers from 1 to 6 you say, your friend can draw a map from them. Even from 3, 3, 3, 3. Then all the roads lead to town 3. So there are just as many maps as ways to say four numbers from 1 to 6.</p>
+<table class="steps">
+<thead><tr><th>towns</th><th>numbers</th><th>maps</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>1</td><td>3</td></tr>
+<tr><td>4</td><td>2</td><td>4 · 4 = 16</td></tr>
+<tr><td>5</td><td>3</td><td>5 · 5 · 5 = 125</td></tr>
+<tr><td>6</td><td>4</td><td class="result">1,296</td></tr>
+<tr><td>10</td><td>8</td><td>100,000,000</td></tr>
+</tbody>
+</table>
+<p>So for $n$ towns there are $n^{n-2}$. And if you want to draw one at random, simply throw a die four times.</p>
+<p>You also see at once how many roads a town has. It is one more than it occurs in the numbers. The 4 occurs twice, so three roads lead there.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to do:</p>
+<ul>
+<li><b>Draw a network of roads at random between towns that may all be joined.</b> Take this.</li>
+<li><b>Only certain roads are possible.</b> Then take a <a href="../wilson/index.html">walk without a goal</a>.</li>
+<li><b>Count the networks when only certain roads are possible.</b> For that there is a <a href="../matrix-tree/index.html">small table</a>.</li>
+<li><b>Store a network of roads.</b> Usually it is more practical to write down for each town where the road to the capital leads. That is hardly longer, and you can work with it at once.</li>
+<li><b>The cheapest network.</b> See <a href="../minimum-spanning-tree/index.html">seven villages</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Always the smallest one.</b> If you take any town at the end of a road, your friend can't know which one it was.</p>
+<p><b>A town can become the end of a road later.</b> When 1 and 2 are gone, only one road is left at 4. From then on it counts too.</p>
+<p><b>Stop at two towns.</b> If you go on, you say one number too many.</p>
+<p><b>With many towns don't search anew each time.</b> Put all ends into a <a href="../binary-heap/index.html">heap</a>. Then you find the smallest quickly.</p>
+<p>Heinz Prüfer published it in 1918. The number of maps was already known before that. It is named after Arthur Cayley.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(tree) {
-  leaves <- min-heap of the degree-1 vertices
+<pre><code>say(map with n towns) {
   repeat n - 2 times {
-    v <- pop smallest leaf; u <- its neighbour
-    output u; remove v; if deg(u) = 1: push u
+    t <- the smallest town with a single road
+    say where its road leads
+    strike out t and its road
   }
 }
-decode(code) {
-  deg(v) <- 1 + number of times v appears in code
-  leaves <- min-heap of the vertices with deg 1
-  for u in code { v <- pop smallest leaf; add edge v-u; deg(u) <- deg(u) - 1; if deg(u) = 1: push u }
-  add an edge between the last two leaves
+
+draw(numbers) {
+  n <- how many numbers there are + 2
+  for each number c, from the first {
+    t <- the smallest town that isn't used up
+         and doesn't occur in c and what follows
+    draw a road from t to c
+    t is used up
+  }
+  draw a road between the two that are left
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Type a code, any $n - 2$ numbers from $0$ to $n - 1$, and see its
-tree; or draw a random tree, which is just a random code. The encoder
-then reads the code back from the tree.</p>
+<p>Say some numbers and see which map comes out. For four numbers there are the towns 1 to 6. The blue ones are at the end of a road, and they don't occur in the numbers. Try 3, 3, 3, 3 and then 1, 2, 3, 4. Then have one drawn at random with thirty towns.</p>
 '''
 demo_js = ESC + r'''
 
@@ -99,29 +105,29 @@ function pfDraw(n, E, seq) {
     const place = v => { if (!kids[v].length) { X[v] = c++; return; } kids[v].forEach(place); X[v] = (X[kids[v][0]] + X[kids[v][kids[v].length - 1]]) / 2; };
     place(root);
     const maxD = Math.max(...depth), px = v => 20 + X[v] / Math.max(1, c - 1) * 440, py = v => 20 + depth[v] * (220 / Math.max(1, maxD));
-    let svg = '<svg viewBox="0 0 480 260" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the tree">';
+    let svg = '<svg viewBox="0 0 480 260" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the map">';
     E.forEach(([a, b]) => svg += '<line x1="' + px(a) + '" y1="' + py(a) + '" x2="' + px(b) + '" y2="' + py(b) + '" stroke="black"/>');
     const r = n > 30 ? 6 : 12;
-    for (let v = 0; v < n; v++) svg += '<circle cx="' + px(v) + '" cy="' + py(v) + '" r="' + r + '" fill="' + (adj[v].length === 1 ? '#dde6ff' : 'white') + '" stroke="black"/>' + (n <= 30 ? '<text x="' + px(v) + '" y="' + (py(v) + 4) + '" text-anchor="middle" font-size="12">' + v + '</text>' : '');
+    for (let v = 0; v < n; v++) svg += '<circle cx="' + px(v) + '" cy="' + py(v) + '" r="' + r + '" fill="' + (adj[v].length === 1 ? '#dde6ff' : 'white') + '" stroke="black"/>' + (n <= 30 ? '<text x="' + px(v) + '" y="' + (py(v) + 4) + '" text-anchor="middle" font-size="13">' + (v + 1) + '</text>' : '');
     document.getElementById('pffig').innerHTML = svg + '</svg>';
 }
 function pfFromCode() {
     const out = document.getElementById('pfnote');
     try {
-        const seq = document.getElementById('pfc').value.split(/[\s,]+/).filter(Boolean).map(Number), n = seq.length + 2;
-        if (seq.some(v => !Number.isInteger(v) || v < 0 || v >= n)) throw new Error('a code of length ' + (n - 2) + ' uses the labels 0 to ' + (n - 1));
+        const seq = document.getElementById('pfc').value.split(/[\s,]+/).filter(Boolean).map(v => Number(v) - 1), n = seq.length + 2;
+        if (seq.some(v => !Number.isInteger(v) || v < 0 || v >= n)) throw new Error('With ' + (n - 2) + ' numbers there are ' + n + ' towns, so only 1 to ' + n + ' are possible.');
         const E = decode(seq, n), back = encode(n, E);
         pfDraw(n, E, seq);
         const leaves = Array.from({ length: n }, (_, v) => v).filter(v => !seq.includes(v));
-        out.innerHTML = n + ' vertices; the leaves (blue) are the labels missing from the code: ' + leaves.join(', ') + '. Encoding the tree gives back ' + back.join(', ') + (JSON.stringify(back) === JSON.stringify(seq) ? ', the same code.' : ', which DIFFERS.') + ' There are ' + n + '<sup>' + (n - 2) + '</sup> = ' + (BigInt(n) ** BigInt(n - 2)).toLocaleString('en') + ' trees on ' + n + ' vertices.';
+        out.innerHTML = 'There are ' + n + ' towns. The blue ones don’t occur in the numbers, ' + leaves.map(v => v + 1).join(', ') + '. If you take the map apart again, ' + (JSON.stringify(back) === JSON.stringify(seq) ? 'the same numbers come out' : 'OTHER NUMBERS COME OUT, ' + back.map(v => v + 1).join(', ')) + '. Between ' + n + ' towns there are ' + n + '<sup>' + (n - 2) + '</sup> = ' + (BigInt(n) ** BigInt(n - 2)).toLocaleString('en') + ' maps.';
     } catch (e) { out.textContent = String(e.message || e); }
 }
-function pfRandom() { const n = +document.getElementById('pfn').value; document.getElementById('pfc').value = Array.from({ length: n - 2 }, () => Math.floor(Math.random() * n)).join(', '); pfFromCode(); }
+function pfRandom() { const n = +document.getElementById('pfn').value; document.getElementById('pfc').value = Array.from({ length: n - 2 }, () => 1 + Math.floor(Math.random() * n)).join(', '); pfFromCode(); }
 '''
 demo_html = r'''
 <div id="demo">
-  <p><label>code <input id="pfc" value="1, 3, 3, 6, 1, 6" size="30" onchange="pfFromCode()" /></label> <button onClick="pfFromCode()">Decode</button></p>
-  <p><label>random tree on <select id="pfn"><option>8</option><option selected>14</option><option>30</option><option>80</option></select> vertices</label> <button onClick="pfRandom()">Random</button></p>
+  <p><label>numbers <input id="pfc" value="4, 4, 5, 5" size="30" onchange="pfFromCode()" /></label> <button onClick="pfFromCode()">Draw the map</button></p>
+  <p><label>at random with <select id="pfn"><option>8</option><option selected>14</option><option>30</option><option>80</option></select> towns</label> <button onClick="pfRandom()">Draw one</button></p>
   <div id="pffig"></div>
   <p id="pfnote"></p>
 </div>'''

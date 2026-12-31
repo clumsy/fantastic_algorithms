@@ -1,36 +1,22 @@
-"""Priority sampling of ten weighted items with k = 4: priorities, the threshold, and the estimates."""
-import random
+"""priorities: the points of the six invoices, and the bar at the points of the first one that isn't kept."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Plain
 
-ITEMS = [("a", 40), ("b", 3), ("c", 12), ("d", 1), ("e", 7), ("f", 25), ("g", 2), ("h", 9), ("i", 4), ("j", 15)]
-K = 4
-rnd = random.Random(10)
-pr = [(key, w, w / (1 - rnd.random())) for key, w in ITEMS]
-order = sorted(pr, key=lambda t: -t[2])
-tau = order[K][2]
-kept = {t[0] for t in order[:K]}
-X0, Y0, RH = 40, 40, 26
-s = SVG(760, Y0 + len(ITEMS) * RH + 70)
-qmax = max(t[2] for t in pr)
-sx = lambda v: 140 + 440 * v / qmax
-s.text(X0, Y0 - 14, "item  weight", anchor="start", size=12, color="gray")
-s.text(sx(0), Y0 - 14, Tex("priority = weight $/\\,u$"), anchor="start", size=12, color="gray")
-s.text(700, Y0 - 14, "estimate", size=12, color="gray")
-for r, (key, w, q) in enumerate(order):
-    y = Y0 + r * RH
-    on = key in kept
-    col = "blue" if on else "gray"
-    s.text(X0 + 8, y + 17, key, color=col)
-    s.text(X0 + 62, y + 17, w, anchor="end", color=col)
-    s.rect(sx(0), y + 5, sx(q) - sx(0), RH - 10, stroke=col, fill=col)
-    s.text(sx(q) + 6, y + 17, f"{q:.1f}", anchor="start", size=11, color=col)
-    if on: s.text(700, y + 17, f"{max(w, tau):.1f}", color="blue")
-x = sx(tau)
-s.line(x, Y0 - 4, x, Y0 + len(ITEMS) * RH + 4, color="red", dash=True, arrow=False)
-s.text(x, Y0 + len(ITEMS) * RH + 22, f"τ = {tau:.1f}, the (k+1)-th priority", color="red", size=13)
-est = sum(max(w, tau) for key, w, q in pr if key in kept)
-s.text(X0, Y0 + len(ITEMS) * RH + 50, f"estimated total {est:.1f}; true total {sum(w for _, w in ITEMS)}", anchor="start", size=13)
+AMOUNT, DRAWN = dict(A=90, B=40, C=10, D=8, E=6, F=6), dict(A=0.6, B=0.5, C=0.8, D=0.2, E=0.3, F=0.9)
+points = {n: a / DRAWN[n] for n, a in AMOUNT.items()}
+order = sorted(points, key=points.get, reverse=True)
+kept, bar = order[:3], points[order[3]]
+assert kept == ["A", "B", "D"] and round(bar, 6) == 20 and sum(max(AMOUNT[n], bar) for n in kept) == 150
+B, C, X0 = 250, 80, 34
+s = SVG(X0 + 6 * C + 10, 290)
+H = lambda v: v * 1.42
+for k, (n, p) in enumerate(points.items()):
+    on = n in kept; x = X0 + k * C + 14
+    s.rect(x, B - H(p), C - 28, H(p), stroke="blue" if on else "#999999", fill="#dde6ff" if on else "#eeeeee", sw=2)
+    s.text(x + C / 2 - 14, B - H(max(p, bar)) - 9, Plain(f"{p:.1f}".rstrip("0").rstrip(".") if p != 150 else "150"), size=19, color="blue" if on else "gray")
+    s.text(x + C / 2 - 14, B + 26, Plain(n), size=20)
+s.line(X0 - 24, B - H(bar), X0 + 6 * C, B - H(bar), color="darkorange", dash=True, arrow=False, sw=2.6)
+s.text(X0 + 6 * C - 2, B - H(bar) - 34, Plain("the bar"), size=19, color="darkorange", anchor="end")
+s.line(X0 - 24, B, X0 + 6 * C, B, color="gray", arrow=False)
 s.save("img/priorities.svg")
-print([(k, w, round(q, 2)) for k, w, q in order], "tau", tau, "est", est)

@@ -1,36 +1,29 @@
-"""Implication graph of (a or b)(not a or c)(not b or not c)(not c or d)(b or not d) with its components."""
-CL = [("a", "b"), ("-a", "c"), ("-b", "-c"), ("-c", "d"), ("b", "-d")]
-neg = lambda x: x[1:] if x.startswith("-") else "-" + x
-lab = lambda x: ("¬" + x[1:]) if x.startswith("-") else x
-nodes = sorted({y for c in CL for x in c for y in (x, neg(x))}, key=lambda s: (s.lstrip("-"), s.startswith("-")))
-edges = []
-for a, b in CL: edges += [(neg(a), b), (neg(b), a)]
-adj = {v: [] for v in nodes}
-for u, v in edges: adj[u].append(v)
-idx, low, on, st, comp, c = {}, {}, set(), [], {}, [0]
-def dfs(v):
-    idx[v] = low[v] = len(idx); st.append(v); on.add(v)
-    for w in adj[v]:
-        if w not in idx: dfs(w); low[v] = min(low[v], low[w])
-        elif w in on: low[v] = min(low[v], idx[w])
-    if low[v] == idx[v]:
-        while True:
-            w = st.pop(); on.discard(w); comp[w] = c[0]
-            if w == v: break
-        c[0] += 1
-for v in nodes:
-    if v not in idx: dfs(v)
-val = {x: comp[x] < comp[neg(x)] for x in nodes if not x.startswith("-")}
-sizes = {}
-for v, k in comp.items(): sizes.setdefault(k, []).append(v)
-COL = ["blue", "darkgreen", "darkorange", "purple", "teal", "brown", "magenta", "navy"]
-with open("dot/implications.dot", "w") as f:
-    f.write('digraph g {\n  rankdir=LR; nodesep=0.3;\n  node [fontname="Times", shape=circle, width=0.45, fixedsize=true];\n  edge [arrowsize=0.6];\n')
-    for v in nodes:
-        true = val[v] if not v.startswith("-") else not val[v[1:]]
-        col = COL[comp[v] % len(COL)] if len(sizes[comp[v]]) > 1 else "black"
-        f.write(f'  "{v}" [label="${lab(v)}$", color={col}, fontcolor={col}, penwidth={2.5 if true else 1}, style="{"filled" if true else ""}", fillcolor="#eeeeee"];\n')
-    for u, v in edges:
-        f.write(f'  "{u}" -> "{v}";\n')
-    f.write("}\n")
-print("components", sizes, "assignment", val)
+"""arrows: two boxes for each of the four guests and the two arrows of each rule; the ring at the end of the arrows is blue."""
+import sys
+sys.path.insert(0, "../tools")
+from svg import SVG, Plain
+
+RULES = [("Ann", "Bob"), ("-Ann", "Cy"), ("-Bob", "-Cy"), ("-Cy", "Dora"), ("-Dora", "Bob")]
+no = lambda x: x[1:] if x[0] == "-" else "-" + x
+ARROWS = [(no(a), b) for a, b in RULES] + [(no(b), a) for a, b in RULES]
+AT = {"Ann": (50, 108), "Cy": (140, 34), "-Bob": (140, 182), "Dora": (262, 34), "-Dora": (262, 182), "Bob": (384, 34), "-Cy": (384, 182), "-Ann": (474, 108)}
+
+
+def reach(x):
+    seen, todo = {x}, [x]
+    while todo:
+        y = todo.pop()
+        for a, b in ARROWS:
+            if a == y and b not in seen: seen.add(b); todo.append(b)
+    return seen
+
+
+true = {x for x in AT if x in reach(no(x))}
+assert true == {"Bob", "-Cy", "-Ann"} and all(reach(x) == true for x in true) and reach("Ann") == set(AT)
+W, H = 80, 38
+s = SVG(524, 218)
+for a, b in ARROWS:
+    (x1, y1), (x2, y2) = AT[a], AT[b]; dx, dy = x2 - x1, y2 - y1; t = min((W / 2 + 3) / abs(dx) if dx else 9, (H / 2 + 3) / abs(dy) if dy else 9)
+    s.line(x1 + dx * t, y1 + dy * t, x2 - dx * t, y2 - dy * t, color="blue" if {a, b} <= true else "#777777", sw=2.2 if {a, b} <= true else 1.6)
+for x, (cx, cy) in AT.items(): on = x in true; s.rect(cx - W / 2, cy - H / 2, W, H, stroke="blue" if on else "black", fill="#dde6ff" if on else "white", sw=2.2 if on else 1.4); s.text(cx, cy + 7, Plain(x.replace("-", "no ")), size=18)
+s.save("img/arrows.svg")

@@ -2,91 +2,111 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>People stand in a hall in groups. "Everybody with a dog, step
-forward!" Every group that has dog owners in it is now two groups.
-Nobody else had to move, and nobody had to count the groups.</p>
-<p>This is partition refinement: maintaining a partition
-of a set into classes, and splitting every class by a pivot set $S$
-into the part inside $S$ and the part outside, in time proportional
-to $|S|$ alone. That one operation drives Hopcroft's minimisation of
-finite automata, lexicographic BFS for recognising chordal graphs,
-graph isomorphism heuristics and the "refine until stable" loop of many
-static analyses. I'm fond of it because a split that looks like it must
-touch whole classes is done by swapping a few array entries.</p>
+<p>People are standing in a hall in groups. Somebody calls, "Everybody with a dog, step forward!" In each group some step forward and some stay behind. So every group with both kinds in it has become two.</p>
+<p>That is easy. But imagine a million people, and only three have a dog. Do you have to go through all the groups? It would be nice if only <b>those three had to move</b>, and nobody else even had to be asked.</p>
+<p>It can be done. Everybody stands in one long row, and each group is a piece of it. Whoever is called changes places with somebody at the front of the group. That's all.</p>
+<p>What is it good for? For finding out what is really different. You keep asking questions, and in the end only those who answer everything alike stand together. That is how programs are made smaller, and how parts of a program that do the same are found.</p>
+<p>I like it because only those who are called have any work.</p>
 
-<h3 id="classes-as-slices">Classes as Slices</h3>
-<p>Keep all elements in one array, each class a contiguous slice of it,
-plus, for every element, its position and its class. To refine by $S$,
-move each element of $S$ to the front of its class's slice by swapping
-it with the element there, and count how many moved. Afterwards every
-class $c$ met by $S$ is two adjacent slices: the moved elements, which
-become a new class, and the rest, which keep the number $c$. Classes not
-met by $S$ are never looked at, and a class lying entirely inside $S$
-stays whole. The cost is $O(|S|)$.</p>
-<p>Take the classes $\{0, 1, 2\}$ and $\{3, 4, 5, 6\}$ and refine by
-$S = \{2, 5\}$. In the array $0, 1, 2, 3, 4, 5, 6$, element $2$ swaps
-with $0$ and element $5$ with $3$, which gives $2, 1, 0, 5, 4, 3, 6$. The
-classes are now $\{2\}$, $\{1, 0\}$, $\{5\}$ and $\{4, 3, 6\}$, after two
-swaps.</p>
+<h3 id="classes-as-slices">Seven People in a Row</h3>
+<p>There are two groups. Ann, Bob and Cleo stand together, and next to them Dan, Eve, Finn and Gus. Cleo and Eve have a dog.</p>
+<p>Cleo is called. She changes places with the first of her group, and that is Ann. Then Eve. She changes places with the first of hers, and that is Dan. Now those with a dog stand at the front of each group, and you only have to draw a new line behind them:</p>
+<table class="steps words">
+<thead><tr><th>who is called</th><th>the row</th></tr></thead>
+<tbody>
+<tr><td></td><td>Ann, Bob, Cleo | Dan, Eve, Finn, Gus</td></tr>
+<tr><td>with a dog: Cleo, Eve</td><td><b>Cleo</b> | Bob, Ann | <b>Eve</b> | Dan, Finn, Gus</td></tr>
+<tr><td>with glasses: Ann, Bob, Gus</td><td>Cleo | <b>Ann, Bob</b> | Eve | <b>Gus</b> | Finn, Dan</td></tr>
+</tbody>
+</table>
+<p>In the third row everybody in the group of Ann and Bob has glasses. So nobody is left behind, and the group stays as it was. Cleo and Eve weren't called, and nobody has even looked at their groups.</p>
+<img src="img/hall.svg" alt="seven people in a row in two groups; Cleo changes places with Ann and Eve with Dan; below, after that, there are four groups, and the two new ones with a dog are orange"/>
+<p>For this you need three small lists. Who stands at which place, where each person stands, and to which group each belongs. If three people are called, there are three swaps, however large the groups are.</p>
 
-<h3 id="minimising-an-automaton">Minimising an Automaton</h3>
-<p>Two states of a deterministic automaton are equivalent when every
-input string leads both to acceptance or both to rejection. Start with
-two classes, accepting and rejecting states. Whenever, for some letter
-$a$, the states whose $a$-transition enters a class $C$ cut another
-class in two, split it: those states behave differently. Repeat until
-nothing splits. Here states $0$ and $2$ (blue) end up equivalent: both
-go to $1$ on a and to $2$ on b, so they can be merged, while every
-other state is distinguished by some suffix:</p>
-<img src="img/dfa.svg" alt="a six-state automaton; states 0 and 2 have the same colour" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>Hopcroft's insight is which splitters to process. After a class
-splits, only the smaller half needs to be used as a splitter again,
-since splitting by the larger half and by the whole old class is
-implied. Each state is then in a splitter at most $\log_2 n$ times, and
-the algorithm runs in $O(nk \log n)$ for $n$ states and $k$ letters. The
-demo's code agreed with a simple Moore-style fixed point on $300$
-random automata.</p>
+<h3 id="minimising-an-automaton">Which Fields Are Really Different?</h3>
+<p>Here is a small game with five fields and two buttons, left and right. Each button takes you to another field. On field 5 you win:</p>
+<table class="steps">
+<thead><tr><th>field</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+<tbody>
+<tr><td>left</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>right</td><td>3</td><td>4</td><td>3</td><td>5</td><td>3</td></tr>
+</tbody>
+</table>
+<p>Are all five needed? Perhaps two of them do exactly the same, and then one is enough. Put all fields into one group, and ask questions until nothing changes any more:</p>
+<table class="steps words">
+<thead><tr><th>who steps forward?</th><th>who</th><th>groups</th></tr></thead>
+<tbody>
+<tr><td>whoever wins</td><td>5</td><td>5 | 1, 2, 3, 4</td></tr>
+<tr><td>whoever gets to 5 with "right"</td><td>4</td><td>5 | 4 | 1, 2, 3</td></tr>
+<tr><td>whoever gets to 4 with "right"</td><td>2</td><td>5 | 4 | 2 | 1, 3</td></tr>
+<tr><td>whoever gets to 2 with "left"</td><td>all</td><td class="result">5 | 4 | 2 | 1, 3</td></tr>
+</tbody>
+</table>
+<p>Fields 1 and 3 stay together. Whatever buttons you press, from both of them you win or lose in just the same way. So you can make one field of them, and the game has only four.</p>
+<p>Programs that search in texts are full of such games. There they often have thousands of fields, and afterwards perhaps a tenth of them.</p>
+
+<h3 id="only-the-smaller-half">Only Ask About the Smaller Half</h3>
+<p>Whenever a group falls in two, you can ask with both halves, "who gets there?" But one of them is enough. If you know who gets to the whole old group and who gets to the one half, you also know who gets to the other.</p>
+<p>So always take the smaller half. Each time a field is part of a question again, its group is at most half as large as before. For a thousand fields that can happen only ten times, and for a million twenty times.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on whether groups fall apart or grow together:</p>
+<ul>
+<li><b>Large groups fall into smaller and smaller ones.</b> Take this.</li>
+<li><b>Small groups become larger ones.</b> Then take <a href="../union-find/index.html">union-find</a>. It is the opposite.</li>
+<li><b>Only a few questions and not many people.</b> Then simply make new lists each time.</li>
+<li><b>All answers are known beforehand.</b> Then write down for each person all answers one after the other, and sort by that.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Call nobody twice.</b> If Cleo is called again, she swaps with somebody who was already right.</p>
+<p><b>If everybody steps forward,</b> the group stays as it is. Otherwise you get an empty group.</p>
+<p><b>Write down both places when you swap.</b> The person who has to make room has a new place too.</p>
+<p><b>The order in the row gets mixed up.</b> If it matters to you, you need another way.</p>
+<p>John Hopcroft found the trick with the smaller half in 1971. In books the method is called partition refinement, and the game with the fields is called an automaton.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>refine(S) {
-  for x in S {
-    c <- class(x)
-    swap x with the element at start(c) + moved(c); moved(c) += 1
+<pre><code>step_forward(called) {
+  for each x in called {
+    g <- the group of x
+    swap x with the one at start[g] + forward[g]
+    forward[g] <- forward[g] + 1
   }
-  for each class c with 0 < moved(c) < size(c):
-    split the first moved(c) elements of c into a new class
+  for each group g from which somebody was called
+    if not everybody in it was called
+      make a new group of the first forward[g]
 }
 
-minimise(dfa) {
-  P <- {accepting, others}; W <- all classes of P
-  while W not empty {
-    take C from W
-    for each letter a {
-      for each split (old, new) made by refine(states with an a-edge into C) {
-        if old in W then add new to W else add the smaller of old, new to W
-      }
+which_are_the_same(fields, buttons) {
+  groups <- those that win, all the others
+  to_ask <- both groups
+  while to_ask isn't empty {
+    take a group T from it
+    for each button b {
+      step_forward(the fields that get to T with b)
+      for each group that has fallen in two
+        add the smaller half to to_ask
+        (or both, if the whole was still in it)
     }
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw a random automaton and see its states grouped
-into equivalence classes, or type pivot sets and refine a partition of
-$0$ to $9$ step by step.</p>
+<p>Ten people have the numbers 0 to 9. Type in who has to step forward, and look at the row below. How many questions do you need until everybody stands alone? Below that is a game with twelve fields, and many of them do just the same.</p>
 '''
 demo_js = ESC + r'''
 
 let prP = null;
-function prReset() { prP = new Partition(10); prShow('one class'); }
+function prReset() { prP = new Partition(10); prShow('All of them stand together'); }
 function prShow(msg) {
     const classes = Array.from({ length: prP.count }, (_, c) => '{' + prP.members(c).sort((a, b) => a - b).join(' ') + '}');
-    document.getElementById('prout').innerHTML = '<p>' + escapeHtml(msg) + ': ' + classes.join('  ') + '</p><p style="font-family: monospace;">array: ' + prP.elems.join(' ') + '</p>';
+    document.getElementById('prout').innerHTML = '<p>' + escapeHtml(msg) + '. The groups are ' + classes.join(' ') + '.</p><p>The row: <span style="font-family: monospace;">' + prP.elems.join(' ') + '</span></p>';
 }
 function prRefine() {
     const S = [...new Set(document.getElementById('prset').value.split(/[\s,]+/).map(Number).filter(x => Number.isInteger(x) && x >= 0 && x < 10))];
     const splits = prP.refine(S);
-    prShow('refined by {' + S.join(' ') + '}, ' + splits.length + ' class' + (splits.length === 1 ? '' : 'es') + ' split');
+    prShow((S.length === 0 ? 'Nobody has' : S.join(', ') + (S.length === 1 ? ' has' : ' have')) + ' stepped forward, and ' + (splits.length === 0 ? 'no group has' : splits.length === 1 ? 'one group has' : splits.length + ' groups have') + ' fallen in two');
 }
 function prDFA() {
     // a random 4-state automaton, blown up to 12 states by giving each state copies
@@ -98,16 +118,16 @@ function prDFA() {
     const cls = minimizeDFA(n, ['a', 'b'], delta, acc), groups = new Map();
     cls.forEach((c, q) => { if (!groups.has(c)) groups.set(c, []); groups.get(c).push(q); });
     const rows = delta.map((d, q) => '<tr><td>' + q + (acc[q] ? ' *' : '') + '</td><td>' + d[0] + '</td><td>' + d[1] + '</td><td>' + cls[q] + '</td></tr>').join('');
-    document.getElementById('prdfa').innerHTML = '<table class="trace"><tr><th>state</th><th>on a</th><th>on b</th><th>class</th></tr>' + rows + '</table><p>* accepting. ' + n + ' states, ' + groups.size + ' after minimisation: ' + [...groups.values()].map(g => '{' + g.join(' ') + '}').join(' ') + '. (It was built as copies of a 4-state automaton.)</p>';
+    document.getElementById('prdfa').innerHTML = '<table class="trace"><tr><th>field</th><th>left</th><th>right</th><th>group</th></tr>' + rows + '</table><p>On fields with a * you win. Of the ' + n + ' fields only ' + groups.size + ' are really different: ' + [...groups.values()].map(g => '{' + g.join(' ') + '}').join(' ') + '.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>pivot set <input type="text" id="prset" value="1 3 5 7 9" size="16" /></label>
-  <button onClick="prRefine()">Refine</button>
-  <button onClick="prReset()">Reset</button>
+  <label>step forward <input type="text" id="prset" value="1 3 5 7 9" size="16" /></label>
+  <button onClick="prRefine()">Call them</button>
+  <button onClick="prReset()">Start again</button>
   <div id="prout"></div>
-  <button onClick="prDFA()">Minimise a random automaton</button>
+  <button onClick="prDFA()">Another game</button>
   <div id="prdfa"></div>
 </div>'''
 further = [

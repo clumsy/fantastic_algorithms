@@ -1,63 +1,41 @@
-"""The suffix tree of banana$: every suffix is a root-to-leaf path, edges carry substrings,
-internal nodes are where suffixes branch; suffix links (dashed) join 'ana' to 'na' to 'a'."""
+"""tree: all endings of cocoa from left to right, with the fork furthest along in blue and the sign between the two forks in orange."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-s = "banana$"
-# build a naive suffix tree (compressed trie) for drawing
-root = {}
-for i in range(len(s)):
-    node, suf = root, s[i:]
-    node.setdefault(suf, {"#": i})
-def compress(d):
-    # turn a dict of suffix strings into a compressed trie
-    out = {}
-    groups = {}
-    for k, v in d.items():
-        groups.setdefault(k[0], []).append((k, v))
-    for c, items in groups.items():
-        if len(items) == 1:
-            k, v = items[0]; out[k] = v; continue
-        p = items[0][0]
-        for k, _ in items:
-            j = 0
-            while j < len(p) and j < len(k) and p[j] == k[j]: j += 1
-            p = p[:j]
-        out[p] = compress({k[len(p):]: v for k, v in items})
+WORD = "cocoa"
+endings = [WORD[i:] for i in range(5)]
+
+
+def tree(es, done=0):                             # [(label, end or None, branches)]
+    out = []
+    for c in sorted({e[done] for e in es}, key=lambda c: "coa".index(c)):
+        g = [e for e in es if e[done] == c]; k = done + 1
+        if len(g) == 1: out.append((g[0][done:], g[0], [])); continue
+        while len({e[k:k + 1] for e in g}) == 1: k += 1
+        out.append((g[0][done:k], None, tree(g, k)))
     return out
-T = compress(root)
-pos, edges, labels, X = {}, [], {}, [0]
-def place(d, path, depth):
-    kids = sorted(d.items())
-    xs = []
-    for k, v in kids:
-        if "#" in v and len(v) == 1:
-            x = X[0]; X[0] += 1; pos[path + k] = (x, depth + 1); labels[path + k] = v["#"]
-        else:
-            x = place(v, path + k, depth + 1); pos[path + k] = (x, depth + 1)
-        edges.append((path, path + k, k)); xs.append(x)
-    return sum(xs) / len(xs)
-rx = place(T, "", 0); pos[""] = (rx, 0)
-s2 = SVG(480, 276)
-P = lambda k: (30 + pos[k][0] * 70, 25 + pos[k][1] * 62)
-for a, b, k in edges:
-    (x1, y1), (x2, y2) = P(a), P(b)
-    s2.line(x1, y1, x2, y2, color="black", arrow=False)
-    L = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5; nx, ny = (y2 - y1) / L, -(x2 - x1) / L
-    t = 0.62 if a == "" else 0.5
-    s2.text(x1 + t * (x2 - x1) + 10 * nx, y1 + t * (y2 - y1) + 10 * ny + 4, k, size=12, color="blue")
-for k, (x, y) in pos.items():
-    (px, py) = P(k)
-    if k in labels:
-        s2.rect(px - 9, py - 9, 18, 18, stroke="black", fill="#eeeeee"); s2.text(px, py + 4, labels[k], size=11)
-    else:
-        s2.circle(px, py, 8, stroke="black", fill="white" if k else "black")
-for a, b in (("ana", "na"), ("na", "a")):
-    if a in pos and b in pos:
-        (x1, y1), (x2, y2) = P(a), P(b)
-        s2.path(f"M{x1},{y1} Q{(x1 + x2) / 2},{min(y1, y2) - 40} {x2 + (8 if x2 < x1 else -8)},{y2 - 6}", color="red", dash=True, arrow=True)
-s2.text(14, 252, "squares: where each suffix starts; blue: edge labels, substrings of the text", size=11, color="gray", anchor="start")
-s2.text(14, 268, "dashed red: suffix links from ana to na to a, which Ukkonen follows instead of rescanning", size=11, color="gray", anchor="start")
-s2.save("img/banana.svg")
-print(sorted(pos))
+
+
+T = tree(endings)
+assert [(a, [b[0] for b in kids]) for a, _, kids in T] == [("co", ["coa", "a"]), ("o", ["coa", "a"]), ("a", [])]
+s = SVG(470, 232); X = (24, 170, 322); row = [0]
+forks = {}
+
+
+def draw(kids, x, y, depth, path):
+    for lab, end, sub in kids:
+        if end: yy = 24 + 44 * row[0]; row[0] += 1; xx = X[2]
+        else: r = row[0]; yy = 24 + 44 * (r + (len(sub) - 1) / 2); xx = X[depth + 1]
+        s.line(x, y, xx, yy, color="#777777", arrow=False, sw=1.6)
+        mx, my = x + (xx - x) * 0.55, y + (yy - y) * 0.55; s.circle(mx, my, 13, stroke="none", fill="white"); s.text(mx, my + 6, Plain(lab), size=19)
+        if end: s.rect(xx - 6, yy - 6, 12, 12, fill="#eeeeee", sw=1.4); s.text(xx + 18, yy + 6, Plain(end), size=18, color="gray", anchor="start"); s.text(xx + 80, yy + 6, Plain(f"from {WORD.index(end) + 1}"), size=16, color="gray", anchor="start")
+        else: forks[path + lab] = (xx, yy); draw(sub, xx, yy, depth + 1, path + lab)
+
+
+draw(T, X[0], 112, 0, "")
+s.circle(X[0], 112, 7, fill="black")
+(ax, ay), (bx, by) = forks["co"], forks["o"]
+s.path(f"M{ax + 4},{ay + 11} C{ax + 24},{ay + 34} {bx + 24},{by - 34} {bx + 6},{by - 12}", color="darkorange", dash=True, sw=2)
+for f, (x, y) in forks.items(): on = f == max(forks, key=len); s.circle(x, y, 9, stroke="blue" if on else "black", fill="#dde6ff" if on else "white", sw=2.4 if on else 1.6)
+s.save("img/tree.svg")

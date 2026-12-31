@@ -28,5 +28,10 @@ module.exports = (C, { R }) => {
         ok(res.sourceSide[s] && !res.sourceSide[tt] && E.reduce((a, [u, v, c]) => a + (res.sourceSide[u] && !res.sourceSide[v] ? c : 0), 0) === want, 'min cut');
         maxOps = Math.max(maxOps, res.relabels);
     }
+    {
+    // the post's single basin: what happens, one after the other
+    const story = []; const one = C.pushRelabel(3, [[0, 1, 5], [1, 2, 3]], 0, 2, st => story.push(st.kind === 'push' ? 'run ' + st.amount + ' ' + st.u + st.v : 'raise ' + st.from + '-' + st.h[st.u]));
+    ok(one.value === 3 && story.join(', ') === 'run 5 01, raise 0-1, run 3 12, raise 1-4, run 2 10', 'one basin: ' + story.join(', '));
+    }
     return 'max flows, flow conservation and minimum cuts match Edmonds-Karp on 800 random networks';
 };

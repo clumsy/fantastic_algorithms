@@ -23,5 +23,12 @@ module.exports = (C, { R }) => {
     const N = 1000, colour = Array.from({ length: N * N }, () => Math.random() < 0.5 ? 0 : 1), adj = Array.from({ length: N * N }, () => []);
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const u = r * N + c; for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < N && cc < N) adj[u].push([rr * N + cc, colour[rr * N + cc]]); } }
     const st = { settled: 0 }, d = C.zeroOneBFS(N * N, adj, 0, st);
+    {
+    // the post's maze: the row after each cell that is taken, up to m, and the exit
+    const plan = ['..#..', '#.#.#', '...#.'], near = Array.from({ length: 15 }, () => []);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) if (plan[r + a] && plan[r + a][c + b]) near[r * 5 + c].push([(r + a) * 5 + c + b, plan[r + a][c + b] === '#' ? 1 : 0]);
+    const told = [], cell = v => 'abcdefghijklmno'[v]; C.zeroOneSteps(15, near, 0).forEach(f => { if (f.line === 2) told.push(cell(f.u)); if (f.line) told[told.length - 1] = told[told.length - 1][0] + ':' + f.dq.map(cell).join(''); });
+    ok(told.slice(0, 6).join(' ') === 'a:bf b:gfc g:lfch l:kmfch k:mfch m:fchn' && C.zeroOneBFS(15, near, 0)[14] === 1, 'the row: ' + told);
+    }
     return '1000 x 1000 grid, entering a cell costs its colour: distance to the far corner ' + d[N * N - 1];
 };

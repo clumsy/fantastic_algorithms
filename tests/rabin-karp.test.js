@@ -18,5 +18,9 @@ module.exports = (C, { R }) => {
     C.rabinKarp(text, 'abcdabcdab', undefined, st);
     const sb = { checks: 0, collisions: 0 }; C.rabinKarp(text.slice(0, 20000), 'abcdabcdab', 1, sb);
     ok(st.collisions === 0, 'random base collisions ' + st.collisions);
+    {
+    // the post's digits: found once, and with the simple sum there is one false alarm
+    const sum = { checks: 0, collisions: 0 }; ok(C.rabinKarp('1432718314', '314', 1, sum).join() === '7' && sum.checks === 2 && sum.collisions === 1, 'three one four');
+    }
     return 'random base: ' + st.checks + ' candidate windows, ' + st.collisions + ' collisions in 1e6; base 1 (a sum of characters): ' + sb.collisions + ' collisions in 2e4';
 };

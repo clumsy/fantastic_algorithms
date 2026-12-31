@@ -31,34 +31,6 @@ def ee_swap():
     return pic(*out, h=86)
 
 
-# ---------------------------------------------------------------- Stoer-Wagner
-def sw_order():
-    p = {"a": (24, 60), "b": (90, 20), "c": (90, 100), "d": (180, 60)}
-    e = [("a", "b", "3"), ("a", "c", "1"), ("b", "c", "2"), ("b", "d", "1"), ("c", "d", "4")]
-    out = [edge(*p[x][:2], *p[y][:2], r=12, color="#999999", label=w) for x, y, w in e]
-    order = {"a": "1", "b": "2", "c": "3", "d": "4"}
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=12, stroke=Rd if k == "d" else B))
-        out.append(lab(x + 16 if y < 60 else x, y - 8 if y < 60 else y + 26, f"#{order[k]}", Rd if k == "d" else B, anchor="start" if y < 60 else "middle"))
-    out.append(lab(212, 112, "w = 5", Rd, anchor="end"))
-    return pic(*out, h=128)
-
-
-# ---------------------------------------------------------------- segment intersection
-def si_sweep():
-    segs = [((0.05, 0.2), (0.9, 0.75), B), ((0.1, 0.85), (0.85, 0.15), G), ((0.3, 0.5), (0.95, 0.55), O)]
-    X = lambda p: (12 + p[0] * 196, 8 + (1 - p[1]) * 96)
-    out = []
-    for a, b, c in segs:
-        out.append(L(*X(a), *X(b), color=c, w=2))
-    sx = 0.38
-    out.append(L(X((sx, 0))[0], 4, X((sx, 0))[0], 108, color=Gy, w=1.2, dash=True))
-    out.append(lab(X((sx, 0))[0] + 4, 118, "sweep", Gy, anchor="start"))
-    out.append(C(*X((0.455, 0.49)), 4, fill=Rd, stroke=Rd))
-    out.append(lab(X((0.455, 0.49))[0] + 8, X((0.455, 0.49))[1] + 16, "next", Rd, anchor="start"))
-    return pic(*out, h=122)
-
-
 # ---------------------------------------------------------------- Delaunay
 def del_flip():
     A, Bp, Cp, D = (30, 70), (110, 18), (190, 70), (110, 104)
@@ -205,7 +177,26 @@ def mcf_back():
     return pic(*out, lab(44, 92, "5", O, size=15), lab(98, 56, Plain("−1"), O, anchor="end", size=15), lab(176, 32, "5", O, size=15), h=106)
 
 
+# ---------------------------------------------------------------- Segment Intersection by Sweep
+def si_side_by_side():
+    # under the ruler two sticks are side by side, just before they cross
+    return pic(L(14, 26, 206, 78, color=O, w=3), L(14, 74, 206, 30, color=O, w=3), L(14, 98, 206, 94, color="#999999", w=2.4), L(74, 6, 74, 104, color=B, w=2, dash=True), C(74, 42, 4.5, fill=B, stroke=B), C(74, 60, 4.5, fill=B, stroke=B), h=108)
+
+
+# ---------------------------------------------------------------- Stoer-Wagner Minimum Cut
+def sw_last_boat():
+    # the boats already fetched in a ring, and the last one on its ropes
+    ropes = [L(128, 52 + d, 172, 52 + d * 0.5, color=O, w=2) for d in (-18, -9, 0, 9, 18)]
+    return pic(C(78, 52, 44, fill="#f4f6ff", stroke=B, sw=1.8, dash=True), *[C(x, y, 9, fill="white", sw=1.6) for x, y in ((56, 34), (88, 26), (54, 66), (90, 70))], *ropes, C(184, 52, 13, fill="#ffe2d9", stroke=O, sw=2.2), T(78, 114, Plain("fetched"), size=14, color=B), T(184, 90, Plain("the last"), size=14, color=O), h=122)
+
+
 CUES = {
+"stoer-wagner": [
+    ("intuition", sw_last_boat(), "Everybody else has been fetched already. So look at how many ropes the last one hangs on."),
+],
+"segment-intersection": [
+    ("intuition", si_side_by_side(), "Under the blue ruler the two orange ones are side by side. Soon after that they cross."),
+],
 "min-cost-flow": [
     ("intuition", mcf_back(), "The second lorry in orange. Between B and A it drives against the first one and gets its toll back."),
 ],
@@ -235,12 +226,6 @@ CUES = {
 "extended-euclid": [
     ("intuition", ee_table(), "Coins of $8$ and $5$. Every row is the difference of the two rows above it, down to $1$."),
     ("every-way-to-pay", ee_swap(), "Five sixes are worth as much as three tens, so you can always swap them.", "Swap some of them"),
-],
-"stoer-wagner": [
-    ("intuition", sw_order(), "From $a$, pull in the most tightly tied vertex: $b$ ($3$), then $c$ ($1 + 2$), last $d$ with $1 + 4 = 5$, the cut of the phase."),
-],
-"segment-intersection": [
-    ("intuition", si_sweep(), "Blue and green are neighbours on the sweep line, so their crossing (red) is the next event found."),
 ],
 "delaunay": [
     ("intuition", del_flip(), "The large circle contains the fourth point, so the red cut is bad. Take the blue one."),

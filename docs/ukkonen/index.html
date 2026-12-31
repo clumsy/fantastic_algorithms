@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Suffix Trees by Ukkonen's Algorithm</title>
     <!-- preview -->
-    <meta name="description" content="Every suffix of a text as a path in one compressed tree, built left to right in O(n): open leaves, an active point, and suffix links instead of rescanning."/>
+    <meta name="description" content="Somewhere in a long text a passage comes up twice. Draw a tree of all endings, where those that begin in the same way share the way. Then every fork shows something that comes up twice, and the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/ukkonen/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Suffix Trees by Ukkonen&#x27;s Algorithm"/>
-    <meta property="og:description" content="Every suffix of a text as a path in one compressed tree, built left to right in O(n): open leaves, an active point, and suffix links instead of rescanning."/>
+    <meta property="og:description" content="Somewhere in a long text a passage comes up twice. Draw a tree of all endings, where those that begin in the same way share the way. Then every fork shows something that comes up twice, and the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/ukkonen/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,82 +37,91 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Does a certain phrase occur in a book of a million letters? With the
-right map of the book you find out in as many steps as the phrase has
-letters. The length of the book plays no part.</p>
-<p>The map is the suffix tree, and Ukkonen's algorithm
-builds it in $O(n)$ time for a fixed alphabet. A suffix tree is a trie of
-all the suffixes of a text with every chain of single-child nodes
-squeezed into one edge, so it has at most $2n$ nodes, and every substring
-of the text is a path from the root.</p>
-<p>With it, a pattern of length $m$ is
-found in $O(m)$, its occurrences are the leaves below it, the longest
-repeated substring is the deepest internal node, and the number of
-distinct substrings is the total length of the edges.</p>
-<p>Weiner (1973) and
-McCreight (1976) built it in linear time first; Ukkonen's version of 1995
-reads the text left to right, one character at a time, which makes it the
-one usually taught. Genome search, data compression and plagiarism
-detection used suffix trees for decades; today
-<a href="../suffix-array/index.html">Suffix Arrays and LCP</a> and <a href="../burrows-wheeler/index.html">Burrows-Wheeler Transform</a> often replace them to
-save memory.</p>
-<p>I like it because three tricks, none of them deep, turn a
-quadratic structure into a linear one.</p>
+<p>A teacher has a suspicion. Somewhere in this long essay a whole passage comes up twice. But where? And how long is the longest one?</p>
+<p>You could compare each place with every other. With 200,000 letters that makes 20 thousand million pairs. A computer is busy with that for a while.</p>
+<p>It is much quicker if you draw a tree first. In it are <b>all endings of the text</b>, from each letter to the very end. Endings that begin in the same way go the same way at first. Where they differ, the way forks. And so every fork tells you: what leads up to here comes up at least twice.</p>
+<p>My computer needs an eighth of a second to draw the tree for 200,000 letters. Then you can also ask it whether a piece is in the text, how often and where.</p>
+<p>I like it because three simple remarks turn a hopelessly slow method into a quick one.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Write every ending of a text into one tree, sharing common beginnings, and you can find any piece of the text by walking down from the root. Building it naively redoes every ending each time a letter arrives. Ukkonen's insight is that most of that work is free: endings that already stop at a leaf grow on their own, the work for a new letter stops as soon as it finds that letter already in place, and shortcuts between related branches save walking back to the root.</p>
+<p data-cue="0">Write all endings of a text into one tree, and let those that begin in the same way share the way. Then any piece can be found by walking along its letters, and every fork shows something that comes up twice. While you build it, most of the work does itself: ends grow along with the text, what lies inside another can wait, and signs save you the way back to the start.</p>
 
-<h3 id="the-tree">The Tree</h3>
-<p>Append a character that does not occur in the text, such as
-$\$$, so no suffix is a prefix of another and every suffix ends at a leaf.
-An edge stores its label as two positions in the text, not as a copy, so
-the tree takes $O(n)$ space even though the labels together are long.
-Internal nodes are the places where two suffixes go different ways: the
-substring spelled on the way to an internal node occurs at least twice.</p>
-<img src="img/banana.svg" alt="the suffix tree of banana$, with leaves numbered 0 to 6 by where each suffix starts, edges labelled with substrings such as banana$, na and na$, and dashed suffix links from the node for ana to the node for na to the node for a" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="the-tree">All Endings of "cocoa"</h3>
+<p>There are five: cocoa, ocoa, coa, oa and a. Two begin with co, two with o, and one with a. So there are three ways at the start:</p>
+<img src="img/tree.svg" alt="a tree that begins on the left; with co you come to a blue fork from which coa and a lead on, with o to another fork from which also coa and a lead on, and a leads straight to an end; on the right stand the five endings"/>
+<p>There is a lot you can read off:</p>
+<table class="steps words">
+<thead><tr><th>question</th><th>in the tree</th><th>answer</th></tr></thead>
+<tbody>
+<tr><td>Is "oc" in it?</td><td>o, then the way that begins with c</td><td>yes</td></tr>
+<tr><td>Is "ca" in it?</td><td>c, and then only o goes on</td><td>no</td></tr>
+<tr><td>How often is "o" in it?</td><td>two ends behind the fork</td><td>twice</td></tr>
+<tr><td>The longest that comes up twice?</td><td>the fork furthest along</td><td class="result">co</td></tr>
+</tbody>
+</table>
+<p>A tree for a million letters has at most two million forks and ends. And the letters needn't be written on it. It is enough to note "from the third letter to the fifth".</p>
 
-<p>Look for "an". From the root, take the edge that begins with a, then
-the one that begins with n. You haven't fallen off the tree, so "an"
-occurs. The leaves below are $1$ and $3$, and those are the places where
-it starts.</p>
-
-<h3 id="ukkonens-tricks">Ukkonen's Tricks</h3>
-<p data-cue="1">Adding the character $s_i$ means extending every suffix of $s_0 \dots
-s_{i-1}$ by it. Done naively that is $O(i)$ work per character, $O(n^2)$
-in all. Three observations remove almost all of it:</p>
+<h3 id="ukkonens-tricks">Letter by Letter</h3>
+<p data-cue="1">Now build it. Read the word from left to right, and after each letter all endings so far should be in the tree:</p>
+<table class="steps words">
+<thead><tr><th>letter</th><th>have an end of their own</th><th>lie inside another one</th></tr></thead>
+<tbody>
+<tr><td>c</td><td>c</td><td></td></tr>
+<tr><td>o</td><td>co, o</td><td></td></tr>
+<tr><td>c</td><td>coc, oc</td><td>c</td></tr>
+<tr><td>o</td><td>coco, oco</td><td>co, o</td></tr>
+<tr><td>a</td><td>cocoa, ocoa, <b>coa, oa, a</b></td><td></td></tr>
+</tbody>
+</table>
+<p>It looks as if you had to lengthen all the endings for each letter. That would be far too slow. But you needn't:</p>
 <ul>
-<li><b>Once a leaf, always a leaf.</b> A leaf's edge can end at "the
-current end of the text", one shared counter, so all leaves grow by one
-character with a single increment.</li>
-<li><b>Stop at the first suffix that is already there.</b> If
-$x s_i$ is already in the tree, so are all its shorter suffixes, and the
-phase can end. The algorithm keeps the <em>active point</em>, the place
-where the longest such implicit suffix ends, and a count of the suffixes
-still waiting to be made explicit.</li>
-<li><b>Suffix links.</b> After creating a branch for $c\alpha$, the next
-suffix to handle is $\alpha$. Every internal node for $c\alpha$ keeps a link
-to the node for $\alpha$, so the algorithm jumps there instead of walking
-from the root, then <em>skips down</em> edges by their lengths without
-comparing characters.</li>
+<li><b>Ends grow by themselves.</b> On the way to an end, write "from here to the last letter". Then "coc" becomes "coco" without anybody doing anything.</li>
+<li><b>What lies inside another one can wait.</b> After the fourth letter co lies at the beginning of coco. Then o lies inside oco as well, and you needn't check that. You just remember that two are waiting.</li>
+<li><b>Jump instead of beginning again.</b> When the a comes, co can't go on to a anywhere. So make a fork behind co. The next one waiting is o, that is the same without its first letter. Put up a sign from the fork co to the fork o, orange in the picture, and next time you get there in one step.</li>
 </ul>
-<p>Each character becomes a new leaf at most once and the active point
-moves forward along the text, so the total work is $O(n)$ times the cost
-of looking up a child, $O(1)$ for a fixed alphabet. On $200{,}000$
-random DNA letters the tree had $324{,}894$ nodes and took about $130$ ms in
-Node; the tests compare every query with brute force on $600$ random
-strings.</p>
+
+<h3 id="how-much">Why Is That Quick?</h3>
+<p>Each ending waits for a while, and then it gets its own end. That happens to it only once. So with a million letters you put in at most a million ends, and each time make at most one fork.</p>
+<p>And the place where you are only moves forward through the text. In the end it is a few steps for each letter, no matter how long the text is.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>There are several ways to have all endings at hand:</p>
+<ul>
+<li><b>What comes up twice, what do two texts have in common, where exactly?</b> A tree shows it best.</li>
+<li><b>The text is long and there is little memory.</b> Then take the <a href="../suffix-array/index.html">sorted list of endings</a>. It can do nearly the same and is much smaller. Today that is the usual way.</li>
+<li><b>Only "is it in there?" and "how often?".</b> Then a <a href="../suffix-automaton/index.html">house with doors</a> is easier to write.</li>
+<li><b>The text should be small on the disk too.</b> Then see <a href="../burrows-wheeler/index.html">sort the letters by what follows</a>.</li>
+<li><b>One question about one text.</b> Then just <a href="../kmp/index.html">read it once</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Put a sign at the very end that comes up nowhere else,</b> such as $. In "papa" the ending pa is also the beginning of papa. Without the sign it would never get an end of its own.</p>
+<p><b>Two texts in one tree?</b> Put them one behind the other, each with a sign of its own. A fork that has ends of both behind it shows something they have in common.</p>
+<p><b>The way may be longer than one line.</b> When you jump to a sign and want to go on for five letters, there may be a fork on the way. Then you have to change lines there.</p>
+<p><b>It is easy to get wrong.</b> Test it with very short words made of two letters, and compare with a slow method.</p>
+<p>Peter Weiner found the first quick method in 1973 and Edward McCreight a simpler one in 1976. The one here, letter by letter, is by Esko Ukkonen from 1995. The tree is called a suffix tree.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n - <span class="tk-num">1</span> {                    <span class="tk-com"># add s[i]</span>
-  leaf_end <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>; remaining <span class="tk-op">&lt;-</span> remaining + <span class="tk-num">1</span>
-  <span class="tk-kw">while</span> remaining &gt; <span class="tk-num">0</span> {
-    <span class="tk-kw">if</span> the active point can be extended by s[i]: move it one step; <span class="tk-kw">break</span>      <span class="tk-com"># trick 2</span>
-    add a leaf <span class="tk-kw">for</span> s[i] at the active point, splitting its edge <span class="tk-kw">if</span> inside one
-    link the previous new internal node to this one                            <span class="tk-com"># suffix links</span>
-    remaining <span class="tk-op">&lt;-</span> remaining - <span class="tk-num">1</span>
-    move the active point to the next shorter suffix: follow the suffix link, <span class="tk-kw">or</span> shorten from the root
-    skip down edges by length <span class="tk-kw">while</span> the active length exceeds them              <span class="tk-com"># trick 3</span>
+<pre><code>waiting <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>;  place <span class="tk-op">&lt;-</span> the start of the tree
+<span class="tk-kw">for</span> <span class="tk-kw">each</span> letter c {
+  all ends grow by themselves
+  waiting <span class="tk-op">&lt;-</span> waiting + <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> waiting &gt; <span class="tk-num">0</span> {
+    <span class="tk-kw">if</span> from place it goes on with c {
+      place <span class="tk-op">&lt;-</span> one letter further
+      stop <span class="tk-kw">for</span> this letter      <span class="tk-com"># the shorter ones too</span>
+    }
+    <span class="tk-kw">if</span> place is <span class="tk-kw">in</span> the middle of a line: make a fork
+    put <span class="tk-kw">in</span> a new <span class="tk-kw">end</span> that begins with c
+    sign from the fork made before to this one
+    waiting <span class="tk-op">&lt;-</span> waiting - <span class="tk-num">1</span>
+    place <span class="tk-op">&lt;-</span> follow the sign       <span class="tk-com"># one letter less</span>
   }
+}
+
+<span class="tk-fn">is_in_text</span>(piece) {
+  walk from the start along the letters of piece
+  <span class="tk-kw">return</span> did you get to the <span class="tk-kw">end</span> of piece?
 }
 </code></pre>
 
@@ -123,8 +132,7 @@ strings.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type a text (up to 30 characters) to see its suffix tree, then search
-it for a pattern.</p>
+<p>This is the tree for "cocoa", from top to bottom. Circles are forks and squares are ends. The sign $ marks the end of the text. Now type in a word of your own. Which one has many forks, and which has none at all?</p>
 
 <script>
 
@@ -228,7 +236,7 @@ function ukDraw() {
     const place = (v, d) => { D[v] = d; const kids = [...T.next[v].entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(e => e[1]); if (!kids.length) { X[v] = c++; return; } kids.forEach(w => place(w, d + 1)); X[v] = (X[kids[0]] + X[kids[kids.length - 1]]) / 2; };
     place(0, 0);
     const maxD = Math.max(...D), px = v => 20 + X[v] / Math.max(1, c - 1) * 440, py = v => 20 + D[v] * Math.min(70, 280 / Math.max(1, maxD));
-    let svg = '<svg viewBox="0 0 480 ' + (py(0) + maxD * Math.min(70, 280 / Math.max(1, maxD)) + 30) + '" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the suffix tree">';
+    let svg = '<svg viewBox="0 0 480 ' + (py(0) + maxD * Math.min(70, 280 / Math.max(1, maxD)) + 30) + '" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the tree of all endings">';
     const fmt = t => t.replace('\u0000', '$');
     for (let v = 0; v < T.start.length; v++) for (const w of T.next[v].values()) {
         const lab = fmt(T.s.slice(T.start[w], T.end[w])), short = lab.length > 5 ? lab.slice(0, 4) + '…' : lab;
@@ -242,18 +250,18 @@ function ukRun() {
     if (!s) return;
     ukT = suffixTree(s); ukDraw();
     const lr = longestRepeat(ukT);
-    document.getElementById('uknote').textContent = s.length + ' characters, ' + ukT.start.length + ' nodes (' + ukT.isLeaf.filter(Boolean).length + ' leaves); ' + distinctSubstrings(ukT) + ' distinct substrings; the longest repeated substring is ' + (lr ? '"' + lr + '"' : 'empty') + '.';
+    document.getElementById('uknote').textContent = s.length + (s.length === 1 ? ' letter' : ' letters') + ' with ' + distinctSubstrings(ukT) + ' different pieces. ' + (lr ? 'The longest that comes up twice is “' + lr + '”.' : 'Nothing comes up twice.');
     ukFind();
 }
 function ukFind() {
     const p = document.getElementById('ukp').value;
-    document.getElementById('ukfind').textContent = p ? '"' + p + '" ' + (contains(ukT, p) ? 'occurs ' + countOccurrences(ukT, p) + ' time' + (countOccurrences(ukT, p) > 1 ? 's' : '') + '.' : 'does not occur.') : '';
+    document.getElementById('ukfind').textContent = p ? '“' + p + '” ' + (contains(ukT, p) ? 'comes up ' + (countOccurrences(ukT, p) > 1 ? countOccurrences(ukT, p) + ' times.' : 'once.') : 'isn’t in the text.') : '';
 }
 
 </script>
 <div id="demo">
-  <p><label>text <input id="uks" value="mississippi" maxlength="30" size="24" oninput="ukRun()" /></label>
-  <label>pattern <input id="ukp" value="ssi" size="10" oninput="ukFind()" /></label></p>
+  <p><label>text <input id="uks" value="cocoa" maxlength="30" size="24" oninput="ukRun()" /></label>
+  <label>look for <input id="ukp" value="o" size="10" oninput="ukFind()" /></label></p>
   <div id="ukfig"></div>
   <p id="uknote"></p>
   <p id="ukfind"></p>
@@ -272,26 +280,25 @@ ukRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Leaves grow by themselves, a known ending stops the work, and links save the way back.</p>
-<details class="recall"><summary>How do you find out how often a pattern occurs?</summary>
-<p>Walk down from the root along its letters and count the leaves below the place you reach. Each leaf is one suffix that begins with the pattern.</p></details>
-<details class="recall"><summary>Why does a leaf never need any more work?</summary>
-<p>Its edge runs to the current end of the text, and that is a single number shared by all the leaves. When it goes up by one, all of them grow.</p></details>
-<details class="recall"><summary>Where in the tree is the longest piece that occurs twice?</summary>
-<p>At the inner node with the most letters on the way down to it. Two suffixes part there, so everything up to it occurs at least twice.</p></details>
+<p class="remember">Every fork says: what leads up to here comes up twice.</p>
+<details class="recall"><summary>In the tree for “cocoa” there is a fork behind co. What does that tell you?</summary>
+<p>That co comes up at least twice, once with c after it and once with a.</p></details>
+<details class="recall"><summary>After “coco” the endings co and o have no end of their own. Why may they wait?</summary>
+<p>They lie at the beginning of coco and oco, so they can be found already. Only when a letter comes that doesn’t fit there do they need a way of their own.</p></details>
+<details class="recall"><summary>Why do you put a sign such as $ at the end of the text?</summary>
+<p>Without it an ending could be the beginning of a longer one, such as pa in papa, and it wouldn’t get an end of its own.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1007/BF01206331">On-Line Construction of Suffix Trees</a> - Ukkonen (1995).</li>
 <li><a rel="external" href="https://doi.org/10.1145/321941.321946">A Space-Economical Suffix Tree Construction Algorithm</a> - McCreight (1976).</li>
-<li class="related"><a href="../suffix-automaton/index.html">Suffix Automata</a> - the automaton for all substrings, built online the same way.</li>
 <li class="related"><a href="../aho-corasick/index.html">Aho-Corasick</a> - a trie of patterns instead of suffixes.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="103.6" y1="18.8" x2="66.4" y2="47.2" stroke="#999999" stroke-width="1.2"/><path transform="translate(84.06,45.00) scale(0.012)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM893 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><line x1="116.4" y1="18.8" x2="153.6" y2="47.2" stroke="#999999" stroke-width="1.2"/><path transform="translate(125.93,44.20) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><line x1="110.0" y1="22.0" x2="110.0" y2="66.0" stroke="#999999" stroke-width="1.2"/><path transform="translate(97.15,46.00) scale(0.012)" fill="gray" d="M292 106l0-940l58 0l0 940zm29-93q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28z"/><circle cx="110.0" cy="14.0" r="6.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="60.0" cy="52.0" r="6.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="160.0" cy="52.0" r="6.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="56.9" y1="57.2" x2="36.0" y2="92.6" stroke="blue" stroke-width="2"/><path transform="translate(27.50,72.90) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM893 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1466 106l0-940l58 0l0 940zm29-93q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28z"/><circle cx="34.0" cy="96.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(30.21,112.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="62.3" y1="57.6" x2="76.5" y2="92.3" stroke="blue" stroke-width="2"/><path transform="translate(74.45,74.20) scale(0.012)" fill="blue" d="M292 106l0-940l58 0l0 940zm29-93q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28z"/><circle cx="78.0" cy="96.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(74.34,112.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="157.7" y1="57.6" x2="143.5" y2="92.3" stroke="blue" stroke-width="2"/><path transform="translate(130.80,74.20) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM893 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1466 106l0-940l58 0l0 940zm29-93q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28z"/><circle cx="142.0" cy="96.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(139.56,112.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="163.1" y1="57.2" x2="184.0" y2="92.6" stroke="blue" stroke-width="2"/><path transform="translate(177.75,72.90) scale(0.012)" fill="blue" d="M292 106l0-940l58 0l0 940zm29-93q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28z"/><circle cx="186.0" cy="96.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(182.29,112.00) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="110.0" cy="70.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(106.12,86.00) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>The suffix tree of $abab\$$: every suffix is a path from the root, and its leaf records where it starts.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="ukkonens-tricks"><svg class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="44.0" y="10.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(51.09,25.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="66.0" y="10.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(73.09,25.70) scale(0.013)" fill="black" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="88.0" y="10.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(95.09,25.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="110.0" y="10.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(117.09,25.70) scale(0.013)" fill="black" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="132.0" y="10.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(139.09,25.70) scale(0.013)" fill="black" d="M338-283l0 212q54-2 84-30q30-28 30-77q0-46-27-71q-28-25-87-34zm-49-93l0-202q-51 2-79 30q-29 27-29 73q0 42 27 66q26 25 81 33zm49 523l-49 0l0-147q-50-2-99-14q-49-11-97-31l0-88q49 30 98 47q50 16 98 17l0-224q-98-15-147-60q-49-44-49-117q0-77 51-123q52-45 145-52l0-115l49 0l0 115q39 2 79 10q39 7 80 20l0 84q-41-21-81-32q-39-12-78-14l0 211q100 15 153 62q53 48 53 123q0 75-57 125q-57 51-149 55z"/><line x1="88.0" y1="50.0" x2="154.0" y2="50.0" stroke="blue" stroke-width="2.4" marker-end="url(#cue-ar-blue)"/><path transform="translate(88.00,66.00) scale(0.012)" fill="blue" d="M110 136l0-908l195 0l0 75l-111 0l0 759l111 0l0 74zM440 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1037 175l43-277l101 0l-76 277zM1851 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2292-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3000 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM3390 136l0-74l110 0l0-759l-110 0l0-75l194 0l0 908z"/></svg><figcaption>A leaf edge is stored as $[2, \text{end}]$, so every leaf grows with each new character for free.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="50.0" x2="96.0" y2="50.0" stroke="blue" stroke-width="3.4"/><line x1="96.0" y1="50.0" x2="196.0" y2="20.0" stroke="black" stroke-width="1.8"/><line x1="96.0" y1="50.0" x2="196.0" y2="80.0" stroke="black" stroke-width="1.8"/><circle cx="96.0" cy="50.0" r="7.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><path transform="translate(42.05,40.00) scale(0.017)" fill="blue" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28z"/><path transform="translate(136.93,24.00) scale(0.015)" fill="black" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1411 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(145.78,86.00) scale(0.015)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/></svg><figcaption>Two endings begin with co and then part. So co comes up twice.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="ukkonens-tricks"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="40.0" x2="128.0" y2="40.0" stroke="black" stroke-width="2"/><line x1="128.0" y1="40.0" x2="196.0" y2="40.0" stroke="darkorange" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#cue-ar-darkorange)"/><circle cx="12.0" cy="40.0" r="5.0" fill="black" stroke="black" stroke-width="1.2"/><path transform="translate(44.78,30.00) scale(0.015)" fill="black" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1028 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1406 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2561 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(131.85,30.00) scale(0.013)" fill="darkorange" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM616 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1490-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1690-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2423 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3145-728l0 728l-88 0l0-728zM3452 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM4047 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4604-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Nobody has to lengthen an end. It says that it goes to the last letter, wherever that is.</figcaption></figure>
 </aside>
 </article>
       </div>

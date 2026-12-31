@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Ternary and Golden-Section Search</title>
     <!-- preview -->
-    <meta name="description" content="Finding the peak of a unimodal function, and why the golden ratio saves half the work."/>
+    <meta name="description" content="Thick fog, and a path that goes up a mountain and down again. You can measure your height anywhere, but each measurement costs half a day. Six of them are enough to find the summit of a 21 kilometre…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/ternary-search/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Ternary and Golden-Section Search"/>
-    <meta property="og:description" content="Finding the peak of a unimodal function, and why the golden ratio saves half the work."/>
+    <meta property="og:description" content="Thick fog, and a path that goes up a mountain and down again. You can measure your height anywhere, but each measurement costs half a day. Six of them are enough to find the summit of a 21 kilometre…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/ternary-search/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,104 +37,82 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A path climbs to one summit and then goes down again, and it's
-covered in fog. You can measure the height at any point you like, but
-every measurement costs you a day. How do you find the summit with as
-few as possible?</p>
-<p>Ternary search finds the maximum of such a <em>unimodal</em>
-function, one that rises to a single peak and then falls, by repeatedly
-discarding a third of the interval. It needs no
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivatives</span>, only the ability to evaluate the function. Its refinement,
-golden-section search, gets the same precision with fewer than half as
-many evaluations by reusing one point each step. I'm fond of the
-refinement because the golden ratio appears for a practical reason:
-it's the only split that lets the old point be reused.</p>
+<p>A path goes up a mountain and down again on the other side. It is 21 kilometres long, and there is thick fog. You can measure how high you are at any place you like. But each measurement costs you half a day. <b>Where is the summit?</b></p>
+<p>You know only one thing: up to the summit it always goes up, and after it always down. That is enough. You needn't measure every kilometre. Six measurements bring you to within two kilometres.</p>
+<p>The same thing turns up everywhere. How much sugar goes into the lemonade? With too little it is sour and with too much sticky, and somewhere in between it is best. How fast should a lorry go to use the least fuel? At what moment are two ships closest to each other?</p>
+<p>I like it because the numbers from the story of the rabbits turn up here, 5, 8, 13, 21. And this time they are really useful.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="2">If a function rises and then falls, comparing it at two inner points tells you which end cannot hold the peak, so that part can be thrown away. Golden-section search places the two points so that one of them is reused in the next round, which needs one new evaluation per round instead of two.</p>
+<p data-cue="0">Up to the summit it only goes up, and after it only down. So measure at two places. Beyond the lower one the summit can’t lie, and you can drop that end. Choose the two so that one of them is in just the right place for the next round. Then each round costs only one new measurement, and what is left shrinks to 62 hundredths each time.</p>
 
-<h3 id="discarding-a-third">Discarding a Third</h3>
-<p>On $[lo, hi]$, evaluate the function at the two points that divide
-the interval into thirds, $m_1$ and $m_2$. If $f(m_1) < f(m_2)$, the
-peak can't be left of $m_1$: if it were, the function would be
-decreasing from $m_1$ to $m_2$. So $[lo, m_1]$ is discarded.
-Otherwise $[m_2, hi]$ is.</p>
-<img src="img/step.svg" alt="one ternary search step discarding the left third" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>Each step keeps $2/3$ of the interval for $2$ evaluations. Reaching
-a precision of $\varepsilon$ from width $W$ takes $\log_{3/2}(W /
-\varepsilon)$ steps: about $47$ steps and $94$ evaluations to go from
-width $20$ to $10^{-7}$.</p>
-<p>The function must be <em>strictly</em> unimodal, or at least have no
-flat stretches away from the peak. If $f(m_1) = f(m_2)$ on a plateau,
-the comparison can't tell which side the peak is on.</p>
+<h3 id="discarding-a-third">Two Measurements</h3>
+<p>One measurement alone tells you nothing. You are at 700 metres, but does it go up or down from here? With two you know more. Measure at kilometre 8 and at kilometre 13:</p>
+<img src="img/path.svg" alt="a path that rises to kilometre 15 and then falls; at kilometre 8 it is 700 metres high and at kilometre 13 it is 950; the part up to kilometre 8 is grey"/>
+<p>At 13 it is higher. So <b>the summit can't lie before 8</b>. Otherwise it would only go down after it, and 13 would have to be lower than 8. So you can forget the first 8 kilometres.</p>
+<p>It doesn't mean that the summit lies behind 13. It may also lie between the two.</p>
 
-<h3 id="golden-section">Golden-Section Search</h3>
-<p data-cue="0">Ternary search throws away one of its two evaluations every step,
-even though the surviving one is inside the new interval. If the two
-probe points were placed so that the survivor lands exactly where the
-next step's probe would go, each step would cost only one new
-evaluation.</p>
-<p>There is such a placement. On an interval from $0$ to $100$, put the
-probes at $38.2$ and $61.8$. Throw away everything below $38.2$, and
-the next probes belong at $61.8$ and $76.4$. The first of them has
-already been measured.</p>
-<p>Where do these numbers come from? Put the probes at fractions
-$1 - g$ and $g$ of the interval. After discarding the left part, the
-new interval is the old $[1 - g, 1]$, of length $g$. The old right
-probe at $g$ lies $g - (1 - g) = 2g - 1$ from its left end, and it must
-become the new left probe, at a fraction $1 - g$ of the new length $g$.
-So $2g - 1 = (1 - g)\, g = g - g^2$, which gives</p>
-<p>$$
-g^2 + g - 1 = 0 \quad\Longrightarrow\quad g = \frac{\sqrt5 - 1}{2} \approx 0.618
-$$</p>
-<p>That's $1/\varphi$, the reciprocal of the golden ratio. Each step now
-keeps $0.618$ of the interval for one evaluation, against ternary
-search's $(2/3)^{1/2} \approx 0.816$ per evaluation. In the demo's
-tests, reaching $10^{-7}$ on $[-10, 10]$ took $96$ evaluations with
-ternary search and $42$ with golden-section search.</p>
+<h3 id="golden-section">Only One New One Each Time</h3>
+<p>Now 13 kilometres are left, from 8 to 21. You need two measurements in there again. But one of them you already have, for 13 lies inside. So measure only at 16. And go on like that. New measurements are printed in bold:</p>
+<table class="steps words">
+<thead><tr><th>the summit lies in</th><th>measured at</th><th>metres</th><th>so drop</th></tr></thead>
+<tbody>
+<tr><td>0 to 21</td><td><b>8</b> and <b>13</b></td><td>700 and 950</td><td>all before 8</td></tr>
+<tr><td>8 to 21</td><td>13 and <b>16</b></td><td>950 and 1,010</td><td>all before 13</td></tr>
+<tr><td>13 to 21</td><td>16 and <b>18</b></td><td>1,010 and 930</td><td>all after 18</td></tr>
+<tr><td>13 to 18</td><td><b>15</b> and 16</td><td>1,050 and 1,010</td><td>all after 16</td></tr>
+<tr><td>13 to 16</td><td><b>14</b> and 15</td><td>1,000 and 1,050</td><td>all before 14</td></tr>
+</tbody>
+</table>
+<p>After six measurements you know that it lies between 14 and 16. And at 15 you have already been.</p>
 
-<h3 id="on-arrays">On Arrays</h3>
-<p data-cue="1">For an array that rises and then falls, ternary search on indices
-works, but there's a simpler option: binary search on the slope.
-Compare $a[mid]$ with $a[mid + 1]$; if the array is still rising, the
-peak is to the right, otherwise it's at or left of $mid$. That's one
-comparison per halving, $\log_2 n$ steps, and it's the standard
-solution to Find Peak Element (LeetCode 162). Ternary search earns its
-keep on continuous functions, where there is no "next element" to
-compare with.</p>
-<p>Typical uses are finding the best parameter of a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> cost
-(minimise by maximising $-f$): the meeting point that minimises the
-largest distance, the angle that minimises a projection, the time at
-which two moving objects are closest.</p>
+<h3 id="why-these-numbers">Why 8 and 13?</h3>
+<p>The first idea is usually to cut the path into thirds, so 7 and 14. Then the stretch from 7 to 21 is left. For its thirds you need 11⅔ and 16⅓. The 14 lies uselessly in between, and you have to measure twice again.</p>
+<p>With 8 and 13 it fits. Look at the numbers <b>2, 3, 5, 8, 13, 21</b>. Each is the sum of the two before it. If you take 8 away from 21, then 13 are left. For 13 you want to measure at 5 and at 8 from its beginning. And 5 after the 8 is 13, where you have been already.</p>
+<p>And if the path has another length? Divide two neighbours: 13 by 21 is 0.619, and 21 by 34 is 0.618. It stays at that. So measure at <b>38 and 62 hundredths of the way</b>, and it always fits. That is the golden ratio.</p>
+<p>How much does it save? To find the summit to within a metre you need 23 measurements. With thirds it would be 50.</p>
+
+<h3 id="on-arrays">If You Can Feel Whether It Goes Up</h3>
+<p data-cue="1">Then it is even quicker. Stand in the middle. If it goes up, the summit is ahead, and otherwise behind you. One look, and half of the path is gone.</p>
+<p>With a row of numbers it is like that. Compare one with its neighbour, and you know whether it goes up. For a row of a million numbers twenty such looks are enough.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>The question is what you can find out at a place:</p>
+<ul>
+<li><b>Only how high it is, and each measurement is expensive.</b> Take this.</li>
+<li><b>Also whether it goes up or down,</b> or it is a row of numbers. Then <a href="../binary-search/index.html">halve it</a> each time.</li>
+<li><b>There is a formula, and you can work out how steep it is.</b> Then <a href="../newtons-method/index.html">Newton's method</a> is much quicker at the end.</li>
+<li><b>There are several summits.</b> Then this doesn't help. Try <a href="../simulated-annealing/index.html">a hot start that slowly cools down</a>.</li>
+</ul>
+<p>If you are looking for the lowest place, turn everything upside down. Then the valley is a summit.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Is there really only one summit?</b> If there are two, you find one of them. Nobody tells you that there is a higher one.</p>
+<p><b>Flat places.</b> If both measurements are equal and it is flat there, you don't know which end to drop. It may be flat only at the summit.</p>
+<p><b>Don't throw a measurement away.</b> Many programs measure twice in each round although one would do. That doubles the work.</p>
+<p><b>Don't want it too exact.</b> A round summit is nearly flat at the top. There the heights differ by less than the computer can store. With the usual numbers, about eight digits of the place are right, and no more.</p>
+<p>Jack Kiefer showed in 1953 that nobody can do it with fewer measurements. It is called golden-section search, and with thirds ternary search.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">ternary_max</span>(f, lo, hi, eps) {
-  <span class="tk-kw">while</span> hi - lo &gt; eps {
-    <span class="tk-kw">let</span> m1 = lo + (hi - lo) / <span class="tk-num">3</span>
-    <span class="tk-kw">let</span> m2 = hi - (hi - lo) / <span class="tk-num">3</span>
-    <span class="tk-kw">if</span> <span class="tk-fn">f</span>(m1) &lt; <span class="tk-fn">f</span>(m2) <span class="tk-kw">then</span> lo <span class="tk-op">&lt;-</span> m1 <span class="tk-kw">else</span> hi <span class="tk-op">&lt;-</span> m2
-  }
-  <span class="tk-kw">return</span> (lo + hi) / <span class="tk-num">2</span>
-}
-
-<span class="tk-fn">golden_max</span>(f, lo, hi, eps) {
-  <span class="tk-kw">let</span> g = (<span class="tk-fn">sqrt</span>(<span class="tk-num">5</span>) - <span class="tk-num">1</span>) / <span class="tk-num">2</span>
-  <span class="tk-kw">let</span> x1 = hi - g * (hi - lo), x2 = lo + g * (hi - lo)
-  <span class="tk-kw">let</span> f1 = <span class="tk-fn">f</span>(x1), f2 = <span class="tk-fn">f</span>(x2)
-  <span class="tk-kw">while</span> hi - lo &gt; eps {
-    <span class="tk-kw">if</span> f1 &lt; f2 <span class="tk-kw">then</span> {
-      lo <span class="tk-op">&lt;-</span> x1; x1 <span class="tk-op">&lt;-</span> x2; f1 <span class="tk-op">&lt;-</span> f2              <span class="tk-com"># reuse</span>
-      x2 <span class="tk-op">&lt;-</span> lo + g * (hi - lo); f2 <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(x2)
-    } <span class="tk-kw">else</span> {
-      hi <span class="tk-op">&lt;-</span> x2; x2 <span class="tk-op">&lt;-</span> x1; f2 <span class="tk-op">&lt;-</span> f1              <span class="tk-com"># reuse</span>
-      x1 <span class="tk-op">&lt;-</span> hi - g * (hi - lo); f1 <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(x1)
+<pre><code><span class="tk-fn">summit</span>(from, to, how_close) {
+  g <span class="tk-op">&lt;-</span> <span class="tk-num">0.618</span>...                    <span class="tk-com"># (sqrt(5) - 1) / 2</span>
+  a <span class="tk-op">&lt;-</span> to - g * (to - from);   high_a <span class="tk-op">&lt;-</span> <span class="tk-fn">measure</span>(a)
+  b <span class="tk-op">&lt;-</span> from + g * (to - from); high_b <span class="tk-op">&lt;-</span> <span class="tk-fn">measure</span>(b)
+  <span class="tk-kw">while</span> to - from &gt; how_close {
+    <span class="tk-kw">if</span> high_a &lt; high_b {           <span class="tk-com"># not before a</span>
+      from <span class="tk-op">&lt;-</span> a
+      a <span class="tk-op">&lt;-</span> b;  high_a <span class="tk-op">&lt;-</span> high_b  <span class="tk-com"># you have been there</span>
+      b <span class="tk-op">&lt;-</span> from + g * (to - from)
+      high_b <span class="tk-op">&lt;-</span> <span class="tk-fn">measure</span>(b)
+    } <span class="tk-kw">else</span> {                       <span class="tk-com"># not after b</span>
+      to <span class="tk-op">&lt;-</span> b
+      b <span class="tk-op">&lt;-</span> a;  high_b <span class="tk-op">&lt;-</span> high_a
+      a <span class="tk-op">&lt;-</span> to - g * (to - from)
+      high_a <span class="tk-op">&lt;-</span> <span class="tk-fn">measure</span>(a)
     }
   }
-  <span class="tk-kw">return</span> (lo + hi) / <span class="tk-num">2</span>
+  <span class="tk-kw">return</span> the middle of from <span class="tk-kw">and</span> to
 }
 </code></pre>
-<p>On a list, the loop can stop once three candidates remain and check
-them directly, which avoids off-by-one trouble with integer thirds.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log(L/\varepsilon))$ evaluations" data-memory="$O(1)$">
@@ -143,9 +121,7 @@ them directly, which avoids off-by-one trouble with integer thirds.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter a function of $x$ (a JavaScript expression,
-using <code>Math</code>) and an interval, and compare the two searches.
-The intervals of the first ternary steps are listed.</p>
+<p>This is the path. Step through it and see what is left each time. Then type in another path. It may be any formula with x that a browser understands, for example <code>sin(x) + 0.3 * x</code> from 0 to 3. What happens if there are two summits, as with <code>sin(3 * x)</code>?</p>
 <script>
 
 // BEGIN core
@@ -175,10 +151,11 @@ function peakIndex(a) {
 }
 
 // Golden-section search: like ternary search, but reuses one evaluation per step
-function goldenMax(f, lo, hi, eps = 1e-9) {
+function goldenMax(f, lo, hi, eps = 1e-9, trace = null) {
     const g = (Math.sqrt(5) - 1) / 2;            // 0.618...
     let x1 = hi - g * (hi - lo), x2 = lo + g * (hi - lo), f1 = f(x1), f2 = f(x2), evals = 2;
     while (hi - lo > eps) {
+        if (trace) trace.push({ lo, hi, m1: x1, m2: x2, f1, f2 });
         if (f1 < f2) { lo = x1; x1 = x2; f1 = f2; x2 = lo + g * (hi - lo); f2 = f(x2); }
         else { hi = x2; x2 = x1; f2 = f1; x1 = hi - g * (hi - lo); f1 = f(x1); }
         evals++;
@@ -187,31 +164,50 @@ function goldenMax(f, lo, hi, eps = 1e-9) {
 }
 // END core
 
+const TS_CODE = ['measure at two places', 'drop the end that lies beyond the lower one', 'one of the two is still inside, so measure only one new', 'stop when what is left is short enough'];
+let tsPlayer = null, tsPath = null;
+function tsDraw(s) {
+    const W = 480, H = 200, { lo, hi, ys, low, high } = tsPath, X = x => 12 + 456 * (x - lo) / (hi - lo), Y = y => H - 34 - (H - 56) * (y - low) / (high - low || 1), n = v => +v.toFixed(2);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the path and the places where it was measured">';
+    svg += '<rect x="' + X(s.lo) + '" y="6" width="' + Math.max(1, X(s.hi) - X(s.lo)) + '" height="' + (H - 34) + '" fill="#eef2ff"/><polyline fill="none" stroke="#999999" stroke-width="1.5" points="' + ys.map((y, k) => X(lo + (hi - lo) * k / (ys.length - 1)).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ') + '"/>';
+    s.seen.forEach(([x, y]) => svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="4" fill="white" stroke="gray"/>');
+    [[s.m1, s.f1], [s.m2, s.f2]].forEach(([x, y]) => svg += '<line x1="' + X(x) + '" x2="' + X(x) + '" y1="' + Y(y) + '" y2="' + (H - 28) + '" stroke="darkorange" stroke-dasharray="4,3"/><circle cx="' + X(x) + '" cy="' + Y(y) + '" r="5" fill="darkorange"/>');
+    return svg + '<text x="' + X(lo) + '" y="' + (H - 8) + '" font-size="13" fill="gray">' + n(lo) + '</text><text x="' + X(hi) + '" y="' + (H - 8) + '" text-anchor="end" font-size="13" fill="gray">' + n(hi) + '</text></svg>';
+}
 function run() {
-    const expr = document.getElementById('f').value;
+    const expr = document.getElementById('f').value, out = document.getElementById('out');
     const lo = parseFloat(document.getElementById('lo').value), hi = parseFloat(document.getElementById('hi').value);
     let f;
     try { f = new Function('x', 'with (Math) { return (' + expr + '); }'); f(lo); }
-    catch (e) { document.getElementById('out').innerHTML = '<p>Could not evaluate the expression: ' + e.message + '</p>'; return; }
-    const trace = [];
-    const t = ternaryMax(f, lo, hi, 1e-9, trace), g = goldenMax(f, lo, hi, 1e-9);
-    const steps = trace.slice(0, 5).map(s => '<li>[' + s.lo.toFixed(4) + ', ' + s.hi.toFixed(4) + ']: f(m₁) = ' + s.f1.toFixed(4) + (s.f1 < s.f2 ? ' < ' : ' ≥ ') + 'f(m₂) = ' + s.f2.toFixed(4) + ', drop the ' + (s.f1 < s.f2 ? 'left' : 'right') + ' third</li>').join('');
-    document.getElementById('out').innerHTML = '<ul>' + steps + '</ul><p>Ternary: x = ' + t.x.toFixed(8) + ', f(x) = ' + f(t.x).toFixed(8) + ', ' + t.evals + ' evaluations. Golden-section: x = ' + g.x.toFixed(8) + ', ' + g.evals + ' evaluations.</p>';
+    catch (e) { out.textContent = 'The browser doesn’t understand this formula: ' + e.message; return; }
+    const ys = Array.from({ length: 241 }, (_, k) => f(lo + (hi - lo) * k / 240));
+    if (!(lo < hi) || ys.some(y => !Number.isFinite(y))) { out.textContent = 'The path has to begin before it ends, and there has to be a height everywhere.'; return; }
+    tsPath = { lo, hi, ys, low: Math.min(...ys), high: Math.max(...ys) };
+    const n = v => Math.abs(v) < 5e-4 ? '0' : (+v.toPrecision(5)).toLocaleString(), trace = [], frames = [], seen = [];
+    goldenMax(f, lo, hi, (hi - lo) / 300, trace);
+    trace.forEach((s, k) => {
+        frames.push({ ...s, line: k ? 2 : 0, seen: seen.slice(), note: 'The summit lies between ' + n(s.lo) + ' and ' + n(s.hi) + '. At ' + n(s.m1) + ' it is ' + n(s.f1) + ' high and at ' + n(s.m2) + ' it is ' + n(s.f2) + '. So drop everything ' + (s.f1 < s.f2 ? 'before ' + n(s.m1) : 'after ' + n(s.m2)) + '. Measured so far: ' + (k + 2) + '.' });
+        seen.push([s.m1, s.f1], [s.m2, s.f2]);
+    });
+    if (!tsPlayer) tsPlayer = new Player(document.getElementById('tsplayer'), { code: TS_CODE, frames: [], draw: tsDraw });
+    tsPlayer.load(frames);
+    const close = (hi - lo) / 21000, g = goldenMax(f, lo, hi, close), t = ternaryMax(f, lo, hi, close);
+    out.textContent = 'The summit is at ' + g.x.toFixed(3) + ', and it is ' + n(f(g.x)) + ' high. That took ' + g.evals + ' measurements. With thirds it takes ' + t.evals + '.';
 }
-
 </script>
+<script src="../player.js"></script>
 <div id="demo">
-  <label>f(x) = <input type="text" id="f" value="sin(x) + 0.3 * x" size="30" /></label>
-  <label>lo <input type="number" id="lo" value="0" style="width: 5em;" /></label>
-  <label>hi <input type="number" id="hi" value="3" style="width: 5em;" /></label>
-  <button onClick="run()">Search</button>
-  <div id="out"></div>
+  <label>height at x <input type="text" id="f" value="x &lt; 15 ? 300 + 50 * x : 1050 - 40 * (x - 15)" size="38" /></label>
+  <label>from <input type="number" id="lo" value="0" style="width: 5em;" /></label>
+  <label>to <input type="number" id="hi" value="21" style="width: 5em;" /></label>
+  <button onClick="run()">Find the summit</button>
+  <div id="tsplayer"></div>
+  <p id="out"></p>
 </div>
 <script>
 run();
 </script>
-<p>The expression runs as JavaScript in your browser; it can only affect
-this page.</p>
+<p>The formula runs only in your browser, on this page.</p>
 <br />
 
 <h3 id="where-to-use">Where to Use It</h3>
@@ -223,28 +219,25 @@ this page.</p>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Two probes. The end beyond the lower one can't hold the peak.</p>
-<details class="recall"><summary>$f(m_1) &lt; f(m_2)$. Why can't the peak lie to the left of $m_1$?</summary>
-<p>The function would then already be falling at $m_1$ and would keep falling, so $f(m_2)$ would be the smaller of the two.</p></details>
-<details class="recall"><summary>What makes the golden ratio the right split?</summary>
-<p>It is the one split where the probe that survives a step is exactly where the next step needs one. So each step costs one new measurement and not two.</p></details>
-<details class="recall"><summary>Why use binary search to find the peak of an array?</summary>
-<p>An array has a next element. Comparing $a[mid]$ with $a[mid + 1]$ shows whether it is still rising, so one comparison discards half of it.</p></details>
+<p class="remember">Beyond the lower one there is no summit.</p>
+<details class="recall"><summary>At kilometre 8 it is 700 metres high and at kilometre 13 it is 950. May the summit lie at 10?</summary>
+<p>Yes. Only the part before 8 is out. It may lie between the two or behind the 13.</p></details>
+<details class="recall"><summary>Why do you measure at 38 and 62 hundredths and not at the thirds?</summary>
+<p>Because one of the two then lies in the right place for the next round. So you need only one new measurement each time instead of two.</p></details>
+<details class="recall"><summary>In a row of a million numbers that go up first and then down, how do you find the largest quickly?</summary>
+<p>Look at the middle one and its neighbour. If it goes up, the largest is ahead, otherwise not. Each look halves the row, so twenty are enough.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1090/S0002-9939-1953-0055639-3">Sequential Minimax Search for a Maximum</a> - Kiefer (1953), who showed that golden-section (Fibonacci) search is optimal.</li>
 <li><a rel="external" href="https://cp-algorithms.com/num_methods/ternary_search.html">Ternary Search</a> - cp-algorithms.</li>
 <li class="related"><a href="../gaussian-quadrature/index.html">Gaussian Quadrature</a> - integrating a smooth function instead of maximising it.</li>
-<li class="related"><a href="../binary-search/index.html">Binary Search on a Predicate</a> - the boundary of a monotone condition.</li>
-<li class="related"><a href="../newtons-method/index.html">Newton's Method</a> - Newton on the derivative, when there is one.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="2" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="6.0" width="65.3" height="74.0" fill="#eeeeee" stroke="none" stroke-width="0" rx="0"/><line x1="77.3" y1="8.0" x2="77.3" y2="80.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="142.7" y1="8.0" x2="142.7" y2="80.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="12.0,80.0 13.6,78.2 15.3,76.5 16.9,74.8 18.5,73.1 20.2,71.4 21.8,69.8 23.4,68.2 25.1,66.6 26.7,65.0 28.3,63.4 30.0,61.9 31.6,60.4 33.2,58.9 34.9,57.4 36.5,56.0 38.1,54.6 39.8,53.2 41.4,51.8 43.0,50.4 44.7,49.1 46.3,47.8 47.9,46.5 49.6,45.2 51.2,44.0 52.8,42.8 54.5,41.6 56.1,40.4 57.7,39.3 59.4,38.1 61.0,37.0 62.6,35.9 64.3,34.9 65.9,33.8 67.5,32.8 69.2,31.8 70.8,30.8 72.4,29.9 74.1,28.9 75.7,28.0 77.3,27.1 79.0,26.3 80.6,25.4 82.2,24.6 83.9,23.8 85.5,23.1 87.1,22.3 88.8,21.6 90.4,20.9 92.0,20.2 93.7,19.5 95.3,18.9 96.9,18.3 98.6,17.7 100.2,17.1 101.8,16.5 103.5,16.0 105.1,15.5 106.7,15.0 108.4,14.6 110.0,14.1 111.6,13.7 113.3,13.3 114.9,12.9 116.5,12.6 118.2,12.2 119.8,11.9 121.4,11.7 123.1,11.4 124.7,11.2 126.3,10.9 128.0,10.7 129.6,10.6 131.2,10.4 132.9,10.3 134.5,10.2 136.1,10.1 137.8,10.1 139.4,10.0 141.0,10.0 142.7,10.0 144.3,10.0 145.9,10.1 147.6,10.2 149.2,10.3 150.8,10.4 152.5,10.5 154.1,10.7 155.7,10.9 157.4,11.1 159.0,11.3 160.6,11.6 162.3,11.8 163.9,12.1 165.5,12.4 167.2,12.8 168.8,13.1 170.4,13.5 172.1,13.9 173.7,14.4 175.3,14.8 177.0,15.3 178.6,15.8 180.2,16.3 181.9,16.9 183.5,17.4 185.1,18.0 186.8,18.6 188.4,19.3 190.0,19.9 191.7,20.6 193.3,21.3 194.9,22.0 196.6,22.7 198.2,23.5 199.8,24.3 201.5,25.1 203.1,25.9 204.7,26.8 206.4,27.7 208.0,28.6" fill="none" stroke="black" stroke-width="1.8"/><path transform="translate(20.76,104.00) scale(0.012)" fill="gray" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1270 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1648 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2260 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM3102 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3660 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(76.11,104.00) scale(0.012)" fill="blue" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM708-275q0-76 11-144t26-118t40-97t42-73t46-58t37-37t27-23h15h4q15 0 15 10q0 3-18 23t-45 58t-54 95t-47 152t-18 212t18 211t45 153t54 95t47 58t18 23q0 10-16 10h-3h-15l-31-26q-103-94-150-234t-48-290zM1056-316q1-6 3-17t13-42t22-52t36-41t48-18t47 7t33 20t18 24t9 21l2 8q0 2 1 2l12-12q66-70 155-70q19 0 34 2t29 8t21 11t16 13t11 14t9 14t5 14t3 10t2 7l9-11q69-82 164-82q59 0 96 29t37 87q0 56-42 174t-42 141q1 15 6 21t16 5q31 0 57-33t43-90q4-12 7-14t18-2q22 0 22 8q0 2-5 17q-9 32-24 63t-51 61t-76 30q-51 0-74-30t-23-61q0-21 39-132t41-168q0-64-49-64h-5q-95 0-159 111l-8 13l-36 147q-37 144-42 155q-15 30-48 30q-14 0-23-8t-12-13t-3-11q0-12 37-157l40-161q3-16 3-42q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-23-6t-13-14t-2-11q0-14 42-180q43-170 43-177q3-17 3-30q0-40-27-40q-24 0-41 31t-25 67t-13 40q-3 2-18 2h-15q-7-6-7-10zM2201-285l-10 4q-11 4-32 8t-45 6h-14v-36h14q37-2 68-12t44-19t21-17q2-2 10-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-10v-36h21q17 0 29 0t20-1t12-2t6-1t5-4t5-3v-403zM2545-824l4-1q6 0 11 0h14l30 26q104 94 151 234t47 290q0 75-11 144t-25 118t-41 97t-41 73t-46 56t-35 37t-25 21q-3 3-4 4h-14q-8 0-12 0t-5-3t-4-10q2-1 13-14q170-178 170-523t-170-523q-11-13-13-14q0-9 6-12zM3976 12t0 9t-7 15t-11 8q-8 0-169-76t-319-151l-159-75q-7-6-7-17q0-12 8-18q631-301 646-301q3 0 10 7t8 16t-8 15q-1 2-297 142l-293 139l293 139q296 140 297 142q8 6 8 15zM4504 178q2 0 6 2t12 4t13 1q15 0 27-15t17-31q11-30 38-169t50-264t25-126v-4h-52q-52 0-55-2q-4-3-4-11l7-31q2-5 9-5t52-1q53 0 53-1q0-2 9-55t14-64q40-182 160-182q41 3 67 25t27 58q0 40-23 57t-47 19q-48 0-48-46q0-21 12-37t27-23l9-5q-17-7-33-7q-13 0-25 11t-16 31q-8 32-18 86t-18 91t-7 40q0 2 60 2q50 0 57 1t13 7q1 4-3 18t-5 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-41 36-80 36q-36 0-64-21t-29-60q0-40 23-59t47-19q48 0 48 46q0 21-12 37t-27 23l-9 5zM5082-275q0-76 11-144t25-118t41-97t42-73t46-58t36-37t28-23h14h5q15 0 15 10q0 3-19 23t-45 58t-54 95t-46 152t-19 212t19 211t45 153t54 95t46 58t19 23q0 10-16 10h-4h-14l-31-26q-103-94-151-234t-47-290zM5430-316q1-6 3-17t13-42t22-52t35-41t49-18t47 7t33 20t18 24t9 21l2 8q0 2 1 2l12-12q66-70 155-70q19 0 34 2t29 8t21 11t16 13t11 14t9 14t4 14t4 10t2 7l9-11q69-82 164-82q59 0 95 29t38 87q0 56-42 174t-42 141q1 15 6 21t16 5q31 0 57-33t43-90q3-12 7-14t17-2q22 0 22 8q0 2-4 17q-9 32-24 63t-51 61t-76 30q-51 0-75-30t-23-61q0-21 40-132t41-168q0-64-49-64h-5q-95 0-160 111l-7 13l-37 147q-36 144-42 155q-14 30-47 30q-14 0-23-8t-12-13t-3-11q0-12 37-157l40-161q3-16 3-42q0-64-48-64h-6q-95 0-159 111l-8 13l-36 147q-37 144-42 155q-15 30-48 30q-14 0-23-6t-12-14t-2-11q0-14 42-180q43-170 43-177q3-17 3-30q0-40-27-40q-25 0-41 31t-25 67t-14 40q-2 2-17 2h-16q-6-6-6-10zM6493-169q-21 0-33-14t-12-34q0-55 41-96t102-40q71 0 119 44t48 112q0 34-16 64t-37 53t-62 58q-28 24-78 71l-46 44l59 0q122 0 130-3q6-2 19-70v-2h31v2q-1 3-10 71t-12 72v2h-288v-15v-9q0-6 4-12t24-27q22-25 38-44q7-7 27-28t26-29t23-26t22-26t18-24t16-24t12-23t10-25t5-23t2-26q0-49-26-85t-75-35q-26 0-46 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14zM6919-824l4-1q6 0 11 0h13l31 26q103 94 151 234t47 290q0 75-11 144t-25 118t-41 97t-42 73t-45 56t-35 37t-25 21q-4 3-5 4h-13q-9 0-12 0t-6-3t-3-10q1-1 12-14q171-178 171-523t-171-523q-11-13-12-14q0-9 6-12z"/></svg><figcaption>With $f(m_1) &lt; f(m_2)$ the peak cannot be left of $m_1$, so that third is dropped.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="golden-section"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="86.9" y1="8.0" x2="86.9" y2="80.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="133.1" y1="8.0" x2="133.1" y2="80.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="12.0,10.0 13.6,11.9 15.3,13.7 16.9,15.5 18.5,17.3 20.2,19.1 21.8,20.8 23.4,22.6 25.1,24.2 26.7,25.9 28.3,27.6 30.0,29.2 31.6,30.8 33.2,32.3 34.9,33.9 36.5,35.4 38.1,36.9 39.8,38.3 41.4,39.8 43.0,41.2 44.7,42.6 46.3,43.9 47.9,45.3 49.6,46.6 51.2,47.9 52.8,49.1 54.5,50.4 56.1,51.6 57.7,52.8 59.4,53.9 61.0,55.1 62.6,56.2 64.3,57.3 65.9,58.3 67.5,59.4 69.2,60.4 70.8,61.4 72.4,62.3 74.1,63.2 75.7,64.2 77.3,65.0 79.0,65.9 80.6,66.7 82.2,67.5 83.9,68.3 85.5,69.1 87.1,69.8 88.8,70.5 90.4,71.2 92.0,71.8 93.7,72.5 95.3,73.1 96.9,73.7 98.6,74.2 100.2,74.7 101.8,75.2 103.5,75.7 105.1,76.2 106.7,76.6 108.4,77.0 110.0,77.4 111.6,77.7 113.3,78.1 114.9,78.4 116.5,78.6 118.2,78.9 119.8,79.1 121.4,79.3 123.1,79.5 124.7,79.6 126.3,79.8 128.0,79.9 129.6,79.9 131.2,80.0 132.9,80.0 134.5,80.0 136.1,80.0 137.8,79.9 139.4,79.8 141.0,79.7 142.7,79.6 144.3,79.5 145.9,79.3 147.6,79.1 149.2,78.8 150.8,78.6 152.5,78.3 154.1,78.0 155.7,77.7 157.4,77.3 159.0,76.9 160.6,76.5 162.3,76.1 163.9,75.6 165.5,75.1 167.2,74.6 168.8,74.1 170.4,73.5 172.1,73.0 173.7,72.3 175.3,71.7 177.0,71.1 178.6,70.4 180.2,69.7 181.9,68.9 183.5,68.2 185.1,67.4 186.8,66.6 188.4,65.7 190.0,64.9 191.7,64.0 193.3,63.1 194.9,62.1 196.6,61.2 198.2,60.2 199.8,59.2 201.5,58.1 203.1,57.1 204.7,56.0 206.4,54.8 208.0,53.7" fill="none" stroke="black" stroke-width="1.8"/><path transform="translate(74.25,104.00) scale(0.012)" fill="blue" d="M144 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM571 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1188 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM1573 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(121.65,104.00) scale(0.012)" fill="red" d="M144 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM578 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM1202-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1599 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(8.21,104.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(205.56,104.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>Probes at $.382$ and $.618$: after cutting to $[.382, 1]$ the old $.618$ is the new left probe, so each step costs one evaluation.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="on-arrays"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="75.8" width="24.6" height="8.2" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(21.86,71.80) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(20.51,97.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="40.6" y="59.2" width="24.6" height="24.8" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(49.19,55.20) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(50.46,97.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="69.1" y="34.5" width="24.6" height="49.5" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(77.68,30.50) scale(0.012)" fill="black" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(77.74,97.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="97.7" y="18.0" width="24.6" height="66.0" fill="#ffe5e5" stroke="red" stroke-width="1.2" rx="0"/><path transform="translate(106.29,14.00) scale(0.012)" fill="red" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(106.29,97.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="126.3" y="26.2" width="24.6" height="57.8" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(135.20,22.20) scale(0.012)" fill="blue" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(134.72,97.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="154.9" y="51.0" width="24.6" height="33.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(163.22,47.00) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(163.54,97.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="183.4" y="67.5" width="24.6" height="16.5" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(192.04,63.50) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(191.98,97.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/></svg><figcaption>$a[3] = 8 &gt; a[4] = 7$: the slope is falling, so the peak is at $3$ or left of it.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="8.0" y="10.0" width="62.0" height="84.0" fill="#eeeeee" stroke="none" stroke-width="0" rx="0"/><polyline points="8.0,90.0 70.0,58.0 118.0,32.0 150.0,16.0 212.0,56.0" fill="none" stroke="#777777" stroke-width="2"/><line x1="8.0" y1="94.0" x2="212.0" y2="94.0" stroke="black" stroke-width="1.2"/><line x1="70.0" y1="58.0" x2="70.0" y2="94.0" stroke="darkorange" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="118.0" y1="32.0" x2="118.0" y2="94.0" stroke="darkorange" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="70.0" cy="58.0" r="5.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><circle cx="118.0" cy="32.0" r="5.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><path transform="translate(12.55,28.00) scale(0.013)" fill="gray" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1483-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1964-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2697 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3050 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3639 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(53.21,110.00) scale(0.013)" fill="darkorange" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1024 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1931 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2284 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(98.53,110.00) scale(0.013)" fill="darkorange" d="M165-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM668 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1131 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1611-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2344 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2697 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>Before the lower one there can’t be a summit.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="on-arrays"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polyline points="12.0,78.0 150.0,18.0 208.0,50.0" fill="none" stroke="#777777" stroke-width="2"/><line x1="12.0" y1="86.0" x2="208.0" y2="86.0" stroke="black" stroke-width="1.2"/><circle cx="106.0" cy="37.0" r="6.0" fill="blue" stroke="blue" stroke-width="1.2"/><line x1="112.0" y1="26.0" x2="136.0" y2="15.0" stroke="blue" stroke-width="2.4" marker-end="url(#cue-ar-blue)"/><rect x="12.0" y="80.0" width="94.0" height="12.0" fill="#dddddd" stroke="none" stroke-width="0" rx="0"/><path transform="translate(42.48,106.00) scale(0.013)" fill="gray" d="M298 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM912 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1378-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2111 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>It goes up here, so everything behind you is out.</figcaption></figure>
 </aside>
 </article>
       </div>

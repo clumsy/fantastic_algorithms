@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Area of a Union of Rectangles</title>
     <!-- preview -->
-    <meta name="description" content="A sweep line and a segment tree measure overlapping rectangles in O(n log n)."/>
+    <meta name="description" content="Posters on a wall overlap. How much of the wall is covered? If you add them up, you count some of it twice. Go across the wall with an upright stick and look at how much of it is covered. That length…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/rectangle-union/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Area of a Union of Rectangles"/>
-    <meta property="og:description" content="A sweep line and a segment tree measure overlapping rectangles in O(n log n)."/>
+    <meta property="og:description" content="Posters on a wall overlap. How much of the wall is covered? If you add them up, you count some of it twice. Go across the wall with an upright stick and look at how much of it is covered. That length…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/rectangle-union/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,64 +37,75 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A wall is covered with posters, many of them pasted over one another.
-How much of the wall can't be seen any more? Adding up the posters gives
-too much, because some of the wall is covered twice or three times.</p>
-<p>A sweep line and a segment tree compute the area covered by a union
-of axis-parallel rectangles, counting overlaps once, in $O(n \log n)$
-time. Adding up rectangle areas counts
-overlaps twice, and inclusion-exclusion over all intersections can be
-exponential. Chip layout tools, map overlays and image masks ask this
-question; in general dimension it is Klee's measure problem. I'm fond of
-it because a two-dimensional area becomes a one-dimensional length that
-changes only at rectangle edges.</p>
+<p>Posters are stuck on a wall, and some of them partly cover others. How much of the wall can't be seen any more? If you add up the posters, you get too much, because where two of them overlap, the wall is counted twice.</p>
+<p>With two posters you can take away the part that they share. With three it already gets awkward, and with a hundred it is hopeless.</p>
+<p>There is a simple way that always works. <b>Cut the wall into upright strips</b>, always where a poster begins or ends. In such a strip nothing changes from left to right. So you only have to know how much of its height is covered.</p>
+<p>Architects need that for shadows and roofs, and makers of chips for millions of tiny rectangles. A map uses it to work out how much ground some buildings take up.</p>
+<p>I like it because an area becomes a length, and lengths are so much easier.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="1">Slide a vertical line across the picture. At each moment it is covered over some length, and that length only changes when the line meets a rectangle's edge. So sort the edges, keep the covered length in a tree as rectangles start and end, and add up length times distance moved.</p>
+<p data-cue="0">Go across the wall with an upright stick. It is covered for some length, and that length changes only where a poster begins or ends. In between you simply multiply it by how far you have gone. So a question about an area becomes one about a length. And what is covered twice counts only once, because a piece of the stick is either covered or it isn’t.</p>
 
-<h3 id="the-sweep">The Sweep</h3>
-<p>Move a vertical line from left to right. At any position, the line
-crosses some rectangles, and the part of it they cover has a length
-$L(x)$. The area is the integral of $L$ over $x$. $L$ changes only when
-the line passes a left or right rectangle edge, so sort those $2n$
-edges and, between consecutive ones, add $L$ times the distance
-swept:</p>
-<img src="img/sweep.svg" alt="three overlapping rectangles and a vertical sweep line covered over a length of 6" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>At this position the line crosses the blue and the orange rectangle,
-whose $y$ ranges overlap, so the covered length is the length of their
-union, $6$, not the sum.</p>
-<p>For a case you can check in your head, take two squares of side $2$,
-one with its corner at $(0, 0)$ and one at $(1, 1)$. From $x = 0$ to $1$
-the line is covered over a length of $2$, from $1$ to $2$ over $3$, and
-from $2$ to $3$ over $2$ again. That makes $2 + 3 + 2 = 7$, which is
-$4 + 4$ less the overlap of $1$.</p>
+<h3 id="the-sweep">Three Posters</h3>
+<p>The first one is 4 wide and 3 high and stands at the bottom left. The second is of the same size, but begins at 2, and 2 above the ground. The third is 3 by 3 and goes from 5 to 8. Added up that makes $12 + 12 + 9 = 33$.</p>
+<p>Now go from left to right with an upright stick. Whenever a poster begins or ends, stop:</p>
+<table class="steps">
+<thead><tr><th>from</th><th>to</th><th>posters at the stick</th><th>covered height</th><th>area</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>2</td><td>first</td><td>3</td><td>2 · 3 = 6</td></tr>
+<tr><td>2</td><td>4</td><td>first and second</td><td class="result">5</td><td>2 · 5 = 10</td></tr>
+<tr><td>4</td><td>5</td><td>second</td><td>3</td><td>1 · 3 = 3</td></tr>
+<tr><td>5</td><td>6</td><td>second and third</td><td>4</td><td>1 · 4 = 4</td></tr>
+<tr><td>6</td><td>8</td><td>third</td><td>3</td><td>2 · 3 = 6</td></tr>
+</tbody>
+</table>
+<p>Together that is 29. So 4 of the 33 were counted twice.</p>
+<img src="img/sweep.svg" alt="three posters that overlap; dashed lines cut the wall into five strips; in the second strip an orange bar shows the covered height, from 0 to 5"/>
+<p>Look at the second strip. The first poster covers the heights 0 to 3 there, and the second 2 to 5. Together that isn't 6 but 5, because the piece from 2 to 3 is covered twice.</p>
 
-<h3 id="the-covered-length">The Covered Length</h3>
-<p data-cue="0">Keep $L$ in a segment tree over the sorted distinct $y$ coordinates.
-Each node covers a range of elementary intervals and stores two
-numbers: how many rectangles currently cover the whole of its range,
-and the covered length within it. When a rectangle starts, add one to
-the counts of the $O(\log n)$ nodes that tile its $y$ range; when it
-ends, subtract one. A node's covered length is its full length if its
-count is positive, and otherwise the sum of its children's. Counts are
-never pushed down, because every rectangle leaves the tree exactly as
-it entered it, through the same nodes.</p>
-<p>On $10^5$ random rectangles of side up to $0.01$, the demo's code
-computed the area of the union, $0.925$, in $0.29$ seconds in Node.</p>
+<h3 id="the-covered-length">How Much of the Stick Is Covered?</h3>
+<p>You could work that out anew for each strip. With a hundred posters that is fine. With a hundred thousand there are two hundred thousand strips, and it takes too long. But from one strip to the next only a single poster comes or goes.</p>
+<p>So put marks on the stick, at all heights where a poster begins or ends. Two marks always have a small piece between them. Now build a tournament above it. Two pieces belong together, then two pairs, and so on up to the whole stick.</p>
+<p>Each of these places remembers two things. <b>How many posters cover it completely?</b> And how much of it is covered in all? If a poster comes, add one at the few places that together make up just its height. If it goes, take one away there again.</p>
+<p>And how much is covered at a place? If at least one poster covers it completely, all of it. Otherwise as much as its two halves together. At the very top stands the answer for the whole stick. In this way a poster costs about twenty small steps, and not a hundred thousand.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many there are, and what shape they have:</p>
+<ul>
+<li><b>Many rectangles with straight edges.</b> Take this.</li>
+<li><b>Up to some hundred.</b> Then work out the covered height anew for each strip. For that it is enough to <a href="../union-of-intervals/index.html">join stretches</a>, and you need no tournament.</li>
+<li><b>Squared paper with small whole numbers.</b> Then colour the squares and count them.</li>
+<li><b>About right will do.</b> Throw a thousand darts at the wall and count how many hit a poster. That works for any shape. See <a href="../monte-carlo/index.html">estimating with chance</a>.</li>
+<li><b>Slanting or bent shapes.</b> Then you have to <a href="../polygon-operations/index.html">cut the shapes</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't add up the heights of the posters.</b> At the stick, too, some parts are covered twice.</p>
+<p><b>Take a poster away exactly where you put it.</b> At the same places in the tournament, and one less each time. Then nothing is left over.</p>
+<p><b>The last strip.</b> When the last poster ends, you are done. There must be no covered height left then. That is a good test.</p>
+<p><b>Several edges at the same place.</b> Then some strips have the width 0. That does no harm, because their area is 0 too.</p>
+<p>Victor Klee asked in 1977 how quickly this can be done. The way with the tournament is by Jon Bentley, from the same year.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">union_area</span>(rects) {
-  ys <span class="tk-op">&lt;-</span> sorted distinct y coordinates
-  events <span class="tk-op">&lt;-</span> (x1, +<span class="tk-num">1</span>, y1, y2) <span class="tk-kw">and</span> (x2, -<span class="tk-num">1</span>, y1, y2) <span class="tk-kw">for</span> <span class="tk-kw">each</span> rectangle, sorted by x
-  area <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; prev <span class="tk-op">&lt;-</span> first event x
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> event (x, d, y1, y2) {
-    area <span class="tk-op">&lt;-</span> area + <span class="tk-fn">covered_length</span>() * (x - prev); prev <span class="tk-op">&lt;-</span> x
-    add d to the count of the tree nodes tiling [y1, y2)
+<pre><code><span class="tk-fn">covered_area</span>(posters) {
+  edges <span class="tk-op">&lt;-</span> the left <span class="tk-kw">and</span> right edge of <span class="tk-kw">each</span> poster,
+           sorted from left to right
+  stick <span class="tk-op">&lt;-</span> tournament over all heights that occur
+  area <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  x <span class="tk-op">&lt;-</span> the first edge
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge e {
+    area <span class="tk-op">&lt;-</span> area + (e - x) * covered length of stick
+    x <span class="tk-op">&lt;-</span> e
+    <span class="tk-kw">if</span> e is a left edge: stick.<span class="tk-fn">add</span>(its poster, +<span class="tk-num">1</span>)
+    <span class="tk-kw">else</span>: stick.<span class="tk-fn">add</span>(its poster, -<span class="tk-num">1</span>)
   }
   <span class="tk-kw">return</span> area
 }
 
-<span class="tk-fn">covered</span>(node) = (<span class="tk-fn">count</span>(node) &gt; <span class="tk-num">0</span>) ? <span class="tk-fn">length</span>(node) : <span class="tk-fn">covered</span>(left) + <span class="tk-fn">covered</span>(right)
+<span class="tk-fn">covered</span>(place) {
+  <span class="tk-kw">if</span> a poster covers it completely: its length
+  <span class="tk-kw">else</span>: <span class="tk-fn">covered</span>(lower half) + <span class="tk-fn">covered</span>(upper half)
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -104,8 +115,7 @@ computed the area of the union, $0.925$, in $0.29$ seconds in Node.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can scatter random rectangles and compare the sweep's answer
-with the sum of their areas and a random-sampling estimate.</p>
+<p>These are the three posters. Then stick twelve others on the wall. Next to the area it says what you would get by simply adding up, and what twenty thousand darts say. How long does it take with a hundred thousand posters?</p>
 
 <script>
 
@@ -144,27 +154,29 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function ruRun() {
-    const n = Math.max(1, Math.min(200000, parseInt(document.getElementById('run').value, 10) || 12));
+function ruThree() { ruRun([[0, 0, 4, 3], [2, 2, 6, 5], [5, 1, 8, 4]]); }
+function ruRun(given) {
+    const n = given ? 3 : Math.max(1, Math.min(200000, parseInt(document.getElementById('run').value, 10) || 12));
     const side = n > 100 ? 0.4 / Math.sqrt(n) * 2 : 0.35;
-    const rects = Array.from({ length: n }, () => { const w = side * (0.3 + Math.random()), h = side * (0.3 + Math.random()), x = Math.random() * (1 - w), y = Math.random() * (1 - h); return [x, y, x + w, y + h]; });
+    const rects = given ? given.map(([a, b, c, d]) => [a / 9 + 0.05, 0.75 - d / 9, c / 9 + 0.05, 0.75 - b / 9]) : Array.from({ length: n }, () => { const w = side * (0.3 + Math.random()), h = side * (0.3 + Math.random()), x = Math.random() * (1 - w), y = Math.random() * (1 - h); return [x, y, x + w, y + h]; });
     const t = performance.now(), area = unionArea(rects), ms = performance.now() - t;
-    const sum = rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
+    const sum = rects.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0), say = v => given ? (81 * v).toFixed(0) : (100 * v).toFixed(1) + '% of the wall';
     let hit = 0; const K = 20000;
     for (let k = 0; k < K; k++) { const x = Math.random(), y = Math.random(); if (rects.some(([a, b, c, d]) => a <= x && x < c && b <= y && y < d)) hit++; }
     let svg = '';
-    if (n <= 400) { const S = 380; svg = '<svg viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" style="max-width: 100%; border: 1px solid #ccc;" xmlns="http://www.w3.org/2000/svg">' + rects.map(([a, b, c, d]) => '<rect x="' + a * S + '" y="' + b * S + '" width="' + (c - a) * S + '" height="' + (d - b) * S + '" fill="rgba(80,110,255,0.25)" stroke="#3050c0"/>').join('') + '</svg>'; }
-    document.getElementById('ruout').innerHTML = svg + '<p>' + n.toLocaleString() + ' rectangles. Union area by sweep: <b>' + area.toFixed(5) + '</b> (' + ms.toFixed(1) + ' ms). Sum of areas: ' + sum.toFixed(5) + '. Sampling ' + K.toLocaleString() + ' random points: ' + (hit / K).toFixed(3) + '.</p>';
+    if (n <= 400) { const S = 380; svg = '<svg viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" style="max-width: 100%; border: 1px solid #ccc;" xmlns="http://www.w3.org/2000/svg" aria-label="the posters on the wall">' + rects.map(([a, b, c, d]) => '<rect x="' + a * S + '" y="' + b * S + '" width="' + (c - a) * S + '" height="' + (d - b) * S + '" fill="rgba(80,110,255,0.25)" stroke="#3050c0"/>').join('') + '</svg>'; }
+    document.getElementById('ruout').innerHTML = svg + '<p>' + n.toLocaleString() + (n === 1 ? ' poster covers <b>' : ' posters cover <b>') + say(area) + '</b>. That took ' + ms.toFixed(1) + ' ms. If you simply add them up, it is ' + say(sum) + '. ' + K.toLocaleString() + ' darts say ' + (given ? (81 * hit / K).toFixed(1) : (100 * hit / K).toFixed(1) + '%') + '.</p>';
 }
 
 </script>
 <div id="demo">
-  <label>rectangles <input type="number" id="run" value="12" min="1" max="200000" style="width: 7em;" /></label>
-  <button onClick="ruRun()">Random rectangles</button>
+  <label>posters <input type="number" id="run" value="12" min="1" max="200000" style="width: 7em;" /></label>
+  <button onClick="ruRun()">Stick them on</button>
+  <button onClick="ruThree()">The three from above</button>
   <div id="ruout"></div>
 </div>
 <script>
-ruRun();
+ruThree();
 </script>
 <br />
 
@@ -177,13 +189,13 @@ ruRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Slide a line across. The area is covered length times distance, added up.</p>
-<details class="recall"><summary>Between two neighbouring edges the line moves a long way. Why is one multiplication enough?</summary>
-<p>No rectangle starts or ends in between, so the covered length stays the same all the way.</p></details>
-<details class="recall"><summary>Why does a tree node keep a count and not just a mark for “covered”?</summary>
-<p>Several rectangles can cover the same range. When one of them ends, the count shows whether another still covers it.</p></details>
-<details class="recall"><summary>A node's count drops to $0$. Is its range uncovered now?</summary>
-<p>Not necessarily. Smaller rectangles may still cover parts of it. Its covered length is then the sum of what its two children report.</p></details>
+<p class="remember">An upright stick goes across the wall. Covered length times way, and add it all up.</p>
+<details class="recall"><summary>At the stick one poster covers the heights 1 to 4 and another 3 to 7. How much is covered?</summary>
+<p>6, from 1 to 7. If you add up 3 and 4, the piece from 3 to 4 is counted twice.</p></details>
+<details class="recall"><summary>Where do you have to stop with the stick?</summary>
+<p>Only where a poster begins or ends. In between the covered length doesn’t change.</p></details>
+<details class="recall"><summary>There are a hundred thousand posters. Why isn’t the covered length worked out anew in each strip?</summary>
+<p>From one strip to the next only one poster comes or goes. With a tournament over the heights only a few places have to be changed for that.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -191,14 +203,11 @@ ruRun();
 <li><a href="../fenwick-tree/index.html">Fenwick Trees</a> - a simpler tree over prefix sums.</li>
 <li class="related"><a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a> - the tree that keeps the covered length.</li>
 <li class="related"><a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> - another sweep line.</li>
-<li class="related"><a href="../polygon-operations/index.html">Polygon Cuts, Centroids and Unions</a> - the union area of any polygons.</li>
-<li class="related"><a href="../union-of-intervals/index.html">Unions of Intervals</a> - the one-dimensional sweep it extends.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="1" data-section="intuition"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="34.0" y="38.0" width="80.0" height="54.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><rect x="74.0" y="2.0" width="100.0" height="72.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1" rx="0"/><rect x="134.0" y="56.0" width="60.0" height="54.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1" rx="0"/><line x1="94.0" y1="4.0" x2="94.0" y2="110.0" stroke="red" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="98.0" y1="92.0" x2="98.0" y2="2.0" stroke="red" stroke-width="3"/><path transform="translate(102.00,47.00) scale(0.012)" fill="red" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/></svg><figcaption>At this position the sweep line is covered over length $5$; that length changes only at rectangle edges.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="the-covered-length"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(6.18,22.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1386 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM2000 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2353 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><rect x="44.0" y="8.0" width="40.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(60.09,23.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(55.01,43.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1021-351l0 81l-320 0l0-81zM1410-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="84.0" y="8.0" width="40.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(100.09,23.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><path transform="translate(95.16,43.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM797-351l0 81l-320 0l0-81zM1166 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="124.0" y="8.0" width="40.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(140.09,23.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(133.66,43.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1008-351l0 81l-320 0l0-81zM1137-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="164.0" y="8.0" width="40.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(180.09,23.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><path transform="translate(173.64,43.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1036-351l0 81l-320 0l0-81zM1421 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(44.00,74.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1386 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM2000 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2353 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2942 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3500 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM4276-728l0 728l-88 0l0-728zM4660 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM5101-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM5825 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM6432-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM6632-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(196.68,74.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><polyline points="44.0,84.0 44.0,88.0 124.0,88.0 124.0,84.0" fill="none" stroke="gray" stroke-width="1.2"/><path transform="translate(51.95,100.00) scale(0.012)" fill="gray" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1473 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2110 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2982 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM3688-351l0 81l-320 0l0-81zM4057 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM4509 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM5253-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>Elementary intervals $0$-$1$, $1$-$3$, $3$-$4$, $4$-$6$ with cover counts $1, 0, 1, 0$: the covered length is $1 + 1 = 2$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 94" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="20.0" y="34.0" width="76.0" height="48.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="0"/><rect x="58.0" y="12.0" width="80.0" height="48.0" fill="none" stroke="gray" stroke-width="1.6" rx="0"/><line x1="77.0" y1="12.0" x2="77.0" y2="82.0" stroke="darkorange" stroke-width="5"/><line x1="168.0" y1="12.0" x2="168.0" y2="82.0" stroke="darkorange" stroke-width="5"/><path transform="translate(180.00,52.00) scale(0.015)" fill="darkorange" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM765-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1490 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2069 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="100.0" y1="70.0" x2="156.0" y2="60.0" stroke="gray" stroke-width="1.4" stroke-dasharray="4 3"/></svg><figcaption>Where both posters are, the stick is covered from top to bottom. The part they share counts only once.</figcaption></figure>
 </aside>
 </article>
       </div>

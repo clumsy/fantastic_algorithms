@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Shortest Cycle</title>
     <!-- preview -->
-    <meta name="description" content="The girth of a graph from a breadth-first search at every vertex."/>
+    <meta name="description" content="The shortest walk that brings you back without using a road twice, and you may begin anywhere. How do you find it on a large map? Pour water on a village and see where it comes from two sides. One…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/shortest-cycle/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Shortest Cycle"/>
-    <meta property="og:description" content="The girth of a graph from a breadth-first search at every vertex."/>
+    <meta property="og:description" content="The shortest walk that brings you back without using a road twice, and you may begin anywhere. How do you find it on a large map? Pour water on a village and see where it comes from two sides. One…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/shortest-cycle/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,61 +37,75 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Go for a walk and come home without using any road twice. How short
-can such a round trip be, if you may live wherever you like?</p>
-<p>That's the shortest cycle of an undirected, unweighted graph, its
-<em>girth</em>. A breadth-first search from every vertex finds it.
-Each search takes $O(V + E)$, so the whole
-algorithm is $O(VE)$, against the exponential number of cycles a
-graph can have. Itai and Rodeh studied the problem in 1978. Girth
-measures how tree-like a network is locally, and short cycles matter in
-error-correcting codes, where they weaken decoding. I'm fond of it
-because a single BFS can overestimate, yet the minimum over all
-starting points is exact.</p>
+<p>You want to go for a walk and come back to where you began, without using any road twice. You may begin wherever you like. What is the shortest round trip there is?</p>
+<p>On a small map you see it. On a large one you don't, because there can be more round trips than anybody can count. But you needn't look at them one by one.</p>
+<p>Pour water on a village and let it run along all roads at the same speed. <b>Where it comes from two sides, a round trip closes.</b> Do that in every village, and keep the shortest.</p>
+<p>That is useful to know about a network. If a road fails, how long is the way round? In codes that correct mistakes, short round trips do harm, so you look for them on purpose.</p>
+<p>I like it because a single try may be wrong, and all together are still exactly right.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A breadth-first search from a vertex explores the graph in rings of equal distance. An edge that links two parts already explored closes a cycle. From a start on a shortest cycle, the search runs round it both ways, and the two arms meet on the far side after exactly its length. So try every start and keep the smallest cycle found.</p>
+<p data-cue="0">Let water run out from a village along all roads at the same speed. Where it comes from two sides, a round trip closes. If you began on the shortest one, the water runs around it both ways and meets on the far side after exactly its length. If you began somewhere else, the way to it may be counted too, and the number is too large. But never too small. So try every village and keep the smallest.</p>
 
-<h3 id="one-search">One Search</h3>
-<p>Run a BFS from $s$. A non-tree edge $(u, v)$ between two visited
-vertices closes a cycle through $s$'s search tree: up from $u$ to where
-the two tree paths meet, and down to $v$. Its length is at most
-$\text{dist}(u) + \text{dist}(v) + 1$, and exactly that when the two
-paths meet at $s$. In the Petersen graph, the first such edge found
-from $0$ is $2$-$3$ (dashed), closing the cycle $0, 1, 2, 3, 4$ of
-length $5$ (red); the small numbers are BFS distances:</p>
-<img src="img/petersen.svg" alt="the Petersen graph with a 5-cycle through vertex 0 highlighted" style="display: block; width: 40%; margin: 2em auto;"/>
-<p>The Petersen graph has $10$ vertices and $15$ edges, every vertex has
-degree $3$, and its girth is $5$: no triangles or squares at all.</p>
+<h3 id="one-search">Six Villages</h3>
+<p>The villages A to F lie in a ring, and there is one more road from B to D. We begin at A, and in each step the water gets one road further:</p>
+<table class="steps words">
+<thead><tr><th>step</th><th>the water gets to</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>A</td></tr>
+<tr><td>1</td><td>B and F</td></tr>
+<tr><td>2</td><td>C and D (from B), E (from F)</td></tr>
+</tbody>
+</table>
+<p>Now all have been reached. The road from C to D hasn't been used yet. At both of its ends there is water after two steps. So a round trip closes here. From A to C are 2 roads, the road itself is 1, and from D back to A are 2. That makes <b>5</b>.</p>
+<p>But look at the map. From A to C and from D to A you go over B both times. So the road between A and B would be used twice, and that isn't allowed. The real round trip is B, C, D, and it is only 3 long:</p>
+<img src="img/rings.svg" alt="the six villages twice with the number of steps in each; on the left the water begins at A, and the road between C and D closes something that seems to be 5 long; on the right it begins at B, and the round trip B, C, D with 3 roads is orange"/>
 
-<h3 id="why-every-start">Why Every Start</h3>
-<p>From one start, the value $\text{dist}(u) + \text{dist}(v) + 1$ can
-exceed the cycle it actually closes, when the two tree paths share a
-tail. It's as if you walked down your own street, once round the block
-and back up the street, and counted the street twice.</p>
-<p>But take a start $s$ <em>on</em> a shortest cycle $C$ of length $g$.
-The search runs round $C$ in both directions, and there is no shortcut,
-or $C$ would not be shortest. The two arms meet opposite $s$, and the
-edge that joins them has $\text{dist}(u) + \text{dist}(v) + 1 = g$
-exactly. It need not be the first closing edge that is found, because
-another one may give $g + 1$ a moment earlier. So the search keeps the
-smallest value. No value is ever too small, since each is at least the
-length of some real cycle, and the minimum over all starts is the
-girth.</p>
-<p>A search can stop as soon as the level being expanded is too deep to
-improve on the best cycle so far, which cuts most searches short. The
-demo's code agrees with removing each edge in turn and measuring the
-shortest path between its ends, on $400$ random graphs.</p>
+<h3 id="why-every-start">Try Every Village</h3>
+<p>So the first try was too long. It is as if you walked down your own street, once around the block and back up the street, and counted the street too. You have to begin <em>on</em> the round trip. But you don't know where it is. So begin everywhere:</p>
+<table class="steps">
+<thead><tr><th>begin at</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+<tbody>
+<tr><td>shortest</td><td>5</td><td class="result">3</td><td class="result">3</td><td class="result">3</td><td>5</td><td>5</td></tr>
+</tbody>
+</table>
+<p>The smallest number is 3, and that is right. Why can you rely on it?</p>
+<ul>
+<li><b>It is never too small.</b> Each number belongs to a round trip that really exists. It may be shorter than the number says, but never longer.</li>
+<li><b>And once it is exactly right.</b> If you begin on the shortest round trip, the water runs around it in both directions. There is no short cut, otherwise it wouldn't be the shortest. So the two meet on the far side after exactly its length.</li>
+</ul>
+
+<h3 id="stop-early">You Can Stop Early</h3>
+<p>If you have already found one with 5 roads, you needn't go on for long from the next village. After two steps nothing shorter than 5 can come any more. So most tries are over very quickly. In a network with many short round trips it is hardly more than a look at the neighbours.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what the roads are like:</p>
+<ul>
+<li><b>All roads count the same.</b> Take this.</li>
+<li><b>Roads have different lengths.</b> Then take <a href="../dijkstra/index.html">Dijkstra</a> from every village. The rest is the same.</li>
+<li><b>One-way streets.</b> Then begin at each village and look when the water first comes back to it.</li>
+<li><b>You only want to know whether there is a round trip at all.</b> Then a single walk is enough. See <a href="../bfs-dfs/index.html">looking for a way out</a>. If you meet somebody you know already, there is one.</li>
+<li><b>The cheapest round trip for each road.</b> See <a href="../min-mean-cycle/index.html">the tram that runs all day</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Don't go straight back.</b> The road on which the water has just come isn't a round trip. Remember where it came from.</p>
+<p><b>Two roads between the same villages</b> are a round trip of length 2. So remember the road and not only the village.</p>
+<p><b>Don't stop at the first one that closes.</b> In the same step a shorter one may come a moment later. It can be shorter by one.</p>
+<p><b>If nothing ever closes,</b> there is no round trip. Then the map looks like a tree.</p>
+<p>Alon Itai and Michael Rodeh studied this in 1978. The length of the shortest round trip is called the girth of a network.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">girth</span>(G) {
+<pre><code><span class="tk-fn">shortest_round_trip</span>(villages) {
   best <span class="tk-op">&lt;-</span> infinity
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> vertex s {
-    BFS from s, recording dist <span class="tk-kw">and</span> the tree edge into <span class="tk-kw">each</span> vertex
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> vertex u <span class="tk-kw">in</span> BFS order, <span class="tk-kw">while</span> <span class="tk-num">2</span> * <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span> &lt; best {
-      <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v) that is <span class="tk-kw">not</span> u's tree edge {
-        <span class="tk-kw">if</span> v unvisited: visit v with <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span>
-        <span class="tk-kw">else</span> best <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(best, <span class="tk-fn">dist</span>(u) + <span class="tk-fn">dist</span>(v) + <span class="tk-num">1</span>)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> village s {
+    steps[s] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>, the water begins at s
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> village u <span class="tk-kw">in</span> the order it is reached {
+      <span class="tk-kw">if</span> <span class="tk-num">2</span> * steps[u] + <span class="tk-num">1</span> <span class="tk-op">&gt;=</span> best: stop with s
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> road from u to v, except the one
+          on which the water has come {
+        <span class="tk-kw">if</span> v is new: steps[v] <span class="tk-op">&lt;-</span> steps[u] + <span class="tk-num">1</span>
+        <span class="tk-kw">else</span>
+          best <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(best, steps[u] + <span class="tk-num">1</span> + steps[v])
       }
     }
   }
@@ -106,7 +120,7 @@ shortest path between its ends, on $400$ random graphs.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges and find a shortest cycle.</p>
+<p>These are the six villages, and each pair of letters is a road. The shortest round trip is orange. Take out <code>B D</code>. How long is it now? The second button shows a famous network in which every village has three roads, and still no round trip is shorter than 5.</p>
 
 <script>
 
@@ -195,17 +209,17 @@ function scRun() {
     const r = shortestCycle(names.length, E.map(([u, v]) => [u, v]));
     const on = new Set();
     if (r.cycle) for (let i = 0; i < r.cycle.length; i++) { const a = r.cycle[i], b = r.cycle[(i + 1) % r.cycle.length]; on.add(E.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a))); }
-    document.getElementById('scout').innerHTML = gdDraw(names, E, { edgeColor: i => on.has(i) ? 'red' : 'gray' }) + '<p>' +
-        (r.cycle ? 'Girth <b>' + r.length + '</b>: ' + r.cycle.concat(r.cycle[0]).map(v => escapeHtml(names[v])).join(' – ') : 'No cycle: the graph is a forest.') + '</p>';
+    document.getElementById('scout').innerHTML = gdDraw(names, E, { edgeColor: i => on.has(i) ? 'darkorange' : 'gray' }) + '<p>' +
+        (r.cycle ? 'The shortest round trip has <b>' + r.length + '</b> roads, ' + r.cycle.concat(r.cycle[0]).map(v => escapeHtml(names[v])).join(', ') + '.' : 'There is no round trip.') + '</p>';
 }
 function scExample(s) { document.getElementById('scedges').value = s; scRun(); }
 
 </script>
 <div id="demo">
-  <textarea id="scedges" rows="3" cols="60">0 1, 1 2, 2 3, 3 4, 4 0, 0 5, 1 6, 2 7, 3 8, 4 9, 5 7, 7 9, 9 6, 6 8, 8 5</textarea><br/>
+  <textarea id="scedges" rows="3" cols="44" style="max-width: 100%;" aria-label="the roads">A B, B C, C D, D E, E F, F A, B D</textarea><br/>
   <button onClick="scRun()">Find</button>
-  <button onClick="scExample('a b, b c, c d, d e, e f, f a, a d')">Hexagon with a chord</button>
-  <button onClick="scExample('1 2, 2 3, 3 4, 4 5')">A path</button>
+  <button onClick="scExample('0 1, 1 2, 2 3, 3 4, 4 0, 0 5, 1 6, 2 7, 3 8, 4 9, 5 7, 7 9, 9 6, 6 8, 8 5')">Three roads each</button>
+  <button onClick="scExample('1 2, 2 3, 3 4, 4 5')">All in a row</button>
   <div id="scout"></div>
 </div>
 <script>
@@ -222,25 +236,24 @@ scRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Search in rings from every start. Where two arms meet, there's a cycle.</p>
-<details class="recall"><summary>A search from a vertex that lies on no cycle reports $9$. Is there a cycle of length $9$?</summary>
-<p>Not necessarily. The way from the start to the cycle has been counted twice, so the real cycle is shorter.</p></details>
-<details class="recall"><summary>Why can the result never be smaller than the girth?</summary>
-<p>Each value is the length of a closed walk that contains a real cycle, so it is at least as long as that cycle.</p></details>
-<details class="recall"><summary>When can a search stop early?</summary>
-<p>When twice the current distance plus one is no better than the best cycle so far. Everything found from there on would be at least as long.</p></details>
+<p class="remember">Where the water comes from two sides, a round trip closes. Try it from every village.</p>
+<details class="recall"><summary>At both ends of a road there is water after 3 steps. How long is the round trip that closes there?</summary>
+<p>At most 7, three roads on either side and the road itself. It is less if both ways begin with the same piece.</p></details>
+<details class="recall"><summary>Why isn’t it enough to begin at a single village?</summary>
+<p>If it doesn’t lie on the shortest round trip, the way to it is counted as well. Then the number comes out too large.</p></details>
+<details class="recall"><summary>Why does the smallest of all numbers have to be right?</summary>
+<p>None of them is too small, because each belongs to a real round trip. And if you begin on the shortest, exactly its length comes out.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1137/0207033">Finding a Minimum Circuit in a Graph</a> - Itai and Rodeh (1978), the BFS method and faster ones using matrix multiplication.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Petersen_graph">Petersen graph</a> - Wikipedia.</li>
 <li class="related"><a href="../zero-one-bfs/index.html">0-1 BFS</a> - breadth-first search with weights 0 and 1.</li>
-<li class="related"><a href="../min-mean-cycle/index.html">Karp's Minimum Mean Cycle</a> - the cycle with the smallest average weight.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="100.9" y1="22.2" x2="69.1" y2="43.8" stroke="#999999" stroke-width="1.2"/><line x1="119.1" y1="22.2" x2="150.9" y2="43.8" stroke="#999999" stroke-width="1.2"/><line x1="54.9" y1="59.7" x2="45.1" y2="78.3" stroke="#999999" stroke-width="1.2"/><line x1="66.8" y1="58.6" x2="83.2" y2="79.4" stroke="#999999" stroke-width="1.2"/><line x1="157.2" y1="60.6" x2="152.8" y2="77.4" stroke="#999999" stroke-width="1.2"/><line x1="101.0" y1="88.0" x2="139.0" y2="88.0" stroke="red" stroke-width="2.4"/><circle cx="110.0" cy="16.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(105.90,20.70) scale(0.013)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="60.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(57.35,54.70) scale(0.013)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="160.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(157.35,54.70) scale(0.013)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="40.0" cy="88.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(36.03,92.70) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="90.0" cy="88.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(86.03,92.70) scale(0.013)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="150.0" cy="88.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(146.03,92.70) scale(0.013)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(81.87,112.00) scale(0.012)" fill="red" d="M120-472q-30 0-47-20t-18-48q0-78 58-135t145-58q101 0 168 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-65 62l84 1q173 0 184-6q7-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t37-41t32-36t31-38t25-33t24-35t16-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20zM856-261t0-14t15-22h329v-165l1-165q11-14 21-14q15 0 22 16v328h328q17 9 17 22t-17 22h-328v328q-8 15-19 15h-3h-2q-13 0-20-15v-328h-329q-15-8-15-22zM2015-472q-30 0-48-20t-17-48q0-78 58-135t145-58q100 0 167 62t69 159q0 48-22 91t-53 75t-88 81q-40 34-110 101l-65 62l83 1q173 0 184-6q8-2 27-98v-3h44v3q-2 4-15 100t-16 102v3h-408v-21v-13q0-8 6-17t33-38q32-35 55-62q10-11 38-40t37-41t32-36t31-38t25-33t23-35t17-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20zM2751-261t0-14t15-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM4024-636l-15 6q-15 5-44 11t-63 7h-21v-50h21q51-2 95-17t62-26t31-24q2-4 13-4q10 0 19 7v329l1 330q7 8 13 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h29q24 0 42 0t27-1t18-3t8-2t7-6t7-4v-569zM4707-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM5987-173q0 27-18 44t-43 18h-8q51 87 135 87q77 0 112-66q21-37 21-141q0-113-30-153q-29-36-64-36h-6q-86 0-130 75q-5 7-8 8t-16 3q-19 0-21-7q-2-4-2-193v-141q0-55 5-55q2-3 4-3q2 0 24 9t60 18t83 9q78 0 149-31q9-5 14-5q9 0 9 20v15q-90 106-225 106q-34 0-62-6l-11-3v190q21-16 33-25t40-17t56-9q89 0 151 71t61 170q0 101-70 173t-172 72q-89 0-143-59t-54-134q0-27 12-42t26-20t25-4q27 0 45 18t18 44z"/></svg><figcaption>BFS from $s$ in rings $0, 1, 2$: the first edge joining two explored vertices, $d$-$e$, closes a cycle of $2 + 2 + 1 = 5$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="110.0" y1="14.0" x2="163.7" y2="35.0" stroke="blue" stroke-width="3"/><line x1="163.7" y1="35.0" x2="163.7" y2="77.0" stroke="blue" stroke-width="3"/><line x1="163.7" y1="77.0" x2="110.0" y2="98.0" stroke="blue" stroke-width="3"/><line x1="110.0" y1="98.0" x2="56.3" y2="77.0" stroke="darkorange" stroke-width="3"/><line x1="56.3" y1="77.0" x2="56.3" y2="35.0" stroke="darkorange" stroke-width="3"/><line x1="56.3" y1="35.0" x2="110.0" y2="14.0" stroke="darkorange" stroke-width="3"/><circle cx="110.0" cy="14.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(105.58,19.00) scale(0.014)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="163.7" cy="35.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(160.85,40.00) scale(0.014)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="163.7" cy="77.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(159.43,82.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="110.0" cy="98.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(105.67,103.00) scale(0.014)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="56.3" cy="77.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(52.03,82.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="56.3" cy="35.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(53.45,40.00) scale(0.014)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>The water begins at 0 and runs both ways. At 3 the two meet, so the round trip has six roads.</figcaption></figure>
 </aside>
 </article>
       </div>

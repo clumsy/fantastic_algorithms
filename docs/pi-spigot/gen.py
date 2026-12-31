@@ -1,17 +1,18 @@
+"""radix: the first five places of the strange clock, each with a 2, and what each is worth of the one before it."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-# pi = 2 + 1/3 (2 + 2/5 (2 + 3/7 (2 + ...))): the mixed-radix array starts as all 2s
-N = 10
-s = SVG(60 + N * 58 + 40, 120)
-for i in range(N):
-    x = 60 + i * 58
-    s.rect(x, 30, 54, 34)
-    s.text(x + 27, 52, 2)
-    s.text(x + 27, 84, f"{i}/{2 * i + 1}" if i else "1", size=12, color="blue")
-s.text(50, 52, "a", italic=True, anchor="end")
-s.text(50, 84, "radix", italic=True, anchor="end", size=12)
-s.text(60 + N * 58 + 6, 52, "…", anchor="start")
-s.text(60, 110, "digit i is worth i/(2i+1) of the digit to its left; carries move right to left", anchor="start", size=12, color="gray")
+v = 2.0
+for i in range(4, 0, -1): v = 2 + i / (2 * i + 1) * v
+assert round(v, 3) == 3.098
+C, GAP, X0 = 62, 48, 6
+s = SVG(X0 * 2 + 5 * C + 4 * GAP + 28, 116)
+for k in range(5):
+    x = X0 + k * (C + GAP)
+    s.rect(x, 30, C, 66, stroke="blue", fill="#dde6ff", sw=2); s.text(x + C / 2, 75, Plain("2"), size=34, color="blue")
+    if k:
+        m = x - GAP / 2
+        s.text(m, 58, Plain(str(k)), size=20, color="darkorange"); s.line(m - 13, 65, m + 13, 65, color="darkorange", arrow=False, sw=1.8); s.text(m, 85, Plain(str(2 * k + 1)), size=20, color="darkorange")
+s.text(X0 + 5 * C + 4 * GAP + 16, 72, Plain("…"), size=24, color="gray")
 s.save("img/radix.svg")

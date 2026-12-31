@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Welzl's Smallest Enclosing Circle</title>
     <!-- preview -->
-    <meta name="description" content="The smallest circle around n points in expected linear time, by adding them in random order."/>
+    <meta name="description" content="A radio mast is to reach every house in the village, with the shortest possible range. Only two or three houses at the edge matter. Take them one after the other, and if one is outside, it belongs on…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/welzl/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Welzl&#x27;s Smallest Enclosing Circle"/>
-    <meta property="og:description" content="The smallest circle around n points in expected linear time, by adding them in random order."/>
+    <meta property="og:description" content="A radio mast is to reach every house in the village, with the shortest possible range. Only two or three houses at the edge matter. Take them one after the other, and if one is outside, it belongs on…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/welzl/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,76 +36,70 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Where do you put a radio mast so that it reaches every house in the
-village with the shortest possible range? Only two or three houses
-matter, the ones at the very edge. The trouble is finding out which.</p>
-<p>The answer is the centre of the smallest circle enclosing all the
-points. Welzl's algorithm finds it in expected linear time. Games use
-the same circle as a bounding disk for collision tests. Trying every pair and triple of points would take $O(n^4)$ time.
-Welzl's method is about ten lines once the points are shuffled. I'm
-fond of it because randomness turns an obvious but slow incremental
-method into a fast one, with an analysis that fits in a paragraph.</p>
+<p>A village is to get a radio mast. It should reach every house, and it should be <b>as weak as possible</b>, for a strong one costs more. Where do you put it?</p>
+<p>In the middle, of course. But the middle of what? The average of all houses is wrong. If ninety of them stand close together and one far away, the average lies with the ninety, and for the one far away you need a huge range.</p>
+<p>What you are looking for is the smallest circle in which all the houses lie. The mast stands at its centre. And only two or three houses really matter, the ones at the very edge. But which are they?</p>
+<p>In computer games such a circle is laid around every figure. If two circles don't touch, the figures can't touch either, and nobody has to look more closely.</p>
+<p>I like it because you only have to shuffle the houses beforehand, and a hopelessly slow method becomes a quick one.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The smallest circle around a set of points is pinned by at most three of them. Add points in random order: a new point usually falls inside the current circle and costs nothing. When it falls outside, it must be one of the pins, and in a random order that happens rarely enough that the occasional rebuilds add up to linear time.</p>
+<p data-cue="0">Always keep the smallest circle around the houses you have so far. If the next one is inside, there is nothing to do. If it is outside, it lies on the edge of the new circle, and you begin again with that. As two or three houses always fix the circle, and in a shuffled order it seldom happens that the newest is one of them, each house takes only a few looks on average.</p>
 
-<h3 id="two-or-three-points">Two or Three Points</h3>
-<p>The smallest enclosing circle is unique, and it is determined by at
-most three of the points on its boundary: either two points at the ends
-of a diameter, or three points around it. All other points are inside
-and could be moved a little without changing anything:</p>
-<div id="wzfig"><img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 40%; margin: 2em auto;"/></div>
-<p>The player runs the three loops of the pseudocode below on these
-points in their numbered order, skipping the shuffle. The points fixed
-on the boundary are blue and the point being tested is ringed in orange.
-Drag the points, click to add one, double-click to remove one.</p>
+<h3 id="two-or-three-points">Five Houses</h3>
+<p>Take the houses one after the other, and always keep the smallest circle for those you have so far. The distances are in metres:</p>
+<table class="steps words">
+<thead><tr><th>house</th><th>so</th><th>range</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>put the mast right there</td><td>0</td></tr>
+<tr><td>2</td><td>outside, so halfway between 1 and 2</td><td>300</td></tr>
+<tr><td>3</td><td>150 away, that is inside, nothing changes</td><td>300</td></tr>
+<tr><td>4</td><td>412 away, outside, so a new circle</td><td class="result">316</td></tr>
+<tr><td>5</td><td>100 away, inside, nothing changes</td><td>316</td></tr>
+</tbody>
+</table>
+<p>With house 4 the mast has to move. The new circle goes through 1, 2 and 4. These three stand on its edge, and all the others are inside:</p>
+<img src="img/step.svg" alt="five houses; the old circle through 1 and 2 is grey and dashed and doesn’t reach house 4; the new one through 1, 2 and 4 is blue, and its centre lies a little higher"/>
+<p>You could move houses 3 and 5 about a little, and nothing would change. <b>Two or three houses at the edge fix the circle.</b> Either two of them lie exactly opposite each other, or it is three.</p>
 
-<h3 id="adding-points">Adding Points</h3>
-<p>Add the points one at a time, keeping the smallest circle of the
-points so far. A new point inside the circle changes nothing. A new
-point outside it must lie <em>on</em> the boundary of the new smallest
-circle. Otherwise the new circle would contain the new point strictly
-inside, and could be shrunk towards the old one.</p>
-<img src="img/step.svg" alt="a new point outside the old circle; the new circle passes through it" style="display: block; width: 40%; margin: 2em auto;"/>
-<p>So rebuild the circle of the earlier points with the new one fixed
-on the boundary. That is the same problem with one constraint, solved
-the same way: add the earlier points one at a time, and when one falls
-outside, it too must be on the boundary. With two fixed points, a third
-outside point fixes the circle completely. That gives three nested
-loops.</p>
+<h3 id="adding-points">How Do You Find the New Circle?</h3>
+<p>If a house is inside, there is nothing to do. If it is outside, you know something important. <b>It lies on the edge of the new circle.</b> For if it were well inside, you could shrink the new circle a little towards the old one, and it wouldn't be the smallest.</p>
+<p>So begin again from the front with this one house fixed on the edge. Go through all the earlier ones. If one of them is outside, it has to be on the edge too. Then go once more through those before it, with two fixed. If there is a third outside, the three fix the circle.</p>
+<p>Here you can go through it step by step. Houses on the edge are blue, and the one just being asked has an orange ring. You can move them about, add one with a click and remove one with a double click:</p>
+<div id="wzfig"><img src="img/circle.svg" alt="five houses in their smallest circle, which passes through three of them" style="display: block; width: 40%; margin: 2em auto;"/></div>
 
-<h3 id="why-random-order">Why Random Order</h3>
-<p>The nested loops look cubic, and for a bad order they are.</p>
-<p>Take the hundredth point. At most three of the first hundred pin
-their circle, and in a random order each of the hundred is equally
-likely to be the one that came last. So a rebuild happens at most $3$
-times in $100$. It goes over the hundred points again, which makes about
-three looks on average. For the thousandth point it's $3$ times in
-$1000$ and a thousand points: three again.</p>
-<p>In general, in a random order the $i$-th point falls outside the circle of the points
-before it only if it is one of the at most three points that define the
-circle of the first $i$ points. Every one of those $i$ points is equally
-likely to have come last, so this happens with probability at most
-$3/i$. The expensive rebuild then costs $O(i)$, so the expected cost of
-step $i$ is $O(1)$, and the same argument applies inside the inner
-loops. The total is $O(n)$ expected, whatever the input.</p>
-<p>For $100{,}000$ random points in a disk, the demo's code made
-between about $9$ and $16$ in-circle tests per point across runs.
-Seidel's algorithm for linear programming in a fixed number of
-dimensions rests on the same argument, often called backwards analysis,
-and also runs in expected linear time.</p>
+<h3 id="why-random-order">Shuffle First</h3>
+<p>Beginning again costs time. If every new house lies further out than all before, you begin again every time. I tried it with 1,000 houses in a spiral, from the inside to the outside. I had to ask 31 million times whether a house is inside. After shuffling, the same houses needed about 5,000 questions.</p>
+<p>Why does that help so much? Look at the first hundred houses. At most three of them fix the circle. Was the hundredth one of those three? In a shuffled order each of the hundred is equally likely to come last. So it happens <b>at most 3 times in 100</b>.</p>
+<p>And if it does, you go through a hundred houses. On average that makes three. With the thousandth house it happens 3 times in 1,000, and you go through a thousand. That is three again. So each house costs the same on average, however many there are.</p>
+<p>With 100,000 houses at random, between 5 and 16 questions for each house were enough.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>The question is what the best place should be good for:</p>
+<ul>
+<li><b>The one furthest away should have it as short as possible.</b> Take this.</li>
+<li><b>Roughly is good enough.</b> Lay a box around all the houses and take its middle. The range is then at most 1.42 times as large, and you need only one walk through.</li>
+<li><b>There are to be several masts.</b> Then look at <a href="../k-means/index.html">groups around a centre</a>.</li>
+<li><b>The smallest box around something, turned as you like.</b> Then lay <a href="../rotating-calipers/index.html">two parallel lines</a> against it, and turn them round.</li>
+<li><b>The outline of all the houses.</b> That is the <a href="../convex-hull/index.html">convex hull</a>, as if you stretched a rubber band around them.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Really shuffle.</b> Houses often come in a sorted list, street by street. That can be just the bad order.</p>
+<p><b>Allow a tiny bit more.</b> The computer rounds. A house exactly on the edge must not count as outside, or it begins again for nothing.</p>
+<p><b>Three in a line.</b> No circle goes through them. Then the two outer ones are enough.</p>
+<p><b>Always begin again from the front.</b> The houses in between may be outside the new circle, although they were inside the old one.</p>
+<p>Emo Welzl published it in 1991. The circle is called the smallest enclosing circle, and it works in the same way for balls in space.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">enclosing_circle</span>(P) {
-  shuffle P
-  <span class="tk-kw">let</span> c = circle of radius <span class="tk-num">0</span> at P[<span class="tk-num">0</span>]
-  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n-<span class="tk-num">1</span>: <span class="tk-kw">if</span> P[i] outside c {
-    c <span class="tk-op">&lt;-</span> circle at P[i] of radius <span class="tk-num">0</span>
-    <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. i-<span class="tk-num">1</span>: <span class="tk-kw">if</span> P[j] outside c {
-      c <span class="tk-op">&lt;-</span> circle with diameter P[i], P[j]
-      <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">0</span> .. j-<span class="tk-num">1</span>: <span class="tk-kw">if</span> P[k] outside c {
-        c <span class="tk-op">&lt;-</span> circle through P[i], P[j], P[k]
-      }
+<pre><code><span class="tk-fn">smallest_circle</span>(houses) {
+  <span class="tk-fn">shuffle</span>(houses)
+  c <span class="tk-op">&lt;-</span> a point at houses[<span class="tk-num">1</span>]
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n: <span class="tk-kw">if</span> houses[i] is outside c {
+    c <span class="tk-op">&lt;-</span> a point at houses[i]      <span class="tk-com"># i is on the edge</span>
+    <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">1</span> .. i-<span class="tk-num">1</span>: <span class="tk-kw">if</span> houses[j] is outside c {
+      c <span class="tk-op">&lt;-</span> circle with i <span class="tk-kw">and</span> j opposite <span class="tk-kw">each</span> other
+      <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">1</span> .. j-<span class="tk-num">1</span>: <span class="tk-kw">if</span> houses[k] is outside c
+        c <span class="tk-op">&lt;-</span> circle through i, j <span class="tk-kw">and</span> k
     }
   }
   <span class="tk-kw">return</span> c
@@ -119,8 +113,7 @@ and also runs in expected linear time.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click to add points, or draw random ones. The points on the circle
-are shown in blue.</p>
+<p>Twelve houses at random. Those on the edge are blue. Click to build another one, first inside the circle and then outside. When does it change? Then take 50,000 houses. How often do you have to ask for each one?</p>
 
 <script>
 
@@ -174,24 +167,24 @@ function welzlSteps(P) {
     const copy = c => c && { x: c.x, y: c.y, r: c.r };
     let c = { x: P[0][0], y: P[0][1], r: 0 }, fixed = [0];
     const snap = (line, test, note) => frames.push({ line, test, c: copy(c), fixed: fixed.slice(), note });
-    snap(0, -1, 'start with the first point: a circle of radius 0');
+    snap(0, -1, 'The mast stands right at house 1.');
     for (let i = 1; i < P.length; i++) {
-        if (inside(c, P[i])) { snap(1, i, 'point ' + (i + 1) + ' is inside: nothing changes'); continue; }
+        if (inside(c, P[i])) { snap(1, i, 'House ' + (i + 1) + ' is inside. Nothing changes.'); continue; }
         c = { x: P[i][0], y: P[i][1], r: 0 }; fixed = [i];
-        snap(2, i, 'point ' + (i + 1) + ' is outside, so it is on the new circle; rebuild with it fixed');
+        snap(2, i, 'House ' + (i + 1) + ' is outside. So it lies on the edge of the new circle. Begin again from the front.');
         for (let j = 0; j < i; j++) {
-            if (inside(c, P[j])) { snap(3, j, 'point ' + (j + 1) + ' is inside'); continue; }
+            if (inside(c, P[j])) { snap(3, j, 'House ' + (j + 1) + ' is inside.'); continue; }
             c = circleFrom2(P[i], P[j]); fixed = [i, j];
-            snap(4, j, 'point ' + (j + 1) + ' is outside: fix it too; the circle with diameter ' + (i + 1) + '-' + (j + 1));
+            snap(4, j, 'House ' + (j + 1) + ' is outside, so it is on the edge too. Now ' + (i + 1) + ' and ' + (j + 1) + ' lie opposite each other.');
             for (let k = 0; k < j; k++) {
-                if (inside(c, P[k])) { snap(5, k, 'point ' + (k + 1) + ' is inside'); continue; }
+                if (inside(c, P[k])) { snap(5, k, 'House ' + (k + 1) + ' is inside.'); continue; }
                 c = circleFrom3(P[i], P[j], P[k]) || [circleFrom2(P[i], P[k]), circleFrom2(P[j], P[k])].reduce((u, v) => (u.r > v.r ? u : v));
                 fixed = [i, j, k];
-                snap(6, k, 'point ' + (k + 1) + ' is outside: three fixed points determine the circle');
+                snap(6, k, 'House ' + (k + 1) + ' is outside. Now there are three on the edge, and they fix the circle.');
             }
         }
     }
-    snap(7, -1, 'the smallest enclosing circle, radius ' + c.r.toFixed(1) + ', checked with ' + (frames.length - 1) + ' tests');
+    snap(7, -1, 'That is the smallest circle. You asked ' + (frames.length - 1) + ' times whether a house is inside.');
     return frames;
 }
 // END core
@@ -200,12 +193,12 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const WZ_CODE = ['c <- circle of radius 0 at P[0]', 'for i in 1 .. n-1: if P[i] outside c {', '  c <- circle at P[i] of radius 0', '  for j in 0 .. i-1: if P[j] outside c {', '    c <- circle with diameter P[i], P[j]', '    for k in 0 .. j-1: if P[k] outside c {', '      c <- circle through P[i], P[j], P[k]', 'return c'];
-const wzFigP = [[141, 141], [227, 155], [151, 136], [93, 148], [174, 104], [76, 181], [76, 102], [185, 221], [238, 77], [178, 132], [88, 226]];
+const WZ_CODE = ['begin with a point at house 1', 'for each further house i: is it outside?', '  begin again with a point at house i', '  for each house j before i: is it outside?', '    circle with i and j opposite each other', '    for each house k before j: is it outside?', '      circle through i, j and k', 'all houses are inside'];
+const wzFigP = [[60, 150], [240, 150], [150, 195], [120, 30], [180, 120]];     // 100 metres are 30 pixels
 let wzPlayer = null;
 function wzFigDraw(f) {
     const P = wzFigP, fixed = new Set(f.fixed);
-    let svg = '<svg viewBox="0 0 300 300" width="300" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="points and their enclosing circle">';
+    let svg = '<svg viewBox="0 0 300 300" width="300" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="houses and the circle around them">';
     if (f.c) svg += '<circle cx="' + f.c.x + '" cy="' + f.c.y + '" r="' + Math.max(f.c.r, 0.5) + '" fill="none" stroke="blue" stroke-width="1.5"/>';
     P.forEach(([x, y], i) => {
         if (i === f.test) svg += '<circle cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="darkorange" stroke-width="2.5"/>';
@@ -233,26 +226,26 @@ function wzRender(msg) {
         svg += '<circle cx="' + p[0] * S + '" cy="' + p[1] * S + '" r="' + (on ? 4 : big ? 1 : 3) + '" fill="' + (on ? 'blue' : 'black') + '"/>';
     }
     svg += '</svg>';
-    document.getElementById('wzout').innerHTML = svg + '<p>' + escapeHtml(msg) + ' ' + wzPoints.length.toLocaleString() + ' points' +
-        (c ? '; radius ' + (c.r * S).toFixed(1) + ' px; ' + st.tests.toLocaleString() + ' in-circle tests (' + (st.tests / wzPoints.length).toFixed(1) + ' per point).' : '.') + '</p>';
+    document.getElementById('wzout').innerHTML = svg + '<p>' + escapeHtml(msg) + ' ' + wzPoints.length.toLocaleString() + (wzPoints.length === 1 ? ' house' : ' houses') +
+        (c ? '. I asked ' + st.tests.toLocaleString() + ' times whether one is inside, that is ' + (st.tests / wzPoints.length).toFixed(1) + ' for each.' : '.') + '</p>';
     document.getElementById('wzsvg').addEventListener('click', ev => {
         const r = ev.currentTarget.getBoundingClientRect();
         wzPoints.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]);
-        wzRender('Added a point.');
+        wzRender('One more.');
     });
 }
 function wzRandom(n) {
     wzPoints = Array.from({ length: n }, () => { const a = Math.random() * 2 * Math.PI, q = 0.42 * Math.sqrt(Math.random()); return [0.5 + q * Math.cos(a), 0.5 + q * Math.sin(a) * 0.7]; });
-    wzRender('Random points in an ellipse.');
+    wzRender('');
 }
 
 </script>
 <script src="../player.js"></script>
 <script src="../livefig.js"></script>
 <div id="demo">
-  <button onClick="wzRandom(12)">12 random points</button>
-  <button onClick="wzRandom(50000)">50,000 random points</button>
-  <button onClick="wzPoints = []; wzRender('Cleared.')">Clear</button>
+  <button onClick="wzRandom(12)">12 houses</button>
+  <button onClick="wzRandom(50000)">50,000 houses</button>
+  <button onClick="wzPoints = []; wzRender('')">None</button>
   <div id="wzout"></div>
 </div>
 <script>
@@ -269,27 +262,25 @@ wzRandom(12); wzFigInit();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">A point outside the circle is one of its pins. In random order that is rare.</p>
-<details class="recall"><summary>Why must a new point outside the circle lie on the edge of the new one?</summary>
-<p>If it lay strictly inside, the new circle could be shrunk a little towards the old one and still hold every point. Then it wouldn't be the smallest.</p></details>
-<details class="recall"><summary>The points arrive sorted from left to right. Why shuffle them first?</summary>
-<p>In that order nearly every new point can fall outside the circle so far, and each one causes a rebuild. After a shuffle that is rare, whatever the input was.</p></details>
-<details class="recall"><summary>Can an unlucky shuffle give the wrong circle?</summary>
-<p>No. It can only make the run slower. The result is the smallest circle for every order.</p></details>
+<p class="remember">If the new one is outside, it belongs on the edge.</p>
+<details class="recall"><summary>The mast reaches 300 metres, and a new house stands 412 metres away. What do you know about the new circle?</summary>
+<p>The new house lies exactly on its edge. If it were further inside, the circle could be made smaller.</p></details>
+<details class="recall"><summary>Why does it help so much to shuffle the houses first?</summary>
+<p>Only two or three houses fix the circle. With a hundred shuffled ones the last is one of them at most 3 times in 100, so you seldom have to begin again.</p></details>
+<details class="recall"><summary>Why is the average of all the houses not the right place?</summary>
+<p>If most stand close together, the average lies with them. A single house far away then needs a very long range.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1007/BFb0038202">Smallest Enclosing Disks (Balls and Ellipsoids)</a> - Welzl (1991), the original paper.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Smallest-circle_problem">Smallest-circle problem</a> - Wikipedia, with Megiddo's deterministic linear-time algorithm.</li>
-<li class="related"><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> - the hull of the same points.</li>
 <li class="related"><a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a> - the line intersections behind a circle through three points.</li>
 <li class="related"><a href="../circles/index.html">Circles: Intersections, Tangents and Shared Areas</a> - more computations with circles: intersections, tangents and areas.</li>
-<li class="related"><a href="../rotating-calipers/index.html">Rotating Calipers: Width and Bounding Rectangles</a> - the smallest rectangle and strip around the same points.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="111.4" cy="58.9" r="46.9" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="75.0" cy="75.2" r="3.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="149.2" cy="69.4" r="3.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="110.0" cy="27.2" r="3.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="98.9" cy="64.5" r="2.6" fill="black" stroke="black" stroke-width="1.2"/><circle cx="105.6" cy="63.1" r="2.6" fill="black" stroke="black" stroke-width="1.2"/><circle cx="91.8" cy="56.0" r="2.6" fill="black" stroke="black" stroke-width="1.2"/><circle cx="127.6" cy="44.5" r="2.6" fill="black" stroke="black" stroke-width="1.2"/><circle cx="121.1" cy="61.1" r="2.6" fill="black" stroke="black" stroke-width="1.2"/><circle cx="111.5" cy="59.6" r="2.6" fill="black" stroke="black" stroke-width="1.2"/><circle cx="96.3" cy="64.5" r="2.6" fill="black" stroke="black" stroke-width="1.2"/><path transform="translate(169.65,22.00) scale(0.012)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1198 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1830-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM2352-660q0-26 21-46t49-21q20 0 33 13t14 33q0 25-22 46t-48 22q-17 0-31-11t-16-36zm-179 344q0-8 10-34t26-56t49-56t66-24q43 0 71 25t30 68q0 19-15 62t-44 115t-47 125q-5 24-5 35q0 27 19 27q9 0 21-3t25-15t29-39t28-65q3-13 6-15t18-2q22 0 22 11q0 9-10 34t-27 56t-50 55t-68 24q-35 0-65-23t-31-70q0-19 6-36t47-125q42-111 49-133t7-43q0-26-18-26h-3q-33 0-60 36t-42 92q-1 1-2 4t-1 3t-2 2t-4 1t-4 0t-9 0h-15q-7-6-7-10z"/></svg><figcaption>Three points (red) pin the smallest circle; a new point inside it costs nothing.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 126" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="88.0" cy="68.0" r="40.0" fill="white" stroke="gray" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="104.0" cy="62.0" r="54.0" fill="none" stroke="blue" stroke-width="2"/><rect x="49.0" y="79.0" width="10.0" height="10.0" fill="white" stroke="black" stroke-width="1.4" rx="0"/><rect x="71.0" y="45.0" width="10.0" height="10.0" fill="white" stroke="black" stroke-width="1.4" rx="0"/><rect x="97.0" y="79.0" width="10.0" height="10.0" fill="white" stroke="black" stroke-width="1.4" rx="0"/><rect x="145.0" y="30.0" width="12.0" height="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="2" rx="0"/><path transform="translate(166.00,24.00) scale(0.014)" fill="darkorange" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1356 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247z"/></svg><figcaption>The new one was outside. So now it lies on the edge.</figcaption></figure>
 </aside>
 </article>
       </div>

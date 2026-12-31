@@ -20,32 +20,6 @@ def chain(words, y=20, w=None, cols=None):
     return out
 
 
-# ---------------------------------------------------------------- partition refinement
-def pr_swap():
-    a = ["a", "b", "c", "d", "e"]
-    w = 30; x0 = rowx(5, w)
-    out = [boxes(x0, 18, a, w=w, hi={2: Rd, 4: Rd}), lab(110, 12, "S = {c, e}", Rd)]
-    out.append(arc(x0 + 0.5 * w, x0 + 2.5 * w, 40, h=14, color=B, arrow=False, up=False))
-    out.append(boxes(x0, 68, ["c", "e", "a", "d", "b"], w=w, hi={0: Rd, 1: Rd}))
-    out.append(L(x0 + 2 * w, 62, x0 + 2 * w, 96, color=B, w=2.2))
-    out.append(lab(110, 112, "2 swaps", B))
-    return pic(*out, h=116)
-
-
-# ---------------------------------------------------------------- rectangle union
-def ru_sweep():
-    rects = [(1, 1, 5, 4), (3, 2, 8, 6), (6, 0, 9, 3)]
-    s = 20; ox, oy = 14, 110
-    X = lambda x: ox + x * s; Y = lambda y: oy - y * s * 0.9
-    out = []
-    for (a, b, c, d), col in zip(rects, (B, G, O)):
-        out.append(R(X(a), Y(d), (c - a) * s, (d - b) * s * 0.9, fill=FILL[col], stroke=col, sw=1))
-    sx = 4
-    out.append(L(X(sx), 4, X(sx), oy, color=Rd, w=1.6, dash=True))
-    out.append(L(X(sx) + 4, Y(1), X(sx) + 4, Y(6), color=Rd, w=3)); out.append(lab(X(sx) + 8, Y(3.5), "5", Rd, anchor="start"))
-    return pic(*out, h=oy + 4)
-
-
 # ---------------------------------------------------------------- counting inversions
 def ci_jump():
     # the halves 2 5 8 and 1 6 7: the 1 goes first
@@ -55,25 +29,6 @@ def ci_jump():
     out.append(lab(20 + 1.5 * w, 86, "front half")); out.append(lab(126 + 1.5 * w, 86, "back half"))
     out.append(lab(110, 108, "+3 wrong pairs", Rd))
     return pic(*out, h=114)
-
-
-# ---------------------------------------------------------------- Poisson disk
-def pd_clumps():
-    rnd = random.Random(3)
-    out = []
-    for _ in range(40):
-        out.append(C(14 + rnd.random() * 90, 10 + rnd.random() * 90, 2.4, fill=Rd, stroke=Rd))
-    pts = []
-    tries = 0
-    while len(pts) < 40 and tries < 5000:
-        tries += 1
-        p = (120 + rnd.random() * 90, 10 + rnd.random() * 90)
-        if all(math.dist(p, q) > 11 for q in pts):
-            pts.append(p)
-    for p in pts:
-        out.append(C(*p, 2.4, fill=B, stroke=B))
-    out.append(lab(59, 116, "random", Rd)); out.append(lab(165, 116, "Poisson disk", B))
-    return pic(*out, h=120)
 
 
 # ---------------------------------------------------------------- modular inverse
@@ -99,18 +54,6 @@ def mi_all():
     return pic(*out, h=88)
 
 
-# ---------------------------------------------------------------- stable roommates
-def sr_cycle():
-    pts = {"A": (40, 26), "B": (180, 26), "C": (180, 96), "D": (40, 96)}
-    out = []
-    for a, b in (("A", "B"), ("B", "C"), ("C", "D"), ("D", "A")):
-        out.append(edge(*pts[a], *pts[b], r=13, color=O, arrow=True, label="2nd", lcol=O))
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=13))
-    out.append(lab(110, 64, "rotation", O))
-    return pic(*out, h=122)
-
-
 # ---------------------------------------------------------------- Largest Rectangle in a Histogram
 def lr_wait():
     # 3, 5 and 6 wait; the 1 comes, and the banner of the 5 ends on both sides at a lower house
@@ -124,23 +67,11 @@ CUES = {
 "largest-rectangle": [
     ("intuition", lr_wait(), "The $1$ comes, and the $5$ is done. Its banner ends here on the right, and on the left at the $3$ that waits before it."),
 ],
-"partition-refinement": [
-    ("intuition", pr_swap(), "Refining $\\{a, ..., e\\}$ by $S = \\{c, e\\}$: two swaps bring $c$ and $e$ to the front, and the slice splits in two."),
-],
-"rectangle-union": [
-    ("intuition", ru_sweep(), "At this position the sweep line is covered over length $5$; that length changes only at rectangle edges."),
-],
 "counting-inversions": [
     ("intuition", ci_jump(), "The $1$ jumps ahead of the three people still waiting in the front half. All three are larger."),
-],
-"poisson-disk": [
-    ("intuition", pd_clumps(), "Forty random points clump and leave holes (red); forty with a minimum spacing spread evenly (blue)."),
 ],
 "modular-inverse": [
     ("one-inverse", mi_euclid(), "The same steps in a table: every row is $3x + 11y$. In the last one it is $1$, so $x = 4$ is the inverse of $3$.", "Euclid's way"),
     ("all-inverses-up-to-n", mi_all(), "All inverses on the clock with $11$ hours. The one of $4$ comes from the one of $3$, since $11 = 2 \\cdot 4 + 3$.", "Take $4$ on the clock"),
-],
-"stable-roommates": [
-    ("intuition", sr_cycle(), "When people still hold several names, a chain of second choices $A \\to B \\to C \\to D \\to A$ closes into a rotation, and everyone in it moves along."),
 ],
 }

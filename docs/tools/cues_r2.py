@@ -62,36 +62,6 @@ def treap_implicit():
     return pic(*out, h=108)
 
 
-# ---------------------------------------------------------------- perfect hashing
-def ph_levels():
-    # the post's figure: 8 keys; level sizes 12, 8, 6, 6; a settled key shows its index
-    levels = [(12, {6: "0", 9: "1", 11: "2"}), (8, {5: "3"}), (6, {}), (6, {0: "4", 1: "5", 3: "6", 4: "7"})]
-    w = 15; x0 = 30; out = []
-    for k, (n, got) in enumerate(levels):
-        y = 6 + k * 26
-        out.append(lab(x0 - 5, y + 15, f"L{k}", anchor="end"))
-        out.append(boxes(x0, y, [got.get(i, "·") for i in range(n)], w=w, h=20, size=12, hi={i: B for i in got}, mono=False))
-    out.append(lab(x0 + 8 * w + 8, 26 + 21, "eel", B, anchor="start"))
-    out.append(lab(x0 + 6 * w + 8, 2 * 26 + 21, "all collide", Rd, anchor="start"))
-    out.append(lab(x0 + 6 * w + 8, 3 * 26 + 21, "bee…hen", B, anchor="start"))
-    return pic(*out, h=6 + 4 * 26)
-
-
-# ---------------------------------------------------------------- van Emde Boas
-def veb_split():
-    out = [lab(110, 14, "x = 5 = 01|01")]
-    w = 46; x0 = 18
-    clusters = [["2", "3"], ["5"], [], ["14"]]
-    for c, items in enumerate(clusters):
-        col = Rd if c == 1 else B if c == 3 else None
-        out.append(R(x0 + c * w, 24, w - 6, 30, fill=FILL.get(col, "white") if col else "white", stroke=col or "#999999", sw=1.6 if col else 0.8))
-        out.append(T(x0 + c * w + (w - 6) / 2, 44, " ".join(items) or "–", size=12, color=col))
-        out.append(lab(x0 + c * w + (w - 6) / 2, 68, f"c{c}"))
-    out.append(lab(30, 96, "summary", anchor="start"))
-    out.append(boxes(100, 84, ["1", "1", "0", "1"], w=24, h=20, size=12, hi={3: B, 1: Rd}))
-    return pic(*out, h=108)
-
-
 # ---------------------------------------------------------------- Floyd's and Brent's Cycle Detection
 def cyc_behind():
     # the circle 19 16 21 8 5 10 at step 3: the tortoise in 19, the hare in 8, three rooms behind
@@ -186,7 +156,33 @@ def ck_two():
     return pic(*out, lab(106, 96, "left", Gy), lab(192, 96, "right", Gy), h=106)
 
 
+# ---------------------------------------------------------------- Minimal Perfect Hashing
+def ph_count():
+    # your number is how many lamps are on up to yours
+    out = []; on = (0, 2, 3, 6); n = 0
+    for i in range(8):
+        x = 24 + i * 24; lit = i in on; out.append(C(x, 24, 8, fill=B if lit else "white", stroke=B if lit else "#999999", sw=1.5))
+        if lit: n += 1; out.append(lab(x, 54, str(n), O if n == 4 else Gy, size=16))
+    return pic(*out, L(168, 84, 168, 62, color=O, w=2, arrow=True), h=88)
+
+
+# ---------------------------------------------------------------- van Emde Boas Trees
+def veb_halves():
+    # eight digits, split in the middle again and again
+    out = []
+    for k, n in enumerate((8, 4, 2, 1)):
+        w = n * 23 + 4; y = 8 + k * 28; out.append(R(14, y, w, 20, fill=LB if k % 2 == 0 else "#ffe2d9", stroke=B if k % 2 == 0 else O, sw=1.6))
+        if n > 1: out.append(L(14 + w / 2, y, 14 + w / 2, y + 20, color=B if k % 2 == 0 else O, w=1.4, dash=True))
+    return pic(*out, T(120, 80, Plain("half each time"), size=13, color="gray", anchor="start"), h=118)
+
+
 CUES = {
+"van-emde-boas": [
+    ("intuition", veb_halves(), "Eight digits, then four, two, one. After three steps nothing is left to split."),
+],
+"perfect-hashing": [
+    ("intuition", ph_count(), "You sit at the last lamp that is on. Count from the front, and your number is 4."),
+],
 "xor-filter": [
     ("intuition", xf_boxes(), "The name cat has the digit $5$. Its three boxes add up to $5$, so it is probably on the list."),
 ],
@@ -216,11 +212,5 @@ CUES = {
 "treap": [
     ("intuition", treap_lots(), "Three numbers came in order and would hang in a chain. The lots $12$, $63$ and $18$ put the $20$ at the top."),
     ("implicit-treaps", treap_implicit(), "The letters are found by counting. Cut after the second one, and you have “he” and “llo”."),
-],
-"perfect-hashing": [
-    ("intuition", ph_levels(), "Each level keeps the keys that landed alone; a key's index is the count of set bits before it: $fox, gnu, ant = 0, 1, 2$, $eel = 3$."),
-],
-"van-emde-boas": [
-    ("intuition", veb_split(), "$x = 5$ is cluster $1$, offset $1$; nothing follows in cluster $1$, so the summary points to cluster $3$ and its minimum $14$."),
 ],
 }

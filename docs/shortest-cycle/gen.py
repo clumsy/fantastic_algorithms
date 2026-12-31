@@ -1,37 +1,35 @@
-"""The Petersen graph, whose shortest cycle has length 5, with one such cycle from a BFS."""
-import math
-from collections import deque
-E = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (0, 5), (1, 6), (2, 7), (3, 8), (4, 9), (5, 7), (7, 9), (9, 6), (6, 8), (8, 5)]
-n = 10
-adj = {v: [] for v in range(n)}
-for u, v in E: adj[u].append(v); adj[v].append(u)
-s = 0
-dist, par = {s: 0}, {s: None}
-q = deque([s]); cyc = None
-while q and cyc is None:
-    u = q.popleft()
-    for v in adj[u]:
-        if v == par[u]: continue
-        if v not in dist: dist[v] = dist[u] + 1; par[v] = u; q.append(v)
-        else:
-            a, b = [u], [v]
-            while par[a[-1]] is not None: a.append(par[a[-1]])
-            while par[b[-1]] is not None: b.append(par[b[-1]])
-            cyc = (u, v, a, b); break
-u, v, a, b = cyc
-on = set(zip(a, a[1:])) | set(zip(b, b[1:])) | {(u, v)}
-on |= {(y, x) for x, y in on}
-POS = {}
-for i in range(5):
-    t = math.pi / 2 + 2 * math.pi * i / 5
-    POS[i] = (2 * math.cos(t), 2 * math.sin(t)); POS[i + 5] = (1 * math.cos(t), 1 * math.sin(t))
-with open("dot/petersen.dot", "w") as f:
-    f.write('graph p {\n  layout=neato;\n  node [fontname="Times", shape=circle, width=0.4, fixedsize=true];\n')
-    for x in range(n):
-        f.write(f'  {x} [pos="{POS[x][0]:.2f},{POS[x][1]:.2f}!"{", color=red, fontcolor=red, penwidth=2" if x == s else ""}, xlabel=<<font point-size="9" color="gray">{dist.get(x, "")}</font>>];\n')
-    for x, y in E:
-        if (x, y) == (u, v) or (y, x) == (u, v): f.write(f'  {x} -- {y} [color=red, penwidth=2.5, style=dashed];\n')
-        elif (x, y) in on: f.write(f'  {x} -- {y} [color=red, penwidth=2.5];\n')
-        else: f.write(f'  {x} -- {y} [color=gray];\n')
-    f.write("}\n")
-print("closing edge", (u, v), "dists", dist)
+"""rings: the six villages with the steps from A and from B. From A the road between C and D seems to close 5, from B it closes the real 3."""
+import math, sys
+sys.path.insert(0, "../tools")
+from svg import SVG, Plain
+
+ROADS = ["AB", "BC", "CD", "DE", "EF", "FA", "BD"]
+
+
+def water(start):
+    at, came, order = {start: 0}, {start: None}, [start]
+    for u in order:
+        for r in ROADS:
+            if u in r:
+                v = r.replace(u, "")
+                if v not in at: at[v] = at[u] + 1; came[v] = u; order.append(v)
+    return at, came
+
+
+def shortest(start):
+    at, came = water(start)
+    return min(at[u] + at[v] + 1 for u, v in ROADS if came[u] != v and came[v] != u)
+
+
+assert [shortest(v) for v in "ABCDEF"] == [5, 3, 3, 3, 5, 5]
+s = SVG(556, 296)
+for x0, start, title in ((4, "A", "from A, it seems to be 5"), (290, "B", "from B, it is 3")):
+    at, came = water(start); P = {v: (x0 + 130 + 88 * math.sin(math.pi * k / 3), 138 - 84 * math.cos(math.pi * k / 3)) for k, v in enumerate("ABCDEF")}
+    for u, v in ROADS:
+        ring = start == "B" and u in "BCD" and v in "BCD"; tree = came[u] == v or came[v] == u; close = (u, v) == ("C", "D") and start == "A"
+        s.line(*P[u], *P[v], color="darkorange" if ring else "blue" if tree else "#999999", arrow=False, sw=4.5 if ring else 2.6 if tree else 2, dash=close or (not tree and not ring))
+    for v, (x, y) in P.items():
+        s.circle(x, y, 20, stroke="blue" if v == start else "black", fill="#dde6ff" if v == start else "white", sw=2); s.text(x, y + 7, Plain(v), size=20)
+        a = "ABCDEF".index(v); s.text(x0 + 130 + 122 * math.sin(math.pi * a / 3), 144 - 118 * math.cos(math.pi * a / 3), Plain(str(at[v])), size=18, color="gray")
+    s.text(x0 + 130, 288, Plain(title), size=17, color="gray")
+s.save("img/rings.svg")

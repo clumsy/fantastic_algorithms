@@ -57,65 +57,6 @@ def obst_knuth():
     return pic(*out, h=92)
 
 
-# ---------------------------------------------------------------- sliding window
-def sw_window():
-    x = list("aabcbbad")
-    w = 24; x0 = rowx(8, w)
-    out = [boxes(x0, 24, x, w=w, fills={i: LB for i in range(2, 6)}, hi={i: B for i in range(2, 6)}, sub=[str(i) for i in range(8)])]
-    out.append(arrow(x0 + 2 * w, 8, x0 + 2 * w, 22, G)); out.append(lab(x0 + 2 * w - 4, 12, "left", G, anchor="end"))
-    out.append(arrow(x0 + 6 * w, 8, x0 + 6 * w, 22, Rd)); out.append(lab(x0 + 6 * w + 4, 12, "right", Rd, anchor="start"))
-    out.append(lab(110, 80, "k = 2: {b, c}", B))
-    return pic(*out, h=86)
-
-
-# ---------------------------------------------------------------- skip list
-def sl_lanes():
-    keys = [3, 9, 12, 17, 21, 25]
-    height = [1, 4, 2, 3, 1, 2]
-    w = 30; x0 = 34; bw, bh = 22, 16
-    Y = lambda lv: 92 - lv * 22
-    out = [R(6, Y(3) - bh / 2, 20, Y(0) - Y(3) + bh, fill="#eeeeee", stroke="#999999", sw=0.8), lab(16, 116, "head")]
-    for i, (k, hgt) in enumerate(zip(keys, height)):
-        x = x0 + i * w
-        for lv in range(hgt):
-            out.append(R(x, Y(lv) - bh / 2, bw, bh, fill="white", stroke="#999999", sw=0.8))
-        out.append(lab(x + bw / 2, 116, str(k), Rd if k == 21 else None))
-    cx = lambda i: x0 + i * w + bw / 2
-    path = [(16, Y(3)), (cx(1), Y(3)), (cx(1), Y(2)), (cx(3), Y(2)), (cx(3), Y(0)), (cx(4), Y(0))]
-    out.append(P(path, color=Rd, w=1.8))
-    for x, y in path[1:]:
-        out.append(C(x, y, 2.6, fill=Rd, stroke=Rd))
-    out.append(lab(212, 14, "find 21", Rd, anchor="end"))
-    return pic(*out, h=122)
-
-
-def sl_back():
-    out = []
-    pts = [(190, 100), (160, 100), (160, 70), (120, 70), (120, 40), (70, 40), (70, 14)]
-    for a, b in zip(pts, pts[1:]):
-        col = B if a[1] != b[1] else Gy
-        out.append(L(*a, *b, color=col, w=1.8, arrow=True))
-    out.append(lab(178, 116, "target", Rd)); out.append(lab(40, 70, "up: ½", B, anchor="start")); out.append(lab(140, 120, "left: ½", Gy, anchor="end"))
-    return pic(*out, h=124)
-
-
-def sl_pointers():
-    return hbars([("p = 1/2", 2.0, B), ("p = 1/4", 4 / 3, G)], fmt=lambda v: f"{v:.3g}n")
-
-
-# ---------------------------------------------------------------- suffix automaton
-def sam_states():
-    s = "abb"
-    nodes = {"0": (20, 56, "0"), "1": (80, 24, "1"), "2": (140, 24, "2"), "3": (200, 24, "3"), "4": (140, 92, "4")}
-    out = []
-    for a, b, c, col in (("0", "1", "a", Gy), ("1", "2", "b", Gy), ("2", "3", "b", Gy), ("0", "4", "b", B), ("4", "3", "b", B)):
-        out.append(edge(*nodes[a][:2], *nodes[b][:2], r=11, color=col if col != Gy else "#999999", label=c, arrow=True))
-    for k, (x, y, t) in nodes.items():
-        out.append(node(x, y, t, r=11, stroke=B if k == "4" else "black"))
-    out.append(lab(140, 120, Plain("b, ab"), B))
-    return pic(*out, h=124)
-
-
 # ---------------------------------------------------------------- Optimal Binary Search Trees
 def obst_two():
     # a ten times, b and c once: the balanced tree and the chain
@@ -232,7 +173,44 @@ def pf_beaten():
     return pic(*out, C(132, 34, 7, fill=B, stroke=B), h=100)
 
 
+# ---------------------------------------------------------------- Skip Lists
+def sl_change_down():
+    # the fast line on top, then change down twice for the last bit
+    out = []
+    for y, stops in ((18, (20, 110, 200)), (50, (20, 65, 110, 155, 200)), (82, (20, 42, 65, 88, 110, 132, 155, 178, 200))):
+        out.append(L(20, y, 200, y, color="#bbbbbb", w=2)); out += [C(x, y, 5, fill="white", stroke="#999999") for x in stops]
+    return pic(*out, P([(20, 18), (110, 18), (110, 50), (155, 50), (155, 82), (178, 82)], color=O, w=3.4), C(178, 82, 6, fill=O, stroke=O), h=96)
+
+
+# ---------------------------------------------------------------- Sliding Windows with k Distinct Values
+def sw_two_people():
+    # behind and in front: between them is what fits
+    out = [R(66, 26, 92, 34, fill=LB, stroke="none", sw=0)]
+    for i in range(9): out.append(C(24 + i * 22, 43, 7, fill="white" if not 2 <= i <= 5 else FILL.get(B, "white"), stroke="black" if 2 <= i <= 5 else "#bbbbbb"))
+    out += [L(62, 18, 62, 68, color=B, w=3), L(162, 18, 162, 68, color=O, w=3), L(62, 82, 84, 82, color=B, w=1.8, arrow=True), L(162, 82, 184, 82, color=O, w=1.8, arrow=True)]
+    return pic(*out, h=92)
+
+
+# ---------------------------------------------------------------- Suffix Automata
+def sam_same_end():
+    # four pieces that end in the same place go into one room
+    out = []
+    for k, w in enumerate(("book", "ook", "ok", "k")):
+        y = 26 + k * 24; out.append(R(18, y - 16, 84, 21, fill="#fafafa", stroke="#dddddd"))
+        for j, ch in enumerate(w): x = 30 + (4 - len(w) + j) * 20; out.append(T(x, y, Plain(ch), size=16, color=O if j == len(w) - 1 else None))
+    return pic(*out, L(108, 56, 140, 56, color="gray", w=1.8, arrow=True), R(146, 32, 58, 48, fill=LB, stroke=B, sw=2), T(175, 61, Plain("a room"), size=14, color=B), h=112)
+
+
 CUES = {
+"suffix-automaton": [
+    ("intuition", sam_same_end(), "In “book” these four all end at the last letter. So they live together."),
+],
+"sliding-window": [
+    ("intuition", sw_two_people(), "The orange one is in front and takes in, the blue one is behind and lets go. Both only ever go to the right."),
+],
+"skip-list": [
+    ("intuition", sl_change_down(), "The fastest line first. Before it goes too far, change to the next one, and the last bit goes on the slowest."),
+],
 "pareto-front": [
     ("intuition", pf_beaten(), "Whatever lies in the rectangle is slower and lasts less long. The other two blue ones each have something better."),
 ],
@@ -268,16 +246,5 @@ CUES = {
 "optimal-bst": [
     ("intuition", obst_two(), "$a$ is wanted ten times as often as the others. On the right it is at the top."),
     ("knuths-speed-up", obst_knuth(), "The best root of the longer row lies between those of the two shorter ones.", "The best root moves only one way."),
-],
-"sliding-window": [
-    ("intuition", sw_window(), "With $k = 2$ the window $[2, 6)$ holds $b, c$; adding $a$ would make three values, so the left end moves on."),
-],
-"skip-list": [
-    ("intuition", sl_lanes(), "Searching for $21$: along the top lane to $9$, down a level to $17$, then down to the bottom lane and one step to $21$."),
-    ("why-log-n", sl_back(), "Read backwards from the target, the path goes up with chance $\\frac12$ and left otherwise: about $2$ steps per level.", "The neat argument runs the search path backwards"),
-    ("why-log-n", sl_pointers(), "Pointers per element: $2$ with $p = \\frac12$, $\\frac43$ with $p = \\frac14$, as in Redis.", "The expected number of pointers"),
-],
-"suffix-automaton": [
-    ("intuition", sam_states(), "The automaton of $abb$: $b$ and $ab$ both end at positions $1$ and $2$, so they share state $4$."),
 ],
 }

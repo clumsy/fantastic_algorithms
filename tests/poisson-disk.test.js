@@ -20,5 +20,10 @@ module.exports = (C, { R }) => {
     const steps = []; const S = C.poissonDisk(60, 40, 4, 30, Math.random, s => steps.push(s));
     for (const s of steps) if (s.kind === 'add') { const d = Math.hypot(S.points[s.point][0] - S.points[s.from][0], S.points[s.point][1] - S.points[s.from][1]); ok(d >= 4 - 1e-9 && d <= 8 + 1e-9, 'ring'); }
     ok(steps.filter(s => s.kind === 'add').length === S.points.length - 1 && steps.filter(s => s.kind === 'retire').length === S.points.length, 'each point added once and retired once');
+    {
+    // the post's distances, and about one tree for every 14 square metres
+    ok([[8, 6], [4, 9], [2, 4]].map(p => Math.hypot(p[0] - 5, p[1] - 5).toFixed(1)).join() === '3.2,4.1,3.2', 'distances');
+    { const area = 300 * 300 / C.poissonDisk(300, 300, 3).points.length; ok(area > 12.5 && area < 15.5, 'one tree for ' + area); }
+    }
     return 'no two points closer than r; at most ' + (100 * worstGap).toFixed(2) + '% of the area has room for another point; ' + a + ' points in 100 x 100 at r = 3, dart throwing ' + b;
 };

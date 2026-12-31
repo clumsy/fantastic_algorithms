@@ -15,5 +15,10 @@ module.exports = (C, { R }) => {
     // linear size and time on a long text
     const s = Array.from({ length: 200000 }, () => 'acgt'[R(4)]).join(''), t0 = Date.now(), T = C.suffixTree(s);
     ok(T.start.length <= 2 * s.length + 2, 'nodes');
+    {
+    // the post's word: forks, questions, and how many endings wait after each letter
+    const cocoa = C.suffixTree('cocoa'); ok(C.longestRepeat(cocoa) === 'co' && C.distinctSubstrings(cocoa) === 12 && C.countOccurrences(cocoa, 'o') === 2 && C.contains(cocoa, 'oc') && !C.contains(cocoa, 'ca'), 'questions about cocoa');
+    const waits = []; C.suffixTree('cocoa', s => waits.push(s.remaining)); ok(waits.slice(0, 5).join() === '0,0,1,2,0', 'waiting: ' + waits);
+    }
     return 'substring tests, occurrence counts, distinct substrings and longest repeats match brute force on 600 random strings; 200000 random DNA letters: ' + T.start.length + ' nodes in ' + (Date.now() - t0) + ' ms';
 };

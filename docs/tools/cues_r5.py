@@ -32,71 +32,6 @@ def pr_walk(n=8383, p=83, k=11):
     return xs
 
 
-def pr_rho():
-    xs = pr_walk(); m = [v % 83 for v in xs]
-    tail, per = 4, 5
-    pts = [(14 + i * 27, 58) for i in range(tail)]
-    cx, cy, r = 166, 58, 42
-    for k in range(per):
-        t = math.pi - 2 * math.pi * k / per
-        pts.append((cx + r * math.cos(t), cy - r * math.sin(t)))
-    out = []
-    for i in range(tail + per - 1):
-        out.append(edge(*pts[i], *pts[i + 1], r=11, arrow=True, color="#999999", w=1.2))
-    out.append(edge(*pts[-1], *pts[tail], r=11, arrow=True, color=Rd, w=1.4))
-    for i, (x, y) in enumerate(pts):
-        out.append(node(x, y, str(m[i]), r=12, size=12, stroke=Rd if i == tail else "black"))
-    out.append(lab(14, 86, "x₀")); out.append(lab(pts[tail][0] - 14, 86, "x₄ ≡ x₉", Rd, anchor="end"))
-    return pic(*out, h=112)
-
-
-def pr_floyd():
-    xs = pr_walk(k=11)
-    w = 36; x0 = 40; out = []
-    out.append(lab(x0 - 6, 14, "i", anchor="end"))
-    for i in range(1, 6):
-        g = gcd(abs(xs[i] - xs[2 * i]), 8383)
-        col = Rd if g > 1 else None
-        out.append(lab(x0 + (i - 1) * w + w / 2, 14, str(i)))
-        out.append(boxes(x0 + (i - 1) * w, 20, [str(g)], w=w, h=22, size=12, hi={0: Rd} if g > 1 else {}))
-    out.append(lab(x0 - 6, 36, "gcd", anchor="end"))
-    out.append(lab(110, 66, "x₅ vs x₁₀: 83", Rd))
-    return pic(*out, h=72)
-
-
-# ---------------------------------------------------------------- power of two choices
-def p2_bins():
-    rnd = random.Random(3); n = 12
-    one = [0] * n; two = [0] * n
-    for _ in range(n):
-        one[rnd.randrange(n)] += 1
-        a, b = rnd.randrange(n), rnd.randrange(n)
-        two[a if two[a] <= two[b] else b] += 1
-    out = []
-    bw = 8
-    for k, (arr, col, x0) in enumerate(((one, Gy, 10), (two, B, 116))):
-        for i, v in enumerate(arr):
-            for j in range(v):
-                out.append(R(x0 + i * bw, 80 - (j + 1) * 12, bw - 1, 11, fill=FILL.get(col, "#dddddd") if col != Gy else "#dddddd", stroke=col, sw=0.8))
-        out.append(L(x0 - 2, 80, x0 + n * bw, 80, color="#999999", w=1))
-        out.append(lab(x0 + n * bw / 2, 96, f"max {max(arr)}", col))
-    out.append(lab(10 + n * bw / 2, 14, "one choice", Gy)); out.append(lab(116 + n * bw / 2, 14, "two", B))
-    return pic(*out, h=100)
-
-
-def p2_square():
-    vals = [1 / 4, 1 / 16, 1 / 256, 1 / 65536]
-    out = []
-    labels = ["1/4", "1/16", "1/256", "1/65536"]
-    for k, (v, t) in enumerate(zip(vals, labels)):
-        y = 10 + k * 24
-        wdt = max(2, 140 * (v * 4))
-        out.append(R(30, y, wdt, 16, fill=LB, stroke=B, sw=1))
-        out.append(lab(26, y + 13, f"β{'₂₃₄₅'[k]}", anchor="end"))
-        out.append(lab(36 + wdt, y + 13, t, B, anchor="start"))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- count sketch
 def cs_square():
     out = [lab(110, 16, "s(a)·Z = f_a + noise")]
@@ -112,23 +47,6 @@ def cs_square():
         out.append(lab(x, 116, nm, col))
     out.append(L(10, 70, 210, 70, color="#999999", w=1))
     return pic(*out, h=120)
-
-
-# ---------------------------------------------------------------- priority sampling
-def ps_threshold():
-    items = [("a", 8, 0.5), ("b", 1, 0.25), ("c", 3, 0.9), ("d", 2, 0.4), ("e", 1, 0.7)]
-    pr = [(n, w, w / u) for n, w, u in items]
-    order = sorted(pr, key=lambda t: -t[2])
-    k = 2; tau = order[k][2]
-    out = []
-    w = 36; x0 = 20
-    for i, (n, wt, q) in enumerate(order):
-        col = B if i < k else Rd if i == k else Gy
-        out.append(boxes(x0 + i * w, 22, [n], w=w, h=22, hi={0: col}))
-        out.append(lab(x0 + i * w + w / 2, 14, f"{q:.3g}", col))
-        out.append(lab(x0 + i * w + w / 2, 60, Tex(f"$w{{=}}{wt}$"), Gy))
-    out.append(lab(x0 + 2.5 * w, 82, f"τ = {tau:g}", Rd))
-    return pic(*out, h=88)
 
 
 # ---------------------------------------------------------------- Floyd-Rivest
@@ -151,44 +69,6 @@ def fr_compare():
     return hbars([("Floyd-Rivest", 1.65, B), ("quickselect", 2.67, Gy)], fmt=lambda v: f"{v}n")
 
 
-# ---------------------------------------------------------------- ziggurat
-def zig_reject():
-    f = lambda x: math.exp(-x * x / 2)
-    rnd = random.Random(2)
-    X = lambda v: 12 + v / 3 * 196; Y = lambda v: 96 - v * 80
-    out = [inner(plot([f], 0, 3, y0=0, y1=1.2, h=110, colors=("black",), axis=False))]
-    out.append(R(X(0), Y(1), X(3) - X(0), Y(0) - Y(1), fill="none", stroke=Gy, sw=1))
-    for _ in range(40):
-        x, y = rnd.random() * 3, rnd.random()
-        col = B if y < f(x) else Rd
-        out.append(C(X(x), Y(y), 2.2, fill=col, stroke=col))
-    out.append(lab(150, 24, "rejected", Rd)); out.append(lab(40, 86, "kept", B))
-    return pic(*out, h=110)
-
-
-def zig_flaw():
-    w = 12; x0 = rowx(16, w) + 10
-    bits = list("1011001110100110")
-    out = [boxes(x0, 18, bits, w=w, h=20, size=12, hi={i: (Rd if i >= 9 else B) for i in range(16)})]
-    out.append(brace(x0, x0 + 16 * w, 46, "position", B))
-    out.append(brace(x0 + 9 * w, x0 + 16 * w, 16, "layer", Rd, up=True))
-    out.append(lab(110, 90, "one word, reused", Rd))
-    return pic(*out, h=96)
-
-
-# ---------------------------------------------------------------- Welzl
-def welzl_why():
-    rnd = random.Random(4)
-    pts = [(0.25, 0.3), (0.78, 0.36), (0.5, 0.8)] + [(0.35 + rnd.random() * 0.3, 0.38 + rnd.random() * 0.3) for _ in range(7)]
-    X = lambda p: (40 + p[0] * 140, 104 - p[1] * 96)
-    out = [C(*X((0.51, 0.47)), 0.335 * 140, fill="none", stroke=B, sw=1.5)]
-    for i, p in enumerate(pts):
-        col = Rd if i < 3 else "black"
-        out.append(C(*X(p), 3.4 if i < 3 else 2.6, fill=col, stroke=col))
-    out.append(lab(200, 22, "3 of i", Rd, anchor="end"))
-    return pic(*out, h=110)
-
-
 # ---------------------------------------------------------------- Aho-Corasick
 AC_POS = {"": (110, 12), "h": (50, 44), "s": (170, 44), "he": (26, 78), "hi": (74, 78), "sh": (170, 78),
           "her": (26, 112), "his": (74, 112), "she": (170, 112), "hers": (26, 146)}
@@ -205,30 +85,6 @@ def ac_trie(fail=(), out_links=(), h=160, hi=()):
     for k, (x, y) in AC_POS.items():
         o.append(node(x, y, "", r=10, stroke=Rd if k in hi else B if k in AC_PAT else "black"))
     return o
-
-
-# ---------------------------------------------------------------- Rabin-Karp
-def rk_roll():
-    t = "31415"; w = 28; x0 = rowx(5, w)
-    out = [boxes(x0, 18, list(t), w=w, hi={0: Rd, 3: B}, fills={1: LG, 2: LG})]
-    out.append(brace(x0, x0 + 3 * w, 16, "314", Gy, up=True)); out.append(brace(x0 + w, x0 + 4 * w, 44, "141", G))
-    out.append(lab(110, 86, "14·10 + 1 = 141", G))
-    return pic(*out, h=92)
-
-
-def rk_poly():
-    f = lambda b: (b - 0.15) * (b - 0.5) * (b - 0.85) * 8
-    out = inner(plot([f], 0, 1, h=90, colors=(B,), dots=[(0.15, 0, Rd), (0.5, 0, Rd), (0.85, 0, Rd)]))
-    return pic(out, lab(110, 102, "< m roots in q", Rd), h=106)
-
-
-def rk_repeat():
-    s = "banana"; L_ = 3
-    w = 26; x0 = rowx(6, w)
-    out = [boxes(x0, 8, list(s), w=w)]
-    out.append(brace(x0 + w, x0 + 4 * w, 34, "ana", B)); out.append(brace(x0 + 3 * w, x0 + 6 * w, 58, "ana", Rd))
-    out.append(lab(110, 96, "same hash", Rd))
-    return pic(*out, h=100)
 
 
 # ---------------------------------------------------------------- Predictive Text
@@ -302,7 +158,82 @@ def gh_way():
     return pic(*out, lab(48, 84, Plain("the smallest"), B), h=92)
 
 
+# ---------------------------------------------------------------- Pollard's Rho
+def pr_clock():
+    # two numbers far apart on the line stand at the same hour of the hidden clock
+    out = [L(12, 22, 208, 22, color=Gy, w=1.6), C(110, 76, 26, fill="white", stroke="black", sw=1.6)]
+    for x, t in ((58, "240"), (168, "354")): out += [C(x, 22, 5, fill=B, stroke=B), lab(x, 13, t, B, size=14), L(x, 30, 110 + (x - 110) * 0.18, 47, color=Gy, w=1.2, dash=True)]
+    for h in range(19): a = 2 * math.pi * h / 19; out.append(L(110 + 22 * math.sin(a), 76 - 22 * math.cos(a), 110 + 26 * math.sin(a), 76 - 26 * math.cos(a), w=1))
+    a = 2 * math.pi * 12 / 19
+    return pic(*out, L(110, 76, 110 + 18 * math.sin(a), 76 - 18 * math.cos(a), color=O, w=3), h=106)
+
+
+# ---------------------------------------------------------------- Power of Two Choices
+def pt_two_queues():
+    # one glance at two queues, and the shorter one is joined
+    out = []
+    for x, n in ((52, 4), (150, 1)):
+        out.append(R(x - 16, 8, 32, 14, fill="#dddddd", stroke=Gy))
+        for i in range(n): out.append(C(x, 34 + i * 16, 6, fill="white", stroke="black", sw=1.3))
+    return pic(*out, C(102, 88, 7, fill=O, stroke=O), L(112, 82, 142, 58, color=O, w=2, arrow=True), h=102)
+
+
+# ---------------------------------------------------------------- Priority Sampling
+def ps_stands_for():
+    # one of four small ones gets past the bar and counts for all four
+    out = [L(10, 40, 210, 40, color=O, w=2, dash=True)]
+    for i in range(4):
+        x = 24 + i * 34; on = i == 2; h = 22; y = 14 if on else 66; out.append(R(x, y, 22, h, fill=LB if on else "#eeeeee", stroke=B if on else "#999999", sw=2 if on else 1.2))
+    return pic(*out, lab(182, 28, "× 4", B, size=17), L(136, 26, 162, 24, color=B, w=1.8, arrow=True), h=96)
+
+
+# ---------------------------------------------------------------- Rabin-Karp
+def rk_frame():
+    # the frame moves on by one: one digit goes out, one comes in, the sum changes only by these two
+    out = []
+    for i, ch in enumerate("1432"):
+        c = O if i == 0 else B if i == 3 else "#999999"; out += [R(50 + i * 30, 12, 30, 34, fill="#ffe2d9" if i == 0 else LB if i == 3 else "white", stroke=c, sw=1.8 if i in (0, 3) else 1), lab(65 + i * 30, 36, ch, c if i in (0, 3) else "black", size=19)]
+    return pic(*out, L(46, 28, 24, 28, color=O, w=2, arrow=True), L(196, 28, 174, 28, color=B, w=2, arrow=True), lab(110, 80, Plain("8 − 1 + 2 = 9"), "black", size=18), h=92)
+
+
+# ---------------------------------------------------------------- Welzl's Smallest Enclosing Circle
+def welzl_outside():
+    # a circle that has to grow until a new house lies on its edge
+    return pic(C(88, 68, 40, fill="white", stroke="gray", sw=1.4, dash=True), C(104, 62, 54, fill="none", stroke=B, sw=2), *[R(x - 5, y - 5, 10, 10, sw=1.4) for x, y in ((54, 84), (76, 50), (102, 84))], R(145, 30, 12, 12, fill="#ffe2d9", stroke=O, sw=2), T(166, 24, Plain("new"), size=14, color=O, anchor="start"), h=126)
+
+
+# ---------------------------------------------------------------- Ziggurat Algorithm
+def zig_corner():
+    # one step, the part under the step above, and the corner where one has to look
+    return pic(R(14, 58, 178, 36, fill="white", stroke=B, sw=1.6), R(14, 58, 132, 36, fill=LB, stroke="none", sw=0), R(14, 22, 132, 36, fill="white", stroke="#999999", sw=1.2), P([(124, 22), (146, 57), (192, 94), (212, 104)], color="black", w=2),
+               T(76, 82, Plain("surely under it"), size=14, color=B), T(76, 46, Plain("step above"), size=14, color="gray"), C(180, 68, 4, fill=O, stroke=O), T(204, 50, Plain("look"), size=14, color=O, anchor="end"), h=110)
+
+
+def zig_two_rolls():
+    # two dice that know nothing of each other
+    return pic(R(36, 16, 42, 42, fill=LB, stroke=B, sw=1.8, rx=7), R(142, 16, 42, 42, fill="#ffe2d9", stroke=O, sw=1.8, rx=7), C(48, 28, 3.5, fill=B, stroke=B), C(66, 46, 3.5, fill=B, stroke=B), C(163, 37, 3.5, fill=O, stroke=O), T(57, 78, Plain("which step"), size=14, color=B), T(163, 78, Plain("how far"), size=14, color=O), h=88)
+
+
 CUES = {
+"ziggurat": [
+    ("intuition", zig_corner(), "Only in the corner does anybody have to look at the curve."),
+    ("a-subtle-flaw", zig_two_rolls(), "Two rolls, and neither knows anything of the other."),
+],
+"welzl": [
+    ("intuition", welzl_outside(), "The new one was outside. So now it lies on the edge."),
+],
+"rabin-karp": [
+    ("intuition", rk_frame(), "From 143 to 432. The 1 goes out, the 2 comes in, and the 4 and the 3 needn't be looked at."),
+],
+"priority-sampling": [
+    ("intuition", ps_stands_for(), "Of four equal small ones one gets past the bar on average. So it counts for all four."),
+],
+"power-of-two-choices": [
+    ("intuition", pt_two_queues(), "Look at two and join the shorter one. The left queue only grows if the other one is just as long."),
+],
+"pollard-rho": [
+    ("intuition", pr_clock(), "240 and 354 look different. But on a clock with 19 hours the hand stands at 12 both times."),
+],
 "gomory-hu": [
     ("intuition", gh_way(), "From A to D you pass $5$, $8$ and $7$. So $5$ cables have to break to separate them."),
 ],
@@ -324,33 +255,9 @@ CUES = {
 "predictive-text": [
     ("intuition", pt_note(), "“They” with $30$ goes past three notes that say “the” with $50$. Only on the last one does it write its own name."),
 ],
-"pollard-rho": [
-    ("intuition", pr_rho(), "$x \\mapsto x^2 + 1$ on $n = 8383 = 83 \\cdot 101$, shown modulo $83$: a tail of $4$, then a cycle of $5$, $x_9 \\equiv x_4$."),
-    ("seeing-the-collision", pr_floyd(), "$\\gcd(|x_i - x_{2i}|, 8383)$ for $i = 1..5$: the first one above $1$ is $83$, at $i = 5$.", "Comparing all pairs would need memory"),
-],
-"power-of-two-choices": [
-    ("intuition", p2_bins(), "Twelve balls into twelve bins: one random bin piles some up; the emptier of two random bins keeps them level."),
-    ("why-two-is-enough", p2_square(), "The share of bins with load $\\ge k$ squares at each step: $\\frac14, \\frac1{16}, \\frac1{256}, \\frac1{65536}$.", "A ball lands in a bin with at least"),
-],
-"priority-sampling": [
-    ("intuition", ps_threshold(), "Priorities $w / u$: keep the top $k = 2$, $a$ and $d$; the first one left out, $b$, sets $\\tau = 4$, and a kept item counts as $\\max(w, \\tau)$."),
-],
 "floyd-rivest": [
     ("intuition", fr_bracket(), "Two of those you asked lie just below and just above the middle. Only the few points between them, in blue, are looked at again."),
     ("the-classic-implementation", fr_compare(), "Comparisons per number for the middle of a million. With a survey it is hardly more than the least that is possible.", "With plain numbers"),
-],
-"ziggurat": [
-    ("rejection-sampling", zig_reject(), "Uniform points in the box: those under $e^{-x^2/2}$ (blue) are kept, the rest thrown away."),
-    ("a-subtle-flaw", zig_flaw(), "The layer index was the low $7$ bits of the same $32$-bit word that gave the position, so the two were not independent.", "Marsaglia and Tsang's code took"),
-],
-"welzl": [
-    ("intuition", welzl_why(), "Three points (red) pin the smallest circle; a new point inside it costs nothing."),
-    ("why-random-order", "", ""),
-],
-"rabin-karp": [
-    ("intuition", rk_roll(), "Sliding from $314$ to $141$: drop the $3$, shift, add the $1$, a constant amount of work per step."),
-    ("choosing-the-base", rk_poly(), "Two different strings collide only at roots of a polynomial of degree $< m$, at most $m - 1$ of the $q$ bases.", "With a large prime"),
-    ("beyond-one-pattern", rk_repeat(), "Hash every window of length $3$ in $banana$ once: $ana$ comes up twice, at $1$ and $3$.", "Because a window's hash does not depend"),
 ],
 }
 CUES["welzl"] = CUES["welzl"][:1]

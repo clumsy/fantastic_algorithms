@@ -26,4 +26,10 @@ module.exports = (C, { R }) => {
         }
         for (let p = 0; p < n; p++) for (let q = 0; q < n; q++) ok((cls[p] === cls[q]) === (lab[p] === lab[q]), 'equivalence');
     }
+    {
+    // the post's row of seven people and its game with five fields
+    const P7 = new C.Partition(7), who7 = 'Ann Bob Cleo Dan Eve Finn Gus'.split(' '), row7 = () => P7.elems.map(i => who7[i]).join(' '); P7.refine([0, 1, 2]);
+    ok(P7.refine([2, 4]).length === 2 && row7() === 'Cleo Bob Ann Eve Dan Finn Gus' && P7.refine([0, 1, 6]).length === 1 && row7() === 'Cleo Ann Bob Eve Gus Finn Dan' && P7.count === 5, row7());
+    const same = C.minimizeDFA(5, ['left', 'right'], [[1, 2], [1, 3], [1, 2], [1, 4], [1, 2]], [false, false, false, false, true]); ok(same[0] === same[2] && new Set(same).size === 4, 'fields ' + same);
+    }
 };

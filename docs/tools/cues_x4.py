@@ -9,24 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- Walsh-Hadamard
-def wh_xorconv():
-    f = [1, 2, 0, 1]; g = [0, 1, 2, 0]
-    h = [sum(f[a] * g[b] for a in range(4) for b in range(4) if a ^ b == s) for s in range(4)]
-    w = 30; x0 = 60
-    out = [lab(x0 - 6, 23, "f", anchor="end"), boxes(x0, 8, [str(v) for v in f], w=w),
-           lab(x0 - 6, 51, "g", anchor="end"), boxes(x0, 36, [str(v) for v in g], w=w),
-           lab(x0 - 6, 85, Tex(r"$f \circledast g$"), B, anchor="end"), boxes(x0, 70, [str(v) for v in h], w=w, hi={i: B for i in range(4)}, sub=["00", "01", "10", "11"])]
-    return pic(*out, h=110)
-
-
-def wh_spectrum():
-    f = lambda x: (x & 1) & (x >> 1 & 1)   # AND of two bits
-    W_ = [sum((-1) ** (f(x) ^ bin(a & x).count("1") % 2) for x in range(4)) for a in range(4)]
-    return pic(inner(vbars([abs(v) for v in W_], hi={i: (B if v > 0 else Rd) for i, v in enumerate(W_)}, labels=["0", "x₁", "x₂", Tex(r"$x_1{\oplus}x_2$")], h=96, top=2)),
-               lab(212, 14, "f = x₁ x₂", Gy, anchor="end"), h=96)
-
-
 # ---------------------------------------------------------------- Paillier
 def pa_open():
     # Carol's steps: 119 to the power of 4 is 196; minus 1, over 15 is 13; 4 times 7 is 13 on the clock with 15 hours
@@ -264,10 +246,6 @@ def cr_any():
     return pic(*out, h=92)
 
 CUES = {
-"walsh-hadamard": [
-    ("xor-convolution", wh_xorconv(), "XOR convolution: entry $s$ of $f \\circledast g$ sums $f_a g_b$ over $a \\oplus b = s$; the transform turns it into a pointwise product.", "The transform of a single entry"),
-    ("the-walsh-spectrum", wh_spectrum(), "The Walsh spectrum of $f = x_1 \\land x_2$: every linear function agrees with it on $3$ of $4$ inputs or $1$, so $|W| = 2$ everywhere.", "Write a Boolean function"),
-],
 "paillier": [
     ("opening-the-box", pa_open(), "The power of $4$ removes the masks. The other steps read the sum. The last one divides on a clock with $15$ hours.", "Now she reads it"),
 ],

@@ -9,34 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- wavelet tree
-def wt_levels():
-    a = [3, 1, 6, 2, 7, 0, 5, 4]
-    bits = [int(v >= 4) for v in a]
-    lo = [v for v in a if v < 4]; hi = [v for v in a if v >= 4]
-    w = 21; x0 = 38
-    out = [boxes(x0, 6, [str(v) for v in a], w=w, h=20, size=12, stroke="#ffffff"),
-           boxes(x0, 26, [str(b) for b in bits], w=w, h=20, size=12, hi={i: (B if b else G) for i, b in enumerate(bits)})]
-    out.append(lab(x0 - 4, 41, "≥4?", anchor="end"))
-    y = 72
-    out.append(boxes(10, y, [str(v) for v in lo], w=w, h=20, size=12, hi={i: G for i in range(4)}))
-    out.append(boxes(122, y, [str(v) for v in hi], w=w, h=20, size=12, hi={i: B for i in range(4)}))
-    out.append(lab(10 + 2 * w, y + 34, "0-3", G)); out.append(lab(122 + 2 * w, y + 34, "4-7", B))
-    out.append(arrow(x0 + 2 * w, 48, 10 + 2 * w, y - 2, G)); out.append(arrow(x0 + 6 * w, 48, 122 + 2 * w, y - 2, B))
-    return pic(*out, h=y + 40)
-
-
-def wt_ranges():
-    bits = [0, 0, 1, 0, 1, 0, 1, 1]
-    w = 22; x0 = rowx(8, w)
-    out = [boxes(x0, 18, [str(b) for b in bits], w=w, h=20, size=12, fills={i: LR for i in range(2, 6)}, hi={i: Rd for i in range(2, 6)})]
-    out.append(brace(x0 + 2 * w, x0 + 6 * w, 16, "[2, 6)", Rd, up=True))
-    out.append(lab(x0, 58, "2 zeros before", anchor="start"))
-    out.append(boxes(rowx(4, w) - 30, 70, ["", "", "", ""], w=w, h=20, size=12, fills={2: LR, 3: LR}, hi={2: Rd, 3: Rd}))
-    out.append(lab(rowx(4, w) - 30 + 4 * w + 8, 85, "left: [2, 4)", Rd, anchor="start"))
-    return pic(*out, h=98)
-
-
 # ---------------------------------------------------------------- Lyndon
 def lyndon_split():
     s = "banana"
@@ -60,77 +32,6 @@ def lyndon_rotation():
         out.append(lab(52, y + 15, f"i={i}", B if r == 0 else Gy, anchor="end"))
     out.append(lab(170, 21, "least", B, anchor="start"))
     return pic(*out, h=6 + 3 * 24 + 2)
-
-
-# ---------------------------------------------------------------- patience sorting
-def patience_piles():
-    deal = [5, 2, 8, 3, 9, 1, 6]
-    piles = []
-    for c in deal:
-        for p in piles:
-            if p[-1] >= c:
-                p.append(c); break
-        else:
-            piles.append([c])
-    w, h, x0 = 34, 20, 30; out = []
-    lis = {2, 3, 6}
-    lisv = [2, 3, 6]
-    for j, p in enumerate(piles):
-        for k, c in enumerate(p):
-            y = 14 + k * h
-            on = c in lisv and c == next((v for v in p if v in lisv), None)
-            out.append(R(x0 + j * (w + 8), y, w, h, fill=LR if on else "white", stroke=Rd if on else "#999999", sw=1.6 if on else 0.8))
-            out.append(T(x0 + j * (w + 8) + w / 2, y + 14, str(c), size=12, color=Rd if on else None))
-        out.append(lab(x0 + j * (w + 8) + w / 2, 10, f"p{j + 1}"))
-    out.append(lab(110, 96, "5 2 8 3 9 1 6", Gy))
-    return pic(*out, h=102)
-
-
-# ---------------------------------------------------------------- ternary search
-def ts_golden():
-    f = lambda x: (x - 0.62) ** 2
-    out = inner(plot([f], 0, 1, h=90, colors=("black",), vlines=[0.382, 0.618], axis=False))
-    X = lambda v: 12 + v * 196
-    return pic(out, lab(X(0.382), 104, ".382", B), lab(X(0.618), 104, ".618", Rd), lab(X(0), 104, "0"), lab(X(1), 104, "1"), h=108)
-
-
-def ts_slope():
-    a = [1, 3, 6, 8, 7, 4, 2]
-    out = inner(vbars(a, hi={3: Rd, 4: B}, labels=[str(i) for i in range(7)], h=100))
-    return pic(out, h=100)
-
-
-# ---------------------------------------------------------------- quotient filter
-def qf_split():
-    out = [lab(110, 14, "101 | 0110")]
-    out.append(boxes(30, 22, list("101"), w=22, h=22, hi={0: B, 1: B, 2: B}))
-    out.append(boxes(30 + 3 * 22 + 6, 22, list("0110"), w=22, h=22, hi={i: Rd for i in range(4)}))
-    out.append(lab(30 + 33, 60, "q: slot 5", B)); out.append(lab(30 + 72 + 44, 60, "r: stored", Rd))
-    w = 22; x0 = rowx(8, w)
-    out.append(boxes(x0, 70, ["", "", "", "", "", "r", "", ""], w=w, h=20, size=12, hi={5: Rd}, sub=[str(i) for i in range(8)]))
-    return pic(*out, h=104)
-
-
-# ---------------------------------------------------------------- t-digest
-def td_scale():
-    d = 20
-    k = lambda q: d / (2 * math.pi) * math.asin(2 * q - 1)
-    pts = [(q / 200, k(q / 200)) for q in range(201)]
-    out = inner(plot([pts], 0, 1, h=96, colors=(B,), hlines=[k(0.5) + j for j in range(-3, 4)], axis=False))
-    return pic(out, lab(14, 110, "q = 0", anchor="start"), lab(206, 110, "1", anchor="end"), lab(110, 110, "k(q)", B), h=114)
-
-
-# ---------------------------------------------------------------- space saving
-def ss_rule():
-    w = 40; x0 = 50
-    out = [lab(x0 - 6, 23, "before", anchor="end"), boxes(x0, 8, ["a 5", "b 3", "c 2"], w=w, size=12, mono=False, hi={2: Rd}),
-           lab(x0 - 6, 67, "+ d", B, anchor="end"), boxes(x0, 52, ["a 5", "b 3", "d 3"], w=w, size=12, mono=False, hi={2: B})]
-    out.append(arrow(x0 + 2.5 * w, 32, x0 + 2.5 * w, 50, B)); out.append(lab(x0 + 2.5 * w, 92, "err ≤ 2", B))
-    return pic(*out, h=98)
-
-
-def ss_bound():
-    return vbars([5, 3, 3], hi={2: B}, labels=["a", "b", "d"], h=100, line=11 / 3, linecol=Rd)
 
 
 # ---------------------------------------------------------------- Manacher's Algorithm
@@ -186,7 +87,84 @@ def my_stairs():
     return pic(*out, h=94)
 
 
+# ---------------------------------------------------------------- Patience Sorting
+def pat_neighbour():
+    # a card goes on the third pile, so the one on top of the second is smaller and came before it
+    out = []
+    for i, (v, c) in enumerate(((2, "black"), (3, O), (9, "black"))): out += [R(14 + i * 48, 34, 34, 46, fill="#ffe2d9" if c == O else "white", stroke=c, sw=1.8 if c == O else 1.3, rx=3), lab(31 + i * 48, 63, str(v), c, size=18)]
+    out += [R(164, 6, 34, 46, fill=LB, stroke=B, sw=1.8, rx=3), lab(181, 35, "7", B, size=18), P([(181, 58), (181, 70), (152, 70)], color=B, w=1.8), L(158, 70, 148, 70, color=B, w=1.8, arrow=True)]
+    return pic(*out, h=90)
+
+
+# ---------------------------------------------------------------- Quotient Filters
+def qf_halves():
+    # the number 45: the first digit is the place, the second goes on the slip
+    out = [lab(28, 58, "45", "black", size=26), L(44, 44, 84, 28, color=B, w=1.8, arrow=True), L(44, 60, 84, 76, color=O, w=1.8, arrow=True)]
+    return pic(*out, lab(92, 32, "place 4", B, anchor="start", size=17), R(94, 62, 30, 30, fill="#ffe2d9", stroke=O, sw=1.8), lab(109, 84, "5", O, size=18), h=100)
+
+
+# ---------------------------------------------------------------- Space-Saving
+def ss_takeover():
+    # the smallest line gets a new owner, who goes on counting there
+    out = []
+    for x0, last, c in ((10, ("C", "1"), "black"), (124, ("D", "2"), O)):
+        for i, (a, b) in enumerate((("A", "3"), ("B", "2"), last)):
+            col = c if i == 2 else "black"; out += [R(x0, 8 + i * 28, 86, 24, fill="#ffe2d9" if i == 2 and c == O else "white", stroke=col if i == 2 else "#999999", sw=1.8 if i == 2 else 1), lab(x0 + 20, 26 + i * 28, a, col, size=16), lab(x0 + 66, 26 + i * 28, b, col, size=16)]
+    return pic(*out, L(100, 76, 120, 76, color=O, w=1.8, arrow=True), h=96)
+
+
+# ---------------------------------------------------------------- t-Digest
+def td_piles():
+    # small piles at the ends, large ones in the middle
+    out = [L(8, 92, 212, 92, color="gray", w=1.4)]
+    for k, n in enumerate((1, 3, 5, 6, 5, 3, 1)):
+        for j in range(n): out.append(C(26 + k * 28, 84 - j * 13, 6, fill=O if n == 1 else LB, stroke=O if n == 1 else B, sw=1.4))
+    return pic(*out, T(26, 110, Plain("short"), size=13, color="gray"), T(194, 110, Plain("long"), size=13, color="gray"), h=118)
+
+
+# ---------------------------------------------------------------- Ternary and Golden-Section Search
+def ts_lower_one():
+    # the lower of two measurements, and the end beyond it that can be dropped
+    return pic(R(8, 10, 62, 84, fill="#eeeeee", stroke="none", sw=0), P([(8, 90), (70, 58), (118, 32), (150, 16), (212, 56)], color="#777777", w=2), L(8, 94, 212, 94, w=1.2), L(70, 58, 70, 94, color=O, w=1.6, dash=True), L(118, 32, 118, 94, color=O, w=1.6, dash=True),
+               C(70, 58, 5, fill=O, stroke=O), C(118, 32, 5, fill=O, stroke=O), T(38, 28, Plain("not here"), size=13, color="gray"), T(70, 110, Plain("lower"), size=13, color=O), T(118, 110, Plain("higher"), size=13, color=O), h=118)
+
+
+def ts_halve():
+    # standing in the middle and feeling that it goes up
+    return pic(P([(12, 78), (150, 18), (208, 50)], color="#777777", w=2), L(12, 86, 208, 86, w=1.2), C(106, 37, 6, fill=B, stroke=B), L(112, 26, 136, 15, color=B, w=2.4, arrow=True), R(12, 80, 94, 12, fill="#dddddd", stroke="none", sw=0), T(58, 106, Plain("gone"), size=13, color="gray"), h=114)
+
+
+# ---------------------------------------------------------------- Wavelet Trees
+def wt_two_sides():
+    # a stretch that stays in one piece on both sides
+    out = []
+    row = (7, 2, 5, 8, 6, 3, 1, 4)
+    for i, v in enumerate(row): on = 1 <= i <= 5; out += [R(18 + i * 23, 8, 23, 22, fill=LB if on else "white", stroke=B if on else "#aaaaaa", sw=1.6 if on else 1), T(29.5 + i * 23, 24, Plain(str(v)), size=14)]
+    for x0, half in ((8, (2, 3, 1, 4)), (118, (7, 5, 8, 6))):
+        for j, v in enumerate(half): on = 1 <= row.index(v) <= 5; out += [R(x0 + j * 23, 74, 23, 22, fill=LB if on else "white", stroke=B if on else "#aaaaaa", sw=1.6 if on else 1), T(x0 + 11.5 + j * 23, 90, Plain(str(v)), size=14)]
+    return pic(*out, L(84, 34, 58, 68, color="gray", w=1.6, arrow=True), L(136, 34, 162, 68, color="gray", w=1.6, arrow=True), h=106)
+
+
 CUES = {
+"wavelet-tree": [
+    ("intuition", wt_two_sides(), "The blue ones were side by side, and on both sides they still are."),
+],
+"ternary-search": [
+    ("intuition", ts_lower_one(), "Before the lower one there can’t be a summit."),
+    ("on-arrays", ts_halve(), "It goes up here, so everything behind you is out."),
+],
+"t-digest": [
+    ("intuition", td_piles(), "Those at the ends are alone in their pile, so nothing is lost there."),
+],
+"space-saving": [
+    ("intuition", ss_takeover(), "D comes, and all lines are full. It takes the line of C, which has the smallest number, and goes on counting there."),
+],
+"quotient-filter": [
+    ("intuition", qf_halves(), "The number is cut in two. One part is the place, and the other is on the slip."),
+],
+"patience-sorting": [
+    ("intuition", pat_neighbour(), "The 7 goes on the 9. The 3 next to it is smaller, or the 7 would lie there. So the 3 is its neighbour."),
+],
 "myers-bit-parallel": [
     ("intuition", my_stairs(), "The column as a staircase. No step is higher than one, so up, level and down are enough to describe it."),
 ],
@@ -202,29 +180,8 @@ CUES = {
 "manacher": [
     ("intuition", man_copy(), "Once you know that the E is the middle, you know the right half without looking at it."),
 ],
-"wavelet-tree": [
-    ("intuition", wt_levels(), "Values $3, 1, 6, 2, 7, 0, 5, 4$: one bit each, is it $\\ge 4$? Zeros go left in order, ones right."),
-    ("ranges-map-to-ranges", wt_ranges(), "Positions $[2, 6)$ hold two zeros, and two zeros come before position $2$: so they sit at $[2, 4)$ of the left child.", "The tree works because"),
-],
 "lyndon-factorization": [
     ("intuition", lyndon_split(), "$banana = b \\cdot an \\cdot an \\cdot a$: Lyndon words that never increase, the only such split."),
     ("least-rotation", lyndon_rotation(), "The rotations of $cabab$ in order: the least, $ababc$, starts at $i = 1$.", "The smallest rotation of"),
-],
-"patience-sorting": [
-    ("intuition", patience_piles(), "Dealing $5, 2, 8, 3, 9, 1, 6$ makes $3$ piles, and $2, 3, 6$ is an increasing run of length $3$, one card per pile."),
-],
-"ternary-search": [
-    ("golden-section", ts_golden(), "Probes at $.382$ and $.618$: after cutting to $[.382, 1]$ the old $.618$ is the new left probe, so each step costs one evaluation."),
-    ("on-arrays", ts_slope(), "$a[3] = 8 > a[4] = 7$: the slope is falling, so the peak is at $3$ or left of it.", "For an array that rises and then falls"),
-],
-"quotient-filter": [
-    ("intuition", qf_split(), "Fingerprint $1010110$: the quotient $101 = 5$ picks the slot, and only the remainder $0110$ is stored there."),
-],
-"t-digest": [
-    ("the-scale-function", td_scale(), "$k(q) = \\frac{\\delta}{2\\pi} \\arcsin(2q - 1)$: each centroid spans one unit of $k$ (dashed), which is a sliver of $q$ near the ends."),
-],
-"space-saving": [
-    ("intuition", ss_rule(), "Counters $a{:}5, b{:}3, c{:}2$: the newcomer $d$ takes $c$'s counter as $3$, at most $2$ too high."),
-    ("guarantees", ss_bound(), "The counts add up to $n = 11$, so the smallest of the $k = 3$ is at most $n/k$ (dashed), the most any estimate is over.", "The counts always add up"),
 ],
 }

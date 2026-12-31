@@ -1,30 +1,18 @@
-"""Rabin-Karp on digits modulo 13 (the textbook example): window values, hits and a spurious hit."""
+"""windows: from the piece 831 to 314. The 8 goes out at the front, and the 4 comes in at the back."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-T, P, Q = "2359023141526739921", "31415", 13
-m = len(P)
-hp = int(P) % Q
-vals = [int(T[s:s + m]) % Q for s in range(len(T) - m + 1)]
-CW, X0 = 30, 60
-s = SVG(X0 + CW * len(T) + 40, 190)
-s.text(X0 - 10, 41, "text", anchor="end", italic=True)
-for i, ch in enumerate(T):
-    s.text(X0 + i * CW + CW / 2, 14, i, size=10, color="gray")
-    s.rect(X0 + i * CW, 22, CW, CW)
-    s.text(X0 + i * CW + CW / 2, 22 + CW / 2 + 5, ch)
-s.text(X0 - 10, 96, "mod 13", anchor="end", size=12, italic=True)
-for i, v in enumerate(vals):
-    real = T[i:i + m] == P
-    col = "blue" if real else ("red" if v == hp else "black")
-    s.rect(X0 + i * CW, 76, CW, CW, stroke=col, sw=2 if v == hp else 1)
-    s.text(X0 + i * CW + CW / 2, 76 + CW / 2 + 5, v, color=col)
-hit = vals.index(hp); spur = [i for i, v in enumerate(vals) if v == hp and T[i:i + m] != P][0]
-for i, col in [(hit, "blue"), (spur, "red")]:
-    x1, x2 = X0 + i * CW + 3, X0 + (i + m) * CW - 3
-    s.path(f"M{x1},{60} L{x1},{66} L{x2},{66} L{x2},{60}", color=col, arrow=False)
-s.text(X0, 140, f"pattern {P} mod 13 = {hp}: windows with value {hp} are candidates", anchor="start", size=13)
-s.text(X0, 162, f"blue: a real match at {hit}; red: a spurious hit at {spur} ({T[spur:spur + m]} mod 13 = {hp}), rejected by comparing characters", anchor="start", size=12, color="gray")
+T = "1432718314"
+rest = [int(T[i:i + 3]) % 7 for i in range(8)]
+assert rest == [3, 5, 5, 5, 4, 1, 5, 6] and [sum(map(int, T[i:i + 3])) for i in range(8)] == [8, 9, 12, 10, 16, 12, 12, 8] and ((5 - 800) * 10 + 4) % 7 == 6
+C, X0 = 52, 10
+s = SVG(X0 * 2 + 10 * C, 172)
+for k, ch in enumerate(T):
+    on = {6: ("darkorange", "#ffe2d9"), 9: ("blue", "#dde6ff")}.get(k, ("#999999", "white"))
+    s.rect(X0 + k * C, 58, C, 50, stroke=on[0], fill=on[1], sw=2.4 if k in (6, 9) else 1.2)
+    s.text(X0 + k * C + C / 2, 92, Plain(ch), size=25, color="black" if k not in (6, 9) else on[0])
+for a, y, dy, t, col in ((6, 48, -9, "831 leaves 5", "gray"), (7, 118, 9, "314 leaves 6", "black")):
+    x1, x2 = X0 + a * C + 3, X0 + (a + 3) * C - 3
+    s.path(f"M{x1},{y} L{x1},{y + dy} L{x2},{y + dy} L{x2},{y}", color=col, arrow=False, sw=2); s.text((x1 + x2) / 2, y + (dy * 3 if dy > 0 else dy - 8) + (4 if dy > 0 else 0), Plain(t), size=19, color=col)
 s.save("img/windows.svg")
-print("hp", hp, "vals", vals, "hit", hit, "spurious", spur)

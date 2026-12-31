@@ -76,23 +76,6 @@ def dk_stop():
     return plot([pts], 0, 11, y0=-17, y1=1, h=96, colors=(B,), hlines=[-15.7], labels=[(8.5, -13.6, "rounding", Rd)])
 
 
-# ---------------------------------------------------------------- Walsh-Hadamard
-def wh_matrix():
-    H = [[1]]
-    for _ in range(2):
-        H = [r_ + r_ for r_ in H] + [r_ + [-v for v in r_] for r_ in H]
-    s = 22; x0 = 30; out = []
-    for i, r_ in enumerate(H):
-        for j, v in enumerate(r_):
-            out.append(R(x0 + j * s, 8 + i * s, s, s, fill=LB if v > 0 else LR, stroke="#999999", sw=0.6))
-            out.append(T(x0 + j * s + s / 2, 8 + i * s + 15, "+" if v > 0 else "−", size=13, color=B if v > 0 else Rd))
-    a = [1, 0, 1, 0]; ha = [sum(H[i][j] * a[j] for j in range(4)) for i in range(4)]
-    out.append(lab(x0 + 4 * s + 30, 8 + 0 * s + 15, "a", Gy)); out.append(lab(x0 + 4 * s + 64, 8 + 0 * s + 15, "Ha", Gy))
-    for i in range(4):
-        out.append(lab(x0 + 4 * s + 30, 8 + i * s + 30, str(a[i]))); out.append(lab(x0 + 4 * s + 64, 8 + i * s + 30, str(ha[i]), B))
-    return pic(*out, h=8 + 5 * s + 6)
-
-
 # ---------------------------------------------------------------- Paillier
 def pa_add():
     # the locked 3 and the locked 4 of the post, multiplied on the clock with 225 hours, are a locked 7
@@ -250,7 +233,26 @@ def po_ell():
     return pic(*out, h=122)
 
 
+# ---------------------------------------------------------------- Walsh-Hadamard Transform
+def wh_across():
+    # from two numbers to sum and difference and back
+    out = []
+    for y, a, b in ((26, "7", "3"), (92, "10", "4")): out += [C(80, y, 17, fill=LB if y > 50 else "white", stroke=B if y > 50 else "black", sw=1.8), C(144, y, 17, fill="#ffe2d9" if y > 50 else "white", stroke=O if y > 50 else "black", sw=1.8), T(80, y + 6, Plain(a), size=17), T(144, y + 6, Plain(b), size=17)]
+    return pic(*out, L(80, 45, 80, 71, color=B, w=2, arrow=True), L(133, 40, 94, 76, color=B, w=2, arrow=True), L(91, 40, 130, 76, color=O, w=2, arrow=True), L(144, 45, 144, 71, color=O, w=2, arrow=True), T(52, 98, Plain("sum"), size=13, color=B, anchor="end"), T(168, 98, Plain("less"), size=13, color=O, anchor="start"), h=116)
+
+
+def wh_guess():
+    # how good each guess is: one long bar gives the machine away
+    out = [L(10, 54, 210, 54, color="gray", w=1.2)]
+    for k, v in enumerate((6, -8, 5, 8, -6, 40, 7, -5)): out.append(R(18 + k * 24, 54 - max(v, 0), 17, abs(v), fill=B if v == 40 else "#cccccc", stroke="none", sw=0))
+    return pic(*out, T(146, 84, Plain("gives it away"), size=13, color=B), h=94)
+
+
 CUES = {
+"walsh-hadamard": [
+    ("intuition", wh_across(), "Seven and three become ten and four. Nothing is lost."),
+    ("the-walsh-spectrum", wh_guess(), "One long bar is enough, and the machine can be guessed. A good cipher has none."),
+],
 "polygon-operations": [
     ("intuition", po_ell(), "An L out of cardboard. It balances between the two middles, nearer to the larger part, and that is outside the L."),
 ],
@@ -288,9 +290,6 @@ CUES = {
     ("intuition", dk_two(), "Two guests start at $0$ and $4$. After three rounds they are almost on their chairs, $1$ and $2$."),
     ("aberth", dk_paths(), "Three guests for $z^3 - 1$. Two of the chairs are beside the line."),
     ("when-to-stop", dk_stop(), "The error shrinks faster and faster, until only rounding is left.", "Don't wait until the formula gives"),
-],
-"walsh-hadamard": [
-    ("intuition", wh_matrix(), "The $4 \\times 4$ Hadamard matrix of signs; the transform of $a = (1, 0, 1, 0)$ is $(2, 2, 0, 0)$."),
 ],
 "paillier": [
     ("intuition", pa_add(), "Multiply the two locked numbers. The result is locked as well, and it holds the sum."),

@@ -1,55 +1,22 @@
+"""levels: eight people in three rooms. A lamp is on where somebody sits alone; where two have met, it stays off."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 from hashes import hash32
 
-KEYS = ["ant", "bee", "cat", "dog", "eel", "fox", "gnu", "hen"]
-GAMMA = 1.5
-
-
-def build(keys):
-    levels, rest, trace = [], list(keys), []
-    for l in range(10):
-        if not rest: break
-        size = max(1, -(-int(GAMMA * len(rest) * 10) // 10))
-        size = int(GAMMA * len(rest) + 0.999)
-        pos = {k: hash32(k, l + 1) % size for k in rest}
-        hits = [0] * size
-        for k in rest: hits[pos[k]] += 1
-        bits = [1 if h == 1 else 0 for h in hits]
-        settled = [k for k in rest if hits[pos[k]] == 1]
-        trace.append((size, dict(pos), bits, settled))
-        rest = [k for k in rest if hits[pos[k]] != 1]
-        levels.append(bits)
-    return trace
-
-
-trace = build(KEYS)
-CW = 40
-s = SVG(120 + 12 * CW + 30, 44 + len(trace) * 120)
-offset = 0
-for l, (size, pos, bits, settled) in enumerate(trace):
-    y = 44 + l * 120
-    s.text(20, y + 22, f"level {l}", anchor="start", italic=True)
-    # keys above their cells
-    by_pos = {}
-    for k, p in pos.items(): by_pos.setdefault(p, []).append(k)
-    for p in range(size):
-        x = 110 + p * CW
-        col = "blue" if bits[p] else ("red" if p in by_pos else "black")
-        s.rect(x, y, CW, 30, stroke=col if p in by_pos else "black", sw=2 if p in by_pos else 1)
-        s.text(x + CW / 2, y + 20, bits[p], color="blue" if bits[p] else "gray")
-        s.text(x + CW / 2, y + 46, p, size=10, color="gray")
-        if p in by_pos:
-            for r, k in enumerate(by_pos[p]):
-                s.text(x + CW / 2, y - 6 - r * 14, k, size=12, color="blue" if bits[p] else "red", italic=True)
-    ranks = []
-    c = 0
-    for p in range(size):
-        if bits[p]:
-            ranks.append((p, offset + c)); c += 1
-    s.text(110, y + 72, "index: " + ", ".join(f"{[k for k in by_pos[p]][0]}→{r}" for p, r in ranks), anchor="start", size=12, color="blue")
-    offset += c
+rest, rooms = "Ann Bob Cleo Dan Eve Finn Hal Kim".split(), []
+while rest:
+    size = -(-3 * len(rest) // 2); at = {}
+    for n in rest: at.setdefault(hash32(n, len(rooms) + 1) % size, []).append(n)
+    rooms.append((size, at)); rest = [n for n in rest if any(n in v and len(v) > 1 for v in at.values())]
+assert [r[0] for r in rooms] == [12, 6, 3] and [v[0] for _, at in rooms for _, v in sorted(at.items()) if len(v) == 1] == "Cleo Bob Hal Dan Ann Finn Kim Eve".split()
+C, X0 = 46, 4
+s = SVG(X0 * 2 + 12 * C, 290)
+for r, (size, at) in enumerate(rooms):
+    y = 8 + r * 98
+    for k in range(size):
+        x, who = X0 + k * C, at.get(k, []); on = len(who) == 1
+        s.rect(x + 2, y, C - 4, 38, stroke="darkorange" if len(who) > 1 else "blue" if on else "#aaaaaa", fill="#dde6ff" if on else "white", sw=2.2 if who else 1.2)
+        if on: s.circle(x + C / 2, y + 19, 8, stroke="blue", fill="blue")
+        for j, n in enumerate(who): s.text(x + C / 2, y + 56 + 18 * j, Plain(n), size=16, color="blue" if on else "darkorange")
 s.save("img/levels.svg")
-for size, pos, bits, settled in trace:
-    print(size, bits, settled)

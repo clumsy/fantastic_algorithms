@@ -10,5 +10,9 @@ module.exports = (C, { R }) => {
     ok(C.unionArea([[0, 0, 0.5, 0.25], [0.25, 0, 1, 1]]) === 0.125 / 2 + 0.75, 'fractional coordinates');
     const n = 20000, rects = Array.from({ length: n }, () => { const x = Math.random(), y = Math.random(); return [x, y, x + Math.random() * 0.02, y + Math.random() * 0.02]; });
     const a = C.unionArea(rects);
+    {
+    // the post's three posters
+    ok(C.unionArea([[0, 0, 4, 3], [2, 2, 6, 5], [5, 1, 8, 4]]) === 29 && C.unionArea([[0, 0, 2, 2], [1, 1, 3, 3]]) === 7, 'three posters');
+    }
     return '20,000 random small rectangles cover ' + (100 * a).toFixed(2) + '% of the unit square';
 };

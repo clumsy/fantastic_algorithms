@@ -14,5 +14,10 @@ module.exports = (C, { R }) => {
     }
     let r = C.Rope.leaf(''); for (let i = 0; i < 4000; i++) r = r.insert(r.length, 'x');
     ok(r.depth <= 1.44 * Math.log2(r.length) + 3, 'depth ' + r.depth);
+    {
+    // the post's text: its 13th letter, and "full_" behind the 9th
+    const simon = C.Rope.from('Hello_my_name_is_Simon'), full = simon.insert(9, 'full_');
+    ok(simon.leaves().join('|') === 'Hello|_my_na|me_is|_Simon' && simon.weight === 11 && simon.charAt(12) === 'e' && full.leaves().join('|') === 'Hello|_my_|full_|na|me_is|_Simon' && simon.toString() === 'Hello_my_name_is_Simon', full.leaves().join('|'));
+    }
     return 'appending 4000 times: depth ' + r.depth + ' for length ' + r.length;
 };

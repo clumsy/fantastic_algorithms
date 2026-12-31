@@ -13,31 +13,6 @@ def graph_(nodes, edges, h, r=12, extra=()):
     return pic(inner(net(nodes, edges, h, r=r)), *extra, h=h)
 
 
-# ---------------------------------------------------------------- 2-SAT
-def twosat_impl():
-    p = {"¬a": (30, 24), "b": (110, 24), "¬b": (110, 92), "a": (190, 92)}
-    out = [edge(*p["¬a"], *p["b"], r=13, color=B, arrow=True), edge(*p["¬b"], *p["a"], r=13, color=B, arrow=True)]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=13, size=12))
-    out.append(lab(110, 60, "a ∨ b", Rd))
-    return pic(*out, h=112)
-
-
-def twosat_order():
-    comps = [("{¬x, y}", Gy), ("{x, ¬y}", B)]
-    out = []
-    xs = [50, 170]
-    for k, ((t, col), x) in enumerate(zip(comps, xs)):
-        wd = len(t) * 7.6 + 10
-        out.append(R(x - wd / 2, 24, wd, 26, fill=FILL.get(col, "white") if col == B else "#eeeeee", stroke=col, sw=1.2, rx=6))
-        out.append(T(x, 42, t, size=12, color=col))
-        if k:
-            out.append(arrow(xs[k - 1] + 36, 37, x - wd / 2 - 2, 37, Gy))
-    out.append(lab(110, 76, "topo order →", Gy))
-    out.append(lab(110, 96, "x true", B))
-    return pic(*out, h=102)
-
-
 # ---------------------------------------------------------------- partition refinement
 def pr_slices():
     a = ["a", "b", "c", "d", "e", "f", "g"]
@@ -55,30 +30,6 @@ def pr_slices():
 
 def pr_intro():
     return pr_slices()
-
-
-# ---------------------------------------------------------------- shortest cycle
-def sc_bfs():
-    p = {"s": (110, 16), "a": (60, 50), "b": (160, 50), "c": (40, 88), "d": (90, 88), "e": (150, 88)}
-    out = []
-    for a, b in (("s", "a"), ("s", "b"), ("a", "c"), ("a", "d"), ("b", "e")):
-        out.append(edge(*p[a], *p[b], r=11, color="#999999"))
-    out.append(edge(*p["d"], *p["e"], r=11, color=Rd, w=2.4))
-    dist = {"s": 0, "a": 1, "b": 1, "c": 2, "d": 2, "e": 2}
-    for k, (x, y) in p.items():
-        out.append(node(x, y, str(dist[k]), r=11, stroke=Rd if k in "de" else "black"))
-    out.append(lab(120, 112, "2 + 2 + 1 = 5", Rd))
-    return pic(*out, h=118)
-
-
-# ---------------------------------------------------------------- 0-1 BFS
-def zob_deque():
-    w = 34; x0 = rowx(5, w)
-    out = [boxes(x0, 34, ["2", "2", "3", "3", "3"], w=w, fills={0: LB, 1: LB}, sub=["a", "b", "c", "d", "e"])]
-    out.append(arrow(x0 - 6, 16, x0 + w / 2, 32, B)); out.append(lab(x0 - 6, 12, "w = 0", B, anchor="start"))
-    out.append(arrow(x0 + 5 * w + 6, 16, x0 + 4.5 * w, 32, O)); out.append(lab(x0 + 5 * w + 6, 12, "w = 1", O, anchor="end"))
-    out.append(lab(x0, 88, "front", anchor="start")); out.append(lab(x0 + 5 * w, 88, "back", anchor="end"))
-    return pic(*out, h=94)
 
 
 # ---------------------------------------------------------------- closest pair
@@ -231,7 +182,61 @@ def mmc_twice():
     return pic(*out, h=102)
 
 
+# ---------------------------------------------------------------- Partition Refinement
+def pr_forward():
+    # two of a group are called and swap to the front; a line behind them makes two groups
+    out = []
+    for r, hot in ((0, (2, 4)), (1, (0, 1))):
+        for i in range(5):
+            x = 24 + i * 32 + (10 if r and i > 1 else 0); on = i in hot; out.append(R(x, 10 + r * 50, 26, 26, fill="#ffe2d9" if on else "white", stroke=O if on else "#999999", sw=2 if on else 1.2, rx=13))
+    out.append(L(92.5, 54, 92.5, 92, color=B, w=2.4))
+    return pic(*out, L(108, 40, 108, 54, color=Gy, w=1.6, arrow=True), h=98)
+
+
+# ---------------------------------------------------------------- Shortest Cycle
+def sc_two_sides():
+    # the water runs both ways round the ring and meets on the far side
+    out = []; n = 6; P_ = [(110 + 62 * math.sin(2 * math.pi * k / n), 56 - 42 * math.cos(2 * math.pi * k / n)) for k in range(n)]
+    for k in range(n): (x1, y1), (x2, y2) = P_[k], P_[(k + 1) % n]; right = k < 3; out.append(L(x1, y1, x2, y2, color=B if right else O, w=3))
+    for k, (x, y) in enumerate(P_): out += [C(x, y, 11, fill="white", stroke="black"), lab(x, y + 5, str(min(k, n - k)), "black", size=14)]
+    return pic(*out, h=112)
+
+
+# ---------------------------------------------------------------- 2-SAT
+def twosat_two_arrows():
+    # one rule, two arrows
+    out = [T(110, 16, Plain("Ann or Bob"), size=15)]
+    for y, a, b in ((44, "no Ann", "Bob"), (82, "no Bob", "Ann")): out += [R(18, y - 15, 64, 25, sw=1.5), R(140, y - 15, 64, 25, fill=LB, stroke=B, sw=1.8), T(50, y + 3, Plain(a), size=14), T(172, y + 3, Plain(b), size=14, color=B), L(86, y - 2, 136, y - 2, color=O, w=2.2, arrow=True)]
+    return pic(*out, h=100)
+
+
+def twosat_contradiction():
+    # an assumption that leads round to its own opposite
+    return pic(R(14, 34, 60, 27, stroke=O, fill="#ffe2d9", sw=1.8), R(144, 34, 62, 27, stroke=O, fill="#ffe2d9", sw=1.8), T(44, 53, Plain("Cy"), size=15), T(175, 53, Plain("no Cy"), size=15), *[C(92 + 18 * k, 48, 3, fill="gray", stroke="gray") for k in range(3)], L(76, 48, 87, 48, color="gray", w=1.6), L(131, 48, 142, 48, color="gray", w=1.6, arrow=True), h=88)
+
+
+# ---------------------------------------------------------------- 0-1 BFS
+def zob_two_ends():
+    # a row that takes the free ones in front and the walls at the back
+    out = []
+    for k, n in enumerate("3334"): out += [R(62 + k * 24, 40, 24, 26, fill="#ffe2d9" if n == "4" else LB, stroke="black", sw=1.3), T(74 + k * 24, 59, Plain(n), size=16)]
+    return pic(*out, L(16, 53, 57, 53, color=B, w=2.6, arrow=True), L(204, 53, 163, 53, color=O, w=2.6, arrow=True), T(10, 34, Plain("free, 3"), size=14, color=B, anchor="start"), T(210, 34, Plain("wall, 4"), size=14, color=O, anchor="end"), h=82)
+
+
 CUES = {
+"zero-one-bfs": [
+    ("intuition", zob_two_ends(), "Three walls so far. If the next one is free, it goes to the front, otherwise to the back."),
+],
+"two-sat": [
+    ("intuition", twosat_two_arrows(), "One rule, read in two ways."),
+    ("choosing-values", twosat_contradiction(), "If one way leads from a box to its opposite, the first one is wrong."),
+],
+"shortest-cycle": [
+    ("intuition", sc_two_sides(), "The water begins at 0 and runs both ways. At 3 the two meet, so the round trip has six roads."),
+],
+"partition-refinement": [
+    ("intuition", pr_forward(), "Two of five are called. They swap to the front, and a line behind them makes two groups of one."),
+],
 "min-mean-cycle": [
     ("intuition", mmc_twice(), "Three stretches, four stops, but only three different ones. So one comes up twice, and there is a round trip."),
 ],
@@ -256,19 +261,6 @@ CUES = {
 "dinic": [
     ("intuition", dinic_back(), "First red, then blue. $B$ gets its water from $s$ now, so $A$ keeps what went across and sends it on itself."),
     ("the-narrowest-place", dinic_line(), "Two pipes lead out of $s$ and $B$, and both are full. So more than $19$ is impossible.", "Now draw a line round these two."),
-],
-"two-sat": [
-    ("intuition", twosat_impl(), "The clause $a \\lor b$ is two arrows: $\\lnot a \\to b$ and $\\lnot b \\to a$."),
-    ("choosing-values", twosat_order(), "Components $\\{\\lnot x, y\\}$ then $\\{x, \\lnot y\\}$ in topological order: the later one is made true, so $x$ is true and $y$ false.", "Otherwise, an assignment comes from"),
-],
-"partition-refinement": [
-    ("classes-as-slices", pr_slices(), "Two classes $\\{a, b, c\\}$, $\\{d, e, f, g\\}$ refined by $S = \\{c, e, g\\}$: swaps move $S$ to the front of each slice, giving four classes.", "Keep all elements in one array"),
-],
-"shortest-cycle": [
-    ("intuition", sc_bfs(), "BFS from $s$ in rings $0, 1, 2$: the first edge joining two explored vertices, $d$-$e$, closes a cycle of $2 + 2 + 1 = 5$."),
-],
-"zero-one-bfs": [
-    ("intuition", zob_deque(), "The deque stays sorted: a $0$-edge reaches the same distance and goes to the front, a $1$-edge to the back."),
 ],
 "closest-pair": [
     ("the-strip", cp_four(), "If all ships are at least $3.6$ apart, only four fit into this square, one in each small square.", "But look closer"),

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Stable Roommates by Irving</title>
     <!-- preview -->
-    <meta name="description" content="Pair up people who rank each other so no two would rather be together, or prove it impossible: proposals as in Gale-Shapley, then rotations of second choices."/>
+    <meta name="description" content="Four friends, two rooms, and everybody has somebody they would like best. Put them together so that no two of them want to run away. Everybody asks, is turned down and asks the next one. If it still…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/stable-roommates/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Stable Roommates by Irving"/>
-    <meta property="og:description" content="Pair up people who rank each other so no two would rather be together, or prove it impossible: proposals as in Gale-Shapley, then rotations of second choices."/>
+    <meta property="og:description" content="Four friends, two rooms, and everybody has somebody they would like best. Put them together so that no two of them want to run away. Everybody asks, is turned down and asks the next one. If it still…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/stable-roommates/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,65 +37,97 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Four students share two double rooms. A would like to live with B, B
-with C, and C with A, and nobody wants D. Pair them any way you like:
-whoever gets D can always talk one of the others into moving out.</p>
-<p>This is the stable roommates problem. An even number of people each rank all the others, and they
-must be paired so that no two people would both rather be with each
-other than with their partners. In <a href="../gale-shapley/index.html">Gale-Shapley Stable Matching</a>, with two sides, such a matching always exists. With one
-side it may not, as the four students show. Irving showed in 1985 how to find a stable
-matching or prove there is none in $O(n^2)$ time. Kidney exchange
-programmes, roommate and project-partner assignment, and peer-to-peer
-networks pairing nodes face this one-sided version. I like it because a
-second phase of "chasing second choices around a cycle" is all it takes
-to settle what proposals alone cannot.</p>
+<p>Four friends go on holiday and get two rooms with two beds each. Who sleeps in which room? Everybody has somebody they would like best, and somebody they would rather not have.</p>
+<p>You can't make everybody happy. But one thing mustn't happen. Two people in different rooms both say: "I would rather be with you than with the one I have." Then they swap in the night, and the whole plan is gone. A plan is good if <b>no two people want to run away together</b>.</p>
+<p>If boys choose girls and girls choose boys, there is always such a plan. Here everybody can choose everybody, and then it may be that there isn't one at all. So the method has to notice that as well.</p>
+<p>The same question comes up when pairs are made for a project, or when couples want to swap kidneys, because one of them would like to donate one to the other and it doesn't fit.</p>
+<p>I like it because it goes as in real life. Everybody asks, is turned down, and asks the next one. And in the end there is one clever swap.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="1">Let everyone propose to their favourite, and let anyone holding a proposal cross off everyone they like less, since those pairings could never be stable. If that leaves each person one name, you are done. If some still have several, follow a chain of second choices around until it closes into a loop, and move everyone in the loop down to their second choice: a stable pairing, if there is one, survives that. A list running out of names proves there is none.</p>
+<p data-cue="0">Everybody asks the one they like best, and whoever is asked keeps the best offer and crosses out all who are worse. If one name is left for each, you are done. If some still have several, somebody turns to their second choice, which frees another, who turns to their second, until the ring closes. If somebody is turned down by all, there is no plan in which nobody wants to run away.</p>
 
-<h3 id="phase-1-proposals">Phase 1: Proposals</h3>
-<p data-cue="0">Everyone proposes to the first person on their list. A person who
-receives a proposal holds the best one so far and rejects the rest, and
-whenever someone holds a proposal from $p$, they strike from their list
-everyone they like less than $p$, and are struck from those people's lists
-too: no stable matching can pair them. Rejected people propose to the
-next person still on their list. If anyone's list runs empty, there is no
-stable matching. Otherwise phase 1 ends with every person holding a
-proposal, and the reduced lists have a neat property: $q$ is first on
-$p$'s list exactly when $p$ is last on $q$'s.</p>
+<h3 id="phase-1-proposals">Everybody Asks</h3>
+<p>Each of the four has written down whom they like best, second best and least:</p>
+<table class="steps words">
+<thead><tr><th></th><th>best</th><th>then</th><th>last</th></tr></thead>
+<tbody>
+<tr><td>Anna</td><td class="result">Ben</td><td>Clara</td><td>David</td></tr>
+<tr><td>Ben</td><td>Clara</td><td class="result">Anna</td><td>David</td></tr>
+<tr><td>Clara</td><td>Anna</td><td class="result">David</td><td>Ben</td></tr>
+<tr><td>David</td><td class="result">Clara</td><td>Anna</td><td>Ben</td></tr>
+</tbody>
+</table>
+<p>Now they ask one after the other, always the best one who hasn't turned them down yet. Whoever is asked says yes for the time being. But if somebody better comes, they let the old one go:</p>
+<table class="steps words">
+<thead><tr><th>who</th><th>asks</th><th>so</th></tr></thead>
+<tbody>
+<tr><td>Anna</td><td>Ben</td><td>yes for now</td></tr>
+<tr><td>Ben</td><td>Clara</td><td>yes for now</td></tr>
+<tr><td>Clara</td><td>Anna</td><td>yes for now</td></tr>
+<tr><td>David</td><td>Clara</td><td>she likes David more, Ben is free again</td></tr>
+<tr><td>Ben</td><td>Anna</td><td>she likes Ben more, Clara is free again</td></tr>
+<tr><td>Clara</td><td>David</td><td>yes</td></tr>
+</tbody>
+</table>
+<p>Anna shares with Ben, and Clara with David. Clara would have liked Anna better. But Anna doesn't want to leave Ben. So nobody runs away.</p>
+<p>One more thing belongs to it. When Anna has been asked by Clara, she will never do worse than Clara. So she can <b>cross out everybody below her</b>, and they cross out Anna as well. In this way the lists get shorter and shorter.</p>
 
-<h3 id="phase-2-rotations">Phase 2: Rotations</h3>
-<p>If every list now has one name, that is the stable matching. If some
-list has two or more, find a <em>rotation</em>: start from such a person
-$p_0$, let $q_0$ be the second name on $p_0$'s list and $p_1$ the last
-name on $q_0$'s list, then $q_1$ the second on $p_1$'s, and so on until
-the $p$'s repeat. Eliminating the rotation means each $q_i$ strikes
-everyone after $p_i$: in effect each $p_i$ gives up its first choice and
-moves to its second, which still leaves the lists consistent. Irving
-proved that if a stable matching exists, some stable matching survives
-every elimination, and if a list ever runs empty there is none. Each
-elimination removes at least one name, so there are $O(n^2)$ of them in
-total, and with care the whole algorithm is $O(n^2)$.</p>
-<img src="img/lists.svg" alt="six preference lists A to F; grey crossed names were struck in phase 1, red crossed names were removed by one rotation in phase 2, and the boxed name left in each row is the stable partner: A with D, B with F, C with E" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>The tests compare Irving's answer with a brute-force search over every
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect matching</span> on $1500$ random instances of up to $10$ people: $108$ of
-them had no stable matching, and Irving reported exactly those.</p>
+<h3 id="phase-2-rotations">When Everybody Has Said Yes and It Still Doesn't Fit</h3>
+<p>Now with other wishes. Anna likes Ben best, Ben likes Clara, Clara likes David, and David likes Anna. Everybody asks, and everybody says yes for now. But Ben is with Clara, and Clara with David. That can't be.</p>
+<p>So somebody has to give way. Start with somebody who still has a second name, and see what follows:</p>
+<img src="img/ring.svg" alt="Anna, Ben, Clara and David at the corners of a square; two grey dashed arrows from Ben to Clara and from David to Anna are given up, and two orange ones from Ben to Anna and from David to Clara are new"/>
+<ul>
+<li>Ben lets Clara go and asks his second, that is Anna.</li>
+<li>Anna likes Ben more than David. So David is free.</li>
+<li>David asks his second, that is Clara.</li>
+<li>And Clara has just been left by Ben. <b>The ring is closed.</b></li>
+</ul>
+<p>Now everybody has one name left: Anna and Ben, Clara and David. If Ben and David had kept their first wish, Anna and Clara would have run away together.</p>
+<p>With more people there may be several such rings, one after the other. You go round each until everybody has only one name left. Robert Irving showed that you can't lose a good plan by that, if there is one.</p>
+
+<h3 id="no-plan">When There Is No Plan</h3>
+<p>Anna likes Ben best, Ben likes Clara, and Clara likes Anna. And nobody wants David. Whoever gets David will go to somebody who likes them best, and that one is glad to come. It is so with all three possible plans.</p>
+<p>The method notices it. <b>David is turned down by everybody</b>, and his list is empty. As soon as that happens to anybody, there is no plan.</p>
+<p>Is that rare? With four people it happens in 48 of all 1,296 possible cases. If you make up lists at random, there is no plan for ten people about one time in ten, and for fifty about one time in four.</p>
+<p>And it is quick. With a hundred people there are 9,900 names on all the lists. In each step at least two of them are crossed out or somebody asks, and nobody asks the same person twice.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>The question is who may choose whom:</p>
+<ul>
+<li><b>Everybody can choose everybody, and nobody may want to run away.</b> Take this.</li>
+<li><b>Two groups choose each other,</b> such as pupils and schools. Then take <a href="../gale-shapley/index.html">asking and being turned down</a>. There is always a plan.</li>
+<li><b>There are no wishes, two people either fit or they don't.</b> Then look for <a href="../blossom/index.html">as many pairs as possible</a>.</li>
+<li><b>Each pair has points, and the sum counts.</b> For two groups there is the <a href="../hungarian/index.html">Hungarian method</a>. But then two people may still want to run away.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Cross out on both sides.</b> If Anna crosses out David, David has to cross out Anna too. Otherwise he asks her later.</p>
+<p><b>"No plan" isn't a mistake.</b> A program has to be able to say so, and somebody has to decide what happens then.</p>
+<p><b>Nobody may be liked equally well.</b> With ties, no quick method is known. The same is true for rooms with three beds.</p>
+<p><b>Nobody runs away, but not everybody is happy.</b> Somebody may well get the last one on their list.</p>
+<p>Irving published it in 1985. In books it is called the stable roommates problem, and the rings are called rotations.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">stable_roommates</span>(lists) {
-  <span class="tk-com"># phase 1</span>
-  <span class="tk-kw">while</span> someone p is free {
-    <span class="tk-kw">if</span> p's list is empty: <span class="tk-kw">return</span> none
-    q <span class="tk-op">&lt;-</span> first on p's list; q drops whoever it held (who becomes free) <span class="tk-kw">and</span> holds p
-    q strikes everyone after p (<span class="tk-kw">and</span> is struck from their lists)
+<pre><code><span class="tk-fn">share_rooms</span>(lists) {
+  <span class="tk-com"># everybody asks</span>
+  <span class="tk-kw">while</span> somebody has asked nobody <span class="tk-kw">or</span> was <span class="tk-kw">let</span> go {
+    p <span class="tk-op">&lt;-</span> that person
+    <span class="tk-kw">if</span> the list of p is empty: <span class="tk-kw">return</span> <span class="tk-str">"no plan"</span>
+    q <span class="tk-op">&lt;-</span> the first name on the list of p
+    q lets go of whoever was there <span class="tk-kw">and</span> says yes to p
+    q crosses out everybody after p, <span class="tk-kw">and</span> they q
   }
-  <span class="tk-com"># phase 2</span>
-  <span class="tk-kw">while</span> some list has two <span class="tk-kw">or</span> more names {
-    find a rotation p_0, q_0, p_1, q_1, ...: q_i = <span class="tk-fn">second</span>(p_i), <span class="tk-fn">p_</span>(i+<span class="tk-num">1</span>) = <span class="tk-fn">last</span>(q_i)
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> i: q_i strikes everyone after p_i
-    <span class="tk-kw">if</span> a list is empty: <span class="tk-kw">return</span> none
+  <span class="tk-com"># the rings</span>
+  <span class="tk-kw">while</span> somebody has two names <span class="tk-kw">or</span> more {
+    p[<span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> that person
+    q[i] <span class="tk-op">&lt;-</span> second name of p[i]
+    p[i+<span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> last name of q[i]
+    ... <span class="tk-kw">until</span> somebody comes again: that is the ring
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> p[i] <span class="tk-kw">in</span> the ring:
+      q[i] crosses out everybody after p[i]
+    <span class="tk-kw">if</span> a list is empty: <span class="tk-kw">return</span> <span class="tk-str">"no plan"</span>
   }
-  <span class="tk-kw">return</span> <span class="tk-kw">each</span> person's one remaining name
+  <span class="tk-kw">return</span> the one name left on <span class="tk-kw">each</span> list
 }
 </code></pre>
 
@@ -106,10 +138,7 @@ them had no stable matching, and Irving reported exactly those.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through Irving's algorithm on random preferences. Each row is a
-person's list, best first; struck names are grey, the first remaining
-name is bold. The last step shows the stable matching, or the reason
-there is none.</p>
+<p>These are Anna, Ben, Clara and David with their lists. Whoever is crossed out is grey, and whom you share with is blue at the end. Step back to see who asks whom. Then look at the ring, and at the four for whom there is no plan. How often does it go wrong with ten people?</p>
 
 <script>
 
@@ -129,14 +158,14 @@ function stableRoommates(pref, onStep = null) {
     const holder = new Array(n).fill(-1), queue = [...Array(n).keys()];
     while (queue.length) {
         const p = queue.shift();
-        if (!L[p].length) { snap('fail', p + ' has been rejected by everyone'); return null; }
+        if (!L[p].length) { snap('fail', 'Everybody has turned ' + p + ' down. So there is no plan'); return null; }
         const q = L[p][0], old = holder[q];
         holder[q] = p;
         if (old >= 0) queue.push(old);
         truncateAfter(q, p);
-        snap('propose', p + ' proposes to ' + q + (old >= 0 ? ', who drops ' + old : '') + '; ' + q + ' strikes everyone after ' + p);
+        snap('propose', p + ' asks ' + q + (old >= 0 ? ', who lets ' + old + ' go' : '') + '. ' + q + ' crosses out everybody after ' + p);
     }
-    if (L.some(l => !l.length)) { snap('fail', 'a list became empty'); return null; }
+    if (L.some(l => !l.length)) { snap('fail', 'Somebody has no name left. So there is no plan'); return null; }
     // phase 2: rotations
     for (;;) {
         const p0 = L.findIndex(l => l.length > 1);
@@ -146,11 +175,11 @@ function stableRoommates(pref, onStep = null) {
         for (;;) { const q = L[p][1], nx = L[q][L[q].length - 1]; if (seen.has(nx)) { ps.splice(0, seen.get(nx)); break; } seen.set(nx, ps.length); ps.push(nx); p = nx; }
         const qs = ps.map(x => L[x][1]);
         ps.forEach((x, i) => truncateAfter(qs[i], x));
-        snap('rotation', 'rotation (' + ps.join(' ') + '): each moves from its first choice to its second, ' + qs.join(' '));
-        if (L.some(l => !l.length)) { snap('fail', 'a list became empty: no stable matching'); return null; }
+        snap('rotation', 'A ring: ' + ps.map((x, i) => x + ' turns to ' + qs[i]).join(', '));
+        if (L.some(l => !l.length)) { snap('fail', 'Somebody has no name left. So there is no plan'); return null; }
     }
     const partner = L.map(l => l[0]);
-    snap('done', 'every list has one name left: the stable matching');
+    snap('done', 'Everybody has one name left');
     return partner;
 }
 
@@ -169,12 +198,12 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const SR_CODE = ['phase 1: propose; the receiver strikes worse names', 'phase 2: eliminate a rotation of second choices', 'one name left in every list: stable', 'a list is empty: no stable matching'];
+const SR_CODE = ['ask the best one left, and that one crosses out all below', 'go round a ring of second choices', 'everybody has one name left, and nobody runs away', 'somebody has no name left, so there is no plan'];
 let srPlayer = null, srPref = [];
 const SR_N = 'ABCDEFGHIJ';
 function srDraw(f) {
     const n = srPref.length, C = 36, H = 26;
-    let svg = '<svg viewBox="0 0 ' + (60 + (n - 1) * C) + ' ' + (n * H + 14) + '" width="' + (60 + (n - 1) * C) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the preference lists">';
+    let svg = '<svg viewBox="0 0 ' + (60 + (n - 1) * C) + ' ' + (n * H + 14) + '" width="' + (60 + (n - 1) * C) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the lists of wishes">';
     srPref.forEach((l, p) => {
         const y = 6 + p * H;
         svg += '<text x="20" y="' + (y + 17) + '" font-size="14" font-weight="bold">' + SR_N[p] + '</text>';
@@ -188,27 +217,31 @@ function srDraw(f) {
 }
 function srRun(pref) {
     srPref = pref;
-    const frames = [{ kind: 'start', lists: pref.map(l => l.slice()), note: pref.length + ' people with full preference lists', line: 0 }], name = s => s.replace(/\b(\d+)\b/g, (_, d) => SR_N[+d]);
-    const res = stableRoommates(pref, st => frames.push({ ...st, note: name(st.note), line: { propose: 0, rotation: 1, done: 2, fail: 3 }[st.kind] }));
+    const frames = [{ kind: 'start', lists: pref.map(l => l.slice()), note: 'Everybody has put the others in order, the best one first.', line: 0 }], name = s => s.replace(/\b(\d+)\b/g, (_, d) => SR_N[+d]);
+    const res = stableRoommates(pref, st => frames.push({ ...st, note: name(st.note) + '.', line: { propose: 0, rotation: 1, done: 2, fail: 3 }[st.kind] }));
     const last = frames[frames.length - 1];
-    if (res) last.note += ': ' + res.map((q, p) => p < q ? SR_N[p] + '-' + SR_N[q] : '').filter(Boolean).join(', ') + ' (blocking pairs: ' + blockingPairs(pref, res).length + ')';
+    if (res) last.note += ' ' + res.map((q, p) => p < q ? SR_N[p] + ' and ' + SR_N[q] : '').filter(Boolean).join(', ') + ' share a room, and ' + (blockingPairs(pref, res).length ? 'some want' : 'nobody wants') + ' to run away.';
     if (!srPlayer) srPlayer = new Player(document.getElementById('srplayer'), { code: SR_CODE, frames: [], draw: srDraw });
     srPlayer.load(frames);
     srPlayer.go(1e9);
 }
 function srRandom() { srRun(randomPreferences(+document.getElementById('srn').value)); }
+function srFour() { srRun([[1, 2, 3], [2, 0, 3], [0, 3, 1], [2, 0, 1]]); }
+function srRing() { srRun([[1, 2, 3], [2, 0, 3], [3, 0, 1], [0, 1, 2]]); }
 function srNone() { srRun([[1, 2, 3], [2, 0, 3], [0, 1, 3], [0, 1, 2]]); }
 
 </script>
 <script src="../player.js"></script>
 <div id="demo">
   <label>people <select id="srn" onchange="srRandom()"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
-  <button onClick="srRandom()">Random preferences</button>
-  <button onClick="srNone()">An instance with no stable matching</button>
+  <button onClick="srRandom()">Other wishes</button>
+  <button onClick="srFour()">Anna, Ben, Clara, David</button>
+  <button onClick="srRing()">A ring</button>
+  <button onClick="srNone()">No plan</button>
   <div id="srplayer"></div>
 </div>
 <script>
-srRandom();
+srFour();
 </script>
 <br />
 
@@ -221,25 +254,23 @@ srRandom();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Propose first. If some lists are still long, let a whole circle of people move to their second choice.</p>
-<details class="recall"><summary>You hold a proposal from $p$. Why may you cross off everyone you like less?</summary>
-<p>$p$ has been turned down by everybody it likes more than you. If you ended up with someone worse than $p$, the two of you would rather be together, and the pairing would not be stable.</p></details>
-<details class="recall"><summary>With two sides a stable matching always exists. What can go wrong with one?</summary>
-<p>The wishes can chase each other round a circle of three: A wants B, B wants C, C wants A. With two sides, such a circle always has an even number of people.</p></details>
-<details class="recall"><summary>After the first phase every list has a single name. What is left to do?</summary>
-<p>Nothing. That is the stable matching.</p></details>
+<p class="remember">Ask, let go, ask the next. And if it doesn’t fit, go once round the ring.</p>
+<details class="recall"><summary>Clara has said yes to Ben for now. Then David asks her, whom she likes more. What happens?</summary>
+<p>She lets Ben go and says yes to David. Ben then asks the next one on his list.</p></details>
+<details class="recall"><summary>Why may Anna cross out everybody she likes less than the one who has asked her?</summary>
+<p>She can always have the one who asked her. With somebody worse, the two would run away together, so such a pair is never in a good plan.</p></details>
+<details class="recall"><summary>You put four people into two rooms, and there is no plan in which nobody wants to run away. How does the method notice?</summary>
+<p>Somebody has been turned down by everybody and has no name left on the list.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1016/0196-6774(85)90033-1">An Efficient Algorithm for the "Stable Roommates" Problem</a> - Irving (1985).</li>
 <li><a rel="external" href="https://doi.org/10.1080/00029890.1962.11989827">College Admissions and the Stability of Marriage</a> - Gale and Shapley (1962), which posed the roommates problem.</li>
-<li class="related"><a href="../blossom/index.html">Edmonds' Blossom Algorithm</a> - maximum matching in general graphs, the unweighted counterpart.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="1" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="53.0" y1="26.0" x2="165.0" y2="26.0" stroke="darkorange" stroke-width="2" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(99.12,39.00) scale(0.012)" fill="darkorange" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM775-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1483 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><line x1="180.0" y1="39.0" x2="180.0" y2="81.0" stroke="darkorange" stroke-width="2" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(160.12,65.00) scale(0.012)" fill="darkorange" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM775-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1483 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><line x1="167.0" y1="96.0" x2="55.0" y2="96.0" stroke="darkorange" stroke-width="2" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(99.12,91.00) scale(0.012)" fill="darkorange" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM775-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1483 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><line x1="40.0" y1="83.0" x2="40.0" y2="41.0" stroke="darkorange" stroke-width="2" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(38.12,65.00) scale(0.012)" fill="darkorange" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM775-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1483 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><circle cx="40.0" cy="26.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(35.52,30.70) scale(0.013)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="180.0" cy="26.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(175.75,30.70) scale(0.013)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="180.0" cy="96.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(175.25,100.70) scale(0.013)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="40.0" cy="96.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(35.31,100.70) scale(0.013)" fill="black" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><path transform="translate(88.32,64.00) scale(0.012)" fill="darkorange" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM658 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1251-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1521 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2145-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2257 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2721 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3187-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>When people still hold several names, a chain of second choices $A \to B \to C \to D \to A$ closes into a rotation, and everyone in it moves along.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="phase-1-proposals"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(20.10,23.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1z"/><rect x="40.0" y="8.0" width="24.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(48.39,22.30) scale(0.012)" fill="blue" d="M180-348l0 267l117 0q86 0 122-30q37-30 37-99q0-71-39-105q-38-33-120-33zm0-300l0 220l115 0q71 0 103-28q32-27 32-88q0-55-31-80q-32-24-104-24zm-99-81l216 0q112 0 172 48q61 49 61 137q0 67-32 106q-32 38-96 48q72 11 112 61q41 51 41 129q0 99-65 149q-65 51-193 51l-216 0z"/><rect x="64.0" y="8.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(72.39,22.30) scale(0.012)" fill="black" d="M524-26q-38 20-77 30q-40 10-84 10q-140 0-218-99q-77-99-77-279q0-178 78-278q78-100 217-100q44 0 84 10q39 10 77 30l0 101q-36-30-78-45q-41-16-83-16q-96 0-144 74q-48 74-48 224q0 150 48 224q48 74 144 74q43 0 84-16q41-15 77-45z"/><rect x="88.0" y="8.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(96.39,22.30) scale(0.012)" fill="black" d="M213-81q124 0 174-61q49-62 49-222q0-161-49-223q-49-61-174-61l-47 0l0 567zm2-648q167 0 246 89q79 89 79 276q0 187-79 275q-79 89-246 89l-148 0l0-729z"/><path transform="translate(19.98,47.00) scale(0.012)" fill="blue" d="M254-701q-30 0-35-1t-6-12q0-30 13-36q1-1 143-1q284 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-12 3q71 10 116 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-5-4-5-9q0-8 3-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-17-62t-53-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-21 11q-2 5-35 132q0 4-1 7l-34 139h89q89 0 102-3q66-11 118-63t53-121zm-60 346q0-48-25-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t57-136z"/><rect x="40.0" y="32.0" width="24.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(48.39,46.30) scale(0.012)" fill="blue" d="M524-26q-38 20-77 30q-40 10-84 10q-140 0-218-99q-77-99-77-279q0-178 78-278q78-100 217-100q44 0 84 10q39 10 77 30l0 101q-36-30-78-45q-41-16-83-16q-96 0-144 74q-48 74-48 224q0 150 48 224q48 74 144 74q43 0 84-16q41-15 77-45z"/><rect x="64.0" y="32.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(72.39,46.30) scale(0.012)" fill="black" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0z"/><rect x="88.0" y="32.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(96.39,46.30) scale(0.012)" fill="black" d="M213-81q124 0 174-61q49-62 49-222q0-161-49-223q-49-61-174-61l-47 0l0 567zm2-648q167 0 246 89q79 89 79 276q0 187-79 275q-79 89-246 89l-148 0l0-729z"/><path transform="translate(19.97,71.00) scale(0.012)" fill="blue" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219z"/><rect x="40.0" y="56.0" width="24.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(48.39,70.30) scale(0.012)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0z"/><rect x="64.0" y="56.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(72.39,70.30) scale(0.012)" fill="black" d="M180-348l0 267l117 0q86 0 122-30q37-30 37-99q0-71-39-105q-38-33-120-33zm0-300l0 220l115 0q71 0 103-28q32-27 32-88q0-55-31-80q-32-24-104-24zm-99-81l216 0q112 0 172 48q61 49 61 137q0 67-32 106q-32 38-96 48q72 11 112 61q41 51 41 129q0 99-65 149q-65 51-193 51l-216 0z"/><rect x="88.0" y="56.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(96.39,70.30) scale(0.012)" fill="black" d="M213-81q124 0 174-61q49-62 49-222q0-161-49-223q-49-61-174-61l-47 0l0 567zm2-648q167 0 246 89q79 89 79 276q0 187-79 275q-79 89-246 89l-148 0l0-729z"/><path transform="translate(19.07,95.00) scale(0.012)" fill="blue" d="M316-691q0-7-63-10q-25 0-33-1t-8-10q0-9 5-22t7-16q3-1 219-1q184 1 206 1t44 6q79 19 134 87t56 183q0 172-117 308t-278 163l-15 2l-213 1h-122h-59q-26 0-34-2t-9-10q0-2 4-16q4-17 8-19t26-4q29 0 66-3q15-3 21-13q3-5 79-306t76-318zm457 175q0-42-12-75t-28-51t-41-32t-43-18t-39-8q-2 0-15 0t-32 0t-36-1h-47q-49 0-55 11q-3 5-81 317t-78 316q0 4 12 4t85 1q6 0 21 0t26 1q139 0 229-90q40-39 65-92t47-140t22-143z"/><rect x="40.0" y="80.0" width="24.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(48.39,94.30) scale(0.012)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0z"/><rect x="64.0" y="80.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(72.39,94.30) scale(0.012)" fill="black" d="M180-348l0 267l117 0q86 0 122-30q37-30 37-99q0-71-39-105q-38-33-120-33zm0-300l0 220l115 0q71 0 103-28q32-27 32-88q0-55-31-80q-32-24-104-24zm-99-81l216 0q112 0 172 48q61 49 61 137q0 67-32 106q-32 38-96 48q72 11 112 61q41 51 41 129q0 99-65 149q-65 51-193 51l-216 0z"/><rect x="88.0" y="80.0" width="24.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(96.39,94.30) scale(0.012)" fill="black" d="M524-26q-38 20-77 30q-40 10-84 10q-140 0-218-99q-77-99-77-279q0-178 78-278q78-100 217-100q44 0 84 10q39 10 77 30l0 101q-36-30-78-45q-41-16-83-16q-96 0-144 74q-48 74-48 224q0 150 48 224q48 74 144 74q43 0 84-16q41-15 77-45z"/><path transform="translate(149.77,20.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1zM1192-261t0-14t16-22h841q-128-96-157-245q0-1 0-4t-1-3q0-13 18-13h4q10 0 13 1t6 4t4 10t3 18t9 27q24 74 80 132t131 83q10 3 10 12q0 7-6 10t-26 11t-42 21q-45 28-78 66t-49 73t-23 56t-9 34q-2 11-6 13t-17 3q-22 0-22-12q0-8 5-28q35-138 153-225h-841q-16-8-16-22zM2790-701q-29 0-35-1t-5-12q0-30 12-36q1-1 143-1q285 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-11 3q70 10 115 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-4-4-4-9q0-8 2-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-16-62t-54-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-20 11q-3 5-36 132q0 4-1 7l-34 139h89q89 0 103-3q66-11 117-63t53-121zm-59 346q0-48-26-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t58-136z"/><path transform="translate(149.70,44.00) scale(0.012)" fill="blue" d="M254-701q-30 0-35-1t-6-12q0-30 13-36q1-1 143-1q284 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-12 3q71 10 116 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-5-4-5-9q0-8 3-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-17-62t-53-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-21 11q-2 5-35 132q0 4-1 7l-34 139h89q89 0 102-3q66-11 118-63t53-121zm-60 346q0-48-25-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t57-136zM1202-261t0-14t15-22h842q-128-96-157-245q0-1 0-4t-1-3q0-13 18-13h4q9 0 13 1t6 4t4 10t3 18t9 27q24 74 80 132t131 83q10 3 10 12q0 7-6 10t-26 11t-42 21q-45 28-78 66t-49 73t-24 56t-8 34q-3 11-6 13t-17 3q-22 0-22-12q0-8 5-28q35-138 153-225h-842q-15-8-15-22zM2601-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219z"/><path transform="translate(149.76,68.00) scale(0.012)" fill="blue" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219zM1203-261t0-14t16-22h841q-128-96-157-245q0-1 0-4t-1-3q0-13 18-13h4q10 0 13 1t6 4t4 10t3 18t9 27q24 74 80 132t131 83q10 3 10 12q0 7-6 10t-26 11t-42 21q-45 28-78 66t-49 73t-23 56t-9 34q-2 11-6 13t-17 3q-22 0-22-12q0-8 5-28q35-138 153-225h-841q-16-8-16-22zM2776-81q0 26 51 30q19 0 19 13q0 1-2 14q-3 15-6 20t-15 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-7-8-7-12q2-30 14-39h15q77-3 113-55q6-6 199-335t195-333q8-14 27-14h9h18q7 10 7 11l31 356q31 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-15 4q-4 0-16 0t-43-1t-80-1q-103 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-13-172t-16-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1z"/><path transform="translate(142.31,92.00) scale(0.012)" fill="red" d="M316-691q0-7-63-10q-25 0-33-1t-8-10q0-9 5-22t7-16q3-1 219-1q184 1 206 1t44 6q79 19 134 87t56 183q0 172-117 308t-278 163l-15 2l-213 1h-122h-59q-26 0-34-2t-9-10q0-2 4-16q4-17 8-19t26-4q29 0 66-3q15-3 21-13q3-5 79-306t76-318zm457 175q0-42-12-75t-28-51t-41-32t-43-18t-39-8q-2 0-15 0t-32 0t-36-1h-47q-49 0-55 11q-3 5-81 317t-78 316q0 4 12 4t85 1q6 0 21 0t26 1q139 0 229-90q40-39 65-92t47-140t22-143zM1278-261t0-14t15-22h842q-128-96-157-245q0-1 0-4t-2-3q0-13 19-13h3q10 0 14 1t6 4t4 10t3 18t9 27q24 74 80 132t131 83q10 3 10 12q0 7-6 10t-26 11t-42 21q-45 28-78 66t-50 73t-23 56t-8 34q-3 11-6 13t-18 3q-22 0-22-12q0-8 6-28q35-138 153-225h-842q-15-8-15-22zM2851-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-38-1t-70-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 199-335t196-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-136 2h-13q-6-7-6-10t2-20q4-14 6-17l5-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1zM3981-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/></svg><figcaption>Each proposes to the head of their list; $A$ holds $C$, so $D$'s proposal to $A$ is rejected and $D$ moves on.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 88" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="84.0" y="44.0" width="52.0" height="28.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(92.70,63.00) scale(0.014)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17zM895-728l0 728l-88 0l0-728zM1202 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1611 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2140 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(15.20,32.00) scale(0.014)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0zM961 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1402-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(173.20,32.00) scale(0.014)" fill="darkorange" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728zM952 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1504 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM1908 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2355 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><line x1="44.0" y1="34.0" x2="82.0" y2="52.0" stroke="gray" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#cue-ar-gray)"/><line x1="170.0" y1="34.0" x2="139.0" y2="50.0" stroke="darkorange" stroke-width="2.6" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(10.80,70.00) scale(0.013)" fill="gray" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1117-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1731 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM2345 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28z"/><path transform="translate(173.81,70.00) scale(0.013)" fill="darkorange" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM919 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1487-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1814-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2146 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2499 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>Clara had said yes to Ben for now. Then David asks, and she likes him more.</figcaption></figure>
 </aside>
 </article>
       </div>

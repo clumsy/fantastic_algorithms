@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Sliding Windows with k Distinct Values</title>
     <!-- preview -->
-    <meta name="description" content="Every largest stretch with exactly k distinct values, and the counts behind two LeetCode classics, with two pointers that never move back."/>
+    <meta name="description" content="Along a row of fruit trees with two baskets, and only one kind goes into each. Where do you begin to get past as many trees as possible? You needn’t try every beginning. Two people walk along the row…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/sliding-window/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Sliding Windows with k Distinct Values"/>
-    <meta property="og:description" content="Every largest stretch with exactly k distinct values, and the counts behind two LeetCode classics, with two pointers that never move back."/>
+    <meta property="og:description" content="Along a row of fruit trees with two baskets, and only one kind goes into each. Where do you begin to get past as many trees as possible? You needn’t try every beginning. Two people walk along the row…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/sliding-window/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,72 +36,73 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You walk along a row of fruit trees with two baskets, and each basket
-takes only one kind of fruit. You pick from every tree you pass, and when
-you come to a third kind you have to stop. Where should you start to get
-the most?</p>
-<p>A sliding window with two pointers answers such questions. The version
-here is a problem from Dürr and Vie's book: find every largest stretch of a
-sequence that contains exactly $k$ distinct values. Trying every start
-and end takes $O(n^2)$ windows. Two pointers that only ever move forward
-take $O(n)$ steps in total, with a count per value to know how many
-distinct values the window holds. The same pattern answers "the longest
-substring with at most $k$ distinct characters" and "how many subarrays
-have exactly $k$ distinct values", two well-known LeetCode problems, and
-it is how network protocols track a window of packets. I'm fond of it
-because the proof that it is linear is just that neither pointer ever
-moves back.</p>
+<p>You walk along a row of fruit trees with two baskets. Each basket takes only one kind of fruit. You may begin at any tree, and from there on you have to pick from every one. When you come to a third kind, you have to stop. Where do you begin, so that you get to as many trees as possible?</p>
+<p>You could try every tree as a beginning. With a thousand trees that makes a thousand walks. But you would walk past the same trees again and again.</p>
+<p>It can be done in <b>a single walk</b>. For that you need two people, one in front and one behind. The one in front takes trees in, and the one behind lets them go. Neither of them ever turns round.</p>
+<p>Many questions about a row are of this kind. What is the longest piece of a text without any letter twice? In which hour did the most people come? What is the shortest stretch in which everything that is needed turns up?</p>
+<p>I like it because you see at once that it is quick. Two people walk along a row once, and that is all.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Keep a window between two markers and a tally of what is inside. Push the right marker forward while the window still has at most $k$ different values, and when it cannot go further, the window is as large as it can be. Then move the left marker forward until one value disappears completely, and push the right one again. Neither marker ever goes back, so the whole sequence is crossed twice at most.</p>
+<p data-cue="0">Two people walk along a row, and between them is the stretch you are looking at. The one in front takes something in as long as it fits. If it doesn’t fit any more, the one behind lets go until it fits again. Neither ever turns round. So both together make only twice as many steps as there are things in the row, and still no stretch is missed.</p>
 
-<h3 id="two-pointers">Two Pointers</h3>
-<p>The window is $x[i..j)$. Moving $j$ right takes in one element:
-increase its count, and if the count was $0$ the window has one more
-distinct value. Moving $i$ right lets one go: decrease its count, and if
-it reaches $0$ the window has one fewer. Both are $O(1)$ with a hash map
-of counts. For the largest windows with exactly $k$ distinct values,
-grow the window while that keeps at most $k$ values: while it holds
-fewer than $k$, or while the next element is already inside. If it then
-holds exactly $k$, it cannot grow further, and it is reported. Then
-shrink it from the left until one value leaves completely, and grow
-again:</p>
-<img src="img/windows.svg" alt="the string abacbbcdcdbcba with its three largest windows with exactly three distinct letters drawn as bars underneath" style="display: block; width: 80%; margin: 2em auto;"/>
+<h3 id="two-pointers">Eleven Trees</h3>
+<p>There are apples, pears and cherries. In the row stand A A P A P C P P C C A. The one in front goes on as long as there are at most two kinds between them. When a third one comes, the one behind follows <b>until one kind is completely gone</b>:</p>
+<table class="steps words">
+<thead><tr><th>what happens</th><th>trees between them</th><th>how many</th></tr></thead>
+<tbody>
+<tr><td>in front as far as possible</td><td>A A P A P</td><td>5</td></tr>
+<tr><td>cherries come, let go until no apple is left</td><td>P</td><td></td></tr>
+<tr><td>in front as far as possible</td><td>P C P P C C</td><td class="result">6</td></tr>
+<tr><td>an apple comes, let go until no pear is left</td><td>C C</td><td></td></tr>
+<tr><td>in front to the end</td><td>C C A</td><td>3</td></tr>
+</tbody>
+</table>
+<p>So begin at the fifth tree, and you get to six:</p>
+<img src="img/windows.svg" alt="the row of eleven trees, and below it three bars for the longest stretches with two kinds; the one in the middle from the fifth to the tenth tree is orange"/>
+<p>How do you know that a kind is gone? Keep a tally for each kind of how many trees with it are between the two. If a tree comes in, one more, and if it goes, one less. At zero the kind is gone.</p>
 
-<p>In the figure, $k = 3$. The window first grows to abacbbc. The next
-letter, d, would be a fourth, so letters are dropped from the left until
-one is gone completely: a, b, and the other a. Now there is room for d,
-and the window grows to cbbcdcdbcb, where the last a stops it.</p>
+<h3 id="why-each-window-is-found">Do You Miss Anything?</h3>
+<p>No. Each of these stretches can't get any longer, neither at the front nor at the back. In front the third kind would come. And behind it stands a tree of the kind that has just gone completely.</p>
+<p>So when the one behind has let go of just as much as necessary, he stands at the beginning of the next stretch. And the one in front goes as far as it reaches. You don't miss a single one.</p>
+<p>And it is quick. The one in front takes each tree in once, and the one behind lets each go at most once. With a thousand trees that is at most two thousand steps, no matter how many stretches there are.</p>
 
-<h3 id="why-each-window-is-found">Why Each Window Is Found</h3>
-<p>A largest window $[i, j)$ cannot be extended on the right, because
-$x[j]$ would be a $(k + 1)$-th value, nor on the left, for the same
-reason. When the left pointer reaches $i$, the window holds the values
-of $x[i..j')$ for some $j' \le j$: it has just dropped the last copy of
-the value at $i - 1$. Growing then stops exactly at $j$, so $[i, j)$ is
-reported. Each pointer moves at most $n$ times, so the scan is $O(n)$,
-however many windows there are.</p>
-<p>The related counting question has a neat solution. Count the windows
-with <em>at most</em> $k$ distinct values: for each right end $j$, take
-the smallest $i$ that keeps at most $k$, and every start from $i$ to $j$
-works, which adds $j - i + 1$. The windows with exactly $k$ are those
-with at most $k$ minus those with at most $k - 1$. On a million random
-values out of $50$, the demo's code counted $1{,}250{,}093$ windows with
-exactly $10$ distinct values, out of $5 \times 10^{11}$.</p>
+<h3 id="how-many">How Many Are There?</h3>
+<p>Sometimes you don't want the longest but want to know <em>how many</em> stretches have exactly two kinds. There is a nice trick for that. Count those with at most two kinds, and take away those with at most one.</p>
+<p>"At most" is easy to count. Stand with the one in front at any tree, and let the one behind follow until it fits. Then every tree between them is a possible beginning. So add how many there are.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what changes when a tree comes in or goes:</p>
+<ul>
+<li><b>If a longer stretch is too much, it doesn't get better by growing.</b> Then take this. Kinds of fruit are like that, and so are sums of numbers above zero.</li>
+<li><b>There are negative numbers too.</b> Then a longer stretch may have a smaller sum, and the two don't know what to do. Take <a href="../prefix-sums/index.html">sums from the start</a>.</li>
+<li><b>The largest number in the last ten.</b> There the length is fixed, and you need a <a href="../monotonic-queue/index.html">queue with two ends</a>.</li>
+<li><b>Many questions about any stretches.</b> Then see <a href="../mo-algorithm/index.html">put the questions in a good order</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Let go until the kind is really gone.</b> One tree less isn't enough if there are more of the same kind.</p>
+<p><b>Does it say "at most" or "exactly"?</b> With "at most two" a stretch with a single kind counts as well.</p>
+<p><b>The end of the row.</b> The last stretch ends there, not because a third kind comes. Don't forget it.</p>
+<p><b>The one behind never overtakes.</b> If the two stand at the same tree, nothing is between them. That is allowed.</p>
+<p>In books this is called two pointers or a sliding window. It is one of the most common questions in job interviews.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">windows_k_distinct</span>(x, k) {
-  i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; j <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; <span class="tk-fn">count</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> every v; distinct <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
-  <span class="tk-kw">while</span> j &lt; n {
-    <span class="tk-kw">while</span> distinct = k: drop x[i]; i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>        <span class="tk-com"># until a value leaves</span>
-    <span class="tk-kw">while</span> j &lt; n <span class="tk-kw">and</span> (distinct &lt; k <span class="tk-kw">or</span> <span class="tk-fn">count</span>(x[j]) &gt; <span class="tk-num">0</span>):
-      take x[j]; j <span class="tk-op">&lt;-</span> j + <span class="tk-num">1</span>                          <span class="tk-com"># grow while at most k</span>
-    <span class="tk-kw">if</span> distinct = k <span class="tk-kw">then</span> report [i, j)
+<pre><code><span class="tk-fn">longest_stretches</span>(trees, k) {        <span class="tk-com"># k baskets</span>
+  behind <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  front <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>                         <span class="tk-com"># the next tree</span>
+  count[kind] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> <span class="tk-kw">each</span> kind
+  <span class="tk-kw">while</span> front is a tree {
+    <span class="tk-kw">while</span> there are k kinds between them {
+      <span class="tk-kw">let</span> go of trees[behind]:  count one less
+      behind <span class="tk-op">&lt;-</span> behind + <span class="tk-num">1</span>
+    }
+    <span class="tk-kw">while</span> front is a tree <span class="tk-kw">and</span> it has room {
+      take <span class="tk-kw">in</span> trees[front]:  count one more
+      front <span class="tk-op">&lt;-</span> front + <span class="tk-num">1</span>
+    }
+    say <span class="tk-str">"from behind to front - 1"</span>
   }
 }
-
-<span class="tk-fn">count_at_most</span>(x, k) = sum over j of (j - smallest i keeping at most k values + <span class="tk-num">1</span>)
-<span class="tk-fn">count_exactly</span>(x, k) = <span class="tk-fn">count_at_most</span>(x, k) - <span class="tk-fn">count_at_most</span>(x, k - <span class="tk-num">1</span>)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -111,9 +112,7 @@ exactly $10$ distinct values, out of $5 \times 10^{11}$.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the two pointers on any string. The window is shaded,
-and every largest window with exactly $k$ distinct letters found so far
-is drawn underneath.</p>
+<p>These are the eleven trees. Step through it, or let it play. The blue line is the one behind, and the orange one is in front. Then take three baskets. How far do you get now? You can also type in letters of your own.</p>
 
 <script>
 
@@ -172,41 +171,41 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const SW_CODE = ['while j < n {', '  while k distinct values inside: drop x[i]; i <- i + 1', '  while at most k values with x[j]: take x[j]; j <- j + 1', '  if exactly k distinct: report [i, j)', 'done: each pointer moved at most n times'];
+const SW_CODE = ['as long as there are trees ahead', '  behind: let go until one kind is gone', '  in front: take in as long as there is a basket', '  as long as possible: write the stretch down', 'both have walked along the row once'];
 let swPlayer = null;
 function swDraw(f) {
     const x = swPlayer.x, CW = Math.min(30, 680 / Math.max(1, x.length)), X0 = 6, W = X0 * 2 + x.length * CW, rows = f.found.length;
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + (70 + rows * 16) + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the string and the window">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (70 + rows * 16) + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the row of trees and the two people">';
     [...x].forEach((c, p) => {
         const inside = p >= f.i && p < f.j;
         svg += '<rect x="' + (X0 + p * CW) + '" y="16" width="' + CW + '" height="28" fill="' + (inside ? '#dde6ff' : 'white') + '" stroke="black"/><text x="' + (X0 + p * CW + CW / 2) + '" y="36" text-anchor="middle" font-size="15">' + escapeHtml(c) + '</text>';
-        svg += '<text x="' + (X0 + p * CW + CW / 2) + '" y="11" text-anchor="middle" font-size="9" fill="gray">' + p + '</text>';
+        svg += '<text x="' + (X0 + p * CW + CW / 2) + '" y="11" text-anchor="middle" font-size="10" fill="gray">' + (p + 1) + '</text>';
     });
-    svg += '<line x1="' + (X0 + f.i * CW) + '" y1="12" x2="' + (X0 + f.i * CW) + '" y2="48" stroke="blue" stroke-width="3"/><line x1="' + (X0 + f.j * CW) + '" y1="12" x2="' + (X0 + f.j * CW) + '" y2="48" stroke="red" stroke-width="3"/>';
+    svg += '<line x1="' + (X0 + f.i * CW) + '" y1="12" x2="' + (X0 + f.i * CW) + '" y2="48" stroke="blue" stroke-width="3"/><line x1="' + (X0 + f.j * CW) + '" y1="12" x2="' + (X0 + f.j * CW) + '" y2="48" stroke="darkorange" stroke-width="3"/>';
     f.found.forEach(([a, b], r) => svg += '<rect x="' + (X0 + a * CW + 2) + '" y="' + (56 + r * 16) + '" width="' + ((b - a) * CW - 4) + '" height="10" fill="#eef2ff" stroke="blue"/>');
     return svg + '</svg>';
 }
 function swRun() {
     const x = [...document.getElementById('swx').value.slice(0, 40)], k = Math.max(1, parseInt(document.getElementById('swk').value, 10) || 1), out = document.getElementById('swout');
-    if (!x.length) { out.textContent = 'Type a string.'; return; }
-    const trace = [], found = windowsKDistinct(x, k, trace), frames = [{ line: 0, i: 0, j: 0, found: [], note: 'the window [0, 0) is empty; i is blue, j red' }], got = [];
+    if (!x.length) { out.textContent = 'Type in some letters.'; return; }
+    const trace = [], found = windowsKDistinct(x, k, trace), frames = [{ line: 0, i: 0, j: 0, found: [], note: 'Both stand at the first tree, and nothing is between them.' }], got = [];
     trace.forEach(t => {
         if (t.op === 'report') got.push([t.i, t.j]);
         frames.push({ line: t.op === 'shrink' ? 1 : t.op === 'grow' ? 2 : 3, i: t.i, j: t.j, found: got.slice(),
-            note: t.op === 'report' ? 'exactly ' + k + ' distinct and it cannot grow: report [' + t.i + ', ' + t.j + ')' : t.op === 'grow' ? 'take ' + x[t.j - 1] + ': ' + t.dist + ' distinct' : 'drop ' + x[t.i - 1] + ': ' + t.dist + ' distinct' });
+            note: t.op === 'report' ? 'It can’t get any longer. From tree ' + (t.i + 1) + ' to ' + t.j + ' that makes ' + (t.j - t.i) + '.' : (t.op === 'grow' ? x[t.j - 1] + ' comes in.' : x[t.i - 1] + ' goes.') + ' Now there ' + (t.dist === 1 ? 'is 1 kind' : 'are ' + t.dist + ' kinds') + ' between them.' });
     });
-    frames.push({ line: 4, i: frames[frames.length - 1].i, j: x.length, found: got.slice(), note: found.length + ' largest window' + (found.length === 1 ? '' : 's') + ' in ' + trace.filter(t => t.op !== 'report').length + ' pointer moves, for a string of length ' + x.length });
+    frames.push({ line: 4, i: frames[frames.length - 1].i, j: x.length, found: got.slice(), note: (found.length === 1 ? 'One stretch was found' : found.length + ' stretches were found') + ' in ' + trace.filter(t => t.op !== 'report').length + ' steps, for ' + x.length + ' trees.' });
     if (!swPlayer) swPlayer = new Player(document.getElementById('swplayer'), { code: SW_CODE, frames: [], draw: swDraw });
     swPlayer.x = x;                                  // read by swDraw
     swPlayer.load(frames);
     const [a, b] = longestAtMostK(x, k);
-    out.textContent = 'Windows with exactly ' + k + ' distinct letters: ' + countExactlyK(x, k) + ' in all; the longest with at most ' + k + ' is [' + a + ', ' + b + '), "' + x.slice(a, b).join('') + '".';
+    out.textContent = 'The longest stretch goes from tree ' + (a + 1) + ' to ' + b + ', ' + x.slice(a, b).join('') + '. If you count all stretches with exactly ' + (k === 1 ? 'one kind' : k + ' kinds') + ', the short ones too, there are ' + countExactlyK(x, k) + '.';
 }
 function swGrowth() {
     growthChart(document.getElementById('swgrowth'), { sizes: [1000, 10000, 100000],
         make: n => Array.from({ length: n }, () => Math.floor(Math.random() * 5)),
-        methods: [{ name: 'two pointers', run: x => countExactlyK(x, 5), order: n => n },
-                  { name: 'every start', run: x => { let c = 0; for (let i = 0; i < x.length; i++) { const seen = new Set(); for (let j = i; j < x.length; j++) { seen.add(x[j]); if (seen.size === 5) c++; else if (seen.size > 5) break; } } return c; }, order: n => n * n }],
+        methods: [{ name: 'one walk', run: x => countExactlyK(x, 5), order: n => n },
+                  { name: 'begin at every tree', run: x => { let c = 0; for (let i = 0; i < x.length; i++) { const seen = new Set(); for (let j = i; j < x.length; j++) { seen.add(x[j]); if (seen.size === 5) c++; else if (seen.size > 5) break; } } return c; }, order: n => n * n }],
         same: (a, b) => a === b });
 }
 
@@ -214,11 +213,11 @@ function swGrowth() {
 <script src="../player.js"></script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>string <input type="text" id="swx" value="abacbbcdcdbcba" size="30" oninput="swRun()" /></label>
-  <label>k <input type="number" id="swk" value="3" min="1" style="width: 3.5em;" oninput="swRun()" /></label>
+  <label>trees <input type="text" id="swx" value="AAPAPCPPCCA" size="24" oninput="swRun()" /></label>
+  <label>baskets <input type="number" id="swk" value="2" min="1" style="width: 3.5em;" oninput="swRun()" /></label>
   <div id="swplayer"></div>
   <p id="swout"></p>
-  <p>The growth chart counts the windows with exactly $5$ distinct values in $n$ random values from $0$ to $4$, with two pointers and by trying every start. With only five values no window ever gets a sixth, so trying every start reads all $n(n + 1)/2$ windows: its $O(n^2)$ worst case. On values spread over $20$ it would stop each start early and be only about twice as slow.</p>
+  <p>Here there are five baskets and only five kinds of fruit. Whoever begins at every tree then has to walk to the end each time. That is the hardest case for it.</p>
   <div id="swgrowth"></div>
 </div>
 <script>
@@ -235,13 +234,13 @@ swRun(); swGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Push the front until it's too much. Pull the back until it fits again.</p>
-<details class="recall"><summary>Why does the left pointer never have to go back?</summary>
-<p>The right pointer only adds to the window. A start that was too early before is still too early now.</p></details>
-<details class="recall"><summary>The window is a, b, a, c and the first a is dropped. How many different letters are left?</summary>
-<p>Still three. Another a is inside. That is why the window keeps a count for every value and not just a list of the values it holds.</p></details>
-<details class="recall"><summary>How many windows of a, b, a have exactly two different letters?</summary>
-<p>Three: ab, ba and aba. All six windows have at most two, and three have at most one, so $6 - 3 = 3$.</p></details>
+<p class="remember">In front take in, behind let go. And nobody ever turns round.</p>
+<details class="recall"><summary>Two baskets, and between the two are A P A A. Now cherries come. What does the one behind do?</summary>
+<p>He lets go until one kind is completely gone. After the A and the P only A A is left, and then there is room for the cherries.</p></details>
+<details class="recall"><summary>There are a million trees and a great many stretches. Why does it still take only two million steps?</summary>
+<p>Each tree is taken in once and let go at most once. It doesn’t matter how many stretches are found on the way.</p></details>
+<details class="recall"><summary>You look for the longest stretch whose sum is at most 100, and some numbers are negative. Why doesn’t this work?</summary>
+<p>If the sum is too large, it could get smaller again further on. So the one in front doesn’t know when he has to stop.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#sliding-window-or-monotonic-queue">Monotonic queue</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -249,14 +248,11 @@ swRun(); swGrowth();
 <li><a rel="external" href="https://doi.org/10.1017/9781108591928">Competitive Programming in Python: 128 Algorithms to Develop your Coding Skills</a> - Dürr and Vie (2020), where the largest-windows problem comes from.</li>
 <li><a rel="external" href="https://leetcode.com/problems/subarrays-with-k-different-integers/">Subarrays with K Different Integers</a> - LeetCode 992, the counting version.</li>
 <li><a href="../majority-vote/index.html">Majority Vote and Misra-Gries</a> - another one-pass scan with counters.</li>
-<li class="related"><a href="../monotonic-queue/index.html">Monotonic Queue</a> - the maximum of each window in $O(1)$.</li>
-<li class="related"><a href="../mo-algorithm/index.html">Mo's Algorithm and Square Root Decomposition</a> - a window over offline queries, sorted so it barely moves.</li>
-<li class="related"><a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a> - sums of any range, and counting with negative values.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="24.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(22.09,39.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(22.21,59.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="38.0" y="24.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(46.09,39.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(47.56,59.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="62.0" y="24.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(70.09,39.70) scale(0.013)" fill="blue" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><path transform="translate(70.34,59.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="86.0" y="24.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(94.09,39.70) scale(0.013)" fill="blue" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><path transform="translate(94.29,59.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="110.0" y="24.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(118.09,39.70) scale(0.013)" fill="blue" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><path transform="translate(118.12,59.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="134.0" y="24.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(142.09,39.70) scale(0.013)" fill="blue" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><path transform="translate(142.44,59.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="158.0" y="24.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(166.09,39.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(166.28,59.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><rect x="182.0" y="24.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(190.09,39.70) scale(0.013)" fill="black" d="M419-477l0-283l90 0l0 760l-90 0l0-69q-23 41-60 62q-37 21-86 21q-99 0-156-77q-57-77-57-212q0-133 57-209q57-76 156-76q49 0 87 21q37 21 59 62zm-264 204q0 105 33 158q33 53 98 53q65 0 99-54q34-53 34-157q0-104-34-157q-34-54-99-54q-65 0-98 53q-33 54-33 158z"/><path transform="translate(190.60,59.00) scale(0.012)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><line x1="62.0" y1="8.0" x2="62.0" y2="22.0" stroke="darkgreen" stroke-width="1.4" marker-end="url(#cue-ar-darkgreen)"/><path transform="translate(40.14,12.00) scale(0.012)" fill="darkgreen" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1156-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1453-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><line x1="158.0" y1="8.0" x2="158.0" y2="22.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><path transform="translate(162.00,12.00) scale(0.012)" fill="red" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM463 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM926 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1406-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2124-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(75.48,80.00) scale(0.012)" fill="blue" d="M133-712q0-11 5-25t13-14q1 0 79-6t80-6q13 0 13 8q0 8-55 230q-55 218-55 226q21-11 32-21q27-20 76-69t77-68q44-29 84-29q33 0 52 21t19 59q0 28-7 46t-21 28t-23 12t-20 3q-22 0-35-12t-14-32q0-27 18-45t35-23l18-3q-13-14-27-14h-4q-35 4-69 28t-81 70t-72 68q2 1 16 3t27 6t28 9t30 16t24 19t19 29t7 36q0 19-6 45t-7 44q0 44 30 44q53 0 86-131q2-8 22-8h4q18 0 18 10q0 5-3 15q-45 155-130 155q-50 0-80-28t-31-83q0-20 3-34t3-27q0-24-15-41t-39-26t-37-12t-20-3h-2q-13 46-23 89t-15 64t-10 41t-8 26t-8 14t-12 10q-14 10-31 10q-18 0-28-11t-10-19q0-11 41-176t80-324l41-160q1-14-8-17t-43-6h-6q-11 0-14 0t-8-3t-3-8zM940-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2160-472q-30 0-47-20t-18-48q0-78 58-135t146-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-65 62l84 1q173 0 184-6q7-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t37-41t32-36t31-38t25-33t24-35t16-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20zM2734 6q-26 0-46-19q-20-19-20-47q0-27 20-46q20-19 46-19q28 0 48 19q18 19 18 46q0 28-18 47q-20 19-48 19zm0-395q-26 0-46-19q-20-19-20-47q0-27 20-46q20-20 46-20q28 0 48 20q18 19 18 46q0 28-18 47q-20 19-48 19zM3230-315l0-47q60 0 82-24q24-25 24-83l0-112q0-50 10-86q10-36 32-59q22-24 60-35q36-11 88-11l0 74q-62-1-86 28q-22 28-22 90l0 140q0 28-8 51q-8 22-28 39q-20 17-56 26q-38 9-96 9zm296 451q-52 0-88-11q-38-11-60-34q-22-23-32-59q-10-36-10-87l0-111q0-58-24-83q-22-25-82-25l0-46q58 0 96 9q36 9 56 26q20 17 28 40q8 23 8 50l0 139q0 62 22 91q24 28 86 28zm-296-409l0-89l88 0l0 89zM3916 12q-52 0-84-18q-32-18-48-41q-18-22-26-37l-10 0l0 84l-86 0l0-728l88 0l0 270l8 0q8-15 26-37q16-23 48-40q30-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-30 63-82 98q-52 35-120 35zm-14-79q52 0 86-27q36-28 52-75q18-46 18-103q0-57-18-103q-16-45-50-72q-36-27-88-27q-50 0-84 25q-34 26-52 71q-16 45-16 106q0 60 18 106q16 47 52 73q34 26 82 26zM4260 175l42-277l102 0l-76 277zM5066 12q-74 0-130-35q-56-36-88-99q-30-64-30-148q0-85 30-149q32-63 88-99q56-35 130-35q40 0 74 11q36 10 64 29q30 19 50 47q22 28 34 64l-86 24q-6-21-18-39q-12-17-30-30q-16-13-38-20q-24-7-50-7q-54 0-90 28q-36 29-52 75q-18 47-18 101q0 54 18 100q16 46 52 75q36 28 90 28q28 0 50-7q24-8 40-21q18-13 30-32q14-19 18-40l84 23q-10 37-32 66q-20 28-50 48q-28 21-64 31q-36 11-76 11zM5682-315q-58 0-96-9q-36-9-56-26q-20-17-28-39q-8-23-8-51l0-140q0-61-22-90q-22-28-86-28l0-74q52 0 88 11q38 11 60 35q22 23 32 59q10 36 10 86l0 112q0 58 24 83q22 24 82 24zm-296 451l0-73q64 0 86-28q22-29 22-91l0-139q0-27 8-50q8-23 28-40q20-17 56-26q38-9 96-9l0 46q-60 1-84 25q-22 25-22 83l0 111q0 51-10 87q-10 36-32 59q-22 23-60 34q-36 11-88 11zm296-410l-88 1l0-89l88 0z"/></svg><figcaption>With $k = 2$ the window $[2, 6)$ holds $b, c$; adding $a$ would make three values, so the left end moves on.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="66.0" y="26.0" width="92.0" height="34.0" fill="#dde6ff" stroke="none" stroke-width="0" rx="0"/><circle cx="24.0" cy="43.0" r="7.0" fill="white" stroke="#bbbbbb" stroke-width="1.2"/><circle cx="46.0" cy="43.0" r="7.0" fill="white" stroke="#bbbbbb" stroke-width="1.2"/><circle cx="68.0" cy="43.0" r="7.0" fill="#dde6ff" stroke="black" stroke-width="1.2"/><circle cx="90.0" cy="43.0" r="7.0" fill="#dde6ff" stroke="black" stroke-width="1.2"/><circle cx="112.0" cy="43.0" r="7.0" fill="#dde6ff" stroke="black" stroke-width="1.2"/><circle cx="134.0" cy="43.0" r="7.0" fill="#dde6ff" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="43.0" r="7.0" fill="white" stroke="#bbbbbb" stroke-width="1.2"/><circle cx="178.0" cy="43.0" r="7.0" fill="white" stroke="#bbbbbb" stroke-width="1.2"/><circle cx="200.0" cy="43.0" r="7.0" fill="white" stroke="#bbbbbb" stroke-width="1.2"/><line x1="62.0" y1="18.0" x2="62.0" y2="68.0" stroke="blue" stroke-width="3"/><line x1="162.0" y1="18.0" x2="162.0" y2="68.0" stroke="darkorange" stroke-width="3"/><line x1="62.0" y1="82.0" x2="84.0" y2="82.0" stroke="blue" stroke-width="1.8" marker-end="url(#cue-ar-blue)"/><line x1="162.0" y1="82.0" x2="184.0" y2="82.0" stroke="darkorange" stroke-width="1.8" marker-end="url(#cue-ar-darkorange)"/></svg><figcaption>The orange one is in front and takes in, the blue one is behind and lets go. Both only ever go to the right.</figcaption></figure>
 </aside>
 </article>
       </div>

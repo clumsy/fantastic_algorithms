@@ -14,5 +14,10 @@ module.exports = (C, { R }) => {
     ok(f.join() === [q, p].join(), 'semiprime');
     ok(C.factor(1n << 62n).length === 62 && C.factor(1n).length === 0, 'edge cases');
     ok(C.factor(10403n * 10403n).join() === '101,101,103,103', 'square of a semiprime');
+    {
+    // the post's hops for 437, and the three steps of tortoise and hare
+    let x = 2n, y = 2n; const hop = v => (v * v + 1n) % 437n, seen = []; for (let i = 0; i < 3; i++) { x = hop(x); y = hop(hop(y)); const d = x > y ? x - y : y - x; seen.push([x, y, d, C.gcd(d, 437n)].join()); }
+    const st = { steps: 0 }; ok(seen.join(' ') === '5,26,21,1 26,354,328,1 240,354,114,19' && 240 % 19 === 12 && 354 % 19 === 12 && C.factor(437n, st).join() === '19,23' && st.steps === 3, 'hops for 437: ' + seen.join(' ') + ' ' + st.steps);
+    }
     return (2147483647 * 2147483629).toExponential(2) + ' factored in ' + st.steps + ' steps (sqrt(p) = ' + Math.round(Math.sqrt(2147483629)) + ')';
 };

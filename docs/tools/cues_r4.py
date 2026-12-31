@@ -31,91 +31,6 @@ def bres_circle():
     return pic(*out, h=112)
 
 
-# ---------------------------------------------------------------- pi spigot
-def spigot_digits():
-    w = 24; x0 = 44
-    out = [lab(x0 - 6, 21, "digit", anchor="end"), boxes(x0, 6, ["2", "2", "2", "2", "2", "2", "…"], w=w, hi={i: B for i in range(6)}),
-           lab(x0 - 6, 50, "worth", anchor="end")]
-    fr = ["1", "1/3", "2/5", "3/7", "4/9", "5/11"]
-    for i, f in enumerate(fr):
-        out.append(lab(x0 + i * w + w / 2, 50, f, Rd if i else Gy))
-    return pic(*out, h=60)
-
-
-def spigot_carry():
-    # one step of the conversion on 4 digits [2, 2, 2, 2], denominators 1, 3, 5, 7
-    a = [2, 2, 2, 2]; n = len(a); carry = 0; new = [0] * n; carries = [0] * n
-    for i in range(n - 1, 0, -1):
-        v = 10 * a[i] + carry
-        new[i] = v % (2 * i + 1); carry = (v // (2 * i + 1)) * i; carries[i] = carry
-    v = 10 * a[0] + carry
-    w = 34; x0 = 44
-    out = [lab(x0 - 6, 21, "×10", anchor="end"), boxes(x0, 6, [str(10 * v) for v in a], w=w),
-           lab(x0 - 6, 21 + 54, "keep", anchor="end"), boxes(x0 + w, 60, [str(v) for v in new[1:]], w=w, hi={0: B, 1: B, 2: B})]
-    for i in range(n - 1, 0, -1):
-        out.append(arrow(x0 + (i + 0.3) * w, 32, x0 + (i - 0.3) * w, 32 + 14, Rd))
-        out.append(lab(x0 + i * w - 2, 54, f"+{carries[i]}", Rd, anchor="end", size=12))
-    out.append(lab(x0 + w / 2, 92, f"{v} → 3", B))
-    return pic(*out, h=98)
-
-
-# ---------------------------------------------------------------- rope
-def rope_tree():
-    nodes = {"r": (110, 16, "9"), "a": (60, 54, "5"), "b": (160, 54, ""), }
-    out = [edge(110, 16, 60, 52, r=12, color="#999999"), edge(110, 16, 160, 52, r=12, color="#999999")]
-    out.append(node(110, 16, "9", stroke=B)); out.append(node(60, 54, "5"))
-    out.append(edge(60, 54, 32, 84, r=12, color="#999999")); out.append(edge(60, 54, 88, 84, r=12, color="#999999"))
-    for x, y, t, hi in ((32, 96, "Hello", False), (88, 96, "_my_", False), (160, 64, "name_is", True)):
-        wd = len(t) * 8 + 8
-        out.append(R(x - wd / 2, y - 12 if y > 70 else y, wd, 22, fill=LR if hi else "white", stroke=Rd if hi else "#999999", sw=1.2, rx=3))
-        out.append(T(x, (y - 12 if y > 70 else y) + 15, t, size=12, mono=True, color=Rd if hi else None))
-    out.append(lab(110 + 14, 12, "", B))
-    out.append(lab(214, 20, "index 10", Rd, anchor="end"))
-    return pic(*out, h=114)
-
-
-def rope_lean():
-    out = []
-    pts = [(30 + k * 30, 14 + k * 20) for k in range(5)]
-    for k, (x, y) in enumerate(pts):
-        if k:
-            out.append(edge(*pts[k - 1], x, y, r=9, color="#999999"))
-        out.append(node(x, y, "", r=9))
-        out.append(edge(x, y, x - 22, y + 20, r=9, r2=6, color="#999999")); out.append(C(x - 22, y + 20, 6, fill=LB, stroke=B, sw=1))
-    out.append(lab(214, 30, "depth n", Rd, anchor="end"))
-    return pic(*out, h=110)
-
-
-# ---------------------------------------------------------------- skew heap
-def skew_meld():
-    out = []
-    # right spines 1 -> 5 -> 9 and 2 -> 7 merge to 1 -> 2 -> 5 -> 7 -> 9
-    A = [(30, 18, "1"), (54, 50, "5"), (78, 82, "9")]
-    Bh = [(130, 18, "2"), (154, 50, "7")]
-    for sp, col in ((A, B), (Bh, G)):
-        for k, (x, y, t) in enumerate(sp):
-            if k:
-                out.append(edge(*sp[k - 1][:2], x, y, r=11, color=col))
-            out.append(node(x, y, t, stroke=col, r=11))
-    out.append(arrow(176, 50, 194, 50, Gy))
-    out.append(lab(200, 40, "1 2 5", Rd, anchor="end")); out.append(lab(200, 64, "7 9", Rd, anchor="end"))
-    out.append(lab(110, 108, "swap children", Rd))
-    return pic(*out, h=114)
-
-
-def skew_swap():
-    out = []
-    for ox, swapped in ((14, False), (118, True)):
-        pts = [(ox + 40, 16), (ox + 62, 46), (ox + 80, 76)] if not swapped else [(ox + 48, 16), (ox + 26, 46), (ox + 8, 76)]
-        for k, (x, y) in enumerate(pts):
-            if k:
-                out.append(edge(*pts[k - 1], x, y, r=10, color=Rd if not swapped else B))
-            out.append(node(x, y, "", r=10, stroke=Rd if not swapped else B))
-    out.append(arrow(100, 46, 116, 46, Gy))
-    out.append(lab(68, 104, "right spine", Rd)); out.append(lab(160, 104, "now left", B))
-    return pic(*out, h=110)
-
-
 # ---------------------------------------------------------------- Hopcroft-Karp Matching
 def hk_chain():
     # Bob takes the bar, Ann moves to the grill, Cleo to the dishes
@@ -212,7 +127,45 @@ def lct_switch():
     return pic(*out, L(98, 44, 122, 44, color=Gy, w=1.8, arrow=True), h=92)
 
 
+# ---------------------------------------------------------------- Spigot for π
+def spig_drip():
+    # the rest times ten: whole hours drop out at the front, the rest stays
+    out = [R(14, 14, 84, 32, fill=LB, stroke=B, sw=1.6), lab(56, 35, "30 min", B, size=15), L(104, 30, 136, 30, color=Gy, w=1.8, arrow=True), lab(120, 20, "× 10", Gy, size=14), R(142, 14, 66, 32, fill=LB, stroke=B, sw=1.6), lab(175, 35, "300", B, size=15)]
+    return pic(*out, L(175, 50, 175, 68, color=O, w=1.8, arrow=True), C(175, 86, 14, fill="#ffe2d9", stroke=O, sw=1.8), lab(175, 92, "5", O, size=17), lab(152, 92, "0.", "black", anchor="end", size=17), h=104)
+
+
+# ---------------------------------------------------------------- Ropes
+def rope_cut_in():
+    # a piece is cut in two, and the new one is put in between; nothing else moves
+    out = []
+    for x, w, c, f in ((8, 58, "#999999", "white"), (74, 26, B, LB), (104, 34, O, "#ffe2d9"), (142, 18, B, LB), (168, 44, "#999999", "white")): out.append(R(x, 54, w, 26, fill=f, stroke=c, sw=1.8 if c != "#999999" else 1.2, rx=3))
+    for x, w, c in ((8, 58, "#999999"), (74, 46, B), (128, 44, "#999999")): out.append(R(x, 10, w, 26, fill=LB if c == B else "white", stroke=c, sw=1.8 if c == B else 1.2, rx=3))
+    return pic(*out, L(104, 6, 104, 40, color=O, w=2, dash=True), lab(121, 73, "new", O, size=14), h=88)
+
+
+# ---------------------------------------------------------------- Skew Heaps
+def skew_flip():
+    # the long row on the right is swapped to the left, and the next way to the right is short
+    out = []
+    for x0, s, c in ((22, 1, O), (196, -1, B)):
+        p = [(x0 + s * 18 * i, 16 + 24 * i) for i in range(4)]
+        for a, b in zip(p, p[1:]): out.append(L(*a, *b, color=c, w=3))
+        q = (x0 - s * 14, 40); out.append(L(*p[0], *q, color="#999999", w=1.4))
+        for x, y in p: out.append(C(x, y, 7, fill="#ffe2d9" if c == O else LB, stroke=c, sw=1.6))
+        out.append(C(*q, 7, fill="white", stroke="black"))
+    return pic(*out, L(98, 40, 124, 40, color=Gy, w=1.8, arrow=True), h=100)
+
+
 CUES = {
+"skew-heap": [
+    ("intuition", skew_flip(), "After joining, the long row is swapped to the left. The next way to the right has only one step."),
+],
+"rope": [
+    ("intuition", rope_cut_in(), "One piece is cut in two, and the new one goes in between. The grey ones aren't touched."),
+],
+"pi-spigot": [
+    ("intuition", spig_drip(), "Half an hour times ten is 300 minutes. Five whole hours drop out, and that is the digit after the point."),
+],
 "link-cut-tree": [
     ("intuition", lct_switch(), "The train goes to the other side and turns the switch. Nothing else changes at this station."),
 ],
@@ -241,17 +194,5 @@ CUES = {
 "bresenham": [
     ("intuition", bres_box(), "Three coins, then six. That is more than half of $7$, so go up a row and pay $7$. One coin is missing now."),
     ("circles", bres_circle(), "Only the red eighth is worked out. The other seven are its mirror images."),
-],
-"pi-spigot": [
-    ("intuition", spigot_digits(), "$\\pi = 2 + \\frac13(2 + \\frac25(2 + \\frac37(2 + \\cdots)))$: every digit is $2$, and place $i$ is worth $\\frac{i}{2i+1}$ of the one before."),
-    ("converting-to-decimal", spigot_carry(), "Four digits times ten: each place keeps $10a_i$ plus the carry modulo $2i + 1$, carries the rest left, and $3$ falls out.", "To get the first decimal digit"),
-],
-"rope": [
-    ("intuition", rope_tree(), "$Hello\\_my\\_name\\_is$ in three leaves: index $10$ is past the root's $9$, so the search goes right and reads character $1$ of the last leaf."),
-    ("balance", rope_lean(), "Appending one character at a time: every new leaf hangs off the right, and the depth grows with $n$.", "Appending one character at a time"),
-],
-"skew-heap": [
-    ("intuition", skew_meld(), "Melding right spines $1, 5, 9$ and $2, 7$ interleaves them into $1, 2, 5, 7, 9$; then each node on it swaps its children."),
-    ("why-it-works", skew_swap(), "The swap turns the long right spine just built into a left one, so the next meld does not walk it.", "Meld costs the length"),
 ],
 }

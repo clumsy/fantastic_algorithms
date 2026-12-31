@@ -48,5 +48,10 @@ module.exports = (C, { R }) => {
     ok(nls.every(v => v === 112), 'AES nonlinearity ' + nls);
     // speed: n = 20
     const N20 = 1 << 20, f20 = Array.from({ length: N20 }, () => R(3)), t0 = Date.now(); C.fwht(f20); const ms = Date.now() - t0;
+    {
+    // the post's lamps: one lamp with 7 and 3 cards, two lamps with 4, 3, 2, 1, and the best guess for the cipher
+    ok(C.xorConvolution([7, 3], [7, 3]).join() === '58,42' && C.xorPower([7, 3], 3).join() === '532,468', 'one lamp');
+    ok(C.fwht([4, 3, 2, 1]).join() === '10,2,4,0' && C.xorConvolution([4, 3, 2, 1], [4, 3, 2, 1]).join() === '30,28,22,20' && C.xorConvolution([6, 4], [6, 4]).join() === '52,48', 'two lamps');
+    }
     return 'the butterfly matched the definition for n up to 8, is its own inverse up to 2^n and keeps Parseval exactly; XOR and AND convolutions matched the double loop on ' + convs + ' random pairs; XOR powers matched repeated convolution; linear functions have one spectral spike and a bent function a flat spectrum; nonlinearity matched brute force, and all 255 XORs of AES S-box output bits have nonlinearity 112; 2^20 entries took ' + ms + ' ms';
 };
