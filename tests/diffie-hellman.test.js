@@ -3,6 +3,10 @@ const crypto = require('crypto');
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
     const bytes = n => Uint8Array.from({ length: n }, () => R(256));           // seeded, so runs repeat
+    // the post's numbers: 23 and 4 with the secrets 3 and 7, all the powers of 4, and Eve's two ways
+    const m23 = (x, k) => Number(C.modPow(BigInt(x), BigInt(k), 23n));
+    ok(m23(4, 3) === 18 && m23(4, 7) === 8 && m23(8, 3) === 6 && m23(18, 7) === 6 && m23(4, 21) === 6, 'Alice and Bob');
+    ok([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => m23(4, k)).join() === '4,16,18,3,12,2,8,9,13,6,1' && 8 * m23(4, 4) % 23 === 1 && m23(22, 2) === 1 && C.babyStepGiantStep(4n, 8n, 23n, 11n).x === 7n, 'Eve');
     // the RFC 3526 prime: equal to Node's built-in modp14, a safe prime, and 2 generates the order-q subgroup
     const p = C.MODP2048, q = (p - 1n) / 2n, G = { p, q, g: 2n };
     ok(p.toString(16) === crypto.getDiffieHellman('modp14').getPrime('hex').replace(/^0+/, ''), 'equals Node modp14');

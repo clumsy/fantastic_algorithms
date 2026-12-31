@@ -89,45 +89,6 @@ def dijkstra_heap():
     return svg("".join(out), 120)
 
 
-# ---------------------------------------------------------------- binary heap
-def heap_intuition():
-    pos = [(110, 18), (60, 56), (160, 56), (32, 94), (88, 94), (132, 94), (188, 94)]
-    vals = ["1", "3", "2", "7", "4", "9", "5"]
-    out = [edge(*pos[p], *pos[c], color="#999999") for c, p in ((1, 0), (2, 0), (3, 1), (4, 1), (5, 2), (6, 2))]
-    for i, (x, y) in enumerate(pos):
-        out.append(node(x, y, vals[i], stroke=B if i == 0 else "black", fill=LB if i == 0 else "white"))
-    out.append(T(82, 36, "≤", size=13, color=Gy)); out.append(T(138, 36, "≤", size=13, color=Gy))
-    return svg("".join(out), 112)
-
-
-def heap_array():
-    pos = [(110, 16), (60, 50), (160, 50), (32, 84), (88, 84), (132, 84), (188, 84)]
-    vals = ["1", "3", "2", "7", "4", "9", "5"]
-    col = {1: B, 3: Rd, 4: Rd}
-    out = [edge(*pos[p], *pos[c], r=11, color=Rd if c in (3, 4) else "#999999", w=1.8 if c in (3, 4) else 1.2) for c, p in ((1, 0), (2, 0), (3, 1), (4, 1), (5, 2), (6, 2))]
-    for i, (x, y) in enumerate(pos):
-        out.append(node(x, y, vals[i], r=11, stroke=col.get(i, "black"), fill=LB if i == 1 else LR if i in (3, 4) else "white"))
-        right = i == 0 or i % 2 == 0
-        out.append(T(x + 14 if right else x - 14, y - 6, str(i), size=12, color=Gy, anchor="start" if right else "end"))
-    out.append(boxes(33, 112, vals, w=22, hi=col, fills={1: LB, 3: LR, 4: LR}, sub=[str(i) for i in range(7)]))
-    out.append(arc(33 + 22 * 1.5, 33 + 22 * 3.5, 112, h=12, color=Rd)); out.append(arc(33 + 22 * 1.5, 33 + 22 * 4.5, 112, h=18, color=Rd))
-    return svg("".join(out), 152)
-
-
-def heap_build():
-    # levels of a heap of 15: how many nodes, and how far each can sift down
-    rows = [("1 node", 3), ("2 nodes", 2), ("4 nodes", 1), ("8 nodes", 0)]
-    out = []
-    for k, (lab, d) in enumerate(rows):
-        y = 10 + k * 26; n = 2 ** k; w = 120 / n
-        for j in range(n):
-            out.append(R(14 + j * w + 1, y, w - 2, 18, fill=LB if d else "#eeeeee", stroke=B if d else "#999999", sw=1))
-        out.append(T(142, y + 14, lab, size=12, color=Gy, anchor="start"))
-        out.append(T(204, y + 14, f"×{d}", size=12, color=Rd if d else Gy, anchor="end"))
-    out.append(T(204, 122, "≤ 11 swaps", size=12, color=Rd, anchor="end"))
-    return svg("".join(out), 128)
-
-
 # ---------------------------------------------------------------- KMP
 def kmp_intuition():
     text = list("abababca"); w = 24; x0 = 14
@@ -180,16 +141,49 @@ def crt_basis():
     return svg("".join(out), 90)
 
 
+# ---------------------------------------------------------------- Binary Heaps
+HEAP6, HEAP6_AT = [1, 2, 6, 4, 5, 7], [(110, 18), (60, 56), (160, 56), (32, 94), (88, 94), (132, 94)]
+
+
+def heap_intuition():
+    assert all(HEAP6[(i - 1) // 2] < HEAP6[i] for i in range(1, 6))
+    out = [edge(*HEAP6_AT[(i - 1) // 2], *HEAP6_AT[i], color="#999999") for i in range(1, 6)]
+    for i, (x, y) in enumerate(HEAP6_AT):
+        out.append(node(x, y, str(HEAP6[i]), stroke=B if i == 0 else "black", fill=LB if i == 0 else "white"))
+    out.append(T(128, 22, "next", size=12, color=B, anchor="start"))
+    return svg("".join(out), 112)
+
+
+def heap_array():
+    # the 2 at place 1 and the two below it, at 3 and 4
+    w = 30; x0 = 20; col = {1: B, 3: Rd, 4: Rd}; at = lambda i: x0 + w * (i + 0.5)
+    out = [boxes(x0, 40, [str(v) for v in HEAP6], w=w, h=26, hi=col, fills={1: LB, 3: LR, 4: LR}, sub=[str(i) for i in range(6)])]
+    out += [arc(at(1), at(3), 38, h=20, color=Rd), arc(at(1), at(4), 38, h=32, color=Rd)]
+    return svg("".join(out), 86)
+
+
+def heap_build():
+    # levels of a heap of 15: how many places, and how far each of them can sink
+    out = []
+    for k, (lab, d) in enumerate((("1 sinks", 3), ("2 sink", 2), ("4 sink", 1), ("8 stay", 0))):
+        y = 10 + k * 26; n = 2 ** k; w = 120 / n
+        for j in range(n):
+            out.append(R(14 + j * w + 1, y, w - 2, 18, fill=LB if d else "#eeeeee", stroke=B if d else "#999999", sw=1))
+        out.append(T(142, y + 14, lab, size=12, color=B if d else Gy, anchor="start"))
+        if d: out.append(T(206, y + 14, f"by {d}", size=12, color=B, anchor="end"))
+    return svg("".join(out), 114)
+
+
 CUES = {
+"binary-heap": [
+    ("intuition", heap_intuition(), "Six patients and the minutes they can wait. Everybody is more urgent than those directly below."),
+    ("the-array-layout", heap_array(), "The $2$ at place $1$. Those below it are at $2 \\cdot 1 + 1$ and $2 \\cdot 1 + 2$.", "You don't need a tree with pointers"),
+    ("building-a-heap-in-linear-time", heap_build(), "Fifteen people. Eight don't move, and only one can sink by three levels.", "Why is this faster?"),
+],
 "dijkstra": [
     ("intuition", dijkstra_intuition(), "Always go to the knot with the smallest number. It is final, and it may bring sooner times for others."),
     ("why-it-works", dijkstra_why(), "The other way to $b$ goes through $d$, and the fire gets there only at minute $9$.", "Another way would have to go through"),
     ("which-knot-is-next", dijkstra_heap(), "The heap after minute $3$. The $5$ of $b$ and both nines have been overtaken.", "Leave the old times on the list"),
-],
-"binary-heap": [
-    ("intuition", heap_intuition(), "Every parent is at most its children, so the minimum is the root."),
-    ("the-array-layout", heap_array(), "Node $i$ has children $2i + 1$ and $2i + 2$: no pointers needed.", "Fill a binary tree level by level"),
-    ("building-a-heap-in-linear-time", heap_build(), "Half the nodes cannot move at all; building is $O(n)$.", "Floyd's method"),
 ],
 "kmp": [
     ("intuition", kmp_intuition(), "On a mismatch, slide the pattern to its longest border; the text is never reread."),

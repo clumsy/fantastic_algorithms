@@ -21,6 +21,8 @@ def base(s, ox):
 
 s = SVG(380, 270)
 base(s, 0)
+for (x, y), k, dx, dy in zip(V, "ABCDEFG", (-16, 0, 16, 16, 0, -14, -14), (6, 22, 12, 6, -10, -4, 16)):
+    s.text(x + dx, y + dy, k, size=17)
 walk = faces[2] + [faces[2][0]]
 cx = sum(V[i][0] for i in faces[2]) / 4; cy = sum(V[i][1] for i in faces[2]) / 4
 for a, b in zip(walk, walk[1:]):
@@ -40,4 +42,6 @@ s.parts.append(f'<rect x="{lo}" y="15" width="{hi - lo}" height="247" fill="#fff
 s.line(V[6][0], V[6][1], V[2][0], V[2][1], color="blue", arrow=False, sw=3.5)
 s.circle(*q, 5.5, stroke="red", fill="red")
 s.text(q[0] + 9, q[1] - 6, "q", size=18, italic=True, color="red", anchor="start")
+for (x, y), k, dx, dy in zip(V, "ABCDEFG", (-16, 12, 14, 16, 12, -12, -14), (6, 20, 14, 6, -8, -6, 16)):
+    s.text(x + dx, y + dy, k, size=17)
 s.save("img/slabs.svg")

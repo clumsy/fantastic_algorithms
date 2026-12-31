@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Polygon Area and Point in Polygon</title>
     <!-- preview -->
-    <meta name="description" content="The shoelace formula, Pick&#x27;s theorem, and the ray-crossing test, each one loop over the edges."/>
+    <meta name="description" content="A border is nothing but a list of corners. One loop over them tells you how large the country is, and another one whether your click was inside. And on squared paper you can find the area by counting…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/polygon-area/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Polygon Area and Point in Polygon"/>
-    <meta property="og:description" content="The shoelace formula, Pick&#x27;s theorem, and the ray-crossing test, each one loop over the edges."/>
+    <meta property="og:description" content="A border is nothing but a list of corners. One loop over them tells you how large the country is, and another one whether your click was inside. And on squared paper you can find the area by counting…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/polygon-area/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,124 +37,99 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You click on a map, and the program knows which country you meant. How
-large is that country, and how does the program know that the click was
-inside, when a border is nothing but a list of corners? One loop over
-the corners answers either question.</p>
-<p>This post describes three small polygon formulas: the
-<em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span></em> for the area of any simple polygon from its
-vertices, <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's theorem</span></em> relating the area of a polygon on a
-grid to the grid points it contains, and the <em>crossing-number
-test</em> for whether a point lies inside. Each is a single loop over
-the edges. Surveyors used the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> on plots of land long
-before computers, and the point test is how a map decides which region a
-click falls in. I'm fond of them because they turn geometry into
-bookkeeping.</p>
+<p>You click on a map, and the program knows which country you meant. How large is that country, and how does the program know that the click was inside, when a border is nothing but a list of
+corners? One loop over the corners answers either question.</p>
+<p>Surveyors measured fields like this long before there were computers. Today it runs in maps, in games and in every program for drawing.</p>
+<p>I like it because geometry turns into bookkeeping.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="2">Walk around the polygon and add up the signed areas of thin triangles from a fixed point to each edge: the parts outside cancel and the area remains. On a grid, the area also counts the grid points inside plus half those on the edges. And a point is inside exactly when a ray from it crosses the boundary an odd number of times.</p>
+<p data-cue="0">Go round the polygon and join each edge to one fixed point. That makes thin triangles. Add up their areas, with a minus for those that you see from the other side, and all that lies outside cancels. To see whether a point is inside, walk straight away from it and count the fences. An odd number means that you started inside.</p>
 
-<h3 id="the-shoelace-formula">The Shoelace Formula</h3>
-<p data-cue="1">For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
-$$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i), $$
-with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Each term is twice the signed
-area of the triangle from the origin to one edge. Triangles over the
-polygon count positively, the parts outside cancel, and the sign of $A$
-tells the orientation: positive for counter-clockwise vertices. The
-cross products written out in a column look like the lacing of a shoe,
-hence the name.</p>
-<p>Take the triangle $(1, 1), (4, 1), (1, 3)$. The three terms are
-$1 \cdot 1 - 4 \cdot 1 = -3$, then $4 \cdot 3 - 1 \cdot 1 = 11$, and
-$1 \cdot 1 - 1 \cdot 3 = -2$. They add up to $6$, and half of that is
-$3$, as it should be for legs of $3$ and $2$. The negative terms took
-away what lies between the triangle and the origin.</p>
+<h3 id="the-shoelace-formula">A Small Triangle</h3>
+<p>Take the triangle with the corners $(1, 1)$, $(4, 1)$ and $(1, 3)$. Its sides are $3$ and $2$ long, so its area is $3$. Now find that out from the corners alone.</p>
+<p>Go round along the edges. At each one multiply crosswise, the first $x$ with the second $y$ and the second $x$ with the first $y$, and take the difference:</p>
+<table class="steps">
+<thead><tr><th>from</th><th>to</th><th>crosswise</th><th></th></tr></thead>
+<tbody>
+<tr><td>(1, 1)</td><td>(4, 1)</td><td>1 − 4</td><td>−3</td></tr>
+<tr><td>(4, 1)</td><td>(1, 3)</td><td>12 − 1</td><td>11</td></tr>
+<tr><td>(1, 3)</td><td>(1, 1)</td><td>1 − 3</td><td>−2</td></tr>
+<tr><td></td><td></td><td></td><td class="result">6</td></tr>
+</tbody>
+</table>
+<p>Half of $6$ is $3$. This works for every polygon, however many corners it has and however crooked it is, as long as its border doesn't cross itself.</p>
+<p><b>Why does it work?</b> Each edge makes a triangle with the point $(0, 0)$, and the number in the last column is twice its area. If the edge runs to the left as seen from there, it counts as positive, otherwise as
+negative. The $11$ is too much, because this triangle reaches down to $(0, 0)$. The $-3$ and the $-2$ take away exactly what lies outside.</p>
+<p><b>In general</b> for the corners $(x_1, y_1), \ldots, (x_n, y_n)$, and with the first one again after the last,
+$$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i). $$
+If you write the corners below each other, the products cross like the laces of a shoe. So it is called the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span>.</p>
+<p><b>The sign tells you the direction.</b> If you list the corners clockwise, the result is negative. Many programs use that to find out which side is inside.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> can also be read with trapezoids instead of
-triangles. Drop each edge straight down to the $x$-axis and it outlines a
-trapezoid of area $(x_1 - x_2)(y_1 + y_2)/2$, with a sign. Walking round
-anticlockwise, the edges along the top run leftwards and their trapezoids
-count as positive. The edges along the bottom run rightwards and theirs
-count as negative. What the top edges cover minus what the bottom edges
-cover is the polygon. Multiplying out one trapezoid gives
-$(x_1 - x_2)(y_1 + y_2) = x_1 y_1 - x_2 y_2 + (x_1 y_2 - x_2 y_1)$. Round the loop every vertex is the end of one
-edge and the start of the next, so each $x_i y_i$ appears once with each sign and cancels, and what is left is
-the shoelace sum term by term.
-Surveyors used this form to compute the area of a field from the offsets of
-its corners from a straight base line:</p>
-<img src="img/trapezoids.svg" alt="the example hexagon twice: on the left the trapezoids under its top edges, total 54.5, in blue; on the right the trapezoids under its bottom edges, total 17.5, in red; 54.5 minus 17.5 = 37 is the area" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Surveyors stretch a straight line past a field and measure how far each corner is from it. Between two corners lies a strip that reaches from the line to the edge. Add up the strips below the far edges, take away the
+strips below the near ones, and the field is left:</p>
+<img src="img/trapezoids.svg" alt="the example hexagon twice: on the left the trapezoids under its top edges, total 54.5, in blue; on the right the trapezoids under its bottom edges, total 17.5, in red; 54.5 minus 17.5 = 37 is the area" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>If you multiply out the area of each strip and add them all up, most of it cancels. The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> is left.</p>
 
-<h3 id="picks-theorem">Pick's Theorem</h3>
-<p>If every vertex has integer coordinates, the area is determined by
-counting grid points: with $I$ points strictly inside and $B$ on the
-boundary,
+<h3 id="inside-or-outside">Inside or Outside?</h3>
+<p>Stand in a field and walk straight ahead, counting the fences you climb. Far away you are certainly outside, and every fence takes you from inside to outside or back. An odd number of fences means that you started
+inside.</p>
+<p data-cue="1">A program does the same. It sends a ray from the point to the right and counts the edges that it meets.</p>
+<p><b>The ray may hit a corner.</b> There two edges meet, and you might count twice. So count an edge only if one of its ends is above the ray and the other is not. If the border really crosses there, exactly one of the two
+counts. If it only touches the ray, none or both do, and the answer stays right.</p>
+<p><b>And on the border?</b> Then nobody can say whether it is inside. Decide what you want, and check it separately.</p>
+<p><b>If you ask often,</b> looking at every corner each time is slow. First check whether the point is inside the smallest box around the polygon. Most clicks are already out then. If the polygon has no dents,
+<a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> is faster.</p>
+
+<h3 id="picks-theorem">Counting Dots</h3>
+<p>If all the corners lie on squared paper, there is a third way. Count the dots inside and the dots on the border. Take the first number, add half of the second and take away one:
 $$ A = I + \frac{B}{2} - 1. $$
-An edge from $(x_1, y_1)$ to $(x_2, y_2)$ passes through $\gcd(|x_2 -
-x_1|, |y_2 - y_1|)$ grid points, not counting one end, so $B$ is a sum
-of gcds, and $I$ follows from the area without visiting a single
-interior point:</p>
-<div id="pgfig"><img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37" style="display: block; width: 50%; margin: 2em auto;"/></div>
-<p>Step through the shoelace sum: each edge adds the signed area of
-the triangle it makes with the origin, shaded blue when added and red
-when subtracted. Drag the corners, click to add one, double-click to
-remove one.</p>
+The small triangle has one dot inside, $(2, 2)$. On its border there are $6$. So its area is $1 + 3 - 1 = 3$. This is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's theorem</span>.</p>
+<p><b>You can also turn it round.</b> You know the area, and the dots on an edge you can count with a greatest common divisor. Then you know how many dots are inside without looking at a single one:</p>
+<div id="pgfig"><img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37"/></div>
+<p>Step through the sum. A blue triangle is added and a red one is taken away. Drag the corners, click to add one, and double-click to remove one.</p>
 
-<h3 id="picks-theorem-by-angles">Alternative Intuition for Pick's Theorem</h3>
-<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s theorem" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's formula</span> comes from counting angles. Give every <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> of
-the polygon the fraction of a full turn that the polygon fills around it:
-$1$ for a point inside, $\frac12$ for a point in the middle of an edge,
-and the corner's angle divided by $360°$ at a corner. These weights add up
-when two polygons are glued along an edge, just like areas. A lattice
-triangle with no other lattice points has angles adding up to $180°$, so
-weight $\frac12$. It also has area $\frac12$, because two copies of it form a
-parallelogram that tiles the plane with one lattice point per tile. Cut
-any lattice polygon into such triangles and its area equals its total
-weight. The $n$ corners of a polygon have angles that add up to
-$(n - 2) \cdot 180°$, so with $B$ boundary points the total is
-$I + \frac{B - n}{2} + \frac{n - 2}{2} = I + \frac{B}{2} - 1$:</p>
-<img src="img/angles.svg" alt="the lattice hexagon with each lattice point's share of a full turn drawn as a wedge: 34 interior points with full circles in blue, 2 points on edges with half circles in orange, and the 6 corners with their angles in red, adding up to 4 times 180 degrees; 34 + 2/2 + 4/2 = 37, the area" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="picks-theorem-by-angles">Why the Dots Know the Area</h3>
+<p>Let every dot stand for the part of a full turn that the polygon fills around it. A dot inside counts $1$. A dot in the middle of an edge counts $\frac{1}{2}$. At a corner it is the angle divided by $360$ degrees. If you glue two
+polygons together, these numbers add up, just like areas:</p>
+<img src="img/angles.svg" alt="the lattice hexagon with each lattice point's share of a full turn drawn as a wedge: 34 interior points with full circles in blue, 2 points on edges with half circles in orange, and the 6 corners with their angles in red, adding up to 4 times 180 degrees; 34 + 2/2 + 4/2 = 37, the area" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Now cut the polygon into the smallest triangles that there are, without any other dots. Each has the area $\frac{1}{2}$. Its three angles are half a turn together, so its dots count $\frac{1}{2}$ too. So the sum of all the dots is the
+area. The $-1$ comes from the corners, whose angles are always one full turn less than if they lay on straight edges.</p>
 
 <h3 id="in-three-dimensions">In Three Dimensions</h3>
-<p>The same sum gives the volume of a polyhedron. Cut each face into triangles $a, b, c$, ordered
-counter-clockwise as seen from outside, and join each triangle to the origin. That makes a tetrahedron of signed
-volume $a \cdot (b \times c) / 6$, positive when the triangle faces away from the origin, so
-$$ V = \frac{1}{6} \sum_{\text{triangles } (a, b, c)} a \cdot (b \times c). \tag{1} $$
-As with the triangles of the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span>, the tetrahedra outside the solid cancel. For the box
-$[0, 2] \times [0, 3] \times [0, 4]$ the three faces through the origin give flat tetrahedra, and each of the
-other three faces is the base of a pyramid with its tip at the origin. The face $x = 2$ is a $3 \times 4$
-rectangle at height $2$, a pyramid of volume $12 \cdot 2 / 3 = 8$. The faces $y = 3$ and $z = 4$ give $8$ each,
-and $8 + 8 + 8 = 24 = 2 \cdot 3 \cdot 4$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's theorem</span> has no such extension. Reeve's tetrahedra, with corners
-$(0, 0, 0)$, $(1, 0, 0)$, $(0, 1, 0)$ and $(1, 1, r)$, have no lattice points besides their corners for any
-$r \ge 1$, yet their volume is $r / 6$ by (1). So no count of the points inside and on the boundary gives the
-volume of a lattice polyhedron. The demo's code checks (1) on random boxes, moved anywhere in space, and on
-Reeve's tetrahedra.</p>
-
-<h3 id="inside-or-outside">Inside or Outside</h3>
-<p data-cue="0">Stand in a field and walk straight ahead, counting the fences you
-climb. Far away you are certainly outside, and every fence takes you
-from inside to outside or back. An odd number of fences means that you
-started inside.</p>
-<p>So to test a point, cast a ray from it to the right and count how many
-edges cross it: odd means inside, even means outside. Counting an edge
-only when one end is strictly above the ray and the other is not makes
-the count right when the ray passes exactly through a vertex. Points on
-the boundary are reported separately, by checking whether they lie on an
-edge. The test works for any simple polygon, <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> or not, in $O(n)$
-time. The demo's test checks Pick's count against the crossing test at
-every grid point of $300$ random polygons.</p>
+<p>The volume of a body works in the same way. Cut its surface into triangles, join each to the point $(0, 0, 0)$, and add up the small pyramids, with a minus for those that lie outside. This is how a program for 3D
+printing knows how much material it needs.</p>
+<p>For a box of $2$ by $3$ by $4$ in the corner of the room, the three faces that touch the corner give nothing. Each of the three others is the base of a pyramid with the volume $8$. Together that is $24$.</p>
+<p>Counting dots doesn't work here. There are thin bodies with dots only at their four corners, and their volume can be anything.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">area</span>(P) = <span class="tk-num">1</span>/<span class="tk-num">2</span> * sum over edges (a, b) of (a.x * b.y - b.x * a.y)
-<span class="tk-fn">volume</span>(faces) = <span class="tk-num">1</span>/<span class="tk-num">6</span> * sum over triangles (a, b, c) of a . (b x c)   <span class="tk-com"># faces seen counter-clockwise from outside</span>
-
-<span class="tk-fn">inside</span>(P, p) {
-  c <span class="tk-op">&lt;-</span> false
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (a, b) {
-    <span class="tk-kw">if</span> p lies on segment ab <span class="tk-kw">then</span> <span class="tk-kw">return</span> <span class="tk-str">"on the boundary"</span>
-    <span class="tk-kw">if</span> (a.y &gt; p.y) <span class="tk-op">!=</span> (b.y &gt; p.y) <span class="tk-kw">and</span> p.x &lt; x where the edge meets the line y = p.y:
-      c <span class="tk-op">&lt;-</span> <span class="tk-kw">not</span> c
+<pre><code><span class="tk-fn">area</span>(corners) {
+  sum <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge from a to b {
+    sum <span class="tk-op">&lt;-</span> sum + a.x * b.y - b.x * a.y
   }
-  <span class="tk-kw">return</span> c
+  <span class="tk-kw">return</span> sum / <span class="tk-num">2</span>       <span class="tk-com"># negative: clockwise</span>
+}
+
+<span class="tk-fn">inside</span>(corners, p) {
+  odd <span class="tk-op">&lt;-</span> false
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge from a to b {
+    <span class="tk-kw">if</span> p is on it: <span class="tk-kw">return</span> <span class="tk-str">"on the border"</span>
+    <span class="tk-kw">if</span> one of a, b is above p <span class="tk-kw">and</span> the other is <span class="tk-kw">not</span>
+       <span class="tk-kw">and</span> the edge meets the ray to the right of p {
+      odd <span class="tk-op">&lt;-</span> <span class="tk-kw">not</span> odd
+    }
+  }
+  <span class="tk-kw">return</span> odd
+}
+
+<span class="tk-com"># all corners on squared paper</span>
+<span class="tk-fn">dots_inside</span>(corners) {
+  B <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge from a to b {
+    B <span class="tk-op">&lt;-</span> B + <span class="tk-fn">gcd</span>(|b.x - a.x|, |b.y - a.y|)
+  }
+  <span class="tk-kw">return</span> |area| - B / <span class="tk-num">2</span> + <span class="tk-num">1</span>
 }
 </code></pre>
 
@@ -165,8 +140,8 @@ every grid point of $300$ random polygons.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click grid points to add vertices in order. The polygon closes
-itself; interior points are blue and boundary points red.</p>
+<p>Click on dots to draw a polygon of your own. Dots inside are blue, and dots on the border are red. What happens to the numbers if the
+border crosses itself?</p>
 
 <script>
 
@@ -238,7 +213,7 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const PG_CODE = ['A <- 0', 'for each edge (a, b): A <- A + (a.x * b.y - b.x * a.y) / 2', 'Pick: I = |A| - B/2 + 1, with B a sum of gcds'];
+const PG_CODE = ['A <- 0', 'for each edge (a, b): A <- A + (a.x * b.y - b.x * a.y) / 2', 'dots inside: |A| - B/2 + 1'];
 const pgFigV = [[1, 2], [8, 3], [9, 7], [5, 6], [3, 9], [0, 6]];
 let pgPlayer = null;
 function pgFigDraw(f) {
@@ -278,10 +253,10 @@ function pgDraw() {
         if (r === 1) I++; if (r === 0) B++;
         svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (r === -1 ? 1.5 : 3) + '" fill="' + (r === 1 ? 'blue' : r === 0 ? 'red' : '#bbb') + '"/>';
     }
-    let info = 'Click to add vertices.';
+    let info = 'Click on the dots.';
     if (pgV.length >= 3) {
         const a = signedArea(pgV), L = latticeCounts(pgV);
-        info = 'Signed area ' + a + ' (' + (a > 0 ? 'counter-clockwise' : a < 0 ? 'clockwise' : 'degenerate') + '). Counted: I = ' + I + ', B = ' + B + '. Pick predicts I = ' + L.interior + ' from the area and B = ' + L.boundary + ' from gcds' + (I === L.interior && B === L.boundary ? '.' : ', which differ: the polygon crosses itself, and the formulas need a simple polygon.');
+        info = 'The formula gives ' + a + (a < 0 ? ', so you went clockwise' : '') + '. There are ' + I + ' dots inside and ' + B + ' on the border. From the area there should be ' + L.interior + ' and ' + L.boundary + (I === L.interior && B === L.boundary ? '.' : '. They differ, because the border crosses itself.');
     }
     document.getElementById('pgout').innerHTML = svg + '</svg><p>' + info + '</p>';
     document.getElementById('pgsvg').addEventListener('click', ev => {
@@ -312,13 +287,13 @@ pgDraw(); pgFigInit();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Add up signed triangles for the area. Count fences to tell inside from outside.</p>
-<details class="recall"><summary>The shoelace sum comes out as $-20$. What does that tell you?</summary>
+<p class="remember">Add up triangles with a sign for the area. Count fences to tell inside from outside.</p>
+<details class="recall"><summary>The sum at the edges comes out as $-20$. What does that tell you?</summary>
 <p>The area is $10$, and the corners are listed clockwise.</p></details>
-<details class="recall"><summary>A polygon on a grid has $5$ points inside and $8$ on its boundary. What is its area?</summary>
+<details class="recall"><summary>A polygon on squared paper has $5$ dots inside and $8$ on its border. What is its area?</summary>
 <p>$5 + 8/2 - 1 = 8$, by Pick's theorem.</p></details>
-<details class="recall"><summary>The ray passes exactly through a corner. Why isn't it counted twice?</summary>
-<p>An edge counts only when one end is strictly above the ray and the other is not. If the boundary really crosses there, one of the two edges counts. If it only touches the ray, none or both do, and the answer stays the same.</p></details>
+<details class="recall"><summary>The ray goes exactly through a corner. Why isn't it counted twice?</summary>
+<p>An edge counts only when one end is above the ray and the other is not. If the border really crosses there, one of the two edges counts. If it only touches the ray, none or both do, and the answer stays the same.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -328,16 +303,14 @@ pgDraw(); pgFigInit();
 <li class="related"><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> - the hull, a polygon worth measuring.</li>
 <li class="related"><a href="../bresenham/index.html">Bresenham's Line Algorithm</a> - drawing lines on the same integer grid.</li>
 <li class="related"><a href="../half-plane-intersection/index.html">Half-Plane Intersection</a> - the kernel of a polygon, from the half-planes of its edges.</li>
-<li class="related"><a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> - the $O(\log n)$ test when the polygon is convex.</li>
 <li class="related"><a href="../lattice-points/index.html">Counting Lattice Points: Floor Sums, Pick and Ehrhart</a> - lattice points in huge polygons and under lines.</li>
 <li class="related"><a href="../circles/index.html">Circles: Intersections, Tangents and Shared Areas</a> - the same edge-by-edge sum for the area a circle shares with a polygon.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="2" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="40.0,100.0 120.0,100.0 120.0,60.0 80.0,20.0 40.0,40.0" fill="#eeeeee" stroke="black" stroke-width="1.4"/><path transform="translate(149.65,30.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1zM1192-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2526-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-24-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM2982-509q-30 0-47-19t-17-48q0-61 53-108t127-48q39 0 49 2q81 13 124 58t44 98q0 57-37 111t-104 78l-3 2q0 1 10 3t32 10t41 24q91 58 91 153q0 87-69 152t-172 65q-88 0-152-47t-64-120q0-31 20-50t49-19q31 0 51 19t20 50q0 12-3 22t-8 18t-12 13t-13 9t-11 4t-9 3l-5 1q56 50 137 50q60 0 91-58q19-37 19-112v-22q0-104-71-139q-16-7-67-8l-46-1l-3-2q-2-4-2-18q0-20 8-20q31 0 64-5q38-6 68-46t31-124v-8q0-63-38-87q-25-16-52-16q-35 0-65 13t-42 25t-12 13h3q4 1 9 2t11 6t13 7t11 13t9 16t4 22q0 24-16 43t-49 20z"/><path transform="translate(144.44,50.00) scale(0.012)" fill="gray" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM693-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1418 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2026 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2467-728l0 728l-88 0l0-728zM2774 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3405 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM3984 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><circle cx="60.0" cy="60.0" r="3.5" fill="red" stroke="red" stroke-width="1.2"/><line x1="60.0" y1="60.0" x2="212.0" y2="60.0" stroke="red" stroke-width="1.2" marker-end="url(#cue-ar-red)"/><path transform="translate(133.27,82.00) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM987 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1336 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1917 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2481 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3009 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3351 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3681-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM4405 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM4864 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM5366 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM5696-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>One pentagon, three tools: the shoelace sum gives $A = 13$, and a ray from the red point crosses once, so it is inside.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-shoelace-formula"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="56.0" y1="104.0" x2="144.0" y2="104.0" stroke="#eeeeee" stroke-width="1"/><line x1="56.0" y1="104.0" x2="56.0" y2="16.0" stroke="#eeeeee" stroke-width="1"/><line x1="56.0" y1="82.0" x2="144.0" y2="82.0" stroke="#eeeeee" stroke-width="1"/><line x1="78.0" y1="104.0" x2="78.0" y2="16.0" stroke="#eeeeee" stroke-width="1"/><line x1="56.0" y1="60.0" x2="144.0" y2="60.0" stroke="#eeeeee" stroke-width="1"/><line x1="100.0" y1="104.0" x2="100.0" y2="16.0" stroke="#eeeeee" stroke-width="1"/><line x1="56.0" y1="38.0" x2="144.0" y2="38.0" stroke="#eeeeee" stroke-width="1"/><line x1="122.0" y1="104.0" x2="122.0" y2="16.0" stroke="#eeeeee" stroke-width="1"/><line x1="56.0" y1="16.0" x2="144.0" y2="16.0" stroke="#eeeeee" stroke-width="1"/><line x1="144.0" y1="104.0" x2="144.0" y2="16.0" stroke="#eeeeee" stroke-width="1"/><polygon points="56.0,104.0 78.0,104.0 144.0,82.0" fill="#dde6ff" stroke="blue" stroke-width="1"/><polygon points="56.0,104.0 144.0,82.0 122.0,16.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1"/><polygon points="56.0,104.0 122.0,16.0 56.0,38.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1"/><polygon points="56.0,104.0 56.0,38.0 78.0,104.0" fill="#f3e0ff" stroke="purple" stroke-width="1"/><polygon points="78.0,104.0 144.0,82.0 122.0,16.0 56.0,38.0" fill="none" stroke="black" stroke-width="1.6"/><circle cx="56.0" cy="104.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><path transform="translate(40.93,105.00) scale(0.012)" fill="gray" d="M814-479q0 127-70 245t-182 188t-228 70q-106 0-182-62t-96-183q-1-9-1-47q0-113 53-214t142-179q136-113 274-113q41 0 52 1q107 15 172 94t66 200zm-113-45q0-98-51-152t-126-56q-88 0-170 66q-88 70-134 195t-47 233q0 99 47 158t125 59q99 0 189-87t135-236q32-105 32-180z"/><path transform="translate(45.63,115.90) scale(0.012)" fill="gray" d="M106-296q0-80 17-167q16-87 44-168q29-81 65-141l86 0q-38 77-65 160q-28 83-43 164q-14 80-14 152q0 65 13 131q13 66 40 140q27 74 69 161l-86 0q-62-106-94-216q-32-109-32-216zM684-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM834 175l43-277l101 0l-76 277zM1350 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1713 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/><path transform="translate(152.00,94.00) scale(0.012)" fill="gray" d="M106-296q0-80 17-167q16-87 44-168q29-81 65-141l86 0q-38 77-65 160q-28 83-43 164q-14 80-14 152q0 65 13 131q13 66 40 140q27 74 69 161l-86 0q-62-106-94-216q-32-109-32-216zM424-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1039 175l43-277l101 0l-76 277zM1498-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1633 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/><path transform="translate(130.00,12.00) scale(0.012)" fill="gray" d="M106-296q0-80 17-167q16-87 44-168q29-81 65-141l86 0q-38 77-65 160q-28 83-43 164q-14 80-14 152q0 65 13 131q13 66 40 140q27 74 69 161l-86 0q-62-106-94-216q-32-109-32-216zM675 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1023 175l43-277l101 0l-76 277zM1308-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1942 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/><path transform="translate(21.42,34.00) scale(0.012)" fill="gray" d="M106-296q0-80 17-167q16-87 44-168q29-81 65-141l86 0q-38 77-65 160q-28 83-43 164q-14 80-14 152q0 65 13 131q13 66 40 140q27 74 69 161l-86 0q-62-106-94-216q-32-109-32-216zM680 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1033 175l43-277l101 0l-76 277zM1542 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1897 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/><path transform="translate(159.29,30.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1zM1192-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2526-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-24-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM2948-644q61-89 168-89q53 0 105 29t86 101q41 91 41 251q0 170-47 261q-22 46-61 73t-67 34t-56 8q-29 0-57-6t-67-36t-61-73q-47-91-47-261q0-191 63-292zm247-13q-33-35-78-35q-46 0-79 35q-28 29-37 79t-8 212q0 173 8 228t40 87q31 33 76 33q44 0 75-33q32-33 39-92t9-223q0-160-9-210t-36-81z"/></svg><figcaption>Triangles from the origin to each edge of $(1,0), (4,1), (3,4), (0,3)$; their signed areas add up to $A = 10$.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="inside-or-outside"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="31.0,28.0 167.0,18.0 133.0,58.0 175.5,98.0 65.0,83.0 90.5,53.0" fill="#eeeeee" stroke="black" stroke-width="1.5"/><line x1="48.0" y1="68.0" x2="212.0" y2="68.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><circle cx="143.6" cy="68.0" r="3.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="77.8" cy="68.0" r="3.4" fill="red" stroke="red" stroke-width="1.2"/><circle cx="48.0" cy="68.0" r="3.5" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(34.66,72.00) scale(0.012)" fill="blue" d="M535 204l-88 0l0-288l-7 0q-8 15-26 37q-17 23-49 41q-31 18-83 18q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l10 0l0-88l85 0zm-240-271q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(179.64,60.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM1478 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2041 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM2662-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>A ray from $q$ to the right crosses the boundary twice: even, so $q$, in the notch, is outside.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="40.0,118.0 176.0,86.0 74.0,22.0" fill="#dde6ff" stroke="blue" stroke-width="1"/><polygon points="40.0,118.0 74.0,86.0 176.0,86.0" fill="#ffe5e5" stroke="red" stroke-width="1"/><polygon points="40.0,118.0 74.0,22.0 74.0,86.0" fill="#ffe5e5" stroke="red" stroke-width="1"/><polygon points="74.0,86.0 176.0,86.0 74.0,22.0" fill="none" stroke="black" stroke-width="2"/><path transform="translate(99.14,66.20) scale(0.012)" fill="blue" d="M290-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1388-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(110.52,98.80) scale(0.012)" fill="red" d="M560-327l0 84l-457 0l0-84zM972 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(54.77,70.00) scale(0.012)" fill="red" d="M560-327l0 84l-457 0l0-84zM737 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/></svg><figcaption>The small triangle. Red lies outside, and it is taken away from blue.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="inside-or-outside"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="20.0,14.0 150.0,14.0 150.0,40.0 84.0,52.0 150.0,66.0 150.0,98.0 20.0,98.0" fill="#eeeeee" stroke="black" stroke-width="1.6"/><line x1="44.0" y1="28.0" x2="208.0" y2="28.0" stroke="blue" stroke-width="1.6" marker-end="url(#cue-ar-blue)"/><circle cx="44.0" cy="28.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="150.0" cy="28.0" r="3.5" fill="white" stroke="blue" stroke-width="1.2"/><path transform="translate(175.15,22.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM551 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM1053 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1383-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><line x1="122.0" y1="53.0" x2="208.0" y2="53.0" stroke="red" stroke-width="1.6" marker-end="url(#cue-ar-red)"/><circle cx="122.0" cy="53.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(169.69,47.00) scale(0.012)" fill="red" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM775 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM1499 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2062 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM2683-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>The blue point climbs one fence, the red one in the dent none.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -40,29 +40,6 @@ def lam_merkle():
 
 
 # ---------------------------------------------------------------- Diffie-Hellman
-def dh_exchange():
-    p, g, a, b = 23, 5, 6, 15
-    A, Bv = pow(g, a, p), pow(g, b, p); s = pow(Bv, a, p)
-    out = [lab(110, 14, f"p = {p}, g = {g}")]
-    out.append(lab(40, 36, f"a = {a}", B)); out.append(lab(180, 36, f"b = {b}", G))
-    out.append(arrow(64, 52, 156, 64, B)); out.append(lab(110, 52, f"A = {A}", B))
-    out.append(arrow(156, 76, 64, 88, G)); out.append(lab(110, 98, f"B = {Bv}", G))
-    out.append(lab(40, 116, f"{Bv}⁶ = {s}", Rd)); out.append(lab(180, 116, f"{A}¹⁵ = {s}", Rd))
-    return pic(*out, h=122)
-
-
-def dh_bsgs():
-    w = 18; x0 = 44
-    out = [lab(x0 - 6, 21, "baby", B, anchor="end"), boxes(x0, 6, ["g⁰", "g¹", "g²", "g³", "g⁴"], w=w * 1.6, h=22, size=12, mono=False, hi={2: Rd})]
-    out.append(lab(x0 - 6, 61, "giant", G, anchor="end"))
-    for k in range(4):
-        out.append(C(x0 + 16 + k * 48, 56, 5, fill=FILL[G] if k != 2 else LR, stroke=G if k != 2 else Rd, sw=1.4))
-        if k:
-            out.append(arc(x0 + 16 + (k - 1) * 48, x0 + 16 + k * 48, 56, h=12, color=G, arrow=True, w=1.1))
-    out.append(lab(110, 90, "x = 2m + 2", Rd))
-    return pic(*out, h=96)
-
-
 def dh_mitm():
     p = {"A": (20, 50), "M": (110, 50), "B": (200, 50)}
     out = [arrow(32, 44, 98, 44, B), arrow(98, 56, 32, 56, Rd), arrow(122, 44, 188, 44, Rd), arrow(188, 56, 122, 56, G)]
@@ -246,43 +223,7 @@ def bs_answer():
     return pic(*out, h=94)
 
 
-# ---------------------------------------------------------------- BFS / DFS
-def bd_orders():
-    p = {"a": (110, 20), "b": (60, 50), "c": (160, 50), "d": (36, 84), "e": (84, 84), "f": (160, 84)}
-    e = [("a", "b"), ("a", "c"), ("b", "d"), ("b", "e"), ("c", "f"), ("e", "f")]
-    out = [edge(*p[x], *p[y], r=11, color="#999999") for x, y in e]
-    bfs = {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6}
-    dfs = {"a": 1, "b": 2, "d": 3, "e": 4, "f": 5, "c": 6}
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=11))
-        out.append(lab(x - 14, y - 10, str(bfs[k]), B, anchor="end")); out.append(lab(x + 14, y - 10, str(dfs[k]), Rd, anchor="start"))
-    out.append(lab(60, 118, "queue", B)); out.append(lab(160, 118, "stack", Rd))
-    return pic(*out, h=122)
-
-
-def bd_back():
-    p = {"a": (30, 30), "b": (110, 30), "c": (190, 30), "d": (110, 90)}
-    out = [edge(*p["a"], *p["b"], r=12, color=B, arrow=True), edge(*p["b"], *p["c"], r=12, color=B, arrow=True), edge(*p["c"], *p["d"], r=12, color=B, arrow=True)]
-    out.append(edge(*p["d"], *p["b"], r=12, color=Rd, arrow=True, dash=True, w=2))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=12, stroke=Rd if k in "bcd" else "black"))
-    out.append(lab(80, 70, "back", Rd, anchor="end"))
-    return pic(*out, h=110)
-
-
 # ---------------------------------------------------------------- AVL tree
-def avl_heights():
-    pos = {"4": (110, 14), "2": (60, 46), "6": (160, 46), "1": (36, 80), "3": (84, 80), "5": (136, 80), "7": (184, 80), "8": (184, 112)}
-    hts = {"4": 4, "2": 2, "6": 3, "1": 1, "3": 1, "5": 1, "7": 2, "8": 1}
-    out = []
-    for c, p_ in (("2", "4"), ("6", "4"), ("1", "2"), ("3", "2"), ("5", "6"), ("7", "6"), ("8", "7")):
-        out.append(edge(*pos[p_], *pos[c], r=11, color="#999999"))
-    for k, (x, y) in pos.items():
-        out.append(node(x, y, k, r=11)); out.append(lab(x + 15, y - 4, f"h{hts[k]}", B, anchor="start"))
-    out.append(lab(20, 112, "|2 − 3| ≤ 1", B, anchor="start"))
-    return pic(*out, h=124)
-
-
 def avl_sizes():
     pos = {"4": (110, 14, 7), "2": (60, 50, 3), "6": (160, 50, 3), "1": (36, 86, 1), "3": (84, 86, 1), "5": (136, 86, 1), "7": (184, 86, 1)}
     out = []
@@ -353,60 +294,7 @@ def mt_factor():
     return pic(*out, h=86)
 
 
-# ---------------------------------------------------------------- prefix sums
-def ps_diff():
-    n = 7; D = [0] * (n + 1)
-    for l, r, v in ((1, 4, 2), (3, 6, 3)):
-        D[l] += v; D[r] -= v
-    A = []; s = 0
-    for i in range(n):
-        s += D[i]; A.append(s)
-    w = 26; x0 = 44
-    out = [lab(x0 - 6, 23, "D", anchor="end"), boxes(x0, 8, [str(v) for v in D[:n]], w=w, hi={1: B, 4: B, 3: G, 6: G}),
-           lab(x0 - 6, 55, "a", anchor="end"), boxes(x0, 40, [str(v) for v in A], w=w, sub=[str(i) for i in range(n)])]
-    return pic(*out, h=86)
-
-
-def ps_2d():
-    s = 18; x0, y0 = 40, 8; out = []
-    for i in range(5):
-        for j in range(6):
-            inr = 2 <= i < 4 and 2 <= j < 5
-            out.append(R(x0 + j * s, y0 + i * s, s, s, fill=LR if inr else "white", stroke="#cccccc", sw=0.6))
-    out.append(R(x0, y0, 5 * s, 4 * s, fill="none", stroke=B, sw=1.6)); out.append(R(x0, y0, 5 * s, 2 * s, fill="none", stroke=G, sw=1.4, rx=0))
-    out.append(R(x0, y0, 2 * s, 4 * s, fill="none", stroke=O, sw=1.4))
-    out.append(lab(x0 + 6 * s + 8, 22, "big", B, anchor="start")); out.append(lab(x0 + 6 * s + 8, 40, "− top", G, anchor="start"))
-    out.append(lab(x0 + 6 * s + 8, 58, "− left", O, anchor="start")); out.append(lab(x0 + 6 * s + 8, 76, "+ corner", Gy, anchor="start"))
-    return pic(*out, h=y0 + 5 * s + 6)
-
-
-def ps_hash():
-    a = [1, 2, 1, -1, 2]; k = 3
-    P_ = [0]
-    for v in a:
-        P_.append(P_[-1] + v)
-    w = 28; x0 = 50
-    out = [lab(x0 - 6, 23, "a", anchor="end"), boxes(x0 + w / 2, 8, [str(v) for v in a], w=w),
-           lab(x0 - 6, 55, "P", anchor="end"), boxes(x0, 40, [str(v) for v in P_], w=w, hi={0: B, 2: B, 4: B, 1: G, 3: G}, sub=[str(i) for i in range(6)])]
-    out.append(lab(110, 98, "P[r] − P[l] = 3", Rd))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- greedy exchange
-def ge_swap():
-    out = []
-    for k, (order, cost, col) in enumerate(((("j", "i"), "worse", Rd), (("i", "j"), "better", B))):
-        y = 10 + k * 40; x = 30
-        for t, ln in zip(order, (3 if order[0] == "j" else 1, 1 if order[0] == "j" else 3)):
-            wd = ln * 26
-            c = B if t == "i" else G
-            out.append(R(x, y, wd, 22, fill=FILL[c], stroke=c, sw=1)); out.append(T(x + wd / 2, y + 15, t, size=12, color=c))
-            x += wd
-        out.append(lab(x + 10, y + 15, cost, col, anchor="start"))
-    out.append(lab(110, 100, "others unchanged", Gy))
-    return pic(*out, h=104)
-
-
 def ge_coins():
     out = [lab(110, 14, "make 6")]
     out.append(lab(60, 40, "greedy", Rd)); out.append(boxes(100, 28, ["4", "1", "1"], w=26, h=22, hi={0: Rd, 1: Rd, 2: Rd}))
@@ -414,59 +302,11 @@ def ge_coins():
     return pic(*out, h=92)
 
 
-# ---------------------------------------------------------------- pigeonhole
-def ph_holes():
-    out = []
-    for k in range(4):
-        out.append(R(20 + k * 48, 40, 40, 40, fill="white", stroke="#999999", sw=1))
-    for k, slot in enumerate((0, 1, 2, 3, 1)):
-        xs = 20 + slot * 48 + (12 if k < 4 else 28)
-        out.append(C(xs, 60, 6, fill=Rd if slot == 1 else B, stroke=Rd if slot == 1 else B))
-    out.append(lab(110, 24, "5 into 4", Gy)); out.append(lab(20 + 48 + 20, 98, "shared", Rd))
-    return pic(*out, h=104)
-
-
-def ph_birthday():
-    def pr(k):
-        p = 1
-        for i in range(k):
-            p *= 1 - i / 365
-        return 1 - p
-    pts = [(k, pr(k)) for k in range(0, 61)]
-    return plot([pts], 0, 60, y0=0, y1=1, h=100, colors=(B,), vlines=[23], hlines=[0.5], dots=[(23, pr(23), Rd)], labels=[(31, 0.42, "23: 50.7%", Rd)])
-
-
-def ph_rho():
-    pts = [(14 + i * 26, 60) for i in range(4)]
-    cx, cy, r = 170, 60, 34
-    for k in range(5):
-        t = math.pi - 2 * math.pi * k / 5
-        pts.append((cx + r * math.cos(t), cy - r * math.sin(t)))
-    out = []
-    for i in range(len(pts) - 1):
-        out.append(edge(*pts[i], *pts[i + 1], r=8, color="#999999", arrow=True))
-    out.append(edge(*pts[-1], *pts[4], r=8, color=Rd, arrow=True))
-    for i, (x, y) in enumerate(pts):
-        out.append(node(x, y, "", r=8, stroke=Rd if i in (3, 8) else "black"))
-    out.append(lab(pts[3][0], 90, "h(x) = h(y)", Rd))
-    return pic(*out, h=100)
-
-
 # ---------------------------------------------------------------- LP duality
-def lp_bound():
-    X = lambda p: (24 + p[0] * 36, 104 - p[1] * 30)
-    poly = [(0, 0), (4, 0), (4, 1), (2, 3), (0, 3)]
-    out = [P([X(p) for p in poly], color="black", w=1.4, close=True, fill="#eeeeee")]
-    out.append(L(*X((0, 4.5)), *X((4.5, 0)), color=B, w=1.6, dash=True))
-    out.append(C(*X((2, 3)), 4, fill=Rd, stroke=Rd)); out.append(lab(X((2, 3))[0] + 6, X((2, 3))[1] - 5, "x + y = 5", Rd, anchor="start"))
-    out.append(lab(206, 30, "bound", B, anchor="end"))
-    return pic(*out, h=112)
-
-
 def lp_meet():
     xs = list(range(9))
     primal = [(t, 5 - 4 * 0.6 ** t) for t in xs]; dual = [(t, 5 + 4 * 0.6 ** t) for t in xs]
-    return plot([primal, dual], 0, 8, y0=0, y1=10, h=96, colors=(B, Rd), hlines=[5], labels=[(6.4, 3.4, "primal", B), (6.4, 6.8, "dual", Rd)])
+    return plot([primal, dual], 0, 8, y0=0, y1=10, h=96, colors=(B, Rd), hlines=[5], labels=[(6.4, 3.4, "plans", B), (6.4, 6.8, "bounds", Rd)])
 
 
 def lp_game():
@@ -482,15 +322,6 @@ def lp_game():
 
 
 # ---------------------------------------------------------------- Monte Carlo
-def mc_mean():
-    rnd = random.Random(11); s = 0; pts = []
-    for n in range(1, 401):
-        s += 4 * (rnd.random() ** 2 + rnd.random() ** 2 <= 1); pts.append((n, s / n))
-    sig = math.sqrt(math.pi * (4 - math.pi))
-    up = [(n, math.pi + sig / math.sqrt(n)) for n in range(5, 401)]; dn = [(n, math.pi - sig / math.sqrt(n)) for n in range(5, 401)]
-    return plot([pts, up, dn], 1, 400, y0=2.4, y1=3.9, h=96, colors=(B, Gy, Gy), dashed=(1, 2), hlines=[math.pi], labels=[(330, 3.75, "±σ/√n", Gy)])
-
-
 def mc_cauchy():
     rnd = random.Random(3); s = 0; pts = []
     for n in range(1, 401):
@@ -498,15 +329,216 @@ def mc_cauchy():
     return plot([pts], 1, 400, y0=-6, y1=6, h=96, colors=(Rd,), hlines=[0], labels=[(300, 4.5, "Cauchy", Rd)])
 
 
+# ---------------------------------------------------------------- Breadth-First and Depth-First Search
+def bd_orders():
+    # the order in which the nine rooms of the post's maze are entered, both ways
+    E = "sa sb ac bc bd ce de df eg fg gh ab".split(); adj = {v: [] for v in "sabcdefgh"}
+    for u, v in E: adj[u].append(v); adj[v].append(u)
+    wide, seen = ["s"], {"s"}
+    for u in wide:
+        for v in adj[u]:
+            if v not in seen: seen.add(v); wide.append(v)
+    deep = []
+    def go(u):
+        deep.append(u)
+        for v in adj[u]:
+            if v not in deep: go(v)
+    go("s"); assert "".join(wide) == "sabcdefgh" and "".join(deep) == "sacbdegfh"
+    w = 22; x0 = rowx(9, w)
+    return pic(lab(x0, 14, "with helpers", B, anchor="start"), boxes(x0, 20, wide, w=w, hi={i: B for i in range(9)}),
+               lab(x0, 66, "alone", Rd, anchor="start"), boxes(x0, 72, deep, w=w, hi={i: Rd for i in range(9)}), h=100)
+
+
+def bd_dress():
+    p = {"trousers": (46, 26), "belt": (168, 26), "socks": (46, 84), "shoes": (168, 84)}; out = []
+    for v, (x, y) in p.items():
+        out += [R(x - 34, y - 12, 68, 24, fill="white", stroke=B, sw=1.2), lab(x, y + 5, v, "black", size=13)]
+    out += [arrow(82, 26, 132, 26, B), arrow(82, 84, 132, 84, B), arrow(74, 40, 138, 71, B)]
+    return pic(*out, h=104)
+
+
+# ---------------------------------------------------------------- Prefix Sums and Difference Arrays
+def ps_week():
+    a = [3, 5, 2, 6, 4, 7]; p = [0]
+    for v in a: p.append(p[-1] + v)
+    assert p[5] - p[1] == sum(a[1:5]) == 17
+    w = 28; x0 = rowx(7, w)
+    out = [boxes(x0 + w / 2, 8, [str(v) for v in a], w=w, h=24, hi={i: Rd for i in range(1, 5)}), boxes(x0, 44, [str(v) for v in p], w=w, h=24, hi={1: B, 5: B})]
+    out.append(lab(110, 90, Plain("20 − 3 = 17"), B))
+    return pic(*out, h=96)
+
+
+def ps_hotel():
+    # five guests from night 1 to 3, two from 3 to 6
+    w = 25; x0 = 14; out = []
+    guests = [5 * (1 <= i <= 3) + 2 * (3 <= i <= 6) for i in range(8)]; assert guests == [0, 5, 5, 7, 2, 2, 2, 0]
+    out += [R(x0 + w, 8, 3 * w, 20, fill=LB, stroke=B, sw=1.2), lab(x0 + 2.5 * w, 23, "5 guests", B), R(x0 + 3 * w, 34, 4 * w, 20, fill=LG, stroke=G, sw=1.2), lab(x0 + 5 * w, 49, "2 guests", G)]
+    out.append(boxes(x0, 62, [str(g) for g in guests], w=w, h=24, hi={3: Rd}, sub=[str(i) for i in range(8)]))
+    return pic(*out, h=106)
+
+
+def ps_ten():
+    p = [0, 3, 8, 10, 16, 20, 27]; w = 28; x0 = rowx(7, w); at = lambda i: x0 + i * w + w / 2
+    assert [(i, j) for i in range(7) for j in range(i + 1, 7) if p[j] - p[i] == 10] == [(0, 3), (3, 5)]
+    out = [boxes(x0, 38, [str(v) for v in p], w=w, h=24, hi={0: B, 3: B, 5: B}), arc(at(0), at(3), 36, h=24, color=Rd), arc(at(3), at(5), 36, h=24, color=Rd)]
+    out += [lab((at(0) + at(3)) / 2, 13, Plain("10"), Rd), lab((at(3) + at(5)) / 2, 13, Plain("10"), Rd)]
+    return pic(*out, h=68)
+
+
+# ---------------------------------------------------------------- Monte Carlo Estimation and the 1/√n Law
+def mc_margins():
+    return hbars([("100", 10, B), ("400", 5, B), ("2,500", 2, B), ("10,000", 1, Rd)], fmt=lambda v: f"{v:g}%")
+
+
+def mc_pair():
+    # e^x at 0.2 and 0.8, and their average beside the true one
+    a, b = math.exp(0.2), math.exp(0.8); assert round((a + b) / 2, 2) == 1.72 == round(math.e - 1, 2)
+    out = inner(plot([math.exp], 0, 1, y0=0.6, y1=3, h=108, colors=(Gy,), hlines=[math.e - 1], dots=[(0.2, a, B), (0.8, b, B)]))
+    X = lambda v: 12 + v * 196; Y = lambda v: 98 - (v - 0.6) / 2.4 * 88
+    return pic(out, lab(X(0.2), Y(a) + 20, Plain("0.2"), B), lab(X(0.8) + 4, Y(b) + 20, Plain("0.8"), B, anchor="start"), lab(X(0.02), Y(math.e - 1) - 6, Plain("average"), Rd, anchor="start"), h=112)
+
+
+# ---------------------------------------------------------------- Greedy Algorithms and Exchange Arguments
+def ge_copier():
+    # 1 page and 100 pages, in both orders: how long the second one waits
+    out = []
+    for k, (a, b, word, col) in enumerate((("100", "1", "waits 100", Rd), ("1", "100", "waits 1", B))):
+        y = 10 + k * 44; x = 14
+        for t in (a, b):
+            w = 96 if t == "100" else 16; out += [R(x, y, w, 24, fill=LB if t == "1" else "#eeeeee", stroke=B if t == "1" else Gy, sw=1.2), lab(x + w / 2, y + 16, t, B if t == "1" else "black", size=13)]; x += w + 3
+        out.append(lab(136, y + 16, word, col, anchor="start"))
+    return pic(*out, h=86)
+
+
+def ge_neighbours():
+    # C and B change places, A stays where it is
+    J = {"A": (1, 1), "B": (2, 3), "C": (3, 4)}; out = []; cost = []
+    for k, o in enumerate(("CBA", "BCA")):
+        y = 10 + k * 44; t = c = 0
+        for j in o:
+            w = J[j][0] * 26; col = Gy if j == "A" else B if j == "B" else G
+            out += [R(12 + t * 26, y, w - 3, 24, fill=FILL.get(col, "#eeeeee"), stroke=col, sw=1.2), lab(12 + t * 26 + w / 2 - 1, y + 16, j, col, size=13)]; t += J[j][0]; c += t * J[j][1]
+        cost.append(c); out.append(lab(176, y + 17, str(c), Rd if k else Gy, anchor="start", size=14))
+    assert cost == [33, 32]
+    return pic(*out, h=86)
+
+
+# ---------------------------------------------------------------- AVL Trees
+def avl_lift():
+    # 1, 2, 3 in order: the 2 goes up
+    a, b = {"1": (20, 24), "2": (48, 56), "3": (76, 88)}, {"2": (164, 34), "1": (134, 72), "3": (194, 72)}
+    out = [edge(*a["1"], *a["2"], color="#999999"), edge(*a["2"], *a["3"], color="#999999"), edge(*b["2"], *b["1"], color="#999999"), edge(*b["2"], *b["3"], color="#999999"), arrow(90, 52, 116, 52, Gy)]
+    out += [node(x, y, k, stroke=B if k == "2" else "black") for p in (a, b) for k, (x, y) in p.items()]
+    return pic(*out, h=106)
+
+
+def avl_inside():
+    # 1, 3, 2: first the 2 above the 3, then above the 1
+    P = [{"1": (12, 24), "3": (48, 56), "2": (24, 88)}, {"1": (86, 24), "2": (110, 56), "3": (132, 88)}, {"2": (184, 34), "1": (162, 74), "3": (206, 74)}]
+    E = [("13", "32"), ("12", "23"), ("21", "23")]; out = []
+    for p, es in zip(P, E):
+        out += [edge(*p[a], *p[b], r=11, color="#999999") for a, b in es] + [node(x, y, k, r=11, stroke=B if k == "2" else "black") for k, (x, y) in p.items()]
+    return pic(*out, arrow(62, 40, 76, 40, Gy), arrow(136, 40, 156, 40, Gy), h=106)
+
+
+# ---------------------------------------------------------------- Linear Programming Duality
+def lp_adding():
+    # twice the days and once the seats
+    out = []
+    for r, (word, l, rr, col) in enumerate((("2 × days", "2x + 2y", "8", B), ("1 × seats", "x", "3", B), ("earn", "3x + 2y", "11", Rd))):
+        y = 22 + r * 28 + (6 if r == 2 else 0)
+        out += [lab(8, y, Plain(word), Gy, anchor="start"), lab(146, y, Plain(l), col, anchor="end", size=14), lab(166, y, "≤", col, size=14), lab(200, y, rr, col, anchor="end", size=14)]
+    out.append(L(74, 60, 206, 60, color=Gy, w=1.2))
+    return pic(*out, h=94)
+
+
+# ---------------------------------------------------------------- Diffie-Hellman Key Exchange
+def dh_both():
+    g, p, a, b = 4, 23, 3, 7; A, B_ = pow(g, a, p), pow(g, b, p); s = pow(B_, a, p); assert (A, B_, s) == (18, 8, 6) and s == pow(A, b, p) == pow(g, 21, p)
+    out = [node(110, 18, "4", r=13), node(40, 56, str(A), r=13, stroke=B), node(180, 56, str(B_), r=13, stroke=G), node(110, 96, str(s), r=13, stroke=Rd)]
+    out += [edge(110, 18, 40, 56, r=14, color=B, arrow=True), edge(110, 18, 180, 56, r=14, color=G, arrow=True), edge(40, 56, 110, 96, r=14, color=G, arrow=True), edge(180, 56, 110, 96, r=14, color=B, arrow=True)]
+    out += [lab(62, 26, "3", B, size=14), lab(158, 26, "7", G, size=14), lab(62, 92, "7", G, size=14), lab(158, 92, "3", B, size=14)]
+    return pic(*out, h=114)
+
+
+def dh_jump():
+    # the powers 0..7 of 4 modulo 23: the first four are written down, and from 8 one jump of four leads to 18
+    v = [pow(4, k, 23) for k in range(8)]; assert v == [1, 4, 16, 18, 3, 12, 2, 8]; w = 26; x0 = rowx(8, w); at = lambda i: x0 + i * w + w / 2
+    return pic(boxes(x0, 38, [str(x) for x in v], w=w, h=24, hi={0: B, 1: B, 2: B, 3: Rd, 7: Rd}, sub=[str(k) for k in range(8)]), arc(at(7), at(3), 36, h=26, color=Rd, arrow=True), h=80)
+
+
+# ---------------------------------------------------------------- Polygon Area and Point in Polygon
+def pa_triangle():
+    # the small triangle and what each edge adds: 11 and then -3 and -2
+    X = lambda x: 40 + x * 34; Y = lambda y: 118 - y * 32; a, b, c = (1, 1), (4, 1), (1, 3)
+    pt = lambda p: (X(p[0]), Y(p[1])); o = pt((0, 0))
+    out = [P([o, pt(b), pt(c)], color=B, w=1, fill=LB, close=True), P([o, pt(a), pt(b)], color=Rd, w=1, fill=LR, close=True), P([o, pt(c), pt(a)], color=Rd, w=1, fill=LR, close=True)]
+    out += [P([pt(a), pt(b), pt(c)], color="black", w=2, close=True), lab(X(2.0), Y(1.62), Plain("+11"), B), lab(X(2.3), Y(0.6), Plain("−3"), Rd), lab(X(0.66), Y(1.5), Plain("−2"), Rd)]
+    return pic(*out, h=124)
+
+
+def pa_fences():
+    out = [P([(20, 14), (150, 14), (150, 40), (84, 52), (150, 66), (150, 98), (20, 98)], color="black", w=1.6, fill="#eeeeee", close=True)]
+    out += [L(44, 28, 208, 28, color=B, w=1.6, arrow=True), C(44, 28, 4, fill=B, stroke=B), C(150, 28, 3.5, fill="white", stroke=B), lab(186, 22, "1: in", B)]
+    out += [L(122, 53, 208, 53, color=Rd, w=1.6, arrow=True), C(122, 53, 4, fill=Rd, stroke=Rd), lab(186, 47, "0: out", Rd)]
+    return pic(*out, h=104)
+
+
+# ---------------------------------------------------------------- Pigeonhole Principle and the Birthday Paradox
+def ph_totals():
+    # the seven totals of 4 9 1 7 5 3 modulo 6 in six holes
+    t, tot = 0, [0]
+    for v in (4, 9, 1, 7, 5, 3): t += v; tot.append(t)
+    w = 34; x0 = rowx(6, w); out = []; n = [0] * 6
+    for v in tot:
+        k = v % 6; out.append(lab(x0 + k * w + w / 2, 58 - n[k] * 20, str(v), Rd if k == 2 else "black", size=14)); n[k] += 1
+    assert n == [1, 1, 2, 1, 1, 1]
+    for k in range(6):
+        out += [P([(x0 + k * w + 3, 26), (x0 + k * w + 3, 66), (x0 + (k + 1) * w - 3, 66), (x0 + (k + 1) * w - 3, 26)], color=Rd if k == 2 else Gy, w=1.4), lab(x0 + k * w + w / 2, 84, str(k), Rd if k == 2 else Gy)]
+    return pic(*out, h=90)
+
+
+def ph_files():
+    out = []
+    for r, (word, n, col) in enumerate((("3 bits", 8, Rd), ("shorter", 7, B))):
+        y = 10 + r * 34; out.append(lab(56, y + 15, word, col, anchor="end")); out += [R(64 + i * 18, y, 15, 20, fill=LR if col == Rd else LB, stroke=col, sw=1.2) for i in range(n)]
+    assert 4 + 2 + 1 == 7
+    return pic(*out, h=72)
+
+
+def ph_pairs():
+    pts = [(110 + 44 * math.cos(2 * math.pi * k / 23), 52 + 44 * math.sin(2 * math.pi * k / 23)) for k in range(23)]
+    out = [L(*pts[i], *pts[j], color="#9db2ff", w=0.4) for i in range(23) for j in range(i)]; assert len(out) == 253
+    return pic(*out, *[C(x, y, 2.4, fill="black", stroke="none") for x, y in pts], h=104)
+
+
 CUES = {
+"pigeonhole": [
+    ("intuition", ph_totals(), "Seven totals go into six holes, by what they leave when divided by $6$. $14$ and $26$ share one."),
+    ("what-it-proves", ph_files(), "Eight files with three bits, and only seven that are shorter.", "No program can make every file smaller."),
+    ("the-birthday-paradox", ph_pairs(), "$23$ people and their $253$ pairs.", "Count the pairs"),
+],
+"polygon-area": [
+    ("intuition", pa_triangle(), "The small triangle. Red lies outside, and it is taken away from blue."),
+    ("inside-or-outside", pa_fences(), "The blue point climbs one fence, the red one in the dent none.", "A program does the same."),
+],
+"prefix-sums": [
+    ("intuition", ps_week(), "Sales above, totals below. The four red days together are the difference of the two blue totals."),
+    ("difference-arrays", ps_hotel(), "Two bookings and the guests of each night. On night $3$ they overlap.", "You could go through all the nights"),
+    ("counting-with-a-hash-map", ps_ten(), "The totals of the week. Two pairs differ by $10$.", "So there are two answers"),
+],
+"bfs-dfs": [
+    ("intuition", bd_orders(), "The same maze twice, and the order in which the rooms are entered."),
+    ("getting-dressed", bd_dress(), "An arrow says that one thing comes before the other.", "Search depth first."),
+],
 "lamport-signatures": [
     ("intuition", lam_sign(), "Two secrets per hash bit; to sign the bits $1011$, reveal $s^1, s^0, s^1, s^1$ (blue) and keep the others."),
     ("merkle-signatures", lam_merkle(), "Signature $2$ carries one-time key $pk_2$ and the sibling hashes (blue) from it up to the published root."),
 ],
 "diffie-hellman": [
-    ("intuition", dh_exchange(), "$p = 23$, $g = 5$: Alice sends $5^6 = 8$, Bob $5^{15} = 19$; both reach $19^6 = 8^{15} = 2 \\pmod{23}$."),
-    ("choosing-the-group", dh_bsgs(), "Baby steps $g^j$ stored, giant steps of $g^{m}$: they meet after about $\\sqrt q$ of each.", "Even in a good group"),
-    ("choosing-the-group", dh_mitm(), "Mallory runs one exchange with Alice and another with Bob and relays everything, holding both keys.", "Plain Diffie-Hellman authenticates nobody"),
+    ("intuition", dh_both(), "First the power $3$ and then $7$, or the other way round. Both ways end at $6$."),
+    ("what-eve-can-do", dh_jump(), "The powers of $4$. Eve has written down the first four. One jump back from the $8$, and she is among them.", "She can be smarter."),
+    ("who-is-there", dh_mitm(), "Mallory has one secret with Alice and another one with Bob.", "You have a secret with somebody."),
 ],
 "rsa": [
     ("intuition", rsa_there(), "The message $4$ becomes $31$ and then $4$ again. Always divide by $33$, and keep what is left."),
@@ -533,17 +565,14 @@ CUES = {
     ("lower-and-upper-bounds", bs_bounds(), "The places $4$ to $8$ of the list. The first $7$ is at place $5$, and at $8$ they are over.", "Ask another question"),
     ("searching-on-the-answer", bs_answer(), "Up to $11$ the truck needs four days or more. From $12$ on three days are enough.", "A larger truck never does worse"),
 ],
-"bfs-dfs": [
-    ("intuition", bd_orders(), "Visit order from $a$: breadth-first (blue) finishes each ring first; depth-first (red) goes down $b, d$, then $e, f$, then back to $c$."),
-    ("edge-types", bd_back(), "Depth-first from $a$: the edge $d \\to b$ reaches a vertex still on the stack, a back edge, so there is a cycle.", "A directed graph has a cycle exactly"),
-],
 "avl-tree": [
-    ("intuition", avl_heights(), "Subtree heights (blue): at the root the children have heights $2$ and $3$, within one of each other, as at every node."),
-    ("more-than-a-set", avl_sizes(), "With subtree sizes (green), the $5$th key: skip the left $3$ and the root, then the first of the right subtree, $5$.", "Nodes can store more than heights"),
+    ("intuition", avl_lift(), "$1$, $2$ and $3$ came in order. The right side of the $1$ is two levels taller, so the $2$ goes up."),
+    ("the-key-in-the-middle", avl_inside(), "$1$, $3$, $2$. The $2$ is on the inside, so it goes up twice.", "First bring it to the outside."),
+    ("more-than-a-set", avl_sizes(), "How many keys are below each one, itself included (green). The $5$th key is the first one on the right side.", "A key can remember more than its levels."),
 ],
 "amortised-analysis": [
-    ("intuition", am_doubling(), "Cost of $16$ pushes into a doubling array: the copies (red) at $2, 3, 5, 9$ sum to less than $2n$, at most $3$ per push on average."),
-    ("shrinking-without-thrashing", am_thrash(), "Halving at half full: at size $8$, push, pop, push each copy all $8$ items.", "An array that also shrinks"),
+    ("intuition", am_doubling(), "What each of the $16$ items costs. The copies are red, at the items $2$, $3$, $5$ and $9$."),
+    ("shrinking-without-thrashing", am_thrash(), "Halved at half full: with $8$ items, every step copies all of them.", "Try it at eight items."),
 ],
 "master-theorem": [
     ("intuition", mt_tree(), "Two helpers each: twice as many jobs, each half as long, so every level takes the same time."),
@@ -551,27 +580,19 @@ CUES = {
     ("what-the-rule-leaves-out", mt_harmonic(), "Levels that cost $1, \\frac12, \\frac13, \\dots$ shrink slower and slower. Together they grow without end, but very slowly.", "There are gaps between these cases"),
     ("halving-the-bits", mt_bits(), "Each step halves the bits that are left, so $32$ bits take $6$ steps.", "A van Emde Boas tree stores keys"),
 ],
-"prefix-sums": [
-    ("difference-arrays", ps_diff(), "Add $2$ to $a[1..4)$ and $3$ to $a[3..6)$: mark $D$ at both ends of each, and one prefix sum gives $0, 2, 2, 5, 3, 3, 0$."),
-    ("two-dimensions", ps_2d(), "The red rectangle's sum from four prefix sums: the big rectangle, minus the top and left strips, plus the corner they share."),
-    ("counting-with-a-hash-map", ps_hash(), "For $k = 3$ in $1, 2, 1, -1, 2$ the prefix sums are $0, 1, 3, 4, 3, 5$; the pairs $(P_0, P_2)$, $(P_0, P_4)$, $(P_1, P_3)$ differ by $3$: three subarrays.", "A range"),
-],
 "greedy-exchange": [
-    ("intuition", ge_swap(), "A long job before a short one: swapping the two neighbours lowers their total completion time, and nobody else moves."),
-    ("when-greedy-fails", ge_coins(), "With coins $1, 3, 4$, largest-first makes $6$ as $4 + 1 + 1$; the best is $3 + 3$.", "The exchange argument is the test"),
-],
-"pigeonhole": [
-    ("intuition", ph_holes(), "Five pigeons in four holes: one hole holds two."),
-    ("the-birthday-paradox", ph_birthday(), "Chance of a shared birthday among $k$ people: at $k = 23$ it passes $\\frac12$.", "all are in different boxes with probability"),
-    ("finding-a-collision", ph_rho(), "Iterating the hash from $0$ enters a cycle; the two values that lead into its entry (red) collide.", "To find a collision of a hash"),
+    ("intuition", ge_copier(), "One page and a hundred pages, in both orders. How long does the second one wait?"),
+    ("the-exchange-argument", ge_neighbours(), "$C$ and $B$ change places. $A$ doesn't notice.", "$B$ is ready"),
+    ("when-greedy-fails", ge_coins(), "Coins of $1$, $3$ and $4$. The largest first isn't the best.", "You want to pay with as few coins"),
 ],
 "lp-duality": [
-    ("intuition", lp_bound(), "Maximise $x + y$: adding the constraints with the right weights gives the dashed bound $x + y \\le 5$, which the corner $(2, 3)$ reaches."),
-    ("weak-and-strong-duality", lp_meet(), "Feasible primal values rise from below, dual values fall from above; they meet at the optimum.", "Weak duality is the one-line argument"),
-    ("prices-games-and-matchings", lp_game(), "Rock-paper-scissors: both players mixing $\\frac13$ each guarantee value $0$, the same from both sides.", "In a zero-sum game with payoff matrix"),
+    ("intuition", lp_adding(), "Two of the three limits, added up. On the left is what you earn."),
+    ("weak-and-strong-duality", lp_meet(), "Better and better plans come from below, better and better bounds from above. They meet.", "No plan is ever above a bound."),
+    ("prices-games-and-matchings", lp_game(), "Rock, paper, scissors. With a third of each, both players can be sure of $0$.", "In a game."),
 ],
 "monte-carlo": [
-    ("introduction", mc_mean(), "Estimating $\\pi$ from points in the square: the running mean settles inside the $\\pm\\sigma/\\sqrt n$ band (dashed)."),
-    ("when-it-fails", mc_cauchy(), "The running mean of Cauchy samples never settles: one huge sample keeps resetting it.", "Everything above assumes a finite variance"),
+    ("intuition", mc_margins(), "Darts, and how far you may be off. A hundred times the darts, a tenth of the error."),
+    ("beating-one-over-root-n", mc_pair(), "$e^x$ at $0.2$ is too small and at $0.8$ too large. Halfway between them is almost the average.", "Take pairs that balance each other."),
+    ("when-it-fails", mc_cauchy(), "The average of $400$ values, one after the other. A single wild one throws it off again.", "The average doesn't exist."),
 ],
 }

@@ -1,5 +1,5 @@
-"""Two figures. bfs: an undirected graph laid out by BFS layer from s, tree edges solid, the rest dashed, with
-distances. dfs: a directed graph after a depth-first search from a then e, each vertex labelled discovery/finish
+"""Three figures. bfs: a maze laid out by distance from s, tree edges solid, the rest dashed, with
+distances. alone: the same maze searched depth first, with the order in which the rooms are entered. dfs: a directed graph after a depth-first search from a then e, each vertex labelled discovery/finish
 time and each edge drawn by its type (tree, back, forward, cross)."""
 from collections import deque
 
@@ -20,12 +20,33 @@ with open("dot/bfs.dot", "w") as f:
     for k, vs in layers.items():
         f.write(f'  {{ rank=same; {" ".join(vs)}; }}\n')
     for v in names:
-        f.write(f'  {v} [xlabel=<<font point-size="10" color="gray">{dist[v]}</font>>{", color=red, fontcolor=red, penwidth=2" if v == "s" else ""}];\n')
+        f.write(f'  {v} [xlabel=<<font point-size="17" color="blue">{dist[v]}</font>>{", color=red, fontcolor=red, penwidth=2" if v == "s" else ""}];\n')
     for u, v in E:
         tree = par.get(v) == u or par.get(u) == v
         f.write(f'  {u} -- {v}{"" if tree else " [style=dashed, color=gray]"};\n')
     f.write("}\n")
 print("bfs layers", layers)
+
+# the same maze, depth first
+seen, up = [], {}
+def walk(u):
+    seen.append(u)
+    for v in adj[u]:
+        if v not in seen: up[v] = u; walk(v)
+walk("s")
+way = ["h"]
+while way[-1] != "s": way.append(up[way[-1]])
+assert "".join(seen) == "sacbdegfh" and "".join(way[::-1]) == "sacbdegh" and dist["h"] == 5
+with open("dot/alone.dot", "w") as f:
+    f.write('graph g {\n  rankdir=LR; nodesep=0.35; ranksep=0.75;\n  node [fontname="Times", shape=circle, width=0.45, fixedsize=true];\n')
+    for k, vs in layers.items():
+        f.write(f'  {{ rank=same; {" ".join(vs)}; }}\n')
+    for v in names:
+        f.write(f'  {v} [xlabel=<<font point-size="17" color="blue">{seen.index(v) + 1}</font>>{", color=red, fontcolor=red, penwidth=2" if v == "s" else ""}];\n')
+    for u, v in E:
+        on = up.get(v) == u or up.get(u) == v
+        f.write(f'  {u} -- {v}{" [color=red, penwidth=2]" if on and u in way and v in way else "" if on else " [style=dashed, color=gray]"};\n')
+    f.write("}\n")
 
 # depth-first search, directed, recursive in adjacency order
 dadj = {"a": ["b", "d"], "b": ["c", "d"], "c": ["a"], "d": ["c"], "e": ["d", "f"], "f": ["e"]}
@@ -44,9 +65,9 @@ for s in dadj:
 assert sorted(set(typ.values())) == ["back", "cross", "forward", "tree"]
 style = {"tree": "penwidth=1.5", "back": "color=red, fontcolor=red", "forward": "color=blue, fontcolor=blue", "cross": "color=gray, fontcolor=gray, style=dashed"}
 with open("dot/dfs.dot", "w") as f:
-    f.write('digraph g {\n  rankdir=TB; nodesep=0.5; ranksep=0.45;\n  node [fontname="Times", shape=circle, width=0.6, fixedsize=true];\n  edge [arrowsize=0.7, fontname="Times", fontsize=10];\n')
+    f.write('digraph g {\n  rankdir=TB; nodesep=0.5; ranksep=0.45;\n  node [fontname="Times", shape=circle, width=0.7, fixedsize=true];\n  edge [arrowsize=0.7, fontname="Times", fontsize=14];\n')
     for v in dadj:
-        f.write(f'  {v} [label=<{v}<br/><font point-size="10" color="gray">{disc[v]}/{fin[v]}</font>>];\n')
+        f.write(f'  {v} [label=<{v}<br/><font point-size="13" color="blue">{disc[v]}/{fin[v]}</font>>];\n')
     for (u, v), ty in typ.items():
         f.write(f'  {u} -> {v} [{style[ty]}{"" if ty == "tree" else ", label=" + chr(34) + ty + chr(34)}{", constraint=false" if ty == "back" or (ty == "cross" and root[u] == root[v]) else ""}];\n')
     f.write("}\n")

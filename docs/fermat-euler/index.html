@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Fermat's Little Theorem and Euler's Theorem</title>
     <!-- preview -->
-    <meta name="description" content="aᵖ⁻¹ ≡ 1 modulo a prime p and a^(φ(n)) ≡ 1 (mod n): why multiplying every residue by a proves it, orders and primitive roots, inverses as powers, shrinking exponents, Carmichael numbers that fool the…"/>
+    <meta name="description" content="Today is Monday. Which day is it in 2¹⁰⁰ days? The powers of a number go round in a circle, and Fermat knew how long it is. With that you shorten huge powers, divide on a clock, and show that a…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/fermat-euler/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Fermat&#x27;s Little Theorem and Euler&#x27;s Theorem"/>
-    <meta property="og:description" content="aᵖ⁻¹ ≡ 1 modulo a prime p and a^(φ(n)) ≡ 1 (mod n): why multiplying every residue by a proves it, orders and primitive roots, inverses as powers, shrinking exponents, Carmichael numbers that fool the…"/>
+    <meta property="og:description" content="Today is Monday. Which day is it in 2¹⁰⁰ days? The powers of a number go round in a circle, and Fermat knew how long it is. With that you shorten huge powers, divide on a clock, and show that a…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/fermat-euler/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,142 +37,146 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Today is Monday. Which day is it in $2^{100}$ days? The number has $31$
-digits, but you don't need them. Divide the powers of $2$ by $7$, and the
-remainders are $2, 4, 1, 2, 4, 1$ and so on, a circle of three. Since
-$100 = 3 \cdot 33 + 1$, the remainder is $2$, and it is a Wednesday.</p>
-<p>This post describes Fermat's little theorem, $a^{p-1} \equiv 1 \pmod p$
-for a prime $p$ and any $a$ it does not divide, and Euler's extension
-$a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to $n$. Pierre de
-Fermat stated the first in a letter in 1640 without proof. Leonhard Euler
-proved it in 1736 and generalised it in 1763 with the function
-$\varphi$ that now bears his name.</p>
-<p>Together with
-<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
-they are the arithmetic behind much of the cryptography and number
-theory on this site. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> are $a^{p-2}$, <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> starts from Fermat's <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.">congruence</span>, RSA decrypts because of Euler's,
-and Shamir's secret sharing and X25519 divide by the same trick.</p>
-<p>I like
-the theorem because its proof is a single observation about multiplying
-every <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residue</span> by $a$.</p>
+<p>Today is Monday. Which day is it in $2^{100}$ days? The number has $31$ digits, but you don't need them. A week has seven days, so
+all that counts is what is left over when you divide by $7$. And for the powers of $2$ that is $2, 4, 1, 2, 4, 1$ and so on, a circle of
+three. You will see in a minute that it is a Wednesday.</p>
+<p>The powers of every number go round in a circle like this. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s theorem">Fermat's little theorem</span> tells you how long the circle is. After that a huge
+power is no harder than a small one.</p>
+<p>It is good for more than calendars. With it you can divide on a clock, show that a number isn't a prime without finding a divisor,
+and see why RSA works.</p>
+<p>Pierre de Fermat wrote it down in a letter in 1640 and left out the proof. Leonhard Euler found one almost a hundred years later.</p>
+<p>I like it because a circle with three places gets rid of a number with $31$ digits.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Multiplying all the nonzero remainders <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime by the same number only shuffles them, so the product of the list is unchanged; cancelling it shows that the number raised to $p - 1$ is 1. Equivalently, repeated multiplication by a number walks around a cycle of remainders whose length divides $p - 1$. That one fact gives inverses as powers, lets huge exponents be reduced, and is the reason RSA decryption undoes encryption.</p>
+<p data-cue="0">The powers of a number, divided by a prime such as 7, go round in a circle: for 2 the remainders are 2, 4, 1, 2, 4, 1 and so on. Whatever number you take, after six steps it is always back at 1, because six is one less than seven. So of a huge power only what is left after all the whole rounds counts. And one step before the end of a round you find the number that divides.</p>
 
-<h3 id="why-it-holds">Why It Holds</h3>
-<p>Modulo a prime $p$, multiplying the nonzero residues
-$1, 2, \ldots, p - 1$ by $a$ only shuffles them, since $ax \equiv ay$
-forces $x \equiv y$. Modulo $7$, multiplying $1, 2, 3, 4, 5, 6$ by $3$ gives
-$3, 6, 2, 5, 1, 4$, the same six numbers. So the products of the two lists are equal:
-$a^{p-1}(p-1)! \equiv (p-1)!$, and $(p-1)!$ can be cancelled because it
-is coprime to $p$. The same argument with only the $\varphi(n)$ residues
-coprime to $n$ gives <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1" data-aka="the Fermat-Euler theorem or Euler&#x27;s totient theorem">Euler's theorem</span>.</p>
-<p>A second view explains more. The powers $1, a, a^2, \ldots$ eventually
-return to $1$. The least $k$ with $a^k \equiv 1$ is the <em>order</em> of
-$a$, and the powers form a cycle of that length. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="|H| \text{ divides } |G| \text{ for a subgroup } H \text{ of } G\text{; so } \operatorname{ord}(a) \mid \varphi(n)" data-where="$\operatorname{ord}(a)$ the least $k \ge 1$ with $a^k \equiv 1 \pmod n$, $\varphi(n)$ the number of units modulo $n$">Lagrange's theorem</span> says
-the order divides the number of units, $p - 1$, so $a^{p-1}$ is a whole
-number of trips around the cycle. Modulo $7$, $3$ visits all six nonzero
-residues, while $2$ only reaches $1, 2, 4$:</p>
-<img src="img/powers.svg" alt="the residues 1 to 6 modulo 7 on two circles: multiplying by 3 visits 1, 3, 2, 6, 4, 5 and returns to 1, order 6; multiplying by 2 visits only 1, 2, 4, order 3, leaving 3, 5 and 6 unvisited" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>A residue whose order is all of $p - 1$, like $3$ here, is a
-<em>primitive root</em>, and every prime has $\varphi(p - 1)$ of them. The
-order of the base sets the size of the group that Diffie-Hellman works
-in, which is why it uses a generator of a large <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A subset of a group that is a group by itself: it contains the identity and is closed under the operation and inverses.">subgroup</span>.</p>
+<h3 id="which-day-is-it">Which Day Is It?</h3>
+<p>Start with small powers. In two days it is Wednesday, in four days Friday. Eight days are one week and a day:</p>
+<table class="steps">
+<thead><tr><th>days</th><th>left over</th><th>day</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>2</td><td>Wednesday</td></tr>
+<tr><td>4</td><td>4</td><td>Friday</td></tr>
+<tr><td>8</td><td>1</td><td>Tuesday</td></tr>
+<tr><td>16</td><td>2</td><td>Wednesday</td></tr>
+<tr><td>32</td><td>4</td><td>Friday</td></tr>
+<tr><td>64</td><td>1</td><td>Tuesday</td></tr>
+</tbody>
+</table>
+<p><b>You never need the large numbers.</b> Take what was left over in the row above and double it. $4$ doubled is $8$, and that leaves
+$1$. As soon as you are at $1$, everything comes again from the start.</p>
+<p>So one round takes three steps. $100$ is $33$ rounds and one step more. Then $2^{100}$ leaves the same as $2^1$, which is $2$, and it is a
+Wednesday.</p>
+
+<h3 id="back-after-six-steps">Back After Six Steps</h3>
+<p>What if you start with another number than $2$? Here are the first six powers of $1$ to $6$, and always what is left over when you divide
+by $7$:</p>
+<table class="steps">
+<thead><tr><th></th><th>1st</th><th>2nd</th><th>3rd</th><th>4th</th><th>5th</th><th>6th</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="result">1</td></tr>
+<tr><td>2</td><td>2</td><td>4</td><td>1</td><td>2</td><td>4</td><td class="result">1</td></tr>
+<tr><td>3</td><td>3</td><td>2</td><td>6</td><td>4</td><td>5</td><td class="result">1</td></tr>
+<tr><td>4</td><td>4</td><td>2</td><td>1</td><td>4</td><td>2</td><td class="result">1</td></tr>
+<tr><td>5</td><td>5</td><td>4</td><td>6</td><td>2</td><td>3</td><td class="result">1</td></tr>
+<tr><td>6</td><td>6</td><td>1</td><td>6</td><td>1</td><td>6</td><td class="result">1</td></tr>
+</tbody>
+</table>
+<p>Look at the last column. After six steps every number is at $1$. Some have been there before, $2$ after three steps and $6$ after
+two. Then six steps are two or three whole rounds. The numbers $3$ and $5$ need all six:</p>
+<img src="img/powers.svg" alt="the numbers 1 to 6 on two circles: times 3 goes through 3, 2, 6, 4, 5 and 1, six steps and all the numbers; times 2 goes through 2, 4 and 1 only, three steps, and never gets to 3, 5 and 6" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>This is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s theorem">Fermat's little theorem</span>.</b> Six is one less than seven, and it is like this for every prime $p$. If $p$ doesn't divide
+$a$, then after $p - 1$ steps you are back at $1$:
+$$a^{p-1} \equiv 1 \pmod p$$
+The sign with three lines says that both sides leave the same when you divide by $p$. How many steps a number really needs is called its
+order.</p>
+
+<h3 id="what-you-can-do-with-it">What You Can Do with It</h3>
+<p><b>Shorten a power.</b> What does $5^{2026}$ leave when you divide by $7$? Every six steps you are back at $1$, and $2026$ is $337$ times
+six and four more. So take $5^4$. The table says $2$.</p>
+<p data-cue="1"><b>Divide.</b> On a clock with $7$ hours, how do you divide by $3$? The $6$th power of $3$ leaves $1$, so $3$ times its $5$th power leaves
+$1$. That $5$th power is $5$. So multiply by $5$, and you have divided by $3$. Try it with $6$: $6 \cdot 5 = 30$ leaves $2$, and that is a third
+of $6$. In general you divide by $a$ when you multiply by $a^{p-2}$. <a href="../modular-inverse/index.html">Modular Inverses and
+Montgomery’s Trick</a> has more ways.</p>
+<p><b>Show that a number isn't a prime.</b> Is $91$ one? If it is, then $2^{90}$ must leave $1$. It leaves $64$. So $91$ isn't a prime, and you
+know it without having found $7 \cdot 13$. This works for numbers with hundreds of digits, whose divisors nobody can find.</p>
+<p><b>But some numbers cheat.</b> $561$ is $3 \cdot 11 \cdot 17$, and still $a^{560}$ leaves $1$ for every $a$ that has no divisor in common
+with it. There are seven such numbers below $10{,}000$, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.">Carmichael numbers</span>. The
+<a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> looks more closely and catches them too.</p>
+<p><b>Keep a secret.</b> In <a href="../rsa/index.html">RSA</a> two powers take you round the circle and back to the message.</p>
+<p>All of this needs large powers. <a href="../binary-exponentiation/index.html">Binary Exponentiation</a> finds them in a few
+steps.</p>
+
+<h3 id="why-it-holds">Why It Works</h3>
+<p data-cue="2">Multiply each of the numbers $1$ to $6$ by $3$, and keep what is left over after dividing by $7$. You get $3, 6, 2, 5, 1$ and $4$. These
+are the same six numbers in another order.</p>
+<p><b>So both rows have the same product.</b> The first is $1 \cdot 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6 = 720$. The second is $720$ with six more
+threes in it. They leave the same when you divide by $7$, so the six threes don't change anything. That means $3^6$ leaves $1$.</p>
+<p><b>Why are they always the same numbers?</b> If two of them came out equal, $3$ times their difference would be a multiple of $7$. But $7$
+divides neither $3$ nor the difference. This is where you need a prime.</p>
+
+<h3 id="when-it-is-not-a-prime">When It Isn't a Prime</h3>
+<p data-cue="3">What is the last digit of $7^{222}$? Now you divide by $10$, and $10$ is no prime. The last digits of the powers of $7$ are $7, 9, 3, 1$
+and then the same again. One round takes four steps, and $222$ is $55$ rounds and two steps. So the last digit is $9$.</p>
+<p><b>Where does the four come from?</b> The numbers below $10$ that have no divisor in common with it are $1, 3, 7$ and $9$. There are four of
+them, and after four steps each of them is at $1$. The others never get there. The powers of $2$ end in $2, 4, 8, 6$, and that is even for ever.</p>
+<p>Euler gave this count a name, $\varphi(10) = 4$, and showed that it works for every $n$. If $a$ and $n$ have no common divisor, then
+$$a^{\varphi(n)} \equiv 1 \pmod n.$$
+For a prime it is $p - 1$ again. For a product of two primes it is $(p - 1)(q - 1)$, so $\varphi(10) = 1 \cdot 4$.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>A counting argument proves the theorem in the form $a^p \equiv a \pmod p$, which
-holds for every $a$. Make strings of $p$ beads using $a$ colours, so there are $a^p$
-strings. Set aside the $a$ strings of a single colour, which leaves $a^p - a$.
-Now close each string into a necklace and group together the strings that are
-rotations of each other. Rotating a string one step at a time returns it to itself
-after $d$ steps, where $d$ divides $p$. Since $p$ is prime, $d$ is $1$ or $p$, and
-$d = 1$ would mean one colour. So every group has exactly $p$ strings, and $p$
-divides $a^p - a$. With $3$ beads in $2$ colours, the $6$ two-colour strings form
-$2$ groups of $3$. With $4$ beads, which is not prime, the alternating string comes
-back after $2$ steps, and the $14$ strings do not split evenly:</p>
+<p>You can also see it with beads. String three beads, each black or white. There are $2^3 = 8$ ways. Put the two with a single colour
+aside, and six are left.</p>
+<p>Now move the first bead to the end, again and again. After three moves you have the string that you started with. So the six fall into groups
+of three, and $3$ divides $2^3 - 2$. With a prime number of beads and $a$ colours it is always like this, and $p$ divides $a^p - a$.</p>
+<p>With four beads it goes wrong. Black, white, black, white comes back after only two moves, and $14$ isn't a multiple of $4$:</p>
 <img src="img/necklaces.svg" alt="left: with 3 beads in 2 colours, the 6 two-colour strings form 2 rotation groups of exactly 3, and the 2 one-colour strings are set aside; right: with 4 beads, the 14 two-colour strings form groups of 4, 4, 4 and 2, because the alternating string repeats after 2 rotations, so 4 does not divide 14" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Dividing by $a$ gives $a^{p-1} \equiv 1$ when $p$ does not divide $a$. Counting
-the groups instead of the strings is <a href="../burnside/index.html">Burnside’s Lemma and Pólya Counting</a>: there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
+<p>If you count the groups, you know how many different necklaces there are. <a href="../burnside/index.html">Burnside’s Lemma and Pólya
+Counting</a> does that for every number of beads.</p>
 
-<h3 id="adding-up-phi">Adding Up φ</h3>
-<p>Euler's function has a property that a row of fractions makes plain:
-the values $\varphi(d)$ over the divisors $d$ of $n$ add up to $n$. Write
-$\frac{1}{n}, \frac{2}{n}, \dots, \frac{n}{n}$ and reduce each to lowest
-terms. Every denominator is a divisor $d$ of $n$, and the fractions
-with denominator $d$ are exactly $\frac{a}{d}$ with $a$ coprime to $d$,
-$\varphi(d)$ of them. No fraction is lost or counted twice, so
-$\sum_{d \mid n} \varphi(d) = n$. For $n = 12$:
-$1 + 1 + 2 + 2 + 2 + 4 = 12$. Gauss used this to prove that <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number $g$ whose powers modulo a prime $p$ run through all of $1, \dots, p - 1$ before returning to $1$.">primitive roots</span>
-exist. Among the $p - 1$ nonzero residues modulo a prime, at most
-$\varphi(d)$ have order $d$, for each divisor $d$ of $p - 1$. The
-identity says these bounds add up to $p - 1$ exactly, so every bound is
-reached, including $\varphi(p - 1)$ elements of order $p - 1$:</p>
-<img src="img/fractions.svg" alt="the fractions 1/12 to 12/12 reduced to lowest terms and sorted by denominator: 1/1; 1/2; 1/3, 2/3; 1/4, 3/4; 1/6, 5/6; 1/12, 5/12, 7/12, 11/12; the counts are phi of 1, 2, 3, 4, 6 and 12, which add up to 12" style="display: block; width: 85%; margin: 2em auto;"/>
-
-<h3 id="squares-and-reciprocity">Squares and Reciprocity</h3>
-<p>Fermat also decides which residues are squares. For an odd prime $p$
-and $a$ not divisible by $p$, the number $a^{(p-1)/2}$ squares to
-$a^{p-1} \equiv 1$, so it is $\pm 1$. It is $+1$ exactly when $a$ is a
-square modulo $p$. That is <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span></em>, and its value is
-the <em>Legendre symbol</em> $(a \mid p)$, computed by one fast
-exponentiation. Squares turn up in square roots modulo $p$ and in primality tests.
-Quadratic reciprocity links the two questions "is $q$ a square modulo
-$p$?" and "is $p$ a square modulo $q$?" for odd primes $p \ne q$: the
-answers are the same unless both primes are $3$ modulo $4$, and then they
-are opposite.</p>
-<p>Gotthold Eisenstein's proof of 1844 is a picture. Draw the box
-$0 &lt; x &lt; p/2$, $0 &lt; y &lt; q/2$ and the diagonal $y = qx/p$. No
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> lies on the diagonal, because $p$ and $q$ are coprime.
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="(q \mid p) = (-1)^{\sum_{x=1}^{(p-1)/2} \lfloor q x / p \rfloor} \quad \text{for distinct odd primes } p, q">Eisenstein's lemma</span>, which comes from <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>, says that
-$(q \mid p)$ is $-1$ to the number of lattice points below the diagonal,
-and $(p \mid q)$ is $-1$ to the number above it. Together they are all
-$\frac{p-1}{2} \cdot \frac{q-1}{2}$ points of the box, so
-$$(p \mid q)(q \mid p) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}},$$
-which is $-1$ only when both halves are odd. For $p = 7$ and $q = 11$,
-$8$ points lie below and $7$ above. So $11$ is a square modulo $7$,
-since $11 \equiv 4 = 2^2$, and $7$ is not a square modulo $11$. The script
-that draws the figure checked <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span> against squaring for every residue modulo
-every odd prime below $200$, and both counts against the Legendre
-symbols for every pair of those primes:</p>
+<h3 id="squares-and-reciprocity">Is It a Square?</h3>
+<p>On the clock with $7$ hours, $1, 2$ and $4$ are squares: $1 \cdot 1 = 1$, $3 \cdot 3$ leaves $2$, and $2 \cdot 2 = 4$. How can you tell without
+trying?</p>
+<p><b>Stop halfway.</b> Look at the $3$rd column of the table. It is $1$ for $1, 2$ and $4$, and $6$ for the others. $6$ is the same as
+$-1$. It is like this for every prime but $2$: $a^{(p-1)/2}$ is $1$ if $a$ is a square, and $-1$ if it isn't. This is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>.
+<a href="../square-roots-mod-p/index.html">Square Roots Modulo p</a> then finds the root.</p>
+<p><b>Two primes know about each other.</b> $11$ leaves $4$ on the clock with $7$ hours, so it is a square there. Is $7$ a square on the clock with
+$11$ hours? The answers are always the same, unless both primes leave $3$ when you divide by $4$. Here both do, so it isn't.</p>
+<p>Gotthold Eisenstein found a picture for this in 1844. Draw a box, half of $7$ wide and half of $11$ high, and its diagonal. Count the points
+with whole numbers. There are $8$ below the diagonal. That is even, so $11$ is a square. There are $7$ above it. That is odd, so $7$ isn't:</p>
 <img src="img/reciprocity.svg" alt="the box 0 < x < 7/2, 0 < y < 11/2 with its 15 lattice points and the diagonal y = 11x/7; 8 points below it in blue give (11 | 7) = +1, and 7 points above it in red give (7 | 11) = -1" style="display: block; width: 85%; margin: 2em auto;"/>
 
-<h3 id="what-it-is-used-for">What It Is Used For</h3>
-<ul>
-<li><em>Inverses</em>: $a \cdot a^{p-2} = a^{p-1} \equiv 1$, so
-$a^{-1} \equiv a^{p-2} \pmod p$, about $2\log_2 p$ multiplications by
-square and multiply, with no extended Euclid.</li>
-<li><em>Shrinking exponents</em>: $a^e \equiv a^{e \bmod (p-1)} \pmod p$,
-so a huge exponent such as $2^{10^{18}}$ modulo a prime costs no more than
-a small one.</li>
-<li><em>Primality tests</em>: if $a^{n-1} \not\equiv 1 \pmod n$, then $n$ is
-composite, a proof that never finds a factor. The converse fails for
-<em>Carmichael numbers</em>, composites such as
-$561 = 3 \cdot 11 \cdot 17$ that pass for every base coprime to them.
-Miller-Rabin closes that gap by also checking the square roots of $1$
-along the way.</li>
-<li><em>RSA</em>: with $n = pq$, $\varphi(n) = (p - 1)(q - 1)$. A public
-exponent $e$ and a private $d$ with $ed \equiv 1 \pmod{\varphi(n)}$ give
-$(m^e)^d = m^{1 + k\varphi(n)} \equiv m$. The textbook key $p = 61$,
-$q = 53$, $e = 17$ has $d = 2{,}753$.</li>
-</ul>
-<p>The demo's code checked Fermat's congruence and the inverse
-$a^{p-2}$ for $2{,}000$ random primes and bases, and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1" data-aka="the Fermat-Euler theorem or Euler&#x27;s totient theorem">Euler's theorem</span> with
-the order dividing $\varphi(n)$ for $1{,}231$ coprime pairs. It counted
-$\varphi(p - 1)$ primitive roots for every prime up to $659$. It found the
-seven <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.">Carmichael numbers</span> below $10{,}000$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} &amp;n \text{ is a Carmichael number} \iff n \text{ is composite, squarefree, and} \\ &amp;(p - 1) \mid (n - 1) \text{ for every prime } p \mid n \end{aligned}">Korselt's criterion</span>, $561$,
-$1{,}105$, $1{,}729$, $2{,}465$, $2{,}821$, $6{,}601$ and $8{,}911$, and
-confirmed that they fool the Fermat test for every coprime base it
-tried.</p>
+<h3 id="adding-up-phi">How Many Go All the Way Round?</h3>
+<p>$3$ and $5$ go through all six numbers before they are back. Such numbers are called <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number $g$ whose powers modulo a prime $p$ run through all of $1, \dots, p - 1$ before returning to $1$.">primitive roots</span>. Does every prime have some? Diffie-Hellman
+wants to know, because there it takes a number with a long way round.</p>
+<p>Gauss answered this with a row of fractions. Write $\frac{1}{12}, \frac{2}{12}$ and so on up to $\frac{12}{12}$, and shorten them. Each
+number that divides $12$ turns up as a denominator, $6$ for example in $\frac{1}{6}$ and $\frac{5}{6}$. For a denominator $d$ there are
+$\varphi(d)$ fractions. Together they are the twelve that you started with:</p>
+<img src="img/fractions.svg" alt="the fractions 1/12 to 12/12 reduced to lowest terms and sorted by denominator: 1/1; 1/2; 1/3, 2/3; 1/4, 3/4; 1/6, 5/6; 1/12, 5/12, 7/12, 11/12; the counts are phi of 1, 2, 3, 4, 6 and 12, which add up to 12" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>In the same way sort the numbers $1$ to $p - 1$ by the steps they need. At most $\varphi(d)$ of them need $d$ steps. As these add up to
+exactly $p - 1$, none of the groups can be smaller. So $\varphi(p - 1)$ numbers go all the way round. For $7$ that is
+$\varphi(6) = 2$, the $3$ and the $5$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fermat:   a^(p-<span class="tk-num">1</span>) = <span class="tk-num">1</span> (mod p)        <span class="tk-kw">for</span> prime p, p <span class="tk-kw">not</span> dividing a
-euler:    a^<span class="tk-fn">phi</span>(n) = <span class="tk-num">1</span> (mod n)       <span class="tk-kw">for</span> <span class="tk-fn">gcd</span>(a, n) = <span class="tk-num">1</span>
-<span class="tk-fn">phi</span>(n) = n * product over primes q | n of (<span class="tk-num">1</span> - <span class="tk-num">1</span>/q)
+<pre><code><span class="tk-com"># what a^e leaves when divided by the prime p,</span>
+<span class="tk-com"># which doesn't divide a</span>
+<span class="tk-fn">big_power</span>(a, e, p) = <span class="tk-fn">pow</span>(a, e mod (p - <span class="tk-num">1</span>), p)
 
+<span class="tk-com"># multiply by this to divide by a</span>
 <span class="tk-fn">inverse</span>(a, p) = <span class="tk-fn">pow</span>(a, p - <span class="tk-num">2</span>, p)
-<span class="tk-fn">order</span>(a, n) {                        <span class="tk-com"># the least k with a^k = 1</span>
+
+<span class="tk-com"># false: n is certainly not a prime</span>
+<span class="tk-fn">maybe_prime</span>(n, a) = (<span class="tk-fn">pow</span>(a, n - <span class="tk-num">1</span>, n) = <span class="tk-num">1</span>)
+
+<span class="tk-com"># how many of 1..n have no divisor in common with n</span>
+<span class="tk-fn">phi</span>(n) = n * product of (<span class="tk-num">1</span> - <span class="tk-num">1</span>/q) over primes q | n
+
+<span class="tk-com"># the length of the circle of a</span>
+<span class="tk-fn">order</span>(a, n) {
   k <span class="tk-op">&lt;-</span> <span class="tk-fn">phi</span>(n)
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> prime q | k: <span class="tk-kw">while</span> q | k <span class="tk-kw">and</span> <span class="tk-fn">pow</span>(a, k/q, n) = <span class="tk-num">1</span>: k <span class="tk-op">&lt;-</span> k / q
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> prime q that divides k {
+    <span class="tk-kw">while</span> q | k <span class="tk-kw">and</span> <span class="tk-fn">pow</span>(a, k / q, n) = <span class="tk-num">1</span>: k <span class="tk-op">&lt;-</span> k / q
+  }
   <span class="tk-kw">return</span> k
 }
 </code></pre>
@@ -184,9 +188,8 @@ euler:    a^<span class="tk-fn">phi</span>(n) = <span class="tk-num">1</span> (m
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw the cycle of powers of any base modulo any number,
-find its order and Euler's $\varphi$, and run the Fermat test on a number
-to see whether it is caught or fooled.</p>
+<p>Choose a number and a clock, and watch the powers go round. Then test whether a number may be a prime.
+Try $561$ as well, which cheats.</p>
 
 <script>
 
@@ -251,7 +254,7 @@ function feRun() {
     let a, n;
     try { a = BigInt(document.getElementById('fea').value.trim()); n = BigInt(document.getElementById('fen').value.trim()); } catch (e) { document.getElementById('feout').textContent = 'Whole numbers only.'; return; }
     const out = document.getElementById('feout');
-    if (n < 2n || n > 200n || a < 1n) { out.textContent = 'Use a modulus from 2 to 200 so the circle fits, and a base of at least 1.'; return; }
+    if (n < 2n || n > 200n || a < 1n) { out.textContent = 'Take a clock with 2 to 200 hours, so that it fits, and a number from 1 on.'; return; }
     const ph = phi(n), units = []; for (let k = 1n; k < n; k++) if (gcd(k, n) === 1n) units.push(k);
     const W = 360, cx = 180, cy = 180, R = 150, N = Number(n), pos = k => [cx + R * Math.sin(2 * Math.PI * Number(k) / N), cy - R * Math.cos(2 * Math.PI * Number(k) / N)];
     const cyc = []; if (gcd(a, n) === 1n) { let x = 1n; do { cyc.push(x); x = x * a % n; } while (x !== 1n && cyc.length <= N); }
@@ -260,9 +263,9 @@ function feRun() {
     cyc.forEach((x, i) => { const [x1, y1] = pos(x), [x2, y2] = pos(cyc[(i + 1) % cyc.length]); svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="red" stroke-opacity="0.7"/>'; });
     for (let k = 0n; k < n; k++) { const [x, y] = pos(k), u = gcd(k, n) === 1n; svg += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="white" stroke="' + (on.has(String(k)) ? 'red' : u ? 'black' : 'gray') + '" stroke-opacity="' + (u ? 1 : 0.4) + '"/>' + (N <= 40 ? '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" fill="black">' + k + '</text>' : ''); }
     document.getElementById('fefig').innerHTML = svg + '</svg>';
-    if (!cyc.length) { out.textContent = 'gcd(' + a + ', ' + n + ') = ' + gcd(a, n) + ', so ' + a + ' has no inverse modulo ' + n + ' and its powers never return to 1. φ(' + n + ') = ' + ph + '.'; return; }
-    out.innerHTML = 'φ(' + n + ') = ' + ph + ' units. The powers of ' + a + ' cycle through ' + cyc.join(', ') + ': order ' + cyc.length + ', which divides ' + ph + ', so ' + a + '<sup>' + ph + '</sup> ≡ 1.' +
-        (BigInt(cyc.length) === ph ? ' Every unit is a power of ' + a + ': it is a primitive root.' : '') + ' Inverse of ' + a + ': ' + powMod(a, ph - 1n, n) + '.';
+    if (!cyc.length) { out.textContent = gcd(a, n) + ' divides both ' + a + ' and ' + n + '. So the powers of ' + a + ' never get to 1, and you can\'t divide by ' + a + ' on this clock.'; return; }
+    out.innerHTML = 'The powers of ' + a + ' go through ' + cyc.slice(1).concat(cyc[0]).join(', ') + ', a circle of ' + cyc.length + (cyc.length === 1 ? ' step' : ' steps') + '. φ(' + n + ') = ' + ph + (BigInt(cyc.length) === ph ? ' too' : ', and that is ' + ph / BigInt(cyc.length) + ' rounds') + '. So ' + a + '<sup>' + ph + '</sup> leaves 1.' +
+        ' To divide by ' + a + ', multiply by ' + powMod(a, ph - 1n, n) + '.';
 }
 function feTest() {
     let n; try { n = BigInt(document.getElementById('fet').value.trim()); } catch (e) { document.getElementById('fetout').textContent = 'A whole number, please.'; return; }
@@ -270,19 +273,19 @@ function feTest() {
     if (n < 3n || n > 10n ** 12n) { out.textContent = 'Use 3 to 10^12.'; return; }
     const bases = [2n, 3n, 5n, 7n, 11n, 13n].filter(b => b < n), fails = bases.filter(b => gcd(b, n) === 1n && !fermatTest(n, b));
     const prime = isPrimeSmall(n), carm = !prime && n < 10n ** 9n && isCarmichael(n);
-    out.textContent = n + ' is ' + (prime ? 'prime' : 'composite (' + [...factor(n)].map(([p, e]) => p + (e > 1 ? '^' + e : '')).join(' · ') + ')') + '. ' +
-        (fails.length ? 'Base ' + fails[0] + ' proves it composite: ' + fails[0] + '^(' + (n - 1n) + ') ≢ 1 mod ' + n + '.' : 'Every base in ' + bases.join(', ') + ' coprime to it passes the Fermat test' + (prime ? ', as for every prime.' : carm ? ': a Carmichael number, which fools Fermat for every coprime base.' : '.'));
+    out.textContent = n + ' is ' + (prime ? 'a prime' : 'not a prime (' + [...factor(n)].map(([p, e]) => p + (e > 1 ? '^' + e : '')).join(' · ') + ')') + '. ' +
+        (fails.length ? fails[0] + '^' + (n - 1n) + ' leaves ' + powMod(fails[0], n - 1n, n) + ' and not 1, so it can\'t be a prime.' : 'a^' + (n - 1n) + ' leaves 1 for every a in ' + bases.filter(b => gcd(b, n) === 1n).join(', ') + (prime ? ', as it must.' : carm ? '. It cheats: this is a Carmichael number.' : '. It cheats for these.'));
 }
 
 </script>
 <div id="demo">
-  <label>base a <input id="fea" size="4" value="3"/></label>
-  <label>modulus n <input id="fen" size="4" value="7"/></label>
-  <button onClick="feRun()">Powers</button>
+  <label>number <input id="fea" size="4" value="3"/></label>
+  <label>hours on the clock <input id="fen" size="4" value="7"/></label>
+  <button onClick="feRun()">Go round</button>
   <div id="fefig"></div>
   <p id="feout"></p>
-  <label>n <input id="fet" size="14" value="561"/></label>
-  <button onClick="feTest()">Fermat test</button>
+  <label>is it a prime? <input id="fet" size="14" value="91"/></label>
+  <button onClick="feTest()">Test</button>
   <p id="fetout"></p>
 </div>
 <script>
@@ -299,26 +302,28 @@ feRun(); feTest();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Powers walk in a circle, and after $p - 1$ steps you are always back at $1$.</p>
-<details class="recall"><summary>What is $3^{100}$ modulo $7$?</summary>
+<p class="remember">The powers of a number walk in a circle, and after $p - 1$ steps they are always back at $1$.</p>
+<details class="recall"><summary>What does $3^{100}$ leave when divided by $7$?</summary>
 <p>$4$. After $6$ steps you are back at $1$, and $100 = 6 \cdot 16 + 4$. So it is $3^4 = 81$, which leaves $4$.</p></details>
-<details class="recall"><summary>How do you divide by $a$ modulo a prime?</summary>
-<p>Multiply by $a^{p-2}$. Together with the $a$ that makes $a^{p-1}$, which is $1$, so $a^{p-2}$ does what $1/a$ should.</p></details>
-<details class="recall"><summary>$a^{n-1}$ is $1$ modulo $n$. Is $n$ a prime?</summary>
-<p>Not for sure. $561 = 3 \cdot 11 \cdot 17$ passes for every base that shares no factor with it. But if the result isn't $1$, then $n$ is certainly not a prime.</p></details>
+<details class="recall"><summary>How do you divide by $a$ on a clock with $p$ hours, when $p$ is a prime?</summary>
+<p>Multiply by $a^{p-2}$. Together with $a$ that makes $a^{p-1}$, which is $1$. So it does what $1/a$ should.</p></details>
+<details class="recall"><summary>$a^{n-1}$ leaves $1$ when divided by $n$. Is $n$ a prime?</summary>
+<p>Not for sure. $561 = 3 \cdot 11 \cdot 17$ passes for every $a$ that has no divisor in common with it. But if anything else than $1$ is left, $n$ is certainly not a prime.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li>Theorematum Quorundam ad Numeros Primos Spectantium Demonstratio - Euler (1736), Commentarii Academiae Scientiarum Petropolitanae 8, the first published proof of Fermat's little theorem.</li>
 <li><a rel="external" href="https://doi.org/10.2307/2972687">On Composite Numbers P Which Satisfy the Fermat Congruence a^(P-1) ≡ 1 mod P</a> - Carmichael (1912), American Mathematical Monthly, the numbers that fool the Fermat test.</li>
 <li>A Computational Introduction to Number Theory and Algebra - Shoup (second edition 2008), chapters 2 and 6, free online.</li>
-<li class="related"><a href="../rsa/index.html">RSA</a> - the cipher whose decryption is Euler's theorem.</li>
 <li class="related"><a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> - a protocol living in the cycle of powers of a generator.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="79.5" y1="23.5" x2="93.4" y2="31.5" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="104.6" y1="49.0" x2="104.6" y2="65.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="95.1" y1="83.5" x2="81.3" y2="91.5" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="60.5" y1="92.5" x2="46.6" y2="84.5" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="35.4" y1="67.0" x2="35.4" y2="51.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="44.9" y1="32.5" x2="58.7" y2="24.5" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><circle cx="70.0" cy="18.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(67.35,22.70) scale(0.013)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="104.6" cy="38.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(100.58,42.70) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="104.6" cy="78.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(100.63,82.70) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="70.0" cy="98.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(65.97,102.70) scale(0.013)" fill="black" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="35.4" cy="78.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(31.20,82.70) scale(0.013)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="35.4" cy="38.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(31.55,42.70) scale(0.013)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(150.00,40.00) scale(0.012)" fill="gray" d="M140-509q-30 0-46-19t-18-48q0-61 53-108t127-48q39 0 49 2q81 13 124 58t44 98q0 57-37 111t-104 78l-3 2q0 1 10 3t32 10t42 24q90 58 90 153q0 87-68 152t-173 65q-88 0-152-47t-64-120q0-31 20-50t50-19q30 0 50 19t20 50q0 12-3 22t-8 18t-12 13t-13 9t-11 4t-9 3l-5 1q57 50 137 50q60 0 91-58q19-37 19-112v-22q0-104-71-139q-16-7-67-8l-46-1l-3-2q-2-4-2-18q0-20 8-20q31 0 64-5q38-6 68-46t31-124v-8q0-63-38-87q-24-16-52-16q-35 0-65 13t-42 25t-12 13h3q4 1 9 2t11 6t14 7t11 13t8 16t4 22q0 24-16 43t-49 20zM680-902q0-8 4-18t9-10q1 0 56-4t57-5q9 0 9 6q0 6-39 163q-39 154-39 159q15-8 23-15q18-14 53-49t55-47q31-21 59-21q23 0 36 15t14 42q0 19-5 32t-15 20t-16 8t-14 3q-16 0-25-9t-9-22q0-20 12-32t25-17l12-2q-9-9-18-9h-3q-25 2-49 19t-57 50t-51 47q1 1 11 3t19 4t20 7t21 10t17 14t13 21t5 25q0 14-4 32t-4 31q0 31 21 31q37 0 60-92q2-6 16-6h3q12 0 12 7q0 4-2 11q-32 109-92 109q-35 0-57-20t-21-58q0-14 2-24t2-19q0-17-10-30t-28-18t-26-8t-14-2h-2q-9 32-16 63t-11 45t-7 28t-5 19t-6 10t-8 7q-10 7-22 7q-13 0-20-8t-7-13q0-8 28-124t57-230l29-112q1-10-5-13t-31-4h-4q-7 0-10 0t-5-2t-3-5zM1397-51h16q43 0 51-15v-9q0-10 0-25t0-34t1-43t0-46q0-34 0-73t-1-65v-25q-3-21-15-28t-50-10h-19v-25q0-25 2-25l11-1q11-1 31-2t40-3q19-1 40-2t32-3t12-1h3v44q0 42 1 42t6-6t13-16t21-20t32-21t42-18q22-5 56-5q16 0 31 2t25 7t21 8t16 10t12 12t10 12t8 13t4 11t4 8l2 6l3-5q3-4 7-8t10-12t14-15t16-14t22-13t26-11t28-8t34-3q139 0 151 124q1 8 1 153v95q0 41 2 49t13 11q23 3 53 3h18v51h-9l-25-1q-26-1-56-1t-42-1q-113 0-123 3h-9v-51h18q67 0 67-17q1-2 1-152q-1-149-2-157q-7-31-22-47t-27-18t-28-2q-50 0-87 37q-30 30-38 61t-8 91v70v66q0 33 1 44t3 14t10 7q23 3 54 3h17v51h-8l-27-1q-25-1-55-1t-42-1q-113 0-123 3h-9v-51h18q67 0 67-17q1-2 1-152q-1-149-2-157q-7-31-22-47t-26-18t-29-2q-50 0-87 37q-30 30-37 61t-9 91v70v66q0 33 1 44t3 14t10 7q23 3 54 3h18v51h-9l-25-1q-27-1-57-1t-41-1q-114 0-124 3h-8v-51h17zM2299-235q0-105 72-181t172-77q99 0 171 75t73 181q0 105-71 176t-173 72q-106 0-174-74t-70-172zm244 202q135 0 135-179v-36v-27q0-24-1-42t-8-42t-18-39t-34-31t-54-22q-5-1-17-1q-33 0-63 13q-47 24-62 67t-14 101v22q0 106 21 149q35 67 115 67zM3232-544q0-18 0-44t1-37q0-49-11-61t-56-15h-20v-25q0-25 2-25l11-1q11-2 32-3t41-2q19-1 41-2t33-3t12-1h3v334q0 337 1 340q4 22 16 28t49 10h20v51q-2 0-84 6t-87 6h-7v-60l-9 7q-64 53-143 53q-85 0-153-67t-68-182q0-109 69-179t162-70q82 0 145 54v-112zm-3 168q-50-70-125-70q-53 0-95 40q-30 31-38 70t-8 104q0 62 7 100t39 67q33 36 86 36q78 0 134-84v-263zM3796-504q1-2 19-120l17-117q0-3 22-3h22v5q0 11 17 18t57 10t186 3h133v42l-75 103q-10 13-33 44t-29 40t-24 36t-21 39t-16 41t-14 51t-9 59t-7 75t-3 90q0 15 0 31t-1 26v10q-4 19-21 32t-37 13q-12 0-23-3t-23-21t-13-44q0-174 107-361q22-35 93-133l50-69h-102q-192 0-201 6q-7 4-13 27t-11 47l-3 23v3h-44v-3z"/><path transform="translate(150.00,62.00) scale(0.012)" fill="red" d="M140-509q-30 0-46-19t-18-48q0-61 53-108t127-48q39 0 49 2q81 13 124 58t44 98q0 57-37 111t-104 78l-3 2q0 1 10 3t32 10t42 24q90 58 90 153q0 87-68 152t-173 65q-88 0-152-47t-64-120q0-31 20-50t50-19q30 0 50 19t20 50q0 12-3 22t-8 18t-12 13t-13 9t-11 4t-9 3l-5 1q57 50 137 50q60 0 91-58q19-37 19-112v-22q0-104-71-139q-16-7-67-8l-46-1l-3-2q-2-4-2-18q0-20 8-20q31 0 64-5q38-6 68-46t31-124v-8q0-63-38-87q-24-16-52-16q-35 0-65 13t-42 25t-12 13h3q4 1 9 2t11 6t14 7t11 13t8 16t4 22q0 24-16 43t-49 20zM619-643q0-126 63-200t140-74q54 0 77 28t23 62q0 19-11 31t-30 12q-18 0-30-11t-11-30q0-35 36-42q-17-17-48-19q-55 0-91 47q-36 51-36 157l0 3q4-5 7-10q32-47 83-47h3q36 0 63 15q19 11 37 31t31 44q16 38 16 83v14q0 18-4 34q-9 46-50 89t-104 44q-22 0-42-6t-43-24t-40-46t-28-75t-11-110zm167-65q-23 0-40 13t-27 35t-13 44t-5 49q0 64 10 92t29 45q19 14 42 14q39 0 60-29q10-14 14-35t4-82q0-62-4-83t-14-35q-21-28-56-28zM1397-488q0-15 16-22h700q17 8 17 22q0 15-18 22h-697q-18-6-18-22zm0 227t0-14t16-22h700q17 9 17 22t-17 22h-700q-16-8-16-22zm0 199q0-16 18-22h697q18 7 18 22q0 14-17 22h-700q-16-7-16-22zM2731-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q3-4 14-4q10 0 18 7v329l1 330q8 8 14 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h29q24 0 41 0t28-1t17-3t9-2t7-6t6-4v-569z"/><path transform="translate(150.00,84.00) scale(0.012)" fill="blue" d="M505-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM1253 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM2149 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2665 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3296 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM3733-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>Powers of $3$ modulo $7$: $1, 3, 2, 6, 4, 5$, and then $3^6 \equiv 1$ closes the cycle after $p - 1 = 6$ steps.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 94" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="40.0" width="28.0" height="24.0" fill="#eeeeee" stroke="gray" stroke-width="1.8" rx="0"/><path transform="translate(16.98,56.30) scale(0.012)" fill="gray" d="M88 0l0-728l132 0l179 459q6 17 14 41q8 24 17 52q9 29 18 57q8 28 14 52l-20 0q7-23 15-50q8-28 17-57q9-28 18-53q8-25 14-42l177-459l132 0l0 728l-91 0l0-416q0-22 0-51q1-29 1-60q1-32 2-65q1-33 1-63l8 0q-10 33-22 68q-11 35-22 68q-11 32-21 59q-10 27-17 44l-162 416l-81 0l-165-416q-7-17-16-43q-9-26-20-58q-11-32-23-67q-12-36-24-71l9 0q1 27 2 59q0 32 1 64q0 32 1 63q0 30 0 53l0 416zM1202 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28z"/><rect x="40.0" y="40.0" width="28.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(47.02,56.30) scale(0.012)" fill="blue" d="M48-646l0-82l550 0l0 82l-228 0l0 646l-93 0l0-646zM834 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31z"/><rect x="68.0" y="40.0" width="28.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(72.90,56.30) scale(0.012)" fill="blue" d="M224 0l-199-728l95 0l115 447q10 35 18 72q8 37 16 75q8 38 15 78l-12 0q8-40 16-78q7-38 16-75q9-37 18-72l118-447l105 0l117 447q10 35 18 72q9 37 17 75q9 38 16 78l-13 0q8-40 15-78q8-38 17-75q9-37 18-72l114-447l96 0l-199 728l-108 0l-125-461q-12-45-24-98q-11-53-22-122l20 0q-11 65-21 117q-10 51-24 103l-125 461zM1241 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="96.0" y="40.0" width="28.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(102.58,56.30) scale(0.012)" fill="black" d="M48-646l0-82l550 0l0 82l-228 0l0 646l-93 0l0-646zM811-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><rect x="124.0" y="40.0" width="28.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(132.38,56.30) scale(0.012)" fill="blue" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314zM638 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><rect x="152.0" y="40.0" width="28.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(158.78,56.30) scale(0.012)" fill="black" d="M321 13q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28zM872 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><rect x="180.0" y="40.0" width="28.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(186.60,56.30) scale(0.012)" fill="black" d="M321 13q-79 0-137-26q-58-25-90-71q-33-45-37-106l95 0q4 41 28 67q24 27 61 40q37 13 80 13q49 0 88-16q40-17 63-46q23-29 23-68q0-35-20-57q-20-22-53-36q-32-14-71-25l-88-25q-88-25-137-71q-49-46-49-119q0-61 33-107q34-47 90-72q57-25 127-25q72 0 127 25q55 25 87 69q32 44 34 99l-91 0q-6-53-50-82q-45-29-110-29q-47 0-82 15q-35 15-55 42q-20 27-20 61q0 38 24 61q24 23 56 36q33 13 59 21l73 20q29 7 65 21q35 14 67 36q32 23 53 58q21 35 21 86q0 59-31 107q-31 48-90 76q-59 28-143 28zM904 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31z"/><path d="M82.0,38.0 C82.0,16.0 138.0,16.0 138.0,38.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><path d="M54.0,38.0 C54.0,22.0 82.0,22.0 82.0,38.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><path d="M138.0,66.0 C138.0,92.0 54.0,92.0 54.0,66.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><path transform="translate(89.32,14.00) scale(0.012)" fill="blue" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM404 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM646 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1752 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2291 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2912 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/></svg><figcaption>From Monday on, $2$, $4$, $8$, $16$ and more days. The powers of $2$ only ever get to three of the seven days.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="what-you-can-do-with-it"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="30.0" y="26.0" width="36.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(44.09,42.70) scale(0.013)" fill="blue" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><line x1="72.0" y1="38.0" x2="146.0" y2="38.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><rect x="152.0" y="26.0" width="36.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(166.09,42.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="30.0" y="56.0" width="36.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(44.09,72.70) scale(0.013)" fill="blue" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><line x1="72.0" y1="68.0" x2="146.0" y2="68.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><rect x="152.0" y="56.0" width="36.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(166.09,72.70) scale(0.013)" fill="red" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="30.0" y="86.0" width="36.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(44.09,102.70) scale(0.013)" fill="blue" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><line x1="72.0" y1="98.0" x2="146.0" y2="98.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><rect x="152.0" y="86.0" width="36.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(166.09,102.70) scale(0.013)" fill="red" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><path transform="translate(89.42,16.00) scale(0.012)" fill="red" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM404 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM646 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1752 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2291 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3128 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/></svg><figcaption>On the clock with $7$ hours, times $5$ divides by $3$. A third of $6$ is $2$, and a third of $1$ is $5$.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="why-it-holds"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(26.09,23.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="46.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(58.09,23.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="78.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(90.09,23.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="110.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(122.09,23.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="142.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(154.09,23.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="174.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(186.09,23.70) scale(0.013)" fill="black" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="14.0" y="74.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(26.09,89.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="46.0" y="74.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(58.09,89.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="78.0" y="74.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(90.09,89.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="110.0" y="74.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(122.09,89.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="142.0" y="74.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(154.09,89.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="174.0" y="74.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(186.09,89.70) scale(0.013)" fill="black" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><line x1="30.0" y1="31.0" x2="94.0" y2="72.0" stroke="blue" stroke-width="1.1" marker-end="url(#cue-ar-blue)"/><line x1="62.0" y1="31.0" x2="190.0" y2="72.0" stroke="blue" stroke-width="1.1" marker-end="url(#cue-ar-blue)"/><line x1="94.0" y1="31.0" x2="62.0" y2="72.0" stroke="blue" stroke-width="1.1" marker-end="url(#cue-ar-blue)"/><line x1="126.0" y1="31.0" x2="158.0" y2="72.0" stroke="blue" stroke-width="1.1" marker-end="url(#cue-ar-blue)"/><line x1="158.0" y1="31.0" x2="30.0" y2="72.0" stroke="blue" stroke-width="1.1" marker-end="url(#cue-ar-blue)"/><line x1="190.0" y1="31.0" x2="126.0" y2="72.0" stroke="blue" stroke-width="1.1" marker-end="url(#cue-ar-blue)"/></svg><figcaption>Times $3$, and always what is left after dividing by $7$. No two arrows end at the same number.</figcaption></figure>
+<figure class="cue" data-anchor="3" data-section="when-it-is-not-a-prime"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="53.0" y1="30.0" x2="165.0" y2="30.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="40.0" cy="30.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(36.32,34.70) scale(0.013)" fill="blue" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><line x1="180.0" y1="43.0" x2="180.0" y2="73.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="180.0" cy="30.0" r="13.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(175.97,34.70) scale(0.013)" fill="red" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><line x1="167.0" y1="88.0" x2="55.0" y2="88.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="180.0" cy="88.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(175.98,92.70) scale(0.013)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="40.0" y1="75.0" x2="40.0" y2="45.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="40.0" cy="88.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(37.35,92.70) scale(0.013)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(89.58,63.00) scale(0.012)" fill="blue" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM404 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM646 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1752 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2291 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2935 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/></svg><figcaption>The last digits of the powers of $7$. After $222$ steps you are at $9$.</figcaption></figure>
 </aside>
 </article>
       </div>

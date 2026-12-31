@@ -1,6 +1,10 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's three machines in all orders, the deadlines of the demo, the two repairs, and the coins
+    const shop = [{ p: 1, w: 1, d: 6 }, { p: 2, w: 3, d: 4 }, { p: 3, w: 4, d: 3 }];
+    ok([[0, 1, 2], [2, 1, 0], [1, 2, 0]].map(o => C.weightedCompletion(o, shop)).join() === '34,33,32' && C.smithOrder(shop).join('') === '120' && C.bestOrder(shop, C.weightedCompletion).cost === 32, 'the workshop');
+    ok(C.eddOrder(shop).join('') === '210' && C.maxLateness([2, 1, 0], shop) === 1 && C.smithOrder([{ p: 4, w: 6 }, { p: 1, w: 1 }]).join('') === '01', 'deadlines');
     let trials = 0, sptWorse = 0, heavyWorse = 0;
     for (let t = 0; t < 2000; t++) {
         const n = 1 + R(7), jobs = Array.from({ length: n }, () => ({ p: 1 + R(10), w: 1 + R(10), d: R(40) }));

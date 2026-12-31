@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the small triangle: its three terms, its area, and its dots
+    const small = [[1, 1], [4, 1], [1, 3]], terms = small.map(([x, y], i) => { const [u, v] = small[(i + 1) % 3]; return x * v - u * y; });
+    ok(terms.join() === '-3,11,-2' && C.signedArea(small) === 3 && C.latticeCounts(small).interior === 1 && C.latticeCounts(small).boundary === 6 && C.pointInPolygon(small, [2, 2]) === 1 && C.signedArea(small.slice().reverse()) === -3, 'the small triangle ' + JSON.stringify(C.latticeCounts(small)));
     // random simple lattice polygons: a star-shaped polygon around a centre, vertices sorted by angle
     for (let t = 0; t < 300; t++) {
         const n = 3 + R(8), cx = 10, cy = 10;

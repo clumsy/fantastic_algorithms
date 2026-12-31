@@ -1,6 +1,10 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's six numbers, its birthdays, and how long random numbers last
+    const run = C.divisibleRun([4, 9, 1, 7, 5, 3]); ok(JSON.stringify(run).includes('3') && JSON.stringify(run).includes('5'), 'six numbers ' + JSON.stringify(run));
+    ok([10, 23, 40, 57].map(k => Math.round(100 * C.collisionProbability(k, 365))).join() === '12,51,89,99' && 23 * 22 / 2 === 253 && 57 * 56 / 2 === 1596, 'birthdays');
+    ok(Math.round(Math.sqrt(2 * Math.log(2) * 2 ** 32) / 1000) === 77 && Math.round(Math.sqrt(2 * Math.log(2) * 2 ** 64) / 1e9) === 5 && String(2n ** 128n).length === 39, 'random numbers');
     // a run with sum divisible by n always exists and is found
     for (let t = 0; t < 2000; t++) {
         const n = 1 + R(60), a = Array.from({ length: n }, () => R(2001) - 1000), r = C.divisibleRun(a);

@@ -1,6 +1,11 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's seven keys in order: who is at the top, how many levels, and how many moves; the key in the middle; the thinnest trees
+    let seven = null; const st7 = { rotations: 0 }, tops = []; for (let k = 1; k <= 7; k++) { seven = C.avlInsert(seven, k, st7); tops.push(seven.key + '' + seven.h + st7.rotations); }
+    ok(tops.join(' ') === '110 120 221 231 232 433 434', 'seven keys ' + tops);
+    let mid = null; const st3 = { rotations: 0 }; for (const k of [1, 3, 2]) mid = C.avlInsert(mid, k, st3); ok(mid.key === 2 && st3.rotations === 2, 'the key in the middle');
+    const thin = [1, 2]; while (thin[thin.length - 1] <= 1e6) thin.push(thin[thin.length - 1] + thin[thin.length - 2] + 1); ok(thin.slice(2, 7).join() === '4,7,12,20,33' && thin.length - 1 === 28, 'the thinnest trees ' + thin.length);
     const check = t => {                          // returns [height, size, min, max]; checks order, heights, balance, sizes
         if (!t) return [0, 0, Infinity, -Infinity];
         const [hl, sl, minl, maxl] = check(t.left), [hr, sr, minr, maxr] = check(t.right);

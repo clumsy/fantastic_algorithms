@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's product with two decimal zeros, digit by digit and at once
+    ok(4500 % 97 === 38 && 7800 % 97 === 40 && 1520 + 40 * 97 === 5400 && 54 + 18 * 97 === 1800 && 45 * 78 % 97 === 18, '45 * 78 modulo 97');
+    ok((1520 / 10 + 4 * 97) / 10 === 54 && 67 * 97 % 100 === 99 && 20 * 67 % 100 === 40, 'how many to add');
     const rb = bits => { let x = 0n; for (let i = 0; i < bits; i += 30) x = (x << 30n) | BigInt(R(2 ** 30)); return x & ((1n << BigInt(bits)) - 1n); };
     const oddMod = bits => rb(bits) | (1n << BigInt(bits - 1)) | 1n;
     // n' and the Hensel lifting

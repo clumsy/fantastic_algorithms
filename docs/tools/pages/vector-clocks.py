@@ -2,66 +2,79 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Ann's message is stamped $10$:$02$ and Bob's $10$:$01$. Had Ann read Bob's
-when she wrote hers? The times don't tell you. Perhaps her clock is fast, or
-perhaps his message was still on its way. It would be better if she wrote below
-it which messages she had already seen. That is a vector clock.</p>
-<p>This post describes logical clocks: Lamport clocks and vector clocks, the ways a distributed system orders events
-without a shared clock. Machines' clocks drift and messages take unpredictable time, so wall-clock timestamps cannot
-say whether one update caused another or whether two happened independently.</p>
-<p>Leslie Lamport's 1978 paper defined the
-order that matters, <em>happened before</em>, and a counter that respects it; Colin Fidge and Friedemann Mattern
-showed in 1988 that one counter per process captures it exactly. Amazon's Dynamo and the Riak database use version vectors,
-a form of vector clocks, to find conflicting writes, and chat systems use them to
-show a reply only after the message it answers.</p>
-<p>I like them because "when did this happen?" turns out to have no good
-answer, and "what could this have known about?" has an exact one.</p>
+<p>Ann's message is stamped $10$:$02$ and Bob's $10$:$01$. Had Ann read Bob's when she wrote hers? The times don't tell you. Perhaps her clock is fast, or perhaps his message was still on its way. It would be better if she wrote below it which messages she
+had already seen. That is a vector clock.</p>
+<p>Computers that work together have the same trouble. Two of them change the same shopping cart at the same time. Has one seen the change of the other, so that the newer one counts? Or do they know nothing of each other, and somebody has to put the two together?</p>
+<p>Leslie Lamport asked this question in 1978. Colin Fidge and Friedemann Mattern found the full answer in 1988.</p>
+<p>I like it because "when was that?" has no good answer, and "what did they know?" has an exact one.</p>
 
-<h3 id="happened-before">Happened Before</h3>
-<p>Event $a$ happened before event $b$, written $a \to b$, if they are on the same process and $a$ came first, or $a$ sends a
-message and $b$ receives it, or a chain of such steps leads from $a$ to $b$. Otherwise neither could have influenced the
-other, and they are <em>concurrent</em>. In a diagram with one line per process and arrows for messages, $a \to b$
-exactly when a path runs forward in time from $a$ to $b$:</p>
-<img src="img/spacetime.svg" alt="three processes as horizontal lines with events labelled by their vector clocks; a message from P1 at [2,0,0] reaches P2 at [2,1,0], and one from P3 at [0,0,2] reaches P2 at [2,2,2]; the events [2,1,0] on P2 and [0,0,1] on P3 are red: concurrent" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="three-friends">Three Friends</h3>
+<p>Ann, Bob and Cem write to each other. Everybody keeps three numbers, one for each person, and all start at $0$. There are two rules:</p>
+<ul>
+<li>Whatever you do, add one to your own number. Write all three numbers on every message.</li>
+<li>When a message comes, first take the larger number in each place, yours or the one on the message. Then count the reading itself.</li>
+</ul>
+<table class="steps words">
+<thead><tr><th>what happens</th><th>Ann</th><th>Bob</th><th>Cem</th></tr></thead>
+<tbody>
+<tr><td>Ann: "Pizza tonight?"</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>Bob reads it</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>Bob: "Yes!"</td><td class="result">1</td><td class="result">2</td><td class="result">0</td></tr>
+<tr><td>Cem: "Who has my bike?"</td><td class="result">0</td><td class="result">0</td><td class="result">1</td></tr>
+<tr><td>Cem reads Bob's</td><td>1</td><td>2</td><td>2</td></tr>
+</tbody>
+</table>
+<p><b>Had Bob read Ann's message?</b> His "Yes!" has $1, 2, 0$ and hers has $1, 0, 0$. He is ahead or equal in every place. So he knew it.</p>
+<p><b>And had Cem read Bob's when he asked for his bike?</b> He has $0, 0, 1$ and Bob has $1, 2, 0$. In the third place Cem is ahead, and in the others Bob. Each knows something that the other doesn't. So neither had read the other, and it makes no sense to ask who was first:</p>
+<img src="img/spacetime.svg" alt="three lines for Ann, Bob and Cem with dots for what they do and the three numbers at each: Ann 1 0 0; Bob 1 1 0 and 1 2 0; Cem 0 0 1 and 1 2 2; arrows for the messages from Ann to Bob and from Bob to Cem; Bob's 1 2 0 and Cem's 0 0 1 are red, because neither knew of the other" style="display: block; width: 90%; margin: 2em auto;"/>
 
-<h3 id="lamport-clocks">Lamport Clocks</h3>
-<p>Every process keeps a counter. It adds one before each event, attaches the counter to every message it sends, and on
-receiving a message first sets its counter to the larger of its own and the message's. Then $a \to b$ implies
-$L(a) < L(b)$, because every step along a path increases the counter.</p>
-<p>The converse fails: concurrent events get different
-numbers too, so a smaller Lamport time does not mean an event could have influenced another. In the demo's tests, $87\%$ of
-concurrent pairs had different Lamport times. Lamport clocks are still useful, because ordering events by $(L, \text{process})$
-gives a total order that agrees with causality, which is what mutual exclusion and replicated state machines need.</p>
+<h3 id="happened-before">What "Before" Means</h3>
+<p>Put your finger on a dot in the picture. You may move it to the right along a line, and along an arrow. All the dots that you can reach come after it. They can know of it. All the dots from which you can reach it come before.</p>
+<p>And there are dots that you can't reach in either direction. They are called concurrent. That doesn't mean that they happened at the same moment. It means that neither can have had anything to do with the other.</p>
+<p>The three numbers say exactly this. The number in Bob's place tells how many things of Bob you can know of. If your three numbers are at least as large everywhere, you know all that the other one knew.</p>
 
-<h3 id="vector-clocks">Vector Clocks</h3>
-<p>Every process keeps a vector with one counter per process. It increments its own entry before each event, sends its whole
-vector with each message, and on receiving takes the entrywise maximum before incrementing. Entry $j$ of an event's vector
-is then the number of events on process $j$ that happened before it or are it: the event's entire causal past, summarised.</p>
-<p>In the diagram, $[2, 1, 0]$ and $[2, 2, 2]$ are in order, since the second is at least as large everywhere. But
-$[2, 1, 0]$ and $[0, 0, 1]$ are each ahead in some entry, so neither knew of the other.</p>
-<p>
-Comparing entrywise, $V(a) \le V(b)$ in every entry and $V(a) \ne V(b)$ holds exactly when $a \to b$, and two events are
-concurrent exactly when each vector is larger in some entry. The demo's code checked this against reachability in the
-diagram for $213{,}620$ pairs of events in random runs.</p>
-<p>The cost is $n$ counters per message for $n$ processes. Systems with many clients use version vectors indexed by replica
-instead, with dotted version vectors to tell a client's overwritten value from a concurrent one, and prune entries for
-replicas that have left. Causal delivery uses vectors that count sends only: a message is delivered when its sender's entry
-is one more than what has been delivered from that sender and every other entry is already covered.</p>
+<h3 id="lamport-clocks">Is One Number Enough?</h3>
+<p>Lamport first tried it with a single number. Add one for everything that you do. When a message comes, take the larger of the two numbers and add one. Then Ann's question has $1$, Bob's answer $3$, and Cem's bike $1$.</p>
+<p><b>It is right in one direction.</b> Whatever comes after something else has a larger number.</p>
+<p><b>But you can't turn it round.</b> The bike has $1$ and Bob's answer has $3$, and still Bob's answer has nothing to do with the bike.</p>
+<p><b>Often it is all you need.</b> If you only want an order that everybody agrees on, sort by this number, and by name if two are equal. Then every computer does the same things in the same order. It just isn't the order in which they really happened, and nobody can know
+that one.</p>
+
+<h3 id="what-you-do-with-it">What You Do with It</h3>
+<p><b>Find conflicts.</b> You put milk into the shopping cart on your phone, without a connection, and your wife puts bread into it at home. Later both versions meet. If one of them is ahead in every place, take that one, because it contains the other. If not, put both together. Amazon
+built its shopping cart like this. <a href="../crdts/index.html">CRDTs</a> are data that can always be put together.</p>
+<p><b>Don't show the answer before the question.</b> Bob's "Yes!" gets to Cem before Ann's "Pizza tonight?". The numbers say that Bob had read one message of Ann that Cem doesn't have. So the program waits for it.</p>
+<p><b>Find a bug.</b> Two parts of a program use the same data. If neither access comes before the other, sometimes one will be first and sometimes the other. Tools look for such places with vector clocks.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The list gets long.</b> With a thousand people every message carries a thousand numbers. So count the few servers and not the many users.</p>
+<p><b>People come and go.</b> Somebody who has left still has a place in the list. You have to clear up now and then, and be sure that nobody needs the number any more.</p>
+<p><b>It doesn't tell you who is right.</b> It only tells you that there is a conflict. What to do then depends on what you store.</p>
+<p><b>Can't you just take the time?</b> Many databases do, and the last one wins. It is simple. But if one clock is a second fast, its changes win against newer ones, and something gets lost without anybody noticing.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>on local event at p:   V[p] <- V[p] + 1
-on send at p:          V[p] <- V[p] + 1; attach V to the message
-on receive of W at p:  V <- max(V, W) entrywise; V[p] <- V[p] + 1
+<pre><code># V has one number for each of us, all 0 at first
+do something:
+  V[me] <- V[me] + 1
 
-compare(A, B):
-  if A <= B entrywise and A != B: A happened before B
-  if B <= A entrywise and A != B: B happened before A
-  otherwise:                      concurrent
+send a message:
+  V[me] <- V[me] + 1
+  write V on it
+
+read a message with W on it:
+  V <- the larger of V and W in each place
+  V[me] <- V[me] + 1
+
+compare(A, B) {
+  if A &lt;= B in every place and A != B: A was before B
+  if B &lt;= A in every place and A != B: B was before A
+  otherwise neither knew of the other
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Generate a random run of three or four processes. Click an event: its past is coloured blue, its future orange, and the
-events concurrent with it stay grey. Each label is the event's vector clock, with its Lamport time after the slash.</p>
+<p>Three or four people write to each other at random. Click on a dot. Blue is all that it can know of, and orange all that can know of it. The gray ones have nothing to do
+with it. Behind the slash is the single number of Lamport.</p>
 '''
 demo_js = ESC + r'''
 
@@ -81,13 +94,13 @@ function vcDraw() {
     document.getElementById('vcfig').innerHTML = svg + '</svg>';
     if (vcSel >= 0) {
         const e = events[vcSel], past = events.filter(x => hb[x.id].has(vcSel)).length, fut = hb[vcSel].size, conc = events.length - 1 - past - fut, lam = events.filter(x => x.id !== vcSel && !hb[x.id].has(vcSel) && !hb[vcSel].has(x.id) && x.lam < e.lam).length;
-        document.getElementById('vcnote').textContent = 'Event [' + e.vec.join(', ') + '] on P' + (e.p + 1) + ': ' + past + ' events in its past, ' + fut + ' in its future, ' + conc + ' concurrent, of which ' + lam + ' have a smaller Lamport time.';
-    } else document.getElementById('vcnote').textContent = events.length + ' events. Click one.';
+        document.getElementById('vcnote').textContent = 'Event [' + e.vec.join(', ') + '] of person ' + (e.p + 1) + ': it can know of ' + past + ' others, and ' + fut + ' can know of it. ' + conc + ' have nothing to do with it, and still ' + lam + ' of these have a smaller Lamport number.';
+    } else document.getElementById('vcnote').textContent = events.length + ' dots. Click on one.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <button onClick="vcNew(3)">3 processes</button> <button onClick="vcNew(4)">4 processes</button>
+  <button onClick="vcNew(3)">3 people</button> <button onClick="vcNew(4)">4 people</button>
   <div id="vcfig"></div>
   <p id="vcnote"></p>
 </div>'''

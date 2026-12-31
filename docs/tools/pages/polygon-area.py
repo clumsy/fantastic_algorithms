@@ -2,131 +2,106 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You click on a map, and the program knows which country you meant. How
-large is that country, and how does the program know that the click was
-inside, when a border is nothing but a list of corners? One loop over
-the corners answers either question.</p>
-<p>This post describes three small polygon formulas: the
-<em>shoelace formula</em> for the area of any simple polygon from its
-vertices, <em>Pick's theorem</em> relating the area of a polygon on a
-grid to the grid points it contains, and the <em>crossing-number
-test</em> for whether a point lies inside. Each is a single loop over
-the edges. Surveyors used the shoelace formula on plots of land long
-before computers, and the point test is how a map decides which region a
-click falls in. I'm fond of them because they turn geometry into
-bookkeeping.</p>
+<p>You click on a map, and the program knows which country you meant. How large is that country, and how does the program know that the click was inside, when a border is nothing but a list of
+corners? One loop over the corners answers either question.</p>
+<p>Surveyors measured fields like this long before there were computers. Today it runs in maps, in games and in every program for drawing.</p>
+<p>I like it because geometry turns into bookkeeping.</p>
 
-<h3 id="the-shoelace-formula">The Shoelace Formula</h3>
-<p>For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
-$$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i), $$
-with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Each term is twice the signed
-area of the triangle from the origin to one edge. Triangles over the
-polygon count positively, the parts outside cancel, and the sign of $A$
-tells the orientation: positive for counter-clockwise vertices. The
-cross products written out in a column look like the lacing of a shoe,
-hence the name.</p>
-<p>Take the triangle $(1, 1), (4, 1), (1, 3)$. The three terms are
-$1 \cdot 1 - 4 \cdot 1 = -3$, then $4 \cdot 3 - 1 \cdot 1 = 11$, and
-$1 \cdot 1 - 1 \cdot 3 = -2$. They add up to $6$, and half of that is
-$3$, as it should be for legs of $3$ and $2$. The negative terms took
-away what lies between the triangle and the origin.</p>
+<h3 id="the-shoelace-formula">A Small Triangle</h3>
+<p>Take the triangle with the corners $(1, 1)$, $(4, 1)$ and $(1, 3)$. Its sides are $3$ and $2$ long, so its area is $3$. Now find that out from the corners alone.</p>
+<p>Go round along the edges. At each one multiply crosswise, the first $x$ with the second $y$ and the second $x$ with the first $y$, and take the difference:</p>
+<table class="steps">
+<thead><tr><th>from</th><th>to</th><th>crosswise</th><th></th></tr></thead>
+<tbody>
+<tr><td>(1, 1)</td><td>(4, 1)</td><td>1 − 4</td><td>−3</td></tr>
+<tr><td>(4, 1)</td><td>(1, 3)</td><td>12 − 1</td><td>11</td></tr>
+<tr><td>(1, 3)</td><td>(1, 1)</td><td>1 − 3</td><td>−2</td></tr>
+<tr><td></td><td></td><td></td><td class="result">6</td></tr>
+</tbody>
+</table>
+<p>Half of $6$ is $3$. This works for every polygon, however many corners it has and however crooked it is, as long as its border doesn't cross itself.</p>
+<p><b>Why does it work?</b> Each edge makes a triangle with the point $(0, 0)$, and the number in the last column is twice its area. If the edge runs to the left as seen from there, it counts as positive, otherwise as
+negative. The $11$ is too much, because this triangle reaches down to $(0, 0)$. The $-3$ and the $-2$ take away exactly what lies outside.</p>
+<p><b>In general</b> for the corners $(x_1, y_1), \ldots, (x_n, y_n)$, and with the first one again after the last,
+$$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i). $$
+If you write the corners below each other, the products cross like the laces of a shoe. So it is called the shoelace formula.</p>
+<p><b>The sign tells you the direction.</b> If you list the corners clockwise, the result is negative. Many programs use that to find out which side is inside.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>The shoelace formula can also be read with trapezoids instead of
-triangles. Drop each edge straight down to the $x$-axis and it outlines a
-trapezoid of area $(x_1 - x_2)(y_1 + y_2)/2$, with a sign. Walking round
-anticlockwise, the edges along the top run leftwards and their trapezoids
-count as positive. The edges along the bottom run rightwards and theirs
-count as negative. What the top edges cover minus what the bottom edges
-cover is the polygon. Multiplying out one trapezoid gives
-$(x_1 - x_2)(y_1 + y_2) = x_1 y_1 - x_2 y_2 + (x_1 y_2 - x_2 y_1)$. Round the loop every vertex is the end of one
-edge and the start of the next, so each $x_i y_i$ appears once with each sign and cancels, and what is left is
-the shoelace sum term by term.
-Surveyors used this form to compute the area of a field from the offsets of
-its corners from a straight base line:</p>
-<img src="img/trapezoids.svg" alt="the example hexagon twice: on the left the trapezoids under its top edges, total 54.5, in blue; on the right the trapezoids under its bottom edges, total 17.5, in red; 54.5 minus 17.5 = 37 is the area" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Surveyors stretch a straight line past a field and measure how far each corner is from it. Between two corners lies a strip that reaches from the line to the edge. Add up the strips below the far edges, take away the
+strips below the near ones, and the field is left:</p>
+<img src="img/trapezoids.svg" alt="the example hexagon twice: on the left the trapezoids under its top edges, total 54.5, in blue; on the right the trapezoids under its bottom edges, total 17.5, in red; 54.5 minus 17.5 = 37 is the area" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>If you multiply out the area of each strip and add them all up, most of it cancels. The shoelace formula is left.</p>
 
-<h3 id="picks-theorem">Pick's Theorem</h3>
-<p>If every vertex has integer coordinates, the area is determined by
-counting grid points: with $I$ points strictly inside and $B$ on the
-boundary,
+<h3 id="inside-or-outside">Inside or Outside?</h3>
+<p>Stand in a field and walk straight ahead, counting the fences you climb. Far away you are certainly outside, and every fence takes you from inside to outside or back. An odd number of fences means that you started
+inside.</p>
+<p>A program does the same. It sends a ray from the point to the right and counts the edges that it meets.</p>
+<p><b>The ray may hit a corner.</b> There two edges meet, and you might count twice. So count an edge only if one of its ends is above the ray and the other is not. If the border really crosses there, exactly one of the two
+counts. If it only touches the ray, none or both do, and the answer stays right.</p>
+<p><b>And on the border?</b> Then nobody can say whether it is inside. Decide what you want, and check it separately.</p>
+<p><b>If you ask often,</b> looking at every corner each time is slow. First check whether the point is inside the smallest box around the polygon. Most clicks are already out then. If the polygon has no dents,
+<a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> is faster.</p>
+
+<h3 id="picks-theorem">Counting Dots</h3>
+<p>If all the corners lie on squared paper, there is a third way. Count the dots inside and the dots on the border. Take the first number, add half of the second and take away one:
 $$ A = I + \frac{B}{2} - 1. $$
-An edge from $(x_1, y_1)$ to $(x_2, y_2)$ passes through $\gcd(|x_2 -
-x_1|, |y_2 - y_1|)$ grid points, not counting one end, so $B$ is a sum
-of gcds, and $I$ follows from the area without visiting a single
-interior point:</p>
-<div id="pgfig"><img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37" style="display: block; width: 50%; margin: 2em auto;"/></div>
-<p>Step through the shoelace sum: each edge adds the signed area of
-the triangle it makes with the origin, shaded blue when added and red
-when subtracted. Drag the corners, click to add one, double-click to
-remove one.</p>
+The small triangle has one dot inside, $(2, 2)$. On its border there are $6$. So its area is $1 + 3 - 1 = 3$. This is Pick's theorem.</p>
+<p><b>You can also turn it round.</b> You know the area, and the dots on an edge you can count with a greatest common divisor. Then you know how many dots are inside without looking at a single one:</p>
+<div id="pgfig"><img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37"/></div>
+<p>Step through the sum. A blue triangle is added and a red one is taken away. Drag the corners, click to add one, and double-click to remove one.</p>
 
-<h3 id="picks-theorem-by-angles">Alternative Intuition for Pick's Theorem</h3>
-<p>Pick's formula comes from counting angles. Give every lattice point of
-the polygon the fraction of a full turn that the polygon fills around it:
-$1$ for a point inside, $\frac12$ for a point in the middle of an edge,
-and the corner's angle divided by $360°$ at a corner. These weights add up
-when two polygons are glued along an edge, just like areas. A lattice
-triangle with no other lattice points has angles adding up to $180°$, so
-weight $\frac12$. It also has area $\frac12$, because two copies of it form a
-parallelogram that tiles the plane with one lattice point per tile. Cut
-any lattice polygon into such triangles and its area equals its total
-weight. The $n$ corners of a polygon have angles that add up to
-$(n - 2) \cdot 180°$, so with $B$ boundary points the total is
-$I + \frac{B - n}{2} + \frac{n - 2}{2} = I + \frac{B}{2} - 1$:</p>
-<img src="img/angles.svg" alt="the lattice hexagon with each lattice point's share of a full turn drawn as a wedge: 34 interior points with full circles in blue, 2 points on edges with half circles in orange, and the 6 corners with their angles in red, adding up to 4 times 180 degrees; 34 + 2/2 + 4/2 = 37, the area" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="picks-theorem-by-angles">Why the Dots Know the Area</h3>
+<p>Let every dot stand for the part of a full turn that the polygon fills around it. A dot inside counts $1$. A dot in the middle of an edge counts $\frac{1}{2}$. At a corner it is the angle divided by $360$ degrees. If you glue two
+polygons together, these numbers add up, just like areas:</p>
+<img src="img/angles.svg" alt="the lattice hexagon with each lattice point's share of a full turn drawn as a wedge: 34 interior points with full circles in blue, 2 points on edges with half circles in orange, and the 6 corners with their angles in red, adding up to 4 times 180 degrees; 34 + 2/2 + 4/2 = 37, the area" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Now cut the polygon into the smallest triangles that there are, without any other dots. Each has the area $\frac{1}{2}$. Its three angles are half a turn together, so its dots count $\frac{1}{2}$ too. So the sum of all the dots is the
+area. The $-1$ comes from the corners, whose angles are always one full turn less than if they lay on straight edges.</p>
 
 <h3 id="in-three-dimensions">In Three Dimensions</h3>
-<p>The same sum gives the volume of a polyhedron. Cut each face into triangles $a, b, c$, ordered
-counter-clockwise as seen from outside, and join each triangle to the origin. That makes a tetrahedron of signed
-volume $a \cdot (b \times c) / 6$, positive when the triangle faces away from the origin, so
-$$ V = \frac{1}{6} \sum_{\text{triangles } (a, b, c)} a \cdot (b \times c). \tag{1} $$
-As with the triangles of the shoelace formula, the tetrahedra outside the solid cancel. For the box
-$[0, 2] \times [0, 3] \times [0, 4]$ the three faces through the origin give flat tetrahedra, and each of the
-other three faces is the base of a pyramid with its tip at the origin. The face $x = 2$ is a $3 \times 4$
-rectangle at height $2$, a pyramid of volume $12 \cdot 2 / 3 = 8$. The faces $y = 3$ and $z = 4$ give $8$ each,
-and $8 + 8 + 8 = 24 = 2 \cdot 3 \cdot 4$. Pick's theorem has no such extension. Reeve's tetrahedra, with corners
-$(0, 0, 0)$, $(1, 0, 0)$, $(0, 1, 0)$ and $(1, 1, r)$, have no lattice points besides their corners for any
-$r \ge 1$, yet their volume is $r / 6$ by (1). So no count of the points inside and on the boundary gives the
-volume of a lattice polyhedron. The demo's code checks (1) on random boxes, moved anywhere in space, and on
-Reeve's tetrahedra.</p>
-
-<h3 id="inside-or-outside">Inside or Outside</h3>
-<p>Stand in a field and walk straight ahead, counting the fences you
-climb. Far away you are certainly outside, and every fence takes you
-from inside to outside or back. An odd number of fences means that you
-started inside.</p>
-<p>So to test a point, cast a ray from it to the right and count how many
-edges cross it: odd means inside, even means outside. Counting an edge
-only when one end is strictly above the ray and the other is not makes
-the count right when the ray passes exactly through a vertex. Points on
-the boundary are reported separately, by checking whether they lie on an
-edge. The test works for any simple polygon, convex or not, in $O(n)$
-time. The demo's test checks Pick's count against the crossing test at
-every grid point of $300$ random polygons.</p>
+<p>The volume of a body works in the same way. Cut its surface into triangles, join each to the point $(0, 0, 0)$, and add up the small pyramids, with a minus for those that lie outside. This is how a program for 3D
+printing knows how much material it needs.</p>
+<p>For a box of $2$ by $3$ by $4$ in the corner of the room, the three faces that touch the corner give nothing. Each of the three others is the base of a pyramid with the volume $8$. Together that is $24$.</p>
+<p>Counting dots doesn't work here. There are thin bodies with dots only at their four corners, and their volume can be anything.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>area(P) = 1/2 * sum over edges (a, b) of (a.x * b.y - b.x * a.y)
-volume(faces) = 1/6 * sum over triangles (a, b, c) of a . (b x c)   # faces seen counter-clockwise from outside
-
-inside(P, p) {
-  c <- false
-  for each edge (a, b) {
-    if p lies on segment ab then return "on the boundary"
-    if (a.y > p.y) != (b.y > p.y) and p.x < x where the edge meets the line y = p.y:
-      c <- not c
+<pre><code>area(corners) {
+  sum <- 0
+  for each edge from a to b {
+    sum <- sum + a.x * b.y - b.x * a.y
   }
-  return c
+  return sum / 2       # negative: clockwise
+}
+
+inside(corners, p) {
+  odd <- false
+  for each edge from a to b {
+    if p is on it: return "on the border"
+    if one of a, b is above p and the other is not
+       and the edge meets the ray to the right of p {
+      odd <- not odd
+    }
+  }
+  return odd
+}
+
+# all corners on squared paper
+dots_inside(corners) {
+  B <- 0
+  for each edge from a to b {
+    B <- B + gcd(|b.x - a.x|, |b.y - a.y|)
+  }
+  return |area| - B / 2 + 1
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Click grid points to add vertices in order. The polygon closes
-itself; interior points are blue and boundary points red.</p>
+<p>Click on dots to draw a polygon of your own. Dots inside are blue, and dots on the border are red. What happens to the numbers if the
+border crosses itself?</p>
 '''
 demo_js = ESC + r'''
 
-const PG_CODE = ['A <- 0', 'for each edge (a, b): A <- A + (a.x * b.y - b.x * a.y) / 2', 'Pick: I = |A| - B/2 + 1, with B a sum of gcds'];
+const PG_CODE = ['A <- 0', 'for each edge (a, b): A <- A + (a.x * b.y - b.x * a.y) / 2', 'dots inside: |A| - B/2 + 1'];
 const pgFigV = [[1, 2], [8, 3], [9, 7], [5, 6], [3, 9], [0, 6]];
 let pgPlayer = null;
 function pgFigDraw(f) {
@@ -166,10 +141,10 @@ function pgDraw() {
         if (r === 1) I++; if (r === 0) B++;
         svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (r === -1 ? 1.5 : 3) + '" fill="' + (r === 1 ? 'blue' : r === 0 ? 'red' : '#bbb') + '"/>';
     }
-    let info = 'Click to add vertices.';
+    let info = 'Click on the dots.';
     if (pgV.length >= 3) {
         const a = signedArea(pgV), L = latticeCounts(pgV);
-        info = 'Signed area ' + a + ' (' + (a > 0 ? 'counter-clockwise' : a < 0 ? 'clockwise' : 'degenerate') + '). Counted: I = ' + I + ', B = ' + B + '. Pick predicts I = ' + L.interior + ' from the area and B = ' + L.boundary + ' from gcds' + (I === L.interior && B === L.boundary ? '.' : ', which differ: the polygon crosses itself, and the formulas need a simple polygon.');
+        info = 'The formula gives ' + a + (a < 0 ? ', so you went clockwise' : '') + '. There are ' + I + ' dots inside and ' + B + ' on the border. From the area there should be ' + L.interior + ' and ' + L.boundary + (I === L.interior && B === L.boundary ? '.' : '. They differ, because the border crosses itself.');
     }
     document.getElementById('pgout').innerHTML = svg + '</svg><p>' + info + '</p>';
     document.getElementById('pgsvg').addEventListener('click', ev => {

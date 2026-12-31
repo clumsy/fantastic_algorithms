@@ -1,6 +1,13 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's three rounds, its table of the small poker and how fast it gets better
+    const pts = [[0, -1, 1], [1, 0, -1], [-1, 1, 0]], notes = [0, 0, 0], seen = [];
+    for (const [me, other] of [[0, 1], [2, 0], [1, 1]]) { for (let k = 0; k < 3; k++) notes[k] += pts[k][other] - pts[me][other]; seen.push(notes.join(' ')); }
+    ok(seen.join() === '0 1 2,1 3 2,0 3 3' && C.regretMatch([0, 1, 2]).map(p => p.toFixed(3)).join() === '0.000,0.333,0.667', 'three rounds ' + seen);
+    const s4 = C.kuhnCFR(10000), pc = k => Math.round(100 * s4[k]);
+    ok(['0', '1', '2', '0b', '1b', '2b'].map(pc).join() === '22,0,67,0,34,100', 'the small poker ' + ['0', '1', '2', '0b', '1b', '2b'].map(pc));
+    ok([10, 100, 1000, 10000].map(T => C.kuhnExploitability(C.kuhnCFR(T)).toPrecision(2)).join() === '0.091,0.023,0.0065,0.0015' && Object.keys(s4).length === 12, 'how fast');
     // rock-paper-scissors: the average strategy tends to 1/3 each, and the duality gap to 0
     const rps = C.solveMatrixGame([[0, -1, 1], [1, 0, -1], [-1, 1, 0]], 20000);
     ok(rps.x.every(p => Math.abs(p - 1 / 3) < 0.01) && rps.gap < 0.01, 'RPS ' + rps.x + ' gap ' + rps.gap);

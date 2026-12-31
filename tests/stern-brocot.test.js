@@ -1,6 +1,11 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's leap years: the way to 8/33, where it turns, and how long each calendar is right
+    let lo = [0, 1], hi = [1, 1]; const tried = []; for (let k = 0; k < 11; k++) { const m = [lo[0] + hi[0], lo[1] + hi[1]]; tried.push(m.join('/')); if (m[0] / m[1] > 0.2422) hi = m; else lo = m; }
+    ok(tried.join(' ') === '1/2 1/3 1/4 1/5 2/9 3/13 4/17 5/21 6/25 7/29 8/33' && C.continuedFraction(2422n, 10000n).slice(0, 4).join() === '0,4,7,1', 'leap years ' + tried);
+    ok([1 / 4, 8 / 33, 97 / 400].map(f => Math.round(1 / Math.abs(f - 0.2422))).join() === '128,4459,3333', 'how long each is right');
+    ok(C.convergents(C.continuedFraction(BigInt(Math.round(Math.log2(1.5) * 1e12)), 10n ** 12n)).slice(3, 6).map(String).join(' ') === '3,5 7,12 24,41', 'a fifth');
     const gcd = (a, b) => b ? gcd(b, a % b) : a;
     // continued fractions and convergents rebuild the fraction
     for (let t = 0; t < 2000; t++) {

@@ -3,6 +3,11 @@ module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
     const valid = (a, less) => a.every((x, i) => i === 0 || !less(x, a[(i - 1) >> 1]));
     let ops = 0;
+    // the post's six patients: how each one climbs, what happens when the first is called in, and the whole room at once
+    const room = new C.BinaryHeap(), log = [];
+    for (const x of [4, 2, 7, 1, 5, 6]) { room.trace = []; room.push(x); log.push((room.trace.length - 1) + ':' + room.a.join(' ')); }
+    ok(log.join(', ') === '0:4, 1:2 4, 0:2 4 7, 2:1 2 7 4, 0:1 2 7 4 5, 1:1 2 6 4 5 7', 'six patients ' + log);
+    ok(new C.BinaryHeap(undefined, [4, 2, 7, 1, 5, 6]).a.join(' ') === '1 2 6 4 5 7' && room.pop() === 1 && room.a.join(' ') === '2 4 6 7 5', 'called in, and all at once');
     // random pushes and pops against a sorted array
     for (let t = 0; t < 400; t++) {
         const h = new C.BinaryHeap(), ref = [];

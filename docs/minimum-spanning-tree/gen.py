@@ -1,8 +1,8 @@
-"""cut: a weighted graph of 7 vertices, its minimum spanning tree in red, and one cut (the shaded side against the
-rest) whose lightest crossing edge, drawn thick, is in the tree; Kruskal's order of acceptance is numbered."""
+"""tree: seven villages, twelve possible cables and the cheapest net in red. cut: the same villages in two groups, and the cables
+between the groups, the shortest one thick."""
 import sys, math
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
 P = {"a": (60, 60), "b": (190, 40), "c": (320, 70), "d": (90, 190), "e": (220, 160), "f": (340, 210), "g": (200, 260)}
 E = [("a", "b", 7), ("a", "d", 5), ("b", "c", 8), ("b", "d", 9), ("b", "e", 7), ("c", "e", 5), ("d", "e", 15), ("d", "g", 6), ("e", "f", 8), ("e", "g", 9), ("f", "g", 11), ("c", "f", 12)]
@@ -20,21 +20,22 @@ side = {"a", "d", "g"}
 cross = [i for i, (u, v, w) in enumerate(E) if (u in side) != (v in side)]
 light = min(cross, key=lambda i: (E[i][2], i))
 assert light in tree
-s = SVG(640, 300)
-s.parts.append('<path d="M20,30 L140,30 L140,140 L270,230 L250,295 L20,295 Z" fill="#dde6ff" stroke="none"/>')
-s.text(28, 285, "one side of a cut", size=11, color="blue", anchor="start")
-for i, (u, v, w) in enumerate(E):
-    (x1, y1), (x2, y2) = P[u], P[v]
-    on = i in tree
-    s.line(x1, y1, x2, y2, color="red" if on else "#999999", arrow=False, sw=4 if i == light else 2 if on else 1)
-    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-    s.text(mx + 6, my - 4, w, size=12, color="red" if on else "gray", anchor="start")
-for v, (x, y) in P.items(): s.circle(x, y, 14, fill="white"); s.text(x, y + 5, v, size=13, italic=True)
-X0 = 400
-s.text(X0, 40, "Kruskal: edges by weight", size=12, color="gray", anchor="start")
-for k, i in enumerate(order):
-    u, v, w = E[i]; acc = i in tree
-    s.text(X0, 62 + k * 18, f"{w:>2}  {u}{v}  " + ("taken" if acc else "skipped: already connected"), size=11, color="red" if acc else "gray", anchor="start")
-s.text(X0, 62 + len(order) * 18 + 8, f"total {weight}", size=12, color="red", anchor="start")
-s.save("img/cut.svg")
-print(weight, [E[i] for i in tree], E[light])
+
+
+def draw(name, cut):
+    s = SVG(400, 290)
+    if cut: s.parts.append('<path d="M22,24 L104,24 L128,140 L236,216 L236,286 L160,286 L22,214 Z" fill="#dde6ff" stroke="none"/>')
+    for i, (u, v, w) in enumerate(E):
+        (x1, y1), (x2, y2) = P[u], P[v]
+        red = i == light if cut else i in tree; pale = cut and i not in cross
+        s.line(x1, y1, x2, y2, color="red" if red else "#dddddd" if pale else "#999999", arrow=False, sw=(4.5 if cut else 2.6) if red else 1.3)
+        n = math.hypot(x2 - x1, y2 - y1); nx, ny = (y2 - y1) / n, -(x2 - x1) / n                       # the distance stands beside its cable
+        if ny > 0: nx, ny = -nx, -ny
+        if not pale: s.text((x1 + x2) / 2 + nx * 14, (y1 + y2) / 2 + ny * 14 + 6, Plain(str(w)), size=17, color="red" if red else "#666666")
+    for v, (x, y) in P.items(): s.circle(x, y, 17, fill="white", sw=1.5); s.text(x, y + 6, v, size=18, italic=True)
+    s.save(f"img/{name}.svg")
+
+
+draw("tree", False)
+draw("cut", True)
+print(weight, [E[i] for i in tree], [E[i] for i in cross], E[light])

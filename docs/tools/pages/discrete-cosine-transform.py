@@ -2,68 +2,87 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>How would you describe a hill to somebody? You could give the height at
-every metre. Or you say "a gentle slope, with a small wave on it". Three
-numbers instead of a thousand, and almost everything has been said. JPEG
-describes a photo in this way, square by square.</p>
-<p>This post describes the discrete cosine transform (DCT), the transform inside JPEG images, MP3 and AAC audio, and
-the H.26x video codecs. It writes a signal of $N$ samples as a sum of $N$ cosines,
-$$X_k = \sum_{j=0}^{N-1} x_j \cos\frac{\pi k (2j + 1)}{2N},$$
-and for the smooth signals of photographs and sound, almost all of the energy lands in a few low-frequency
-coefficients. A codec keeps those, rounds the rest coarsely or drops them, and the eye or ear hardly notices.</p>
-<p>Nasir
-Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one transform of the same length by
-<a href="../fft/index.html">Fast Fourier Transform</a>.</p>
-<p>I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
-it far better at compression than the Fourier transform it is built from.</p>
+<p>How would you describe a hill to somebody? You could give the height at every metre. Or you say "a gentle slope, with a small wave on it". A few words, and almost everything has been said.</p>
+<p>JPEG describes a photo in this way, square by square, and MP3 does it with music. That is why a photo from your phone takes three megabytes and not thirty, and you don't see any difference.</p>
+<p>Nasir Ahmed, T. Natarajan and K. R. Rao found this transform in 1974.</p>
+<p>I like it because it throws most of the numbers away, and still you see the same picture.</p>
 
-<h3 id="what-happens-at-the-edges">What Happens at the Edges</h3>
-<p>The discrete Fourier transform treats a block of samples as one period of a repeating signal. A block that starts
-dark and ends bright repeats with a jump at every edge, and a jump needs many frequencies to describe: the coefficients
-fall off slowly, as $1/k$. The DCT's cosines are symmetric about both ends of the block, so it treats the block as half of a
-mirror-symmetric signal of length $2N$. The mirror image has no jump, only a corner, and its coefficients fall off as
-$1/k^2$:</p>
-<img src="img/dct.svg" alt="top: a ramp repeated periodically has a jump at every edge, while the same ramp mirrored has none; bottom: the first six DCT basis vectors for N = 8, cosines of increasing frequency sampled at eight points" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>On a $64$-sample ramp with a slight wiggle, the demo's tests find $99.9\%$ of the energy, apart from the mean, in three
-DCT coefficients and only $68.6\%$ in three DFT coefficients. For random samples with strong correlation between
-neighbours, the usual model of images, the DCT comes close to the Karhunen-Loève transform, the best possible linear
-transform for compaction, without depending on the data.</p>
+<h3 id="four-pixels">Four Pixels</h3>
+<p>Take four pixels in a row that get brighter: $10, 20, 30, 40$. Describe them with four simple shapes. The first is flat. The second goes down once from left to right, the third goes down and up again, and the fourth wiggles quickly. How much of each do you need?</p>
+<table class="steps">
+<thead><tr><th>shape</th><th>how much</th><th>rounded</th></tr></thead>
+<tbody>
+<tr><td>flat</td><td>50.0</td><td>50</td></tr>
+<tr><td>one slope</td><td>−22.3</td><td>−20</td></tr>
+<tr><td>down and up</td><td>0.0</td><td>0</td></tr>
+<tr><td>quick wiggle</td><td>−1.6</td><td>0</td></tr>
+</tbody>
+</table>
+<p>The minus means that the slope goes up and not down. The last two are almost nothing. So round everything to tens, and only two numbers are left.</p>
+<p><b>Now go back.</b> From $50$ and $-20$ you get the pixels $12, 20, 30$ and $38$. They were $10, 20, 30, 40$. Nobody sees the difference, and you had to store only half as much.</p>
+<p>That is all of it. Neighbouring pixels in a photo are nearly always similar, so the slow shapes say almost everything.</p>
 
-<h3 id="computing-it-with-an-fft">Computing It with an FFT</h3>
-<p>Makhoul's method needs one complex FFT of length $N$. Reorder the samples as the even-indexed ones followed by the
-odd-indexed ones reversed, $v = (x_0, x_2, x_4, \dots, x_5, x_3, x_1)$, take the FFT $V$, and rotate:
-$X_k = \operatorname{Re}\big(e^{-i\pi k / 2N} V_k\big)$. The reordering turns the mirrored $2N$-point signal into an $N$-point
-one with the same cosines. With the scaling $\sqrt{1/N}$ for $X_0$ and $\sqrt{2/N}$ for the rest, the DCT is orthonormal, so its
-inverse, the DCT-III, uses the same cosines and the sum of squares is preserved. The demo's code matches the definition
-for lengths up to $256$.</p>
+<h3 id="how-much-of-each">How Do You Find "How Much"?</h3>
+<p>The shapes are cosines. For four pixels the second one is $0.92, 0.38, -0.38, -0.92$. Multiply each pixel by the number below it and add up:
+$$10 \cdot 0.92 + 20 \cdot 0.38 - 30 \cdot 0.38 - 40 \cdot 0.92 = -31.5.$$
+With the right scale that is $-22.3$. If a shape fits the pixels well, the sum gets large. If it doesn't, the parts cancel.</p>
+<p>In general for $N$ pixels $x_0, \ldots, x_{N-1}$ and the shape with the number $k$ the sum is
+$$X_k = \sum_{j=0}^{N-1} x_j \cos\frac{\pi k (2j + 1)}{2N}.$$
+To go back, take that much of each shape and add them up. Nothing is lost. You lose something only when you round.</p>
 
-<h3 id="jpeg">JPEG</h3>
-<p>JPEG cuts an image into $8 \times 8$ blocks and applies the DCT to the rows of each block and then to its columns. Each of
-the $64$ coefficients is divided by an entry of a quantisation table and rounded; the table divides high frequencies by
-larger numbers, because the eye is less sensitive to fine detail, and a quality setting scales the whole table. Most
-coefficients round to zero and the rest are entropy coded.</p>
-<p>On a $64 \times 64$ test image, quality $10$ kept $153$ of
-$4{,}096$ coefficients with a peak signal-to-noise ratio of $32.6$ dB, quality $50$ kept $390$ at $39.0$ dB, and quality $90$ kept
-$782$ at $44.6$ dB. Blocking, the visible seams between blocks at low quality, is the price of coding each block separately;
-MP3 and AAC avoid it with the modified DCT, whose windows overlap.</p>
+<h3 id="what-happens-at-the-edges">Why Cosines?</h3>
+<p>The <a href="../fft/index.html">Fourier transform</a> does nearly the same with sines and cosines. But it thinks that the pixels go on again and again. After the bright $40$ comes the dark $10$. That is a cliff, and to build a cliff out of waves you need many of them:</p>
+<img src="img/dct.svg" alt="top: a ramp repeated periodically has a jump at every edge, while the same ramp mirrored has none; bottom: the first six DCT basis vectors for N = 8, cosines of increasing frequency sampled at eight points" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>The cosines of this transform think that a mirror stands at the end. After $40$ comes $40$ again and then $30$. There is no cliff, so a few slow waves are enough.</p>
+<p>That makes a great difference. For a slope of $64$ pixels, three numbers and the average say $99.9\%$ here. With the Fourier transform it is only $69\%$.</p>
+
+<h3 id="jpeg">How JPEG Does It</h3>
+<p>A photo is cut into squares of $8 \times 8$ pixels. First each row is transformed and then each column. That gives $64$ numbers, from the average at the top left to the finest pattern at the bottom right.</p>
+<p><b>Then comes the rounding.</b> Each number is divided by one from a table, and rounded. The slow shapes are divided by about $16$ and the quickest by about $100$, because your eye sees fine patterns badly. Most numbers become $0$. The slider for the quality makes the whole table
+larger or smaller.</p>
+<table class="steps">
+<thead><tr><th>quality</th><th>numbers left</th></tr></thead>
+<tbody>
+<tr><td>90</td><td>782 of 4,096</td></tr>
+<tr><td>50</td><td>390</td></tr>
+<tr><td>10</td><td>153</td></tr>
+</tbody>
+</table>
+<p><b>What is left is packed tightly.</b> Long rows of zeros take almost no room, and <a href="../huffman-coding/index.html">Huffman Coding</a> does the rest.</p>
+
+<h3 id="computing-it-with-an-fft">Doing It Fast</h3>
+<p>If you add up every sum by itself, $N$ pixels take $N^2$ multiplications. For $8$ that doesn't matter.</p>
+<p><b>For long pieces there is a trick.</b> Sort the pixels, first those at the even places and then those at the odd places backwards. Then one Fourier transform of the same length does all the work, and you only have to turn each result a little. So it takes $O(N \log N)$ steps.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>You see the squares.</b> Each is rounded on its own. With strong compression two neighbours no longer fit together, and the picture falls into tiles. Sound would crackle at such edges, so MP3 lets the pieces overlap.</p>
+<p><b>Don't use it for text and drawings.</b> A black letter on white is a cliff, and there you need all the shapes. JPEG makes a grey haze around it. Take PNG for that.</p>
+<p><b>Don't save it again and again.</b> Each time everything is rounded anew. Work with the original, and make a JPEG at the end.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dct(x[0..N-1]) {                          # N a power of two
-  v[j] <- x[2j]; v[N-1-j] <- x[2j+1]   for j in 0 .. N/2 - 1
-  V <- <a href="../fft/index.html">fft</a>(v)
-  X[k] <- Re(exp(-i * pi * k / (2 * N)) * V[k]) * sqrt((k == 0 ? 1 : 2) / N)
+<pre><code># how much of each shape
+dct(x) {
+  for k in 0 .. N - 1 {
+    # shape k at pixel j
+    X[k] <- sum of x[j] * cos(pi k (2j + 1) / 2N)
+    X[k] <- X[k] * sqrt((k = 0 ? 1 : 2) / N)
+  }
 }
 
-jpeg_block(B, Q) {                        # 8 x 8 pixels, quantisation table Q
-  D <- dct of every row of B - 128, then of every column
-  D[i][j] <- round(D[i][j] / Q[i][j])     # most become 0
-  decode: multiply back by Q, inverse DCT, add 128
+# one square of 8 x 8 pixels
+jpeg(square, table) {
+  D <- dct of each row, then of each column
+  for each i, j {
+    D[i][j] <- round(D[i][j] / table[i][j])
+  }
+  return D               # most of it is 0
 }
+
+# and back: times table, then the shapes added up
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Move the quality slider. The demo compresses a $128 \times 128$ image block by block as JPEG does and shows the decoded
-image next to the original, with how many coefficients survived and the error.</p>
+<p>Move the slider. On the left is the picture as it was and on the right what JPEG makes of it. From where on do you see the squares?</p>
 '''
 demo_js = ESC + r'''
 
@@ -87,7 +106,7 @@ function dcRun() {
     const q = Number(document.getElementById('dcq').value), t0 = performance.now(), r = jpegLike(dcImg, q), ms = performance.now() - t0;
     let se = 0; r.img.forEach((row, i) => row.forEach((v, j) => se += (v - dcImg[i][j]) ** 2));
     dcPaint('dco', dcImg); dcPaint('dcd', r.img);
-    document.getElementById('dcnote').textContent = 'Quality ' + q + ': ' + r.kept.toLocaleString('en-US') + ' of ' + r.total.toLocaleString('en-US') + ' coefficients are nonzero (' + (100 * r.kept / r.total).toFixed(1) + '%), peak signal-to-noise ratio ' + (10 * Math.log10(255 * 255 / (se / r.total))).toFixed(1) + ' dB, ' + ms.toFixed(0) + ' ms.';
+    document.getElementById('dcnote').textContent = 'Quality ' + q + ': ' + r.kept.toLocaleString('en-US') + ' of ' + r.total.toLocaleString('en-US') + ' numbers are left (' + (100 * r.kept / r.total).toFixed(1) + '%). On average a pixel is off by ' + Math.sqrt(se / r.total).toFixed(1) + ' of 255.';
 }
 '''
 demo_html = r'''

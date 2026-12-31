@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's message "bac", back from 0.77, and what 0.3 stands for
+    const from = (x, n) => { let s = ''; for (; n--;) { const k = x < 0.6 ? 0 : x < 0.9 ? 1 : 2, at = [0, 0.6, 0.9][k], w = [0.6, 0.3, 0.1][k]; s += 'abc'[k]; x = (x - at) / w; } return s; };
+    ok(from(0.77, 3) === 'bac' && from(0.3, 3) === 'aab' && (0.17 / 0.3).toFixed(3) === '0.567' && Math.log2(1 / 0.6).toFixed(2) === '0.74' && Math.log2(10).toFixed(1) === '3.3', 'bac');
     let n = 0, worstOver = 0;
     // static model: round trip, and the length is within 2 bits of the information content
     for (let t = 0; t < 600; t++) {

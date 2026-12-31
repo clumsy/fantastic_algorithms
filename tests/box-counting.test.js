@@ -1,6 +1,9 @@
 'use strict';
 module.exports = C => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's squared paper
+    const slant = []; for (let i = 0; i <= 20000; i++) slant.push([i / 20000 * 0.999, i / 20000 * 0.6]); const count = (pts, k) => C.boxCounts(pts, [2 ** -k])[0].count;
+    ok([3, 4, 5].map(k => count(slant, k)).join() === '12,25,51' && [3, 4, 5].map(k => count(C.kochCurve(7), k)).join() === '18,44,98', 'squared paper');
     const D = (pts, a, b) => C.fitDimension(C.boxCounts(pts, C.dyadic(a, b)));
     const line = []; for (let i = 0; i <= 20000; i++) line.push([i / 20000 * 0.9 + 0.05, i / 20000 * 0.6 + 0.2]);
     const square = []; for (let i = 0; i < 400; i++) for (let j = 0; j < 400; j++) square.push([(i + 0.5) / 400, (j + 0.5) / 400]);

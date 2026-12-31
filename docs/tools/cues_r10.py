@@ -3,7 +3,7 @@ import math, random
 from math import gcd
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -213,26 +213,6 @@ def cd_paths():
     return out
 
 
-# ---------------------------------------------------------------- Stern-Brocot
-def sb_tree():
-    pts = {"1/1": (110, 14), "1/2": (60, 46), "2/1": (160, 46), "1/3": (34, 80), "2/3": (86, 80), "3/2": (134, 80), "3/1": (186, 80)}
-    out = []
-    for c, p in (("1/2", "1/1"), ("2/1", "1/1"), ("1/3", "1/2"), ("2/3", "1/2"), ("3/2", "2/1"), ("3/1", "2/1")):
-        out.append(edge(*pts[p], *pts[c], r=13, color=B if c in ("1/2", "2/3") else "#999999"))
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=13, size=12, stroke=B if k in ("1/1", "1/2", "2/3") else "black"))
-    out.append(lab(86, 110, Tex("$(1 + 1)/(2 + 1)$"), B))
-    return pic(*out, h=116)
-
-
-def sb_conv():
-    x = math.pi - 3
-    conv = [(0, 1), (1, 7), (15, 106), (16, 113)]
-    out = inner(plot([[(k, h / q) for k, (h, q) in enumerate(conv)]], 0, 3, y0=0, y1=0.16, h=96, colors=(B,), hlines=[x],
-                     dots=[(k, h / q, Rd if k % 2 else B) for k, (h, q) in enumerate(conv)]))
-    return pic(out, lab(200, 14, "π − 3", Gy, anchor="end"), h=100)
-
-
 # ---------------------------------------------------------------- Burnside
 def bn_fixed():
     out = []
@@ -320,7 +300,87 @@ def bp_profile():
     return pic(*out, h=y0 + m * s + 22)
 
 
+# ---------------------------------------------------------------- Stern-Brocot Trees and Continued Fractions
+def sb_between():
+    # 1/5 and 1/4 with 2/9 between them, and the year
+    X = lambda v: 20 + (v - 0.19) / 0.07 * 180; out = [L(14, 50, 208, 50, color=Gy, w=1.2)]
+    for (p, q), col in (((1, 5), B), ((1, 4), B), ((2, 9), Rd)):
+        out += [L(X(p / q), 44, X(p / q), 56, color=col, w=2), lab(X(p / q), 36, Plain(f"{p}/{q}"), col, size=14)]
+    out += [arrow(X(0.2422), 82, X(0.2422), 58, "black"), lab(X(0.2422), 96, "the year", "black", anchor="middle")]
+    return pic(*out, lab(X(2 / 9), 72, Plain("(1+1)/(5+4)"), Rd), h=102)
+
+
+# ---------------------------------------------------------------- Learning with Errors and Homomorphic Encryption
+def lwe_round():
+    # the clock from 0 to 97 in four parts; 72 is where 3 belongs, 74 is what arrives
+    X = lambda v: 12 + v * 2; out = [L(X(0), 50, X(97), 50, color=Gy, w=1.2)]
+    for k in range(5): out.append(L(X(24 * k), 45, X(24 * k), 55, color=Gy, w=1.2))
+    for k in range(4): out.append(lab(X(24 * k) + (3 if k == 0 else 0), 70, str(k), Rd if k == 3 else "black", size=14))
+    out += [arrow(X(74), 26, X(74), 47, B), lab(X(74) + 4, 20, "74", B, size=14), lab(X(86), 88, Plain("up to 84"), Gy), L(X(60), 60, X(60), 80, color=Rd, w=1, dash=True), L(X(84), 60, X(84), 80, color=Rd, w=1, dash=True)]
+    return pic(*out, h=94)
+
+
+def lwe_add():
+    out = []
+    for k, (a, t, col, m) in enumerate((("12, 40", "67", B, "1"), ("55, 9", "65", B, "2"), ("67, 49", "35", Rd, "3"))):
+        y = 8 + k * 30 + (6 if k == 2 else 0)
+        out += [boxes(12, y, [a], w=76, h=22, size=13), boxes(92, y, [t], w=40, h=22, size=13, hi={0: col}), lab(146, y + 16, Plain("locks a " + m), col, anchor="start")]
+    out.append(L(12, 65, 206, 65, color="black", w=1.4))
+    return pic(*out, h=102)
+
+
+# ---------------------------------------------------------------- Faces of a Planar Graph and Point Location
+def pf_turn():
+    # arriving from E at the corner G: three ways on, the leftmost goes to C
+    g = (110, 62); out = [arrow(136, 8, 114, 48, B, w=2), lab(150, 16, Plain("from E"), B, anchor="start")]
+    for (x, y), k, col in (((186, 92), "C", Rd), ((78, 112), "B", Gy), ((30, 26), "F", Gy)):
+        dx, dy = x - g[0], y - g[1]; n = (dx * dx + dy * dy) ** 0.5
+        out += [arrow(g[0] + dx / n * 12, g[1] + dy / n * 12, x, y, col, w=2 if col == Rd else 1.4), lab(x + dx / n * 12, y + dy / n * 12 + 5, k, col, size=14)]
+    out += [node(*g, "G", r=11), lab(150, 66, "leftmost", Rd, anchor="start")]
+    return pic(*out, h=132)
+
+
+def pf_euler():
+    out = []
+    for k, (n, w, col) in enumerate((("7", "corners", "black"), ("−10", "streets", "black"), ("+5", "regions", "black"), ("= 2", "always", Rd))):
+        out += [lab(30 + k * 54, 26, Plain(n), col, size=17), lab(30 + k * 54, 46, w, col if col == Rd else Gy)]
+    return pic(*out, h=54)
+
+
+# ---------------------------------------------------------------- Regret Matching and CFR
+def rm_notes():
+    # after the first round the notes say 0, 1, 2
+    out = [L(20, 82, 204, 82, color="black", w=1.2)]
+    for k, (n, v, p) in enumerate((("rock", 0, "0"), ("paper", 1, "1 in 3"), ("scissors", 2, "2 in 3"))):
+        x = 50 + k * 60; col = [Gy, B, Rd][k]
+        if v: out.append(R(x - 18, 82 - v * 28, 36, v * 28, fill=[None, LB, LR][k], stroke=col, sw=1.6))
+        out += [lab(x, 98, n), lab(x, 76 - v * 28, Plain(p), col)]
+    return pic(*out, h=104)
+
+
+def rm_queen():
+    # the queen facing a bet: king three times in four
+    out = []
+    for k in range(4): out += [R(14 + k * 30, 10, 24, 34, fill=LR if k < 3 else LG, stroke=Rd if k < 3 else G, sw=1.6, rx=3), lab(26 + k * 30, 32, "K" if k < 3 else "J", Rd if k < 3 else G, size=15), lab(26 + k * 30, 62, "−2" if k < 3 else "+2", Rd if k < 3 else G)]
+    return pic(*out, lab(138, 26, Plain("pay: −1"), "black", anchor="start", size=13), lab(138, 50, Plain("give up: −1"), "black", anchor="start", size=13), h=70)
+
+
 CUES = {
+"regret-matching": [
+    ("intuition", rm_notes(), "After one round your notes say $0$, $1$ and $2$. So you play paper once in three times and scissors twice."),
+    ("kuhn-poker", rm_queen(), "I hold the queen, and you bet. On average I lose one coin either way.", "And it bluffs exactly the right amount."),
+],
+"planar-faces": [
+    ("intuition", pf_turn(), "You come from $E$ and have three ways on. Take the one furthest to the left."),
+    ("why-you-come-back", pf_euler(), "Corners minus streets plus regions is always $2$, for every map in one piece.", "Counting is a good check."),
+],
+"learning-with-errors": [
+    ("intuition", lwe_round(), "A locked $3$ arrives as $74$ instead of $72$. That is still in its part, so you read $3$."),
+    ("adding-and-the-noise-budget", lwe_add(), "Add a locked $1$ and a locked $2$, and you have a locked $3$. Nobody opened anything.", "Lock a $1$ with the first bill"),
+],
+"stern-brocot": [
+    ("intuition", sb_between(), "Between $1/5$ and $1/4$ lies $2/9$. The year is on its right, so you go on there."),
+],
 "binary-exponentiation": [
     ("intuition", bexp(), "$13 = 8 + 4 + 1$, so $x^{13} = x^8 \\cdot x^4 \\cdot x$. The bits of $13$ say which squares you need."),
 ],
@@ -356,10 +416,6 @@ CUES = {
 "centroid-decomposition": [
     ("intuition", cd_centroid(), "Removing the centroid $c$ of these $7$ vertices leaves pieces of $2, 1, 1, 2$, each at most half."),
     ("paths-through-centroids", cd_paths(), "A path from the blue piece to the green one has to pass through $c$; other paths stay inside one piece.", "The key property"),
-],
-"stern-brocot": [
-    ("intuition", sb_tree(), "Each fraction is the mediant of its nearest ancestors: between $1/2$ and $1/1$ sits $(1 + 1)/(2 + 1) = 2/3$."),
-    ("continued-fractions", sb_conv(), "Convergents of $\\pi - 3$: $0, 1/7, 15/106, 16/113$, alternately below (blue) and above (red).", "The convergents"),
 ],
 "burnside": [
     ("intuition", bn_fixed(), "Necklaces of $6$ beads in $2$ colours: rotations by $0..3$ fix $64, 2, 4, 8$ colourings; with $r = 4, 5$ the average is $84/6 = 14$."),

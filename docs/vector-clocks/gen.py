@@ -1,19 +1,25 @@
-"""spacetime: three processes as horizontal lines, events as dots with their vector clocks, messages as arrows. The event
-b on P2 is concurrent with c on P3: neither vector is below the other, although b's Lamport time is smaller."""
+"""spacetime: what Ann, Bob and Cem do, as dots on three lines with their three numbers, and the messages as arrows. Bob's
+answer and Cem's question are red, because neither knew of the other."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-s = SVG(620, 270)
-ys = [50, 125, 200]
-for i, y in enumerate(ys):
-    s.line(60, y, 600, y, color="#999999", arrow=False); s.text(40, y + 5, f"P{i + 1}", size=16, color="gray")
-E = {"a": (110, 0, "[1,0,0]"), "s": (200, 0, "[2,0,0]"), "b": (290, 1, "[2,1,0]"), "c": (250, 2, "[0,0,1]"), "t": (360, 2, "[0,0,2]"), "d": (470, 1, "[2,2,2]"), "e": (540, 0, "[3,0,0]")}
-s.line(200, 50 + 6, 286, 125 - 6, color="#2962ff", sw=1.5)
-s.line(360, 200 - 6, 466, 125 + 6, color="#2962ff", sw=1.5)
-for k, (x, p, v) in E.items():
-    col = "#d63031" if k in "bc" else "black"
-    s.circle(x, ys[p], 6, stroke=col, fill=col)
-    s.text(x, ys[p] - 14 if p != 2 else ys[p] + 26, v, size=14, color=col)
-s.text(330, 262, "the red events are concurrent: neither vector is below the other", size=15, color="#d63031")
+Y = {"Ann": 44, "Bob": 122, "Cem": 200}
+ev = [("Ann", 90, None), ("Bob", 170, 0), ("Bob", 262, None), ("Cem", 130, None), ("Cem", 390, 2)]      # who, where, and whose message is read
+who = list(Y); V = {w: [0, 0, 0] for w in who}; got = []
+for w, x, m in ev:
+    if m is not None: V[w] = [max(a, b) for a, b in zip(V[w], got[m])]
+    V[w][who.index(w)] += 1; got.append(V[w][:])
+assert got == [[1, 0, 0], [1, 1, 0], [1, 2, 0], [0, 0, 1], [1, 2, 2]]
+s = SVG(480, 236)
+for w, y in Y.items():
+    s.text(8, y + 6, w, size=18, anchor="start"); s.line(56, y, 466, y, color="#999999", sw=1.3)
+for (w, x, m) in ev:
+    if m is not None:
+        (u, x0, _) = ev[m]; y0, y1 = Y[u], Y[w]; L = ((x - x0) ** 2 + (y1 - y0) ** 2) ** 0.5; ux, uy = (x - x0) / L * 9, (y1 - y0) / L * 9
+        s.line(x0 + ux, y0 + uy, x - ux, y1 - uy, color="blue", sw=1.8)
+for k, ((w, x, m), v) in enumerate(zip(ev, got)):
+    col = "red" if k in (2, 3) else "black"
+    s.circle(x, Y[w], 7, fill=col, stroke=col)
+    s.text(x, Y[w] - 14 if k not in (1, 4) else Y[w] + 28, Plain(", ".join(map(str, v))), size=17, color=col)
 s.save("img/spacetime.svg")

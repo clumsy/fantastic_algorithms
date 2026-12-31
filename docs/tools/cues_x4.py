@@ -78,17 +78,6 @@ def lwe_equations():
     return pic(*out, h=22 + 3 * 24 + 2)
 
 
-def lwe_add():
-    X = lambda v: 14 + v * 48
-    out = [L(X(0), 60, X(4), 60, color="#999999", w=1)]
-    for k in range(5):
-        out.append(L(X(k), 54, X(k), 66, color=Gy, w=1)); out.append(lab(X(k), 82, str(k % 4)))
-    for (m, wd, col, y) in ((1, 5, B, 40), (2, 6, G, 40), (3, 11, Rd, 24)):
-        out.append(L(X(m) - wd, y, X(m) + wd, y, color=col, w=3))
-    out.append(lab(X(1), 32, "1", B)); out.append(lab(X(2), 32, "2", G)); out.append(lab(X(3), 16, "1 + 2", Rd))
-    return pic(*out, h=88)
-
-
 # ---------------------------------------------------------------- zero knowledge
 def zk_extract():
     out = [lab(110, 12, "one t, two c")]
@@ -175,7 +164,7 @@ def dct_jpeg():
             shade = int(255 - t * 170)
             out.append(R(60 + j * s, 6 + i * s, s - 1, s - 1, fill=f"#{shade:02x}{shade:02x}ff", stroke="none", sw=0))
     out.append(lab(54, 18, "16", B, anchor="end")); out.append(lab(60 + 8 * s + 6, 6 + 8 * s - 2, "99", B, anchor="start"))
-    out.append(lab(110, 6 + 8 * s + 16, "÷ Q, round", Gy))
+    out.append(lab(110, 6 + 8 * s + 16, "divide and round", Gy))
     return pic(*out, h=6 + 8 * s + 22)
 
 
@@ -198,27 +187,6 @@ def haar_image():
     out = [R(x0, y0, s, s, fill=LB, stroke=B, sw=1), R(x0 + s, y0, s, s, fill="white", stroke=Gy, sw=0.8), R(x0, y0 + s, s, s, fill="white", stroke=Gy, sw=0.8), R(x0 + s, y0 + s, s, s, fill="white", stroke=Gy, sw=0.8)]
     out.append(lab(x0 + s / 2, y0 + s / 2 + 4, "copy", B)); out.append(lab(x0 + 1.5 * s, y0 + s / 2 + 4, "H")); out.append(lab(x0 + s / 2, y0 + 1.5 * s + 4, "V")); out.append(lab(x0 + 1.5 * s, y0 + 1.5 * s + 4, "D"))
     return pic(*out, h=y0 + 2 * s + 6)
-
-
-# ---------------------------------------------------------------- vector clocks: Lamport
-def vc_lamport():
-    ys = [24, 70]; X = lambda t: 34 + t * 36
-    out = []
-    for k, y in enumerate(ys):
-        out.append(L(24, y, 210, y, color="#cccccc", w=1)); out.append(lab(14, y + 4, "PQ"[k], Gy))
-    ev = [(0, 0, "1"), (0, 1, "2"), (1, 0, "1"), (1, 2, "3"), (0, 4, "3")]
-    out.append(L(X(1), ys[0], X(2), ys[1], color=B, w=1.4, arrow=True))
-    for p_, t, v in ev:
-        out.append(C(X(t), ys[p_], 4, fill="black", stroke="black")); out.append(lab(X(t), ys[p_] - 9 if p_ == 0 else ys[p_] + 18, v, B))
-    out.append(lab(206, 112, "3 vs 3: no order", Rd, anchor="end"))
-    return pic(*out, h=116)
-
-
-def vc_compare():
-    w = 30; x0 = 60
-    out = [lab(x0 - 6, 23, "V(a)", anchor="end"), boxes(x0, 8, ["1", "1", "0"], w=w), lab(x0 - 6, 53, "V(b)", anchor="end"), boxes(x0, 38, ["2", "1", "1"], w=w, hi={0: B, 2: B})]
-    out.append(lab(x0 + 3 * w + 8, 38, "a → b", B, anchor="start"))
-    return pic(*out, h=68)
 
 
 # ---------------------------------------------------------------- CRDTs
@@ -359,8 +327,7 @@ CUES = {
     ("opening-the-box", pa_open(), "The power of $4$ removes the masks. The other steps read the sum. The last one divides on a clock with $15$ hours.", "Now she reads it"),
 ],
 "learning-with-errors": [
-    ("noisy-linear-equations", lwe_equations(), "Samples $b = \\langle a, s \\rangle + e \\bmod 97$ for $s = (3, 5)$: without the small errors $e$, two samples would give $s$ away."),
-    ("adding-and-the-noise-budget", lwe_add(), "Adding ciphertexts adds the messages $1 + 2 = 3$ and their noises; the sum's noise is wider but still inside its slot.", "Ciphertexts add componentwise"),
+    ("noisy-linear-equations", lwe_equations(), "The secret prices are $3$ and $5$. Each total is off by the red number. Without that, two bills would give the prices away."),
 ],
 "zero-knowledge": [
     ("why-it-convinces", zk_extract(), "A prover who could answer two challenges for one commitment would reveal $x = (s_1 - s_2)/(c_1 - c_2)$: so answering needs the key.", "Suppose a prover could answer"),
@@ -381,16 +348,12 @@ CUES = {
     ("newton-for-power-series", ntt_newton(), "Newton for $1/f$: $g \\leftarrow g(2 - fg)$ doubles the number of correct terms each step, $1, 2, 4, 8$."),
 ],
 "discrete-cosine-transform": [
-    ("computing-it-with-an-fft", dct_makhoul(), "Makhoul's reordering: the even samples, then the odd ones reversed; one FFT of that and a rotation give the DCT."),
-    ("jpeg", dct_jpeg(), "JPEG's luminance quantisation table: high frequencies (bottom right) are divided by larger numbers, up to $121$, and mostly round to $0$."),
+    ("computing-it-with-an-fft", dct_makhoul(), "First the even places, then the odd ones backwards. After that one Fourier transform is enough.", "For long pieces there is a trick."),
+    ("jpeg", dct_jpeg(), "The table of JPEG. The quick patterns at the bottom right are divided by the largest numbers.", "Then comes the rounding."),
 ],
 "haar-wavelet": [
     ("edges-and-noise", haar_edges(), "A step from $2$ to $6$ in $16$ samples: only the details that straddle the jump are nonzero, one at the top level here."),
     ("images-and-smoother-wavelets", haar_image(), "One round on an image: a half-size copy and three detail images, horizontal, vertical and diagonal."),
-],
-"vector-clocks": [
-    ("lamport-clocks", vc_lamport(), "Lamport counters: the message makes $Q$'s event $3$, after $P$'s $2$; but $P$'s later $3$ ties with it, so equal or smaller counts prove no order."),
-    ("vector-clocks", vc_compare(), "$V(a) = (1, 1, 0) \\le V(b) = (2, 1, 1)$ in every entry, and they differ: $a$ happened before $b$.", "Every process keeps a vector"),
 ],
 "crdts": [
     ("sets-and-add-wins", crdt_orset(), "Observed-remove set: one replica removes tag $\\#a$ while the other adds $x$ again as $\\#b$; the merge keeps $\\#b$, so $x$ stays."),

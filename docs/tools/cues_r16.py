@@ -89,19 +89,6 @@ def dk_stop():
     return plot([pts], 0, 11, y0=-17, y1=1, h=96, colors=(B,), hlines=[-15.7], labels=[(8.5, -13.6, "rounding", Rd)])
 
 
-# ---------------------------------------------------------------- dot and cross
-def dc_area():
-    o = (40, 96); a = (150, 80); b = (90, 20)
-    out = [P([o, a, (a[0] + b[0] - o[0], a[1] + b[1] - o[1]), b], color="none", w=0, fill=LB, close=True)]
-    out.append(L(*o, *a, color=Rd, w=2, arrow=True)); out.append(L(*o, *b, color=G, w=2, arrow=True))
-    proj = ((b[0] - o[0]) * (a[0] - o[0]) + (b[1] - o[1]) * (a[1] - o[1])) / ((a[0] - o[0]) ** 2 + (a[1] - o[1]) ** 2)
-    px, py = o[0] + proj * (a[0] - o[0]), o[1] + proj * (a[1] - o[1])
-    out.append(L(*b, px, py, color=Gy, w=1, dash=True))
-    out.append(lab(156, 96, "a", Rd, anchor="start")); out.append(lab(84, 18, "b", G, anchor="end"))
-    out.append(lab(140, 50, "a × b", B)); out.append(lab(px, py + 16, "a·b", Gy))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- circles
 def ci_tangent():
     c = (70, 58); r = 34; pt = (190, 58)
@@ -127,21 +114,6 @@ def md_diamond():
     out.append(lab(160, 40, "d = 3", B))
     out.append(lab(160, 62, "turn 45°:", Gy)); out.append(lab(160, 80, "a square", Gy))
     return pic(*out, h=110)
-
-
-# ---------------------------------------------------------------- planar faces
-def pf_walk():
-    p = {"a": (24, 96), "b": (110, 96), "c": (196, 96), "d": (67, 24), "e": (153, 24)}
-    e = [("a", "b"), ("b", "c"), ("a", "d"), ("d", "b"), ("b", "e"), ("e", "c"), ("d", "e")]
-    out = [P([p["a"], p["b"], p["d"]], color="none", w=0, fill=LB, close=True)]
-    for x, y in e:
-        out.append(edge(*p[x], *p[y], r=10, color="#999999"))
-    for x, y in (("a", "b"), ("b", "d"), ("d", "a")):
-        out.append(edge(*p[x], *p[y], r=10, color=B, arrow=True, w=2))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=10))
-    out.append(lab(66, 74, "face", B))
-    return pic(*out, h=112)
 
 
 # ---------------------------------------------------------------- polygon operations
@@ -190,20 +162,6 @@ def pa_add():
     out += [lab(52, 14, "holds 3", B), lab(168, 14, "holds 4", G), arrow(110, 48, 110, 64, Gy)]
     out += [boxes(82, 66, ["119"], w=56, h=24, size=13, hi={0: Rd}), lab(146, 82, "holds 7", Rd, anchor="start")]
     return pic(*out, h=98)
-
-
-# ---------------------------------------------------------------- LWE
-def lwe_budget():
-    X = lambda v: 14 + v * 48
-    out = [L(X(0), 60, X(4), 60, color="#999999", w=1)]
-    for k in range(5):
-        out.append(L(X(k), 54, X(k), 66, color=Gy, w=1)); out.append(lab(X(k), 82, str(k % 4)))
-    for k, (wd, col) in enumerate(((5, B), (14, O), (26, Rd))):
-        y = 44 - k * 12
-        out.append(L(X(1) - wd, y, X(1) + wd, y, color=col, w=3))
-    out.append(L(X(0.5), 10, X(0.5), 70, color=Rd, w=1, dash=True)); out.append(L(X(1.5), 10, X(1.5), 70, color=Rd, w=1, dash=True))
-    out.append(lab(212, 30, "3 adds", Rd, anchor="end"))
-    return pic(*out, h=88)
 
 
 # ---------------------------------------------------------------- BK-tree
@@ -266,29 +224,66 @@ def lg_clique():
     return pic(*out, h=116)
 
 
+# ---------------------------------------------------------------- Dot and Cross Products: Lines and Segments
+def dc_crosswise():
+    # (3, 1) and (1, 2), crosswise: 3 * 2 - 1 * 1
+    out = [boxes(70, 8, ["3", "1"], w=52, h=26, size=15, hi={0: B, 1: Rd}), boxes(70, 64, ["1", "2"], w=52, h=26, size=15, hi={0: Rd, 1: B})]
+    out += [L(100, 37, 144, 61, color=B, w=2), L(144, 37, 100, 61, color=Rd, w=2)]
+    out += [lab(62, 26, "to", anchor="end"), lab(62, 82, "tree", anchor="end"), lab(122, 110, Plain("6 − 1 = 5, left"), B)]
+    return pic(*out, h=116)
+
+
+def dc_tree():
+    # the tree of the post, its nearest place on the path, and the distance 5 / sqrt(10)
+    X = lambda x: 24 + x * 58; Y = lambda y: 118 - y * 50
+    t = (3 * 1 + 1 * 2) / 10; f = (3 * t, t); assert f == (1.5, 0.5) and abs(math.hypot(1 - f[0], 2 - f[1]) - 5 / math.sqrt(10)) < 1e-12
+    out = [L(X(0), Y(0), X(3), Y(1), w=1.8, color="black", arrow=True), L(X(1), Y(2), X(f[0]), Y(f[1]), color=B, w=1.4, dash=True)]
+    out += [C(X(1), Y(2), 4.5, fill=G, stroke=G), C(X(f[0]), Y(f[1]), 4, fill=B, stroke=B)]
+    out += [lab(X(1) - 9, Y(2) + 5, "tree", G, anchor="end"), lab(X(1.25) + 8, Y(1.25) + 2, "1.58", B, anchor="start"), lab(X(1.5) + 2, Y(0.5) + 19, "halfway", B, anchor="start")]
+    return pic(*out, h=130)
+
+
+# ---------------------------------------------------------------- Montgomery Multiplication
+def mg_strike():
+    # 36 + 7 + 7 = 50, strike out the zero: 5
+    assert (5 * 10 - 36) % 7 == 0
+    out = [boxes(x, 24, [t], w=36, h=26, size=15, hi={0: c}) for x, t, c in ((8, "36", B), (66, "7", Gy), (118, "7", Gy))]
+    out += [lab(55, 42, "+", size=15), lab(110, 42, "+", size=15), lab(164, 42, "=", size=15), lab(192, 43, "50", Rd, size=17), L(195, 48, 205, 30, color=Rd, w=1.8)]
+    return pic(*out, lab(110, 76, Plain("5 is left"), Rd), h=84)
+
+
+def mg_digits():
+    out = []
+    for r, (a, b, c) in enumerate((("1520", "+ 0", "152|0"), ("152", "+ 388", "54|0"))):
+        y = 26 + r * 34; k, z = c.split("|")
+        out += [lab(58, y, a, "black", anchor="end", size=15), lab(66, y, Plain(b), B, anchor="start", size=15), arrow(118, y - 5, 142, y - 5, Gy), lab(176, y, k, "black", anchor="end", size=15), lab(178, y, z, Rd, anchor="start", size=15), L(177, y + 2, 189, y - 12, color=Rd, w=1.6)]
+    assert (1520 + 0) / 10 == 152 and (152 + 4 * 97) / 10 == 54
+    return pic(*out, h=74)
+
+
 CUES = {
+"dot-and-cross": [
+    ("intuition", dc_crosswise(), "You look to $(3, 1)$, and the tree is at $(1, 2)$. Blue minus red is positive, so it is on your left."),
+    ("distances", dc_tree(), "The tree is $5 / \\sqrt{10} \\approx 1.58$ from the path. The nearest place is halfway.", "Which place on the path"),
+],
 "johnson-lindenstrauss": [
     ("intuition", jl_intro(), "The squared length of a unit vector after projection: noisy onto one direction ($k = 1$), tightly near $1$ when averaged over $k = 20$."),
     ("one-length", jl_one(), "With $k = 50$ random normal rows, $|Ax|^2$ falls within $20\\%$ of $|x|^2 = 1$ (blue) almost every time.", "Let"),
 ],
 "montgomery-multiplication": [
-    ("word-by-word", mm_words(), "Each step adds the multiple of $n$ that zeroes the lowest word, then drops it: the sum never grows past two words."),
+    ("intuition", mg_strike(), "Only the remainder modulo $7$ counts, so add $7$ until there is a zero at the end."),
+    ("redc", mg_digits(), "One digit after the other. Each time a multiple of $97$ makes the last digit $0$.", "Do it digit by digit."),
+    ("word-by-word", mm_words(), "Each step makes the last word zero and strikes it out. The number in the middle stays short."),
 ],
 "durand-kerner": [
     ("intuition", dk_paths(), "Durand-Kerner on $z^3 - 1$ from $1.3$ times the powers of $0.4 + 0.9i$ (open circles): the three guesses push apart and each settles on a root (red)."),
     ("when-to-stop", dk_stop(), "$\\log_{10}$ of the error per iteration: it falls faster and faster, then stops at the rounding floor.", "A guess cannot be closer to a root"),
-],
-"dot-and-cross": [
-    ("intuition", dc_area(), "$a \\cdot b$ is how far $b$ reaches along $a$ (gray); $a \\times b$ is the signed area of the parallelogram (blue), positive as $b$ turns left."),
 ],
 "circles": [
     ("intuition", ci_tangent(), "A tangent from a point at distance $d$: the radius meets it at a right angle, so its length is $\\sqrt{d^2 - r^2}$."),
 ],
 "manhattan-distance": [
     ("intuition", md_diamond(), "The grid points at distance $3$ from the red centre form a diamond; turned by $45°$, it becomes a square."),
-],
-"planar-faces": [
-    ("intuition", pf_walk(), "From $a \\to b$, turn into the next edge clockwise at each corner: $a, b, d$ and back, the border of one face (blue)."),
 ],
 "polygon-operations": [
     ("intuition", po_cut(), "Cutting a pentagon by a line: keep the corners on one side and add the two points where edges cross the line (red)."),
@@ -298,9 +293,6 @@ CUES = {
 ],
 "paillier": [
     ("intuition", pa_add(), "Multiply the two locked numbers. The result is locked as well, and it holds the sum."),
-],
-"learning-with-errors": [
-    ("intuition", lwe_budget(), "A value in slot $1$ with noise: each addition widens the noise; past half a slot (dashed) it would decode as a neighbour."),
 ],
 "bk-tree": [
     ("intuition", bk_tree(), "Query $cape$ within $1$ edit: $d(cape, book) = 4$, so only the child labelled $3..5$ can hold answers; that is $cake$'s branch, and $cape$ is found."),

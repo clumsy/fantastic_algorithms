@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the seven villages: 38 for the cheapest net, 39 for the second, and two rounds, plus one that finds nothing, when every group chooses at once
+    const land = [[0, 1, 7], [0, 3, 5], [1, 2, 8], [1, 3, 9], [1, 4, 7], [2, 4, 5], [3, 4, 15], [3, 6, 6], [4, 5, 8], [4, 6, 9], [5, 6, 11], [2, 5, 12]];
+    ok(C.kruskal(7, land).weight === 38 && C.prim(7, land).weight === 38 && C.boruvka(7, land).weight === 38 && C.boruvka(7, land).rounds === 3 && C.secondBest(7, land) === 39, 'seven villages ' + C.secondBest(7, land) + ' ' + C.boruvka(7, land).rounds);
     let graphs = 0, maxRounds = 0;
     for (let t = 0; t < 1500; t++) {
         const n = 1 + R(8), E = [];

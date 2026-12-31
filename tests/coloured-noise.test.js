@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R, rng }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the three dice and the coin of the post
+    const dice = [[3, 5, 2, 6, 1, 4, 4, 2], [4, 4, 1, 1, 5, 5, 3, 3], [2, 2, 2, 2, 6, 6, 6, 6]]; ok(dice[0].map((_, i) => dice[0][i] + dice[1][i] + dice[2][i]).join() === '9,11,5,9,12,15,13,11', 'three dice');
+    let at = 0; ok([1, -1, 1, 1, -1, 1, 1, -1].map(s => (at += s)).join() === '1,0,1,2,1,2,3,2', 'the coin');
     const rnd = rng(42), N = 1 << 17, near = (a, b, e) => Math.abs(a - b) <= e;
     const slopes = {
         white: C.spectrumSlope(C.whiteNoise(N, rnd)),

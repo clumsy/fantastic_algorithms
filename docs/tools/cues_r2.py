@@ -53,13 +53,6 @@ def rho(cx=166, cy=56, r=34, tail=4, loop=6, tort=None, hare=None):
     return out, pts
 
 
-def cyc_intuition():
-    out, pts = rho(tort=6, hare=None)
-    out.append(brace(pts[0][0], pts[3][0], 72, "μ = 4", G)); out.append(lab(166, 60, "λ = 6"))
-    out.append(lab(pts[6][0] + 2, pts[6][1] - 14, "meet", Rd))
-    return pic(*out, h=102)
-
-
 def cyc_pollard():
     # f(x) = x^2 + 1 mod 8051 = 83 * 97; modulo 97 the walk 2, 5, 26, 677, ... cycles
     xs = [2, 5, 26, 677, 7474, 2839, 871]
@@ -218,6 +211,16 @@ def fen_tradeoff():
     return pic(*out, h=98)
 
 
+# ---------------------------------------------------------------- Floyd's and Brent's Cycle Detection
+def cyc_behind():
+    # the circle 19 16 21 8 5 10 at step 3: the tortoise in 19, the hare in 8, three rooms behind
+    rooms = ["19", "16", "21", "8", "5", "10"]; cx, cy, q = 110, 66, 46
+    at = [(cx + q * 1.35 * math.sin(math.pi / 3 * k), cy - q * math.cos(math.pi / 3 * k)) for k in range(6)]; out = []
+    for k in range(6): out.append(edge(*at[k], *at[(k + 1) % 6], r=13, color=Rd if k >= 3 else "#999999", arrow=True))
+    for k, (x, y) in enumerate(at): out.append(node(x, y, rooms[k], r=12, stroke=B if k == 0 else Rd if k == 3 else "black"))
+    return pic(*out, lab(130, 20, "tortoise", B, anchor="start"), lab(130, 124, "hare", Rd, anchor="start"), lab(110, 70, "3 behind", Rd), h=132)
+
+
 CUES = {
 "cuckoo-hashing": [
     ("the-cuckoo-graph", "move:img/graph.svg", "Cells are vertices, keys are edges: inserts fail only on two cycles."),
@@ -228,8 +231,8 @@ CUES = {
     ("why-it-often-works", karger_bound(), "Degrees in the graph above: each is at least $k = 1$ (dashed), as one vertex alone is a cut; so $m \\ge nk/2$ and a random edge is in the cut with chance $\\le 2/n$.", "Fix one minimum cut"),
 ],
 "cycle-detection": [
-    ("intuition", cyc_intuition(), "A tail of $\\mu = 4$ steps into a loop of $\\lambda = 6$: the walkers meet at $6$, a multiple of $\\lambda$ steps in."),
-    ("pollard-rho", cyc_pollard(), "$x \\mapsto x^2 + 1$ from $2$, modulo $8051 = 83 \\cdot 97$: modulo $97$ the walk is $5, 26, 95$ over and over, and $\\gcd(677 - 871, 8051) = 97$.", "We can't see the sequence mod"),
+    ("intuition", cyc_behind(), "Step $3$ in the building with nine rooms. The hare is three rooms behind the tortoise, then two, then one."),
+    ("pollard-rho", cyc_pollard(), "The same walk, seen modulo $97$. It goes $5, 26, 95$ over and over.", "We can't see it"),
 ],
 "treap": [
     ("intuition", treap_intuition(), "Keys $a..g$ in order left to right, priorities (blue) decreasing downwards: only one tree does both."),

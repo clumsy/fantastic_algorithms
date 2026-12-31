@@ -77,16 +77,6 @@ def cftp_ising():
     return pic(*out, h=6 + n * s + 4)
 
 
-# ---------------------------------------------------------------- box counting
-def bc_koch():
-    rows_ = [("1", "1"), ("1/3", "4"), ("1/9", "16"), ("1/27", "64")]
-    out = [lab(60, 12, "box size", Gy), lab(150, 12, "boxes", Gy)]
-    for k, (a, b) in enumerate(rows_):
-        out.append(lab(60, 32 + k * 18, a)); out.append(lab(150, 32 + k * 18, b, B))
-    out.append(lab(110, 112, "dim ≈ 1.26", Rd))
-    return pic(*out, h=118)
-
-
 # ---------------------------------------------------------------- amortised analysis
 def am_multipop():
     ops = ["push", "push", "push", "push", "pop 3", "push", "pop 2"]
@@ -97,49 +87,6 @@ def am_multipop():
 def am_spike():
     costs = [1] * 15 + [16] + [1] * 8
     return pic(inner(vbars(costs, hi={15: Rd}, h=96, show=False)), lab(110, 14, "one slow push", Rd), h=96)
-
-
-# ---------------------------------------------------------------- prefix sums
-def ps_range():
-    a = [3, 1, 4, 1, 5, 9, 2]; P_ = [0]
-    for v in a: P_.append(P_[-1] + v)
-    w = 22; x0 = 26
-    out = [lab(x0 - 6, 23, "a", anchor="end"), boxes(x0 + w / 2, 8, [str(v) for v in a], w=w, fills={i: LB for i in range(2, 5)}),
-           lab(x0 - 6, 55, "P", anchor="end"), boxes(x0, 40, [str(v) for v in P_], w=w, hi={2: Rd, 5: B})]
-    out.append(lab(110, 88, "14 − 4 = 10", B))
-    return pic(*out, h=94)
-
-
-# ---------------------------------------------------------------- greedy exchange
-def ge_smith():
-    jobs = [("a", 3, 1), ("b", 1, 2), ("c", 2, 2)]
-    order = sorted(jobs, key=lambda j: j[1] / j[2])
-    out = [lab(110, 12, "sort by p / w")]
-    x = 20; t = 0; cost = 0
-    for n, p_, w_ in order:
-        col = [B, G, O]["abc".index(n)]
-        out.append(R(x, 22, p_ * 30, 22, fill=FILL[col], stroke=col, sw=1)); out.append(T(x + p_ * 15, 37, n, size=12, color=col))
-        t += p_; cost += w_ * t; x += p_ * 30
-        out.append(lab(x, 62, str(t), Gy))
-    out.append(lab(110, 90, f"Σ w·C = {cost}", B))
-    return pic(*out, h=96)
-
-
-def ge_deadlines():
-    jobs = [("a", 2, 3), ("b", 3, 6), ("c", 1, 7)]
-    out = []; x = 20; t = 0
-    for n, p_, d in jobs:
-        col = [B, G, O]["abc".index(n)]
-        out.append(R(x, 22, p_ * 26, 22, fill=FILL[col], stroke=col, sw=1)); out.append(T(x + p_ * 13, 37, n, size=12, color=col))
-        t += p_; x += p_ * 26
-        out.append(L(20 + d * 26, 48, 20 + d * 26, 60, color=col, w=1.6)); out.append(lab(20 + d * 26 + (6 if n == "c" else -6 if n == "b" else 0), 74, f"{d}", col, anchor="start" if n == "c" else "end" if n == "b" else "middle"))
-    out.append(lab(110, 98, "none late", B))
-    return pic(*out, h=104)
-
-
-# ---------------------------------------------------------------- Monte Carlo variance reduction
-def mc_variance():
-    return hbars([("plain", 30, Gy), ("antithetic", 1, B)], fmt=lambda v: "1" if v == 30 else "1/30")
 
 
 # ---------------------------------------------------------------- Reed-Solomon field
@@ -154,28 +101,6 @@ def rs_field():
            lab(x0 - 6, 53, "k", anchor="end"), boxes(x0, 38, [str(k) for k in range(7)], w=w, size=12, stroke="#ffffff")]
     out.append(lab(110, 86, "add = XOR", B))
     return pic(*out, h=92)
-
-
-# ---------------------------------------------------------------- Bellman-Ford
-def bf_rounds():
-    p = {"s": (20, 62), "a": (80, 32), "b": (140, 62), "c": (196, 32)}
-    out = [edge(*p["s"], *p["a"], r=12, color=B, label="2", arrow=True), edge(*p["a"], *p["b"], r=12, color=G, label="1", arrow=True),
-           edge(*p["b"], *p["c"], r=12, color=O, label="3", arrow=True), edge(*p["s"], *p["b"], r=12, color="#999999", label="5", arrow=True, off=-9)]
-    d = {"s": "0", "a": "2", "b": "3", "c": "6"}; rnd = {"s": "", "a": "1", "b": "2", "c": "3"}
-    for k, (x, y) in p.items():
-        out.append(node(x, y, d[k], r=12))
-        if rnd[k]: out.append(lab(x, y - 17 if y < 50 else y + 27, f"r{rnd[k]}", Gy))
-    return pic(*out, h=94)
-
-
-def bf_potential():
-    out = [lab(40, 34, "edge", Gy), lab(100, 34, "w", Gy), lab(150, 34, "w'", B), lab(110, 14, Tex("$h$: 0, −2, 0"))]
-    vals = [("u→v", -2, 0, -2), ("v→x", 3, -2, 0)]
-    for k, (e, wv, hu, hv) in enumerate(vals):
-        y = 54 + k * 22
-        out.append(lab(40, y, e)); out.append(lab(100, y, str(wv))); out.append(lab(150, y, str(wv + hu - hv), B))
-    out.append(lab(110, 104, "all ≥ 0", B))
-    return pic(*out, h=110)
 
 
 # ---------------------------------------------------------------- Newton
@@ -258,61 +183,7 @@ def jl_sparse():
     return pic(*out, h=8 + 6 * 14 + 22)
 
 
-# ---------------------------------------------------------------- Montgomery
-def mg_redc():
-    n, R_ = 13, 16
-    t = 7 * 11
-    m = (t * (-pow(n, -1, R_))) % R_
-    u = (t + m * n) // R_
-    out = [lab(110, 12, "n = 13, R = 16")]
-    rows_ = [("t", str(t)), ("+ m·n", f"{m}·13 = {m * n}"), ("=", str(t + m * n)), ("÷ 16", str(u))]
-    for k, (a, b) in enumerate(rows_):
-        out.append(lab(80, 34 + k * 20, a, anchor="end")); out.append(lab(92, 34 + k * 20, b, B if k == 3 else None, anchor="start"))
-    return pic(*out, h=34 + 4 * 20 - 4)
-
-
-def mg_form():
-    n, R_ = 13, 16
-    a, b = 7, 11
-    out = [lab(110, 12, Tex(r"$\tilde a = aR \bmod n$"))]
-    for k, (nm, v) in enumerate((("7", a), ("11", b))):
-        out.append(lab(60, 36 + k * 20, nm)); out.append(lab(110, 36 + k * 20, "→", Gy)); out.append(lab(160, 36 + k * 20, str(v * R_ % n), B))
-    out.append(lab(110, 90, Tex("REDC: $(ab)R$"), B))
-    return pic(*out, h=96)
-
-
 # ---------------------------------------------------------------- dot and cross
-def dc_orient():
-    a, b = (30, 90), (190, 40)
-    out = [L(*a, *b, color="black", w=1.6, arrow=True)]
-    for p, col, t in (((90, 30), B, "+ left"), ((140, 96), Rd, "− right")):
-        out.append(C(*p, 4, fill=col, stroke=col)); out.append(lab(p[0] + 8, p[1] + 4, t, col, anchor="start"))
-    out.append(lab(24, 104, "a", anchor="end")); out.append(lab(196, 36, "b", anchor="start"))
-    return pic(*out, h=112)
-
-
-def dc_meet():
-    p = (20, 90); r = (170, -60); q = (40, 20); s = (150, 80)
-    cr = lambda u, v: u[0] * v[1] - u[1] * v[0]
-    t = cr((q[0] - p[0], q[1] - p[1]), s) / cr(r, s)
-    X = (p[0] + t * r[0], p[1] + t * r[1])
-    out = [L(*p, p[0] + r[0], p[1] + r[1], color=B, w=1.6), L(*q, q[0] + s[0], q[1] + s[1], color=G, w=1.6)]
-    out.append(C(*X, 4.5, fill=Rd, stroke=Rd)); out.append(lab(X[0], X[1] - 10, f"t = {t:.2f}", Rd))
-    out.append(lab(p[0], p[1] + 16, "p + t r", B, anchor="start")); out.append(lab(q[0], q[1] - 6, "q + u s", G, anchor="start"))
-    return pic(*out, h=112)
-
-
-def dc_dist():
-    a, b = (30, 80), (150, 80)
-    out = [L(*a, *b, color="black", w=1.8)]
-    for p, col in (((90, 26), B), ((196, 40), Rd)):
-        t = max(0, min(1, (p[0] - a[0]) / (b[0] - a[0])))
-        f = (a[0] + t * (b[0] - a[0]), 80)
-        out.append(C(*p, 4, fill=col, stroke=col)); out.append(L(*p, *f, color=col, w=1.2, dash=True)); out.append(C(*f, 3, fill=col, stroke=col))
-    out.append(lab(90, 100, "projection", B)); out.append(lab(170, 100, "clamped to b", Rd))
-    return pic(*out, h=106)
-
-
 def dc_angle():
     cx, cy = 110, 60
     pts = [(1, 0.2), (0.3, 1), (-1, 0.6), (-0.6, -0.8), (0.8, -0.5)]
@@ -322,7 +193,7 @@ def dc_angle():
         x, y = pts[i]
         out.append(L(cx, cy, cx + x * 60, cy - y * 44, color=B if y >= 0 else O, w=1.6, arrow=True))
         out.append(lab(cx + x * 72, cy - y * 52 + 4, str(rank + 1), B if y >= 0 else O))
-    out.append(lab(24, 20, "upper half first", B, anchor="start"))
+    out.append(lab(24, 20, "first half", B, anchor="start"))
     return pic(*out, h=116)
 
 
@@ -367,29 +238,12 @@ CUES = {
     ("coalescence", cftp_bias(), "From $0$ the chain always moves to $1$; from $1$ it moves or stays with chance $\\frac12$. Forward runs can only meet in state $1$, which is biased against $\\pi = (\\frac13, \\frac23)$.", "The obvious idea"),
     ("the-ising-model", cftp_ising(), "An Ising sample at low temperature: neighbouring spins tend to agree, so the grid forms blocks of $+1$ (blue) and $-1$.", "In the Ising model"),
 ],
-"box-counting": [
-    ("intuition", bc_koch(), "The Koch curve: each third of the box size needs four times the boxes, so its dimension is $\\log 4 / \\log 3 \\approx 1.26$."),
-],
 "amortised-analysis": [
-    ("three-methods", am_multipop(), "A stack with multipop: the pops of $3$ and $2$ items are expensive, but each item is popped once, so the average stays $\\le 2$."),
-    ("what-amortised-does-not-promise", am_spike(), "The amortised cost is low, but one resize still copies everything at once: a single slow operation."),
-],
-"prefix-sums": [
-    ("intuition", ps_range(), "The sum of $a[2..5)$, $4 + 1 + 5$, is $P[5] - P[2] = 14 - 4 = 10$: one subtraction for any length."),
-],
-"greedy-exchange": [
-    ("the-exchange-argument", ge_smith(), "Smith's rule: jobs sorted by $p/w$ ($b, c, a$) finish at $1, 3, 6$; their weighted completion time is $2 + 6 + 6 = 14$.", "So in an optimal order"),
-    ("deadlines", ge_deadlines(), "Jackson's rule: jobs by due date; each finishes by its deadline $3, 6, 7$, and swapping any pair could only make one later."),
-],
-"monte-carlo": [
-    ("beating-one-over-root-n", mc_variance(), "For $\\int_0^1 e^x\\,dx$, antithetic pairs $u$, $1 - u$ cut the variance per evaluation $30$ times.", "Antithetic pairs"),
+    ("three-methods", am_multipop(), "A pile of plates. Taking off $3$ or $2$ at once costs more, but each plate comes off only once.", "Add up everything."),
+    ("what-amortised-does-not-promise", am_spike(), "Cheap in the long run, but one step still copies everything."),
 ],
 "reed-solomon": [
     ("bytes-as-a-field", rs_field(), "In GF$(256)$ every nonzero byte is a power of $\\alpha = 2$: $1, 2, 4, \\ldots, 64$, then reduction by $x^8 + x^4 + x^3 + x^2 + 1$ takes over; addition is XOR."),
-],
-"bellman-ford": [
-    ("intuition", bf_rounds(), "Each round relaxes every edge: after round $k$ the shortest paths of $k$ edges are right, so $c$ gets $6$ in round $3$."),
-    ("potentials", bf_potential(), "Reweighting with Bellman-Ford's $h$: $w' = w + h(u) - h(v)$ turns the $-2$ edge into $0$ and keeps every weight non-negative."),
 ],
 "newtons-method": [
     ("intuition", nt_digits(), "Newton for $\\sqrt 2$ from $1$: correct digits (blue) roughly double each step, $1, 3, 6, 12$."),
@@ -400,21 +254,14 @@ CUES = {
     ("cooling-schedules", sa_cooling(), "Geometric cooling $T_0 \\alpha^k$ (blue) against Hajek's $c / \\log k$ (red), which is provably correct but far too slow."),
 ],
 "random-number-generators": [
-    ("intuition", rng_lcg(), "$x \\leftarrow 5x + 3 \\bmod 16$ visits all $16$ states before repeating: $0, 3, 2, 13, \\ldots$, with no randomness at all."),
-    ("from-bits-to-numbers", rng_bias(), "$x \\bmod 3$ for $x$ uniform below $8$: $0$ and $1$ come up three times each, $2$ only twice.", "Integers in"),
+    ("intuition", rng_lcg(), "Times $5$ plus $3$, sixteen times. Then you are back at the start."),
+    ("from-bits-to-numbers", rng_bias(), "How often $0$, $1$ and $2$ come up. The $2$ comes too rarely.", "$0$ and $1$ come three times"),
 ],
 "johnson-lindenstrauss": [
     ("cheaper-matrices", jl_sparse(), "Achlioptas' sparse matrix: entries $+1$ and $-1$ with chance $\\frac16$ each and $0$ with chance $\\frac23$, scaled by $\\sqrt{3/k}$.", "Random signs"),
 ],
-"montgomery-multiplication": [
-    ("intuition", mg_redc(), "REDC with $n = 13$, $R = 16$: adding $m \\cdot 13$ makes $t = 77$ a multiple of $16$, so dividing is a shift."),
-    ("montgomery-form", mg_form(), "Each number is kept as $aR \\bmod n$; one REDC after a product removes the extra factor of $R$."),
-],
 "dot-and-cross": [
-    ("left-or-right", dc_orient(), "$\\text{orient}(a, b, c) > 0$ when $c$ is left of $a \\to b$ (blue), $< 0$ when right (red)."),
-    ("where-two-lines-meet", dc_meet(), "Two lines $p + tr$ and $q + us$: crossing both sides with $s$ removes $u$ and gives $t$ directly."),
-    ("distances", dc_dist(), "Distance to a segment: project onto the line (blue); past an end the projection is clamped to $a$ or $b$ (red)."),
-    ("sorting-by-angle", dc_angle(), "Exact angular order: directions in the upper half (blue) come first, then the lower half, each sorted by a cross product."),
+    ("sorting-by-angle", dc_angle(), "You turn to the left. First come the directions of the first half turn (blue), then those of the second."),
 ],
 "circles": [
     ("a-circle-and-a-line", ci_line(), "The foot of the perpendicular from the centre is at distance $h$; the two crossings lie $\\pm\\sqrt{r^2 - h^2}$ along the line from it."),

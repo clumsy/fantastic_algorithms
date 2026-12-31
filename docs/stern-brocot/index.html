@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Stern-Brocot Trees and Continued Fractions</title>
     <!-- preview -->
-    <meta name="description" content="Every positive fraction once, built from mediants; the path to a number is its continued fraction, and its turns are the best rational approximations, like 355/113 for pi."/>
+    <meta name="description" content="How many leap years does a good calendar have? Walk down a tree that holds every fraction there is, and you find 8 in 33, which is better than ours. In the same way you get 355/113 for π and twelve…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/stern-brocot/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Stern-Brocot Trees and Continued Fractions"/>
-    <meta property="og:description" content="Every positive fraction once, built from mediants; the path to a number is its continued fraction, and its turns are the best rational approximations, like 355/113 for pi."/>
+    <meta property="og:description" content="How many leap years does a good calendar have? Walk down a tree that holds every fraction there is, and you find 8 in 33, which is better than ours. In the same way you get 355/113 for π and twelve…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/stern-brocot/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,85 +37,92 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A year lasts about $365.2422$ days, so a calendar needs extra days. One
-every four years is a little too many. Is there a better rule with small
-numbers? Yes: $8$ leap years in every $33$. You find it by walking down a
-tree that holds every fraction there is.</p>
-<p>This post describes the Stern-Brocot tree, continued fractions and
-Farey sequences, three views of one structure: every positive fraction,
-exactly once, in lowest terms, arranged so that walking towards a number
-passes through its best rational approximations. A continued fraction
-writes a number as $a_0 + 1/(a_1 + 1/(a_2 + \dots))$; cutting it off gives
-the <em>convergents</em>, and no fraction with a smaller denominator comes
-closer. That is how $22/7$ and $355/113$ arise for $\pi$, how gear trains approximate a
-ratio with small teeth counts, and how Python's
-<code>Fraction.limit_denominator</code> works. Moritz Stern (1858) and the
-clockmaker Achille Brocot (1861), who used it to design gears, found the
-tree independently. I like it because adding numerators and denominators
-separately, the "wrong" way to add fractions, builds all of them.</p>
+<p>A year lasts about $365.2422$ days. So a calendar needs an extra day now and then. One every four years is a little too many. Is there a better rule with small numbers?</p>
+<p>There is, and you find it by walking down a tree. This tree holds every fraction there is, and you look for yours as in a dictionary. On the way you meet all the good and simple answers. Clockmakers chose their wheels like this, and musicians divide the octave with it.</p>
+<p>The mathematician Moritz Stern and the clockmaker Achille Brocot found the tree independently, around 1860.</p>
+<p>I like it because it adds fractions in the way that you were always told not to.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Between any two fractions, add the tops and add the bottoms: the result always lies between them. Doing this over and over from 0/1 and 1/0 produces every fraction exactly once, arranged as a search tree. Searching it for a number, you keep turning left and right, and the places where you change direction are the simplest fractions that come closer to it than anything with a smaller bottom.</p>
+<p data-cue="0">Take two fractions, add the tops and add the bottoms, and you land between them. So look for a number as in a dictionary: try the one in between, and go on to the left or to the right. On the way you meet every simple fraction that comes close, and none that could be shortened. The places where you turn are the really good ones.</p>
 
-<h3 id="mediants">Mediants</h3>
-<p>Start with $0/1$ and $1/0$ (infinity). Between every two neighbouring
-fractions $a/b$ and $c/d$, insert their <em>mediant</em> $(a + c)/(b + d)$,
-which always lies strictly between them. Repeating forever builds the
-Stern-Brocot tree: $1/1$ at the root, and every fraction's two children
-are the mediants with its nearest ancestors on either side. Neighbours
-always satisfy $bc - ad = 1$, which survives every insertion, so every
-mediant is already in lowest terms, and every positive fraction appears
-exactly once. Searching for $p/q$ is a binary search: compare with the
-current mediant and go left or right.</p>
-<p>Look for $3/5$. $1/1$ is too large, so go left, to $1/2$. That is too
-small, so go right, to $2/3$, the mediant of $1/2$ and $1/1$. Too large
-again, so go left, to the mediant of $1/2$ and $2/3$, which is
-$3/5$.</p>
-<img src="img/tree.svg" alt="the first five levels of the Stern-Brocot tree, from 1/1 at the root through 1/2 and 2/1 down to 1/5 ... 5/1, with the path L R L from the root to 3/5 drawn in red" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="mediants">Leap Years</h3>
+<p>You look for a simple fraction close to $0.2422$. It lies between $\frac{0}{1}$ and $\frac{1}{1}$. Add the tops and add the bottoms. That gives $\frac{1}{2}$, which is always somewhere between the two. It is too large, so go on between $\frac{0}{1}$ and $\frac{1}{2}$:</p>
+<table class="steps">
+<thead><tr><th>between</th><th>try</th><th>is</th><th></th></tr></thead>
+<tbody>
+<tr><td>0/1 and 1/1</td><td>1/2</td><td>0.5</td><td>too large</td></tr>
+<tr><td>0/1 and 1/2</td><td>1/3</td><td>0.3333</td><td>too large</td></tr>
+<tr><td>0/1 and 1/3</td><td class="result">1/4</td><td>0.25</td><td>too large</td></tr>
+<tr><td>0/1 and 1/4</td><td>1/5</td><td>0.2</td><td>too small</td></tr>
+<tr><td>1/5 and 1/4</td><td>2/9</td><td>0.2222</td><td>too small</td></tr>
+<tr><td colspan="4">five more, all too small</td></tr>
+<tr><td>7/29 and 1/4</td><td class="result">8/33</td><td>0.2424</td><td>too large</td></tr>
+</tbody>
+</table>
+<p><b>$\frac{1}{4}$ is the rule of Julius Caesar.</b> It is wrong by one day in $128$ years.</p>
+<p><b>$\frac{8}{33}$ is much better.</b> With $8$ leap years in $33$ the calendar is wrong by one day in $4{,}500$ years. Our own calendar has $97$ in $400$, and there it is one day in $3{,}300$ years. So a rule with smaller numbers would be more exact. Omar Khayyam knew that
+in Persia nine hundred years ago.</p>
 
-<h3 id="continued-fractions">Continued Fractions</h3>
-<p>The Euclidean algorithm on $p$ and $q$ produces the partial quotients
-$a_0, a_1, \dots$ of the continued fraction: $a_0 = \lfloor p/q \rfloor$,
-then the same for $q / (p - a_0 q)$, and so on. The search path to $p/q$
-in the tree is the continued fraction read as runs: $a_0$ steps right,
-$a_1$ steps left, $a_2$ right, and so on, with the last run one step
-shorter. So the path is found in $O(\log q)$ arithmetic steps even though
-it may be very long, like the nearly $10^9$ steps to $1/10^9$.</p>
-<p data-cue="1">The <em>convergents</em> $h_k / k_k$, with
-$h_k = a_k h_{k-1} + h_{k-2}$ and the same recurrence for $k_k$, are the
-corners of the path. They alternate below and above the number,
-neighbouring convergents again satisfy
-$|h_k k_{k-1} - h_{k-1} k_k| = 1$, and each is within $1/k_k^2$ of
-the target. For $\pi = [3; 7, 15, 1, 292, \dots]$ they are $3$, $22/7$,
-$333/106$, $355/113$ and $103993/33102$: the large partial quotient $292$
-is why $355/113$ is so good. The best approximation with denominator at
-most $N$ is either the last convergent within the bound or a
-<em>semiconvergent</em> $(t h_k + h_{k-1})/(t k_k + k_{k-1})$ on the path
-between it and the next one; the tests check this against trying every
-denominator.</p>
+<h3 id="the-tree">The Tree of All Fractions</h3>
+<p>Whichever way you turn, you always come to a new fraction. Draw all the ways, and you get this tree. The red way leads to $\frac{3}{5}$. $\frac{1}{1}$ is too large, so go left, $\frac{1}{2}$ is too small, so go right, and $\frac{2}{3}$ is too large, so go left again:</p>
+<img src="img/tree.svg" alt="the first five levels of the Stern-Brocot tree, from 1/1 at the root through 1/2 and 2/1 down to 1/5 ... 5/1, with the path L R L from the root to 3/5 drawn in red" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>Every fraction is in it, and only once.</b> And all of them are as simple as can be. You will never see $\frac{2}{4}$. The reason is a small calculation that comes out as $1$ for all neighbours. For $\frac{1}{5}$ and $\frac{1}{4}$ it is $5 \cdot 1 - 1 \cdot 4 = 1$. If you put a new one in
+between, it is true again on both sides. If a fraction could be shortened, the result would have to be divisible by the same number, and $1$ isn't.</p>
+<p><b>The first good one is the simplest.</b> Between two neighbours there is no fraction with a smaller bottom than the one that you try next. So whatever you meet on the way is the best you can get with numbers of that size.</p>
 
-<h3 id="farey-sequences">Farey Sequences</h3>
-<p>The Farey sequence $F_n$ lists the fractions in $[0, 1]$ with
-denominator at most $n$, in increasing order: $F_5$ is $0/1, 1/5, 1/4,
-1/3, 2/5, 1/2, 3/5, 2/3, 3/4, 4/5, 1/1$. It is the part of the tree
-between $0/1$ and $1/1$ cut off at denominator $n$, so neighbours satisfy
-$bc - ad = 1$ and whenever two fractions are neighbours in some $F_n$,
-the first fraction to appear between them is their mediant. From two
-consecutive terms $a/b, c/d$ the next one is
-$(kc - a)/(kd - b)$ with $k = \lfloor (n + b)/d \rfloor$, so the whole
-sequence is generated in order with $O(1)$ work per term. It has
-$1 + \sum_{k \le n} \varphi(k) \approx 3n^2/\pi^2$ terms.</p>
+<h3 id="continued-fractions">Taking Large Steps</h3>
+<p>On the way to $0.2422$ you go left four times and then right seven times. The places where you turn are the really good ones, $\frac{1}{4}$ and $\frac{7}{29}$ and $\frac{8}{33}$. Can you find out how long each stretch is without trying every step?</p>
+<p><b>Yes, by dividing.</b> $1 / 0.2422 = 4.1288$. The $4$ is the first stretch. Then $1 / 0.1288 = 7.76$. The $7$ is the second. Then $1 / 0.76 = 1.3$, and so on. This is written as
+$$0.2422 = \cfrac{1}{4 + \cfrac{1}{7 + \cfrac{1}{1 + \cdots}}}$$
+and called a continued fraction. It is the same as <a href="../extended-euclid/index.html">Euclid's algorithm</a>.</p>
+<p><b>For $\pi$ the numbers are $3, 7, 15, 1, 292$.</b> If you stop after the $7$, you get $\frac{22}{7}$. After the next two you get $\frac{355}{113}$, which is right to six places. And why is it so good? Because a very large number comes next. You would have to go $292$ steps in one direction before
+you get anything better.</p>
+
+<h3 id="farey-sequences">All Fractions up to Five</h3>
+<p>Write down all fractions from $0$ to $1$ whose bottom is at most $5$, in order:</p>
+$$\tfrac{0}{1}, \tfrac{1}{5}, \tfrac{1}{4}, \tfrac{1}{3}, \tfrac{2}{5}, \tfrac{1}{2}, \tfrac{3}{5}, \tfrac{2}{3}, \tfrac{3}{4}, \tfrac{4}{5}, \tfrac{1}{1}$$
+<p>This is called a Farey sequence. It is the part of the tree where the bottoms aren't too large yet. Each one is again the sum, top and bottom, of its two neighbours. If you know two in a row, you can compute the next one with a single division, without sorting anything.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Take it whenever you want small whole numbers for a crooked one:</p>
+<ul>
+<li><b>Gears.</b> You need a ratio of $0.2422$, but no wheel may have more than $40$ teeth. Take $8$ and $33$.</li>
+<li><b>Computers with rounding errors.</b> A program shows $0.3333333$. What was meant? Look for the simplest fraction nearby. Python does this with <code>limit_denominator</code>.</li>
+<li><b>Music.</b> A fifth is $0.585$ of an octave. Good fractions for that are $\frac{3}{5}$, $\frac{7}{12}$ and $\frac{24}{41}$. That is why the piano has twelve keys in an octave.</li>
+</ul>
+<p><b>Mind the size.</b> One step at a time is slow if a stretch is long. To get to $\frac{1}{1{,}000{,}000}$ you go left almost a million times. So divide and take the whole stretch at once.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">continued_fraction</span>(p, q) {
-  <span class="tk-kw">while</span> q <span class="tk-op">!=</span> <span class="tk-num">0</span>: a <span class="tk-op">&lt;-</span> <span class="tk-fn">floor</span>(p / q); output a; (p, q) <span class="tk-op">&lt;-</span> (q, p - a * q)
+<pre><code><span class="tk-com"># one step at a time</span>
+<span class="tk-fn">search</span>(x) {
+  low <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>/<span class="tk-num">1</span>
+  high <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>/<span class="tk-num">0</span>
+  <span class="tk-kw">repeat</span> {
+    m <span class="tk-op">&lt;-</span> (top + top) / (bottom + bottom) of the two
+    <span class="tk-kw">if</span> m = x: <span class="tk-kw">return</span>
+    <span class="tk-kw">if</span> m &lt; x: low <span class="tk-op">&lt;-</span> m, <span class="tk-kw">else</span> high <span class="tk-op">&lt;-</span> m
+  }
 }
-<span class="tk-fn">convergents</span>(a_0, a_1, ...) {
-  (h, h') <span class="tk-op">&lt;-</span> (<span class="tk-num">1</span>, <span class="tk-num">0</span>); (k, k') <span class="tk-op">&lt;-</span> (<span class="tk-num">0</span>, <span class="tk-num">1</span>)
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> a: (h, h') <span class="tk-op">&lt;-</span> (a * h + h', h); (k, k') <span class="tk-op">&lt;-</span> (a * k + k', k); output h / k
+
+<span class="tk-com"># whole stretches at once</span>
+<span class="tk-fn">stretches</span>(p, q) {
+  <span class="tk-kw">while</span> q <span class="tk-op">!=</span> <span class="tk-num">0</span> {
+    a <span class="tk-op">&lt;-</span> p / q, rounded down
+    output a
+    (p, q) <span class="tk-op">&lt;-</span> (q, p - a * q)
+  }
 }
-<span class="tk-fn">best_approximation</span>(x, N): the last convergent with k <span class="tk-op">&lt;=</span> N, <span class="tk-kw">or</span> the semiconvergent
-  (t * h + h') / (t * k + k') with the largest t making t * k + k' <span class="tk-op">&lt;=</span> N, whichever is closer
+
+<span class="tk-com"># the places where you turn</span>
+<span class="tk-fn">turns</span>(a0, a1, ...) {
+  (h, h1) <span class="tk-op">&lt;-</span> (<span class="tk-num">1</span>, <span class="tk-num">0</span>)
+  (k, k1) <span class="tk-op">&lt;-</span> (<span class="tk-num">0</span>, <span class="tk-num">1</span>)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> a {
+    (h, h1) <span class="tk-op">&lt;-</span> (a * h + h1, h)
+    (k, k1) <span class="tk-op">&lt;-</span> (a * k + k1, k)
+    output h / k
+  }
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -125,11 +132,8 @@ $1 + \sum_{k \le n} \varphi(k) \approx 3n^2/\pi^2$ terms.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Enter a decimal or a fraction. The demo computes the continued
-fraction exactly (a decimal is read as a fraction over a power of ten),
-the convergents with their errors, the path in the Stern-Brocot tree as
-runs of L and R, and the best approximation with a denominator up to the
-bound you choose.</p>
+<p>Write a number, and say how large the bottom may be. You see the length of each stretch, the places where you turn, and the best fraction for you.
+Try the year, and then $33$.</p>
 
 <script>
 
@@ -231,14 +235,14 @@ function sbSet(x) { document.getElementById('sbx').value = x; sbRun(); }
 </script>
 <style>.sbtab { border-collapse: collapse; font-size: 0.8em; margin: 0.5em 0; } .sbtab td, .sbtab th { padding: 0.1em 0.6em; text-align: right; }</style>
 <div id="demo">
-  <p><label>number <input id="sbx" value="3.14159265358979323846264338327950288" size="40" onchange="sbRun()" /></label>
-  <label>denominator at most <input id="sbn" value="1000" size="8" onchange="sbRun()" /></label>
-  <button onClick="sbRun()">Expand</button></p>
+  <p><label>number <input id="sbx" value="0.2422" size="40" onchange="sbRun()" /></label>
+  <label>bottom at most <input id="sbn" value="40" size="8" onchange="sbRun()" /></label>
+  <button onClick="sbRun()">Look for it</button></p>
   <p><button onClick="sbSet('3.14159265358979323846264338327950288')">&pi;</button>
   <button onClick="sbSet('2.71828182845904523536028747135266250')">e</button>
   <button onClick="sbSet('1.41421356237309504880168872420969808')">&radic;2</button>
   <button onClick="sbSet('1.61803398874989484820458683436563812')">golden ratio</button>
-  <button onClick="sbSet('365.24219')">tropical year in days</button></p>
+  <button onClick="sbSet('365.24219')">days in a year</button></p>
   <div id="sbout"></div>
 </div>
 <script>
@@ -256,25 +260,23 @@ sbRun();
 
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Add the tops, add the bottoms, and you land in between.</p>
-<details class="recall"><summary>What is the mediant of $1/3$ and $1/2$?</summary>
+<details class="recall"><summary>Which fraction do you try between $1/3$ and $1/2$?</summary>
 <p>$2/5$. It is $0.4$, between $0.333$ and $0.5$.</p></details>
-<details class="recall"><summary>Why is $355/113$ such a good approximation of $\pi$?</summary>
-<p>The next partial quotient is $292$, which is large. The next convergent therefore needs a far larger denominator, $33102$, and $355/113$ is already very close.</p></details>
-<details class="recall"><summary>Why is every fraction in the tree in lowest terms?</summary>
-<p>Neighbours $a/b$ and $c/d$ satisfy $bc - ad = 1$. A factor shared by the top and the bottom of one of them would have to divide $1$.</p></details>
+<details class="recall"><summary>Why is $355/113$ so close to $\pi$?</summary>
+<p>The next stretch is $292$ steps long. So the next fraction that is better needs a far larger bottom, and $355/113$ must already be very close.</p></details>
+<details class="recall"><summary>Why can no fraction in the tree be shortened?</summary>
+<p>For neighbours $a/b$ and $c/d$ the number $bc - ad$ is always $1$. A factor shared by the top and the bottom of one of them would have to divide $1$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1515/crll.1858.55.193">Ueber eine zahlentheoretische Funktion</a> - Stern (1858).</li>
 <li>Concrete Mathematics, section 4.5 - Graham, Knuth and Patashnik, the Stern-Brocot tree and the number system it gives.</li>
-<li class="related"><a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> - the same divisions, keeping the Bezout coefficients.</li>
 <li class="related"><a href="../pi-spigot/index.html">Spigot for π</a> - the digits of pi themselves.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="99.1" y1="21.0" x2="70.9" y2="39.0" stroke="blue" stroke-width="2"/><line x1="120.9" y1="21.0" x2="149.1" y2="39.0" stroke="#999999" stroke-width="1.2"/><line x1="52.1" y1="56.3" x2="41.9" y2="69.7" stroke="#999999" stroke-width="1.2"/><line x1="67.9" y1="56.3" x2="78.1" y2="69.7" stroke="blue" stroke-width="2"/><line x1="152.1" y1="56.3" x2="141.9" y2="69.7" stroke="#999999" stroke-width="1.2"/><line x1="167.9" y1="56.3" x2="178.1" y2="69.7" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="14.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(102.96,18.30) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM1086-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="60.0" cy="46.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(51.74,50.30) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM842 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="160.0" cy="46.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(151.74,50.30) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM948-762l-234 871l-82 0l235-871zM1289-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="34.0" cy="80.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(25.69,84.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM1077 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="86.0" cy="80.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(76.47,84.30) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM948-762l-234 871l-82 0l235-871zM1280 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="134.0" cy="80.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(124.47,84.30) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM956-762l-234 871l-82 0l235-871zM1053 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="186.0" cy="80.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(177.69,84.30) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM956-762l-234 871l-82 0l235-871zM1297-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(43.09,110.00) scale(0.012)" fill="blue" d="M103-275q0-76 11-144t26-118t40-97t42-73t46-58t37-37t27-23h14h5q15 0 15 10q0 3-18 23t-46 58t-53 95t-47 152t-18 212t18 211t46 153t53 95t47 58t18 23q0 10-16 10h-4h-14l-31-26q-103-94-150-234t-48-290zM662-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-24-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM1284-261t0-14t15-22h329v-165l1-165q11-14 21-14q15 0 22 16v328h328q17 9 17 22t-17 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM2557-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q51-2 95-17t62-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t26 4t69 2h28v51h-12q-23-3-175-3q-149 0-172 3h-14v-51h29q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569zM2939-824l4-1q5 0 11 0h13l31 26q103 94 151 234t47 290q0 75-11 144t-25 118t-41 97t-42 73t-45 56t-35 37t-25 21q-4 3-5 4h-13q-9 0-12 0t-6-3t-3-10q1-1 12-14q171-178 171-523t-171-523q-11-13-12-14q0-9 6-12zM3766-825q10 0 16 7t7 15q0 5-190 530t-197 537q-8 11-19 11q-8 0-14-5t-7-16q0-11 191-537t195-531q5-11 18-11zM3954-275q0-76 11-144t25-118t41-97t42-73t46-58t36-37t28-23h14h4q16 0 16 10q0 3-19 23t-45 58t-54 95t-46 152t-19 212t19 211t45 153t54 95t46 58t19 23q0 10-17 10h-3h-14l-31-26q-104-94-151-234t-47-290zM4398-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-64 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t30-38t26-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20zM5134-261t0-14t16-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-14 0-20-15v-328h-329q-16-8-16-22zM6407-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q3-4 14-4q9 0 18 7v329l1 330q8 8 14 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM6789-824l4-1q6 0 11 0h14l30 26q104 94 151 234t47 290q0 75-11 144t-25 118t-41 97t-41 73t-45 56t-36 37t-25 21q-3 3-4 4h-14q-8 0-12 0t-5-3t-3-10q1-1 12-14q170-178 170-523t-170-523q-11-13-12-14q0-9 5-12z"/></svg><figcaption>Each fraction is the mediant of its nearest ancestors: between $1/2$ and $1/1$ sits $(1 + 1)/(2 + 1) = 2/3$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="continued-fractions"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="86.0" x2="208.0" y2="86.0" stroke="#999999" stroke-width="1"/><line x1="12.0" y1="18.7" x2="208.0" y2="18.7" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="12.0,86.0 77.3,18.1 142.7,18.8 208.0,18.7" fill="none" stroke="blue" stroke-width="1.8"/><circle cx="12.0" cy="86.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="77.3" cy="18.1" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="142.7" cy="18.8" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="208.0" cy="18.7" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(169.75,14.00) scale(0.012)" fill="gray" d="M145 12q-37 0-37-36v-12l14-31q83-174 120-300l9-27h-35q-42 0-60 3t-43 21q-12 8-24 20t-21 23t-10 13q-2 2-16 2q-21 0-21-11q0-7 21-39t60-68t78-42q8-2 248-2q176 0 180 1q22 8 22 31q0 34-35 46q-7 2-76 2h-70l-3 19q-14 79-14 131q0 57 10 102t21 70t11 31q0 19-15 35t-40 17q-12 0-20-3t-17-27t-18-66q-1-10-1-48q0-54 10-116t20-101t11-44h-108l-1 5q0 3-21 87t-47 177t-34 106q-13 31-48 31zM964-261t0-14t15-22h639q17 9 17 22t-17 22h-639q-15-8-15-22zM2111-509q-29 0-46-19t-17-48q0-61 52-108t128-48q38 0 48 2q82 13 125 58t44 98q0 57-38 111t-103 78l-3 2q0 1 9 3t32 10t42 24q90 58 90 153q0 87-68 152t-173 65q-88 0-151-47t-64-120q0-31 20-50t49-19q31 0 51 19t20 50q0 12-4 22t-7 18t-13 13t-13 9t-11 4t-9 3l-4 1q56 50 136 50q61 0 92-58q18-37 18-112v-22q0-104-70-139q-16-7-67-8l-46-1l-4-2q-2-4-2-18q0-20 9-20q31 0 64-5q37-6 68-46t31-124v-8q0-63-39-87q-24-16-51-16q-36 0-65 13t-42 25t-12 13h3q3 1 9 2t11 6t13 7t11 13t9 16t3 22q0 24-15 43t-50 20z"/></svg><figcaption>Convergents of $\pi - 3$: $0, 1/7, 15/106, 16/113$, alternately below (blue) and above (red).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="14.0" y1="50.0" x2="208.0" y2="50.0" stroke="gray" stroke-width="1.2"/><line x1="45.7" y1="44.0" x2="45.7" y2="56.0" stroke="blue" stroke-width="2"/><path transform="translate(36.18,36.00) scale(0.014)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM1058 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><line x1="174.3" y1="44.0" x2="174.3" y2="56.0" stroke="blue" stroke-width="2"/><path transform="translate(164.41,36.00) scale(0.014)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM745-762l-234 871l-82 0l235-871zM826-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><line x1="102.9" y1="44.0" x2="102.9" y2="56.0" stroke="red" stroke-width="2"/><path transform="translate(91.77,36.00) scale(0.014)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM948-762l-234 871l-82 0l235-871zM1264 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><line x1="154.2" y1="82.0" x2="154.2" y2="58.0" stroke="black" stroke-width="1.4" marker-end="url(#cue-ar-black)"/><path transform="translate(131.07,96.00) scale(0.012)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM492-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1225 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1850 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM2631 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3147 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3556 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(71.72,72.00) scale(0.012)" fill="red" d="M106-296q0-80 17-167q16-87 44-168q29-81 65-141l86 0q-38 77-65 160q-28 83-43 164q-14 80-14 152q0 65 13 131q13 66 40 140q27 74 69 161l-86 0q-62-106-94-216q-32-109-32-216zM684-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1062-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM1753-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1888 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214zM2544-762l-234 871l-82 0l235-871zM2672-296q0-80 17-167q16-87 44-168q29-81 65-141l86 0q-38 77-65 160q-28 83-43 164q-14 80-14 152q0 65 13 131q13 66 40 140q27 74 69 161l-86 0q-62-106-94-216q-32-109-32-216zM3222 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM3814-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM4245-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM4879 136q43-89 70-164q27-74 39-140q13-66 13-128q0-72-15-152q-14-81-42-164q-27-83-65-160l85 0q37 60 66 141q28 81 44 168q16 88 16 167q0 108-32 218q-33 110-94 214z"/></svg><figcaption>Between $1/5$ and $1/4$ lies $2/9$. The year is on its right, so you go on there.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Tail Bounds and Amplification</title>
     <!-- preview -->
-    <meta name="description" content="How unlikely is a random quantity to land far from its mean: Markov, Chebyshev and Chernoff-Hoeffding, and how repeating a randomised algorithm, taking a majority vote or the median trick drives…"/>
+    <meta name="description" content="You flip a coin 100 times and get 75 heads. Is it fair? Three bounds that need less and less luck and more and more knowledge, and how to turn a test that is often wrong into one that almost never is."/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/tail-bounds/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Tail Bounds and Amplification"/>
-    <meta property="og:description" content="How unlikely is a random quantity to land far from its mean: Markov, Chebyshev and Chernoff-Hoeffding, and how repeating a randomised algorithm, taking a majority vote or the median trick drives…"/>
+    <meta property="og:description" content="You flip a coin 100 times and get 75 heads. Is it fair? Three bounds that need less and less luck and more and more knowledge, and how to turn a test that is often wrong into one that almost never is."/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/tail-bounds/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,93 +37,110 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You flip a coin $100$ times and get $75$ heads. Is it a fair coin? The
-more you know, the surer you can be. If you know only that the average is
-$50$, the chance of $75$ or more is at most $2/3$, which says nothing. If you
-also know the spread, it is at most $1/25$. If you know that the flips are
-independent, it is less than one in $200{,}000$.</p>
-<p>This post describes tail bounds, which say how unlikely a random
-quantity is to land far from its mean, and amplification, which uses
-them to make a randomised algorithm as reliable as you like by running
-it several times. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0">Markov's inequality</span> needs only the mean, Chebyshev's
-the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span>, and the Chernoff and Hoeffding bounds independence, and
-each step buys a much smaller bound.</p>
-<p>Chebyshev published his inequality
-in 1867, Herman Chernoff his bound in 1952 and Wassily Hoeffding his in
-1963. Randomised algorithms on this site use exactly these steps.
-<a href="../count-min/index.html">Count-Min Sketch</a> bounds one row's error by
-Markov and takes the minimum over rows. <a href="../karger-min-cut/index.html">Karger's Min Cut</a>, <a href="../freivalds/index.html">Freivalds' Algorithm</a> and
-<a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> repeat a test until
-failure is negligible.</p>
-<p>I like these bounds because each one is a single
-line of algebra, and together they explain how a test that is often
-wrong becomes one that is almost never wrong.</p>
+<p>You flip a coin $100$ times and get $75$ heads. Is it a fair coin? You could count all the cases and find out how likely that is. But often
+nobody can count them. Then a bound helps, a number that the chance is surely below.</p>
+<p>The more you know, the smaller it gets. That is useful far beyond coins. Is the new page really better, or was it luck? How often must a test
+run before you believe it? How sure is an algorithm that throws dice?</p>
+<p>Pafnuty Chebyshev found one of these bounds in 1867, Herman Chernoff another in 1952 and Wassily Hoeffding a third in 1963.</p>
+<p>I like them because they turn a test that is often wrong into one that is almost never wrong.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Knowing only the average of something that is never negative already limits how often it can be large. Knowing its spread limits that more, and knowing it is a sum of many independent pieces limits it exponentially, because large deviations need many pieces to go wrong together. The same fact makes repetition powerful: run a randomised test several times and take the best, the majority or the middle answer, and the chance that all of them mislead you shrinks geometrically.</p>
+<p data-cue="0">If you know only the average of something, it can't be far above it very often, or the average would be higher. If you also know how much it usually varies, you can say more. And if it is made of many independent parts, then to get far away many of them must go wrong together, and that is extremely rare. The same thing makes repeating so strong: a test that is often wrong is almost never wrong many times in a row.</p>
 
-<h3 id="three-bounds">Three Bounds</h3>
-<ul>
-<li><em>Markov</em>: for $X \ge 0$, $P(X \ge a) \le E[X] / a$. If more
-than a fraction $\mu / a$ of the probability sat at or above $a$, the mean
-would exceed $\mu$.</li>
-<li><em>Chebyshev</em>: $P(|X - \mu| \ge k\sigma) \le 1 / k^2$. This is
-Markov applied to $(X - \mu)^2$, whose mean is the variance. Only $1/4$ of
-the probability can lie two standard deviations out.</li>
-<li><em>Chernoff</em>: for a sum $X$ of independent $0/1$ variables with
-mean $\mu$, $P(X \ge (1 + \delta)\mu) \le e^{-\mu\delta^2/(2 + \delta)}$.
-<em>Hoeffding</em> gives the same shape for the mean of $n$ independent
-values in $[0, 1]$: $P(|\bar X - \mu| \ge t) \le 2e^{-2nt^2}$. The proof is
-Markov applied to $e^{\lambda X}$, which independence lets factor into a
-product.</li>
-</ul>
-<p>Here is how good each one is for a binomial with $n = 1{,}000$ and
-$p = 0.1$, mean $100$. Markov barely moves. Chebyshev falls like
-$1/(a - \mu)^2$. Chernoff falls exponentially, like the truth, though it
-starts off weaker than Chebyshev close to the mean. At twice the mean the
-truth is $2.9 \times 10^{-21}$: Markov says $0.5$, Chebyshev $0.009$ and
-Chernoff $3.3 \times 10^{-15}$:</p>
-<img src="img/bounds.svg" alt="the probability that a binomial with n = 1,000 and p = 0.1 reaches at least a, for a from 100 to 200, on a log scale from 1 to 10 to the minus 20: the exact tail falls to 10 to the minus 20, the Chernoff bound to 10 to the minus 15, while Chebyshev stays near 10 to the minus 2 and Markov near 1" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="three-bounds">Three Answers</h3>
+<p>A fair coin shows $50$ heads on average. How likely are $75$ or more?</p>
+<table class="steps words">
+<thead><tr><th>you know</th><th>at most</th></tr></thead>
+<tbody>
+<tr><td>only the average</td><td>2 in 3</td></tr>
+<tr><td>also the spread</td><td>1 in 25</td></tr>
+<tr><td>also that the flips are independent</td><td>1 in 268,000</td></tr>
+<tr><td>everything (counted)</td><td class="result">1 in 3.5 million</td></tr>
+</tbody>
+</table>
+<p>So with the third line you can already say that this coin isn't fair. The first two aren't wrong, but they are careful, because they
+know less.</p>
 
-<h3 id="amplification">Amplification</h3>
-<p>Repetition turns a weak guarantee into a strong one, and how depends
-on the kind of error:</p>
-<ul>
-<li><em>One-sided error</em>: the algorithm is never wrong when it says
-yes, and finds the answer with probability $p$. After $r$ independent
-runs it has missed every time with probability $(1 - p)^r \le e^{-pr}$, so
-$r = \ln(1/\varepsilon)/p$ runs reach failure $\varepsilon$. Karger's
-contraction finds a given minimum cut with probability at least
-$2/(n(n - 1))$, and $\binom{n}{2}\ln n$ runs make missing it unlikely.
-Freivalds' test catches a wrong product with probability at least $1/2$
-per round, so twenty rounds leave under one chance in a million.
-Miller-Rabin catches a composite with probability at least $3/4$ per
-base, so $k$ bases leave below $4^{-k}$.</li>
-<li><em>Two-sided error</em>: each run is right with probability
-$p &gt; 1/2$ but can be wrong either way. Take the majority of $r$ runs. It
-is wrong only if at least half of the runs are wrong, a binomial tail that
-Hoeffding bounds by $e^{-2r(p - 1/2)^2}$. With $p = 2/3$, $101$ runs are
-wrong with probability $2.7 \times 10^{-4}$.</li>
-<li><em>Estimates</em>: if Chebyshev shows that one estimate is within
-the target with probability $3/4$, the median of $r$ independent copies is
-outside only if half of them are. That is again exponentially unlikely,
-the <em>median trick</em>. <a href="../count-sketch/index.html">AMS and Count Sketch</a> uses it. Count-min needs only the minimum,
-because its errors all go the same way.</li>
-</ul>
-<p>The demo's code checked every bound against exact binomial tails, and
-the exact tail against simulation. A Karger-style success probability of
-$2/90$ needed $308$ repetitions for failure $10^{-3}$. The median trick
-raised a noisy estimate's chance of landing within $0.25$ of the truth
-from $57\%$ with one copy to $95\%$ with nine and $100\%$ with thirty-one.</p>
+<h3 id="only-the-average">If You Know Only the Average</h3>
+<p>Ten people earn $40{,}000$ a year on average. How many of them can earn $400{,}000$ or more? At most one. With one, all the money is
+gone, and the others get nothing.</p>
+<p>It is the same with the coin. If $75$ or more heads came up in more than two of three tries, the average would be more than $50$. This is
+called <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0">Markov's inequality</span>. In general, for something that is never negative with the average $\mu$,
+$$P(X \ge a) \le \frac{\mu}{a}.$$</p>
+
+<h3 id="also-the-spread">If You Also Know the Spread</h3>
+<p>For $100$ flips the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> is $5$. Most tries end between $45$ and $55$. The $75$ is $25$ away, which is five times the
+spread. Square the five, and the chance is at most $1$ in $25$.</p>
+<p><b>This holds for everything,</b> for waiting times and prices as well as for coins. More than two spreads away is at most $\frac{1}{4}$ of the
+cases, more than three at most $\frac{1}{9}$, and more than ten at most $1\%$. This is Chebyshev's inequality,
+$$P(|X - \mu| \ge k \sigma) \le \frac{1}{k^2}.$$</p>
+
+<h3 id="many-independent-parts">If It Is Made of Many Independent Parts</h3>
+<p>To get far from the average, many flips have to go wrong together. That gets rare very fast. Say that of the people you ask, $60\%$ like the new page
+better. Is it better, or was it luck, and in truth it is half and half?</p>
+<table class="steps">
+<thead><tr><th>asked</th><th>for it</th><th>luck, at most</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>6</td><td>82 %</td></tr>
+<tr><td>100</td><td>60</td><td>13.5 %</td></tr>
+<tr><td>1,000</td><td>600</td><td class="result">1 in 485 million</td></tr>
+</tbody>
+</table>
+<p>Six of ten say nothing. With $600$ of $1{,}000$ there is no doubt. Ten times as many people don't make the chance ten times smaller. They raise it to the
+$10$th power.</p>
+<p><b>In general</b> take $n$ independent values between $0$ and $1$. The chance that their average is $t$ or more above the true one is at most
+$$e^{-2 n t^2}.$$
+This is Hoeffding's inequality. Chernoff's is much like it, and it is better when the thing you count is rare. In the picture you can see how the
+three compare with the truth. Every line down is a hundred times rarer:</p>
+<img src="img/bounds.svg" alt="the chance of at least a heads in 100 flips, for a from 50 to 80, on a scale where each line is a hundred times less: the truth falls to one in a thousand million at 80, Hoeffding falls almost as fast, Chebyshev only to 1 in 36, and Markov hardly at all" style="display: block; width: 90%; margin: 2em auto;"/>
+
+<h3 id="amplification">Try It Again</h3>
+<p>Now use this on purpose. An algorithm is sometimes wrong, so run it several times.</p>
+<p><b>It can only miss.</b> A test finds a mistake in half of the cases, and it never complains without a reason. After $20$ rounds it has missed the
+mistake each time only once in a million. That is how <a href="../freivalds/index.html">Freivalds' Algorithm</a> and the
+<a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> get by with a few rounds. If one run succeeds only with the chance $p$, you need
+about $\ln(1/\varepsilon) / p$ runs to fail with a chance of $\varepsilon$. <a href="../karger-min-cut/index.html">Karger's Min Cut</a> does this.</p>
+<p data-cue="1"><b>It can be wrong in both directions.</b> Then let the runs vote. Say that each is right two times out of three:</p>
+<table class="steps">
+<thead><tr><th>runs</th><th>the majority is wrong</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1 in 3</td></tr>
+<tr><td>11</td><td>1 in 8</td></tr>
+<tr><td>51</td><td>1 in 145</td></tr>
+<tr><td>101</td><td class="result">1 in 3,671</td></tr>
+</tbody>
+</table>
+<p><b>It gives you a number.</b> Then take the middle one of several results, the median. One wild result can ruin an average. To ruin the median,
+half of them have to be wild. In the demo a rough estimate is close enough in $57\%$ of the cases, and the median of $31$ of them always.
+<a href="../count-sketch/index.html">AMS and Count Sketch</a> works like this. The errors of a <a href="../count-min/index.html">Count-Min
+Sketch</a> are all in one direction, so there the smallest result is the best.</p>
+
+<h3 id="what-goes-wrong">What Goes Wrong</h3>
+<p><b>The parts aren't independent.</b> If you ask $100$ people in one room, they have talked to each other. If you run a program three times with the same
+random numbers, you get the same mistake three times.</p>
+<p><b>You looked too often.</b> With a fair coin $65$ heads come up once in $569$ tries. But if you test $1{,}000$ coins, one or two of them will probably
+show it. Multiply the chance by the number of things you have tested.</p>
+<p><b>You took the bound for the truth.</b> It says "at most". The real chance may be much smaller, as in the first table.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">markov</span>(mean, a)        = mean / a                  <span class="tk-com"># X &gt;= 0</span>
-<span class="tk-fn">chebyshev</span>(k)           = <span class="tk-num">1</span> / k^<span class="tk-num">2</span>                    <span class="tk-com"># |X - mean| &gt;= k sd</span>
-<span class="tk-fn">chernoff</span>(mu, delta)    = <span class="tk-fn">exp</span>(-mu * delta^<span class="tk-num">2</span> / (<span class="tk-num">2</span> + delta))   <span class="tk-com"># X &gt;= (1 + delta) mu</span>
+<pre><code><span class="tk-com"># at most this likely</span>
+<span class="tk-fn">markov</span>(mean, a)  = mean / a
+<span class="tk-fn">chebyshev</span>(k)     = <span class="tk-num">1</span> / k^<span class="tk-num">2</span>       <span class="tk-com"># k spreads away</span>
+<span class="tk-fn">hoeffding</span>(n, t)  = <span class="tk-fn">exp</span>(-<span class="tk-num">2</span> * n * t^<span class="tk-num">2</span>)
 
-<span class="tk-fn">one_sided</span>(run, p, eps) { <span class="tk-kw">repeat</span> <span class="tk-fn">ln</span>(<span class="tk-num">1</span>/eps) / p times: <span class="tk-kw">if</span> <span class="tk-fn">run</span>() succeeds: <span class="tk-kw">return</span> it }
-<span class="tk-fn">two_sided</span>(run, r)      = majority of r runs        <span class="tk-com"># wrong with prob &lt;= exp(-2 r (p - 1/2)^2)</span>
-<span class="tk-fn">median_trick</span>(est, r)   = median of r independent estimates
+<span class="tk-com"># never wrong when it finds something</span>
+<span class="tk-fn">search</span>(run, p, eps) {
+  <span class="tk-kw">repeat</span> <span class="tk-fn">ln</span>(<span class="tk-num">1</span> / eps) / p times {
+    <span class="tk-kw">if</span> <span class="tk-fn">run</span>() finds something: <span class="tk-kw">return</span> it
+  }
+  <span class="tk-kw">return</span> <span class="tk-str">"nothing"</span>
+}
+
+<span class="tk-com"># may be wrong in both directions</span>
+<span class="tk-fn">vote</span>(run, r)     = what most of r runs say
+
+<span class="tk-com"># gives a number</span>
+<span class="tk-fn">middle</span>(run, r)   = the median of r runs
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -133,9 +150,8 @@ from $57\%$ with one copy to $95\%$ with nine and $100\%$ with thirty-one.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can compare the three bounds with the exact tail of a
-binomial, and see how fast repetition, majority votes and medians drive
-down the chance of failure.</p>
+<p>These are the $100$ flips. Change the numbers, and compare the bounds with the true chance. Then let several runs vote,
+or take the middle of several estimates.</p>
 
 <script>
 
@@ -177,9 +193,9 @@ function escapeHtml(s) {
 
 function tbBounds() {
     const n = Math.floor(+document.getElementById('tbn').value), p = +document.getElementById('tbp').value, a = +document.getElementById('tba').value, out = document.getElementById('tbout');
-    if (!(n >= 1 && n <= 100000) || !(p > 0 && p < 1) || !(a > n * p && a <= n)) { out.textContent = 'Use 1 ≤ n ≤ 100,000, 0 < p < 1 and a threshold above the mean n p and at most n.'; return; }
+    if (!(n >= 1 && n <= 100000) || !(p > 0 && p < 1) || !(a > n * p && a <= n)) { out.textContent = 'At most 100,000 flips, a chance between 0 and 1, and more heads than the average.'; return; }
     const mu = n * p, sd = Math.sqrt(n * p * (1 - p)), f = x => x < 1e-3 ? x.toExponential(2) : x.toFixed(4);
-    out.innerHTML = 'Binomial with mean ' + +mu.toFixed(2) + ' and standard deviation ' + sd.toFixed(2) + '; P(X ≥ ' + a + '):<br/>exact ' + f(binomialTail(n, p, a)) + '<br/>Markov ' + f(markov(mu, a)) + '<br/>Chebyshev ' + f(chebyshev(sd, (a - mu) / sd)) + ' (' + ((a - mu) / sd).toFixed(2) + ' standard deviations out)<br/>Chernoff ' + f(chernoffUpper(mu, a / mu - 1));
+    out.innerHTML = 'On average ' + +mu.toFixed(2) + ', spread ' + sd.toFixed(2) + '. The chance of ' + a + ' or more is ' + f(binomialTail(n, p, a)) + '.<br/>From the average, at most ' + f(markov(mu, a)) + ' (Markov)<br/>with the spread ' + f(chebyshev(sd, (a - mu) / sd)) + ' (Chebyshev, ' + ((a - mu) / sd).toFixed(2) + ' spreads away)<br/>if independent ' + f(Math.exp(-2 * n * ((a - mu) / n) ** 2)) + ' (Hoeffding) or ' + f(chernoffUpper(mu, a / mu - 1)) + ' (Chernoff)';
 }
 function tbAmplify() {
     const p = +document.getElementById('tbsp').value, r = Math.floor(+document.getElementById('tbr').value), out = document.getElementById('tbaout');
@@ -192,21 +208,21 @@ function tbAmplify() {
 }
 function tbMedian() {
     const rates = [1, 3, 9, 31].map(r => { let good = 0; for (let t = 0; t < 2000; t++) if (medianTrial(noisyMean, r, 1, 0.25, Math.random)) good++; return r + ' cop' + (r === 1 ? 'y' : 'ies') + ': ' + (good / 20).toFixed(1) + '%'; });
-    document.getElementById('tbmout').textContent = 'Within 0.25 of the true mean 1, over 2,000 trials each — ' + rates.join(', ') + '.';
+    document.getElementById('tbmout').textContent = 'How often it is within 0.25 of the truth, in 2,000 tries each: ' + rates.join(', ') + '.';
 }
 
 </script>
 <div id="demo">
-  <label>n <input id="tbn" size="6" value="1000"/></label>
-  <label>p <input id="tbp" size="5" value="0.1"/></label>
-  <label>threshold a <input id="tba" size="5" value="150"/></label>
-  <button onClick="tbBounds()">Compare bounds</button>
+  <label>flips <input id="tbn" size="6" value="100"/></label>
+  <label>chance of heads <input id="tbp" size="5" value="0.5"/></label>
+  <label>at least <input id="tba" size="5" value="75"/></label>
+  <button onClick="tbBounds()">How likely?</button>
   <p id="tbout"></p>
-  <label>success per run <input id="tbsp" size="5" value="0.6667"/></label>
+  <label>one run is right <input id="tbsp" size="5" value="0.6667"/></label>
   <label>runs <input id="tbr" size="5" value="101"/></label>
-  <button onClick="tbAmplify()">Amplify</button>
+  <button onClick="tbAmplify()">Vote</button>
   <p id="tbaout"></p>
-  <button onClick="tbMedian()">Median trick</button>
+  <button onClick="tbMedian()">Take the middle</button>
   <p id="tbmout"></p>
 </div>
 <script>
@@ -223,13 +239,13 @@ tbBounds(); tbAmplify();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Know the mean, the spread, or that the parts are independent. Each step makes "far away" much rarer.</p>
+<p class="remember">The more you know, the rarer: the average, then the spread, then that the parts are independent.</p>
 <details class="recall"><summary>The average income is $40{,}000$. How many people can earn $400{,}000$ or more?</summary>
 <p>At most one in ten. If there were more, their income alone would push the average above $40{,}000$. That is Markov.</p></details>
 <details class="recall"><summary>A test misses a mistake half of the time. How sure are you after $20$ rounds?</summary>
 <p>It misses all of them only once in $2^{20}$ times, about one in a million. Every round halves what is left.</p></details>
-<details class="recall"><summary>Why take the median of several estimates and not the mean?</summary>
-<p>One wild estimate can ruin a mean. To ruin the median, half of the estimates must be wrong at the same time, and that is very rare.</p></details>
+<details class="recall"><summary>Why take the median of several estimates and not the average?</summary>
+<p>One wild estimate can ruin an average. To ruin the median, half of the estimates must be wrong at the same time, and that is very rare.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -241,7 +257,8 @@ tbBounds(); tbAmplify();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><path transform="translate(28.49,23.00) scale(0.012)" fill="gray" d="M88 0l0-728l132 0l179 459q6 17 14 41q8 24 17 52q9 29 18 57q8 28 14 52l-20 0q7-23 15-50q8-28 17-57q9-28 18-53q8-25 14-42l177-459l132 0l0 728l-91 0l0-416q0-22 0-51q1-29 1-60q1-32 2-65q1-33 1-63l8 0q-10 33-22 68q-11 35-22 68q-11 32-21 59q-10 27-17 44l-162 416l-81 0l-165-416q-7-17-16-43q-9-26-20-58q-11-32-23-67q-12-36-24-71l9 0q1 27 2 59q0 32 1 64q0 32 1 63q0 30 0 53l0 416zM1133 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1542 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2017-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM2683 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3199 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546z"/><rect x="76.8" y="8.0" width="86.5" height="20.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><path transform="translate(167.30,23.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM978 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM1765-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(7.18,51.00) scale(0.012)" fill="darkorange" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17zM895-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1628 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2235 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2564 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM3321 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3751-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM4484 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4975 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546z"/><rect x="76.8" y="36.0" width="7.6" height="20.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1" rx="0"/><path transform="translate(88.40,51.00) scale(0.012)" fill="darkorange" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1184 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1815 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM2195 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(20.54,79.00) scale(0.012)" fill="blue" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17zM895-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1628 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1981 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2461-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3186 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3818-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM4149-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599z"/><rect x="76.8" y="64.0" width="1.5" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(80.80,79.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1184 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM1815 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM2446 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM3072 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM3439-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Chance that $100$ fair coins show $70$ or more heads, bounded three ways: Markov $0.71$, Chebyshev $0.063$, Chernoff $0.00034$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.3" y="80.0" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="18.2" y="79.9" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="22.1" y="79.8" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="26.0" y="79.6" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="29.9" y="79.3" width="3.2" height="0.7" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="33.8" y="78.8" width="3.2" height="1.2" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="37.7" y="77.9" width="3.2" height="2.1" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="41.6" y="76.5" width="3.2" height="3.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="45.5" y="74.5" width="3.2" height="5.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="49.4" y="71.6" width="3.2" height="8.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="53.3" y="67.6" width="3.2" height="12.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="57.2" y="62.6" width="3.2" height="17.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="61.1" y="56.6" width="3.2" height="23.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="65.0" y="49.7" width="3.2" height="30.3" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="68.9" y="42.2" width="3.2" height="37.8" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="72.8" y="34.9" width="3.2" height="45.1" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="76.7" y="28.1" width="3.2" height="51.9" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="80.6" y="22.7" width="3.2" height="57.3" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="84.5" y="19.2" width="3.2" height="60.8" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="88.4" y="18.0" width="3.2" height="62.0" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="92.3" y="19.2" width="3.2" height="60.8" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="96.2" y="22.7" width="3.2" height="57.3" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="100.1" y="28.1" width="3.2" height="51.9" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="104.0" y="34.9" width="3.2" height="45.1" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="107.9" y="42.2" width="3.2" height="37.8" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="111.8" y="49.7" width="3.2" height="30.3" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="115.7" y="56.6" width="3.2" height="23.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="119.6" y="62.6" width="3.2" height="17.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="123.5" y="67.6" width="3.2" height="12.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="127.4" y="71.6" width="3.2" height="8.4" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="131.3" y="74.5" width="3.2" height="5.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="135.2" y="76.5" width="3.2" height="3.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="139.1" y="77.9" width="3.2" height="2.1" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="143.0" y="78.8" width="3.2" height="1.2" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="146.9" y="79.3" width="3.2" height="0.7" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="150.8" y="79.6" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="154.7" y="79.8" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="158.6" y="79.9" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="162.5" y="80.0" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="166.4" y="80.0" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="170.3" y="80.0" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="174.2" y="80.0" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><rect x="178.1" y="80.0" width="3.2" height="0.5" fill="blue" stroke="none" stroke-width="0" rx="0"/><line x1="12.0" y1="80.0" x2="207.0" y2="80.0" stroke="gray" stroke-width="1"/><line x1="187.5" y1="48.0" x2="187.5" y2="76.0" stroke="red" stroke-width="1.6" marker-end="url(#cue-ar-red)"/><path transform="translate(180.61,42.00) scale(0.012)" fill="red" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM847 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(82.66,96.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM908 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(43.34,96.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM961 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(121.49,96.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM935 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>How often $100$ flips give each number of heads. At $75$ the bars are far too low to see.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="amplification"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><path transform="translate(15.52,23.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="26.4" y="8.0" width="150.8" height="20.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><path transform="translate(181.20,23.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM928 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1358 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1785 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM2348-406q-46 0-78-20q-32-20-48-54q-17-34-17-74l0-38q0-40 17-73q17-34 48-54q32-20 78-20q47 0 79 20q31 20 47 54q16 33 16 73l0 38q0 40-16 74q-16 34-48 54q-31 20-78 20zm0-64q37 0 53-25q15-26 15-59l0-38q0-32-15-58q-15-26-53-26q-36 0-52 26q-16 26-16 58l0 38q0 33 15 59q16 25 53 25zm473 484q-47 0-79-20q-32-20-48-54q-17-34-17-74l0-38q0-40 17-73q17-34 49-54q32-20 78-20q46 0 78 20q32 20 48 54q16 33 16 73l0 38q0 40-17 74q-16 34-48 54q-31 20-77 20zm0-64q37 0 52-25q15-26 15-59l0-38q0-32-15-58q-14-26-52-26q-37 0-53 26q-16 26-16 58l0 38q0 33 16 59q15 25 53 25zm-531 50l500-728l83 0l-500 728z"/><path transform="translate(10.63,51.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM726-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="26.4" y="36.0" width="55.2" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(85.60,51.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM482 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1161 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1380 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM2170-406q-46 0-78-20q-32-20-48-54q-17-34-17-74l0-38q0-40 17-73q17-34 48-54q32-20 78-20q47 0 79 20q31 20 47 54q16 33 16 73l0 38q0 40-16 74q-16 34-48 54q-31 20-78 20zm0-64q37 0 53-25q15-26 15-59l0-38q0-32-15-58q-15-26-53-26q-36 0-52 26q-16 26-16 58l0 38q0 33 15 59q16 25 53 25zm473 484q-47 0-79-20q-32-20-48-54q-17-34-17-74l0-38q0-40 17-73q17-34 49-54q32-20 78-20q46 0 78 20q32 20 48 54q16 33 16 73l0 38q0 40-17 74q-16 34-48 54q-31 20-77 20zm0-64q37 0 52-25q15-26 15-59l0-38q0-32-15-58q-14-26-52-26q-37 0-53 26q-16 26-16 58l0 38q0 33 16 59q15 25 53 25zm-531 50l500-728l83 0l-500 728z"/><path transform="translate(8.40,79.00) scale(0.012)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM912-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="26.4" y="64.0" width="3.2" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(33.60,79.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM978 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM1701-406q-46 0-78-20q-32-20-48-54q-17-34-17-74l0-38q0-40 17-73q17-34 48-54q32-20 78-20q47 0 79 20q31 20 47 54q16 33 16 73l0 38q0 40-16 74q-16 34-48 54q-31 20-78 20zm0-64q37 0 53-25q15-26 15-59l0-38q0-32-15-58q-15-26-53-26q-36 0-52 26q-16 26-16 58l0 38q0 33 15 59q16 25 53 25zm473 484q-47 0-79-20q-32-20-48-54q-17-34-17-74l0-38q0-40 17-73q17-34 49-54q32-20 78-20q46 0 78 20q32 20 48 54q16 33 16 73l0 38q0 40-17 74q-16 34-48 54q-31 20-77 20zm0-64q37 0 52-25q15-26 15-59l0-38q0-32-15-58q-14-26-52-26q-37 0-53 26q-16 26-16 58l0 38q0 33 16 59q15 25 53 25zm-531 50l500-728l83 0l-500 728z"/></svg><figcaption>How often the majority of $1$, $11$ and $51$ runs is wrong, if each is right two times out of three.</figcaption></figure>
 </aside>
 </article>
       </div>

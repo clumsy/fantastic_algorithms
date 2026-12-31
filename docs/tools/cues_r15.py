@@ -10,42 +10,7 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- tail bounds
-def tb_three():
-    n, t = 100, 0.2   # P(X >= 0.7 n) for a sum of 100 fair coins; mean 50
-    markov = 50 / 70; cheb = 25 / 400; chern = math.exp(-2 * n * t * t)
-    return hbars([("Markov", markov, Gy), ("Chebyshev", cheb, O), ("Chernoff", chern, B)], fmt=lambda v: f"{v:.2g}")
-
-
 # ---------------------------------------------------------------- entropy
-def en_surprise():
-    ps = [0.5, 0.25, 0.125, 0.125]
-    out = []
-    for k, p in enumerate(ps):
-        y = 8 + k * 24
-        out.append(R(60, y, p * 220, 18, fill=LB, stroke=B, sw=1)); out.append(lab(54, y + 14, Tex(f"$p{{=}}{p:g}$"), anchor="end"))
-        out.append(lab(212, y + 14, f"{-math.log2(p):g} bit" + ("s" if p < 0.5 else ""), Rd, anchor="end"))
-    out.append(lab(110, 112, "H = 1.75 bits", B))
-    return pic(*out, h=118)
-
-
-def en_kraft():
-    out = []
-    p = {"r": (110, 12), "0": (60, 42), "1": (160, 42), "10": (130, 72), "11": (190, 72), "110": (170, 102), "111": (206, 102)}
-    leaves = {"0": "a", "10": "b", "110": "c", "111": "d"}
-    for k in p:
-        if k != "r":
-            par = k[:-1] or "r"
-            out.append(edge(*p[par], *p[k], r=9, color="#999999", label=k[-1], lcol=Gy, off=8))
-    for k, (x, y) in p.items():
-        if k in leaves:
-            out.append(node(x, y, leaves[k], r=10, stroke=B))
-        else:
-            out.append(C(x, y, 4, fill="black", stroke="black"))
-    out.append(lab(12, 80, Tex(r"$\tfrac12 + \tfrac14 + \tfrac18 + \tfrac18$"), G, anchor="start")); out.append(lab(12, 98, Tex("$= 1$"), G, anchor="start"))
-    return pic(*out, h=118)
-
-
 def en_tree():
     out = []
     for lv in range(4):
@@ -60,48 +25,7 @@ def en_tree():
     return pic(*out, h=118)
 
 
-# ---------------------------------------------------------------- Fermat-Euler
-def fe_cycle():
-    p, a = 7, 3
-    cx, cy, r = 70, 58, 40; out = []
-    pw = [pow(a, k, p) for k in range(p - 1)]
-    pos = {}
-    for k, v in enumerate(pw):
-        t = 2 * math.pi * k / (p - 1) - math.pi / 2
-        pos[k] = (cx + r * math.cos(t), cy + r * math.sin(t))
-    for k in range(p - 1):
-        out.append(edge(*pos[k], *pos[(k + 1) % (p - 1)], r=11, color=B, arrow=True, w=1.4))
-    for k, v in enumerate(pw):
-        out.append(node(*pos[k], str(v), r=11, stroke=Rd if v == 1 else "black"))
-    out.append(lab(150, 40, "3ᵏ mod 7", Gy, anchor="start")); out.append(lab(150, 62, "3⁶ ≡ 1", Rd, anchor="start"))
-    out.append(lab(150, 84, "× 3 each", B, anchor="start"))
-    return pic(*out, h=110)
-
-
 # ---------------------------------------------------------------- arithmetic coding
-def ac_interval():
-    probs = [("a", 0.6, B), ("b", 0.3, G), ("c", 0.1, O)]
-    out = []
-    lo, hi = 0.0, 1.0
-    for k, sym in enumerate("ab"):
-        y = 10 + k * 34
-        x0, x1 = 14, 206
-        acc = lo
-        for s_, p_, col in probs:
-            wdt = (hi - lo) * p_
-            X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
-            sel = s_ == sym
-            out.append(R(X(acc), y, X(acc + wdt) - X(acc), 20, fill=FILL[col] if sel else "white", stroke=col, sw=1.6 if sel else 0.8))
-            out.append(T((X(acc) + X(acc + wdt)) / 2, y + 14, s_, size=12, color=col))
-            if sel:
-                nlo, nhi = acc, acc + wdt
-            acc += wdt
-        out.append(lab(x0 - 2, y + 34, f"{lo:g}", Gy, anchor="start")); out.append(lab(x1 + 2, y + 34, f"{hi:g}", Gy, anchor="end"))
-        lo, hi = nlo, nhi
-    out.append(lab(110, 96, f"[{lo:g}, {hi:g})", Rd))
-    return pic(*out, h=102)
-
-
 def ac_scale():
     X = lambda v: 14 + v * 192
     out = [L(X(0), 30, X(1), 30, color="#999999", w=1), L(X(0.5), 22, X(0.5), 38, color=Gy, w=1, dash=True)]
@@ -133,16 +57,6 @@ def lz_canonical():
 
 
 # ---------------------------------------------------------------- Hamming
-def hm_positions():
-    bits = ["p", "p", "d", "p", "d", "d", "d"]
-    w = 26; x0 = rowx(7, w)
-    word = list("0110011")
-    out = [boxes(x0, 18, word, w=w, hi={0: B, 1: G, 3: O, 4: Rd}, fills={0: LB, 1: LG, 3: "#ffe2d9"}, sub=[str(i + 1) for i in range(7)])]
-    out.append(lab(x0 + 4.5 * w, 10, "flip", Rd))
-    out.append(lab(110, 74, "checks 1, 4 fail", Rd)); out.append(lab(110, 90, "1 + 4 = 5", Rd))
-    return pic(*out, h=96)
-
-
 def hm_distance():
     out = []
     for k, (x, col) in enumerate(((50, B), (170, G))):
@@ -178,50 +92,17 @@ def rs_erasure():
 
 
 # ---------------------------------------------------------------- coloured noise
-def cn_walk():
-    rnd = random.Random(2); s = 0; white = []; brown = []
-    for i in range(120):
-        v = rnd.gauss(0, 1); white.append((i, v * 0.6 + 4)); s += v * 0.35; brown.append((i, s))
-    return plot([white, brown], 0, 119, h=110, colors=(Gy, O), axis=False, labels=[(110, 5.6, "white", Gy), (100, -1.5, "brown", O)])
-
-
 def cn_voss():
     out = []
     rows_ = 4
     for r_ in range(rows_):
         y = 8 + r_ * 20; per = 2 ** r_
-        out.append(lab(40, y + 13, f"row {r_}", anchor="end"))
+        out.append(lab(40, y + 13, f"die {r_ + 1}", anchor="end"))
         for i in range(16):
             redraw = i % per == 0
             out.append(R(44 + i * 10.5, y, 10, 16, fill=LB if redraw else "white", stroke=B if redraw else "#dddddd", sw=0.8))
     out.append(lab(44 + 8 * 10.5, 8 + 4 * 20 + 14, "sum = pink", Pu))
     return pic(*out, h=8 + 4 * 20 + 20)
-
-
-def cn_spectrum():
-    lines = [[(x, -b * x) for x in (0, 4)] for b in (0, 1, 2)]
-    return plot(lines, 0, 4, y0=-8.5, y1=1, h=96, colors=(Gy, Pu, O), labels=[(3.4, 0.6, "β=0", Gy), (3.3, -2.8, "β=1", Pu), (2.2, -5.8, "β=2", O)])
-
-
-# ---------------------------------------------------------------- Bellman-Ford
-def bf_negcycle():
-    p = {"s": (20, 56), "a": (90, 20), "b": (170, 56), "c": (90, 92)}
-    out = [edge(*p["s"], *p["a"], r=12, color="#999999", label="1", arrow=True), edge(*p["a"], *p["b"], r=12, color=Rd, label="2", arrow=True),
-           edge(*p["b"], *p["c"], r=12, color=Rd, label="−4", arrow=True), edge(*p["c"], *p["a"], r=12, color=Rd, label="1", arrow=True, off=-9)]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=12, stroke=Rd if k in "abc" else "black"))
-    out.append(lab(196, 100, "sum −1", Rd, anchor="end"))
-    return pic(*out, h=112)
-
-
-def bf_arb():
-    p = {"$": (30, 80), "€": (110, 16), "£": (190, 80)}
-    out = [edge(*p["$"], *p["€"], r=13, color=B, label="0.9", arrow=True), edge(*p["€"], *p["£"], r=13, color=B, label="0.9", arrow=True),
-           edge(*p["£"], *p["$"], r=13, color=B, label="1.3", arrow=True)]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=13))
-    out.append(lab(110, 96, "1.053 > 1", Rd))
-    return pic(*out, h=100)
 
 
 # ---------------------------------------------------------------- Floyd-Warshall
@@ -255,29 +136,6 @@ def fw_diag():
         out.append(boxes(x0, 8 + i * 26, [str(v).replace("-", "\u2212") for v in r_], w=w, h=24, mono=False, hi={i: Rd}))
     out.append(lab(110, 104, Plain("all below 0"), Rd))
     return pic(*out, h=110)
-
-
-# ---------------------------------------------------------------- MST
-def mst_cut():
-    p = {"a": (24, 26), "b": (24, 90), "c": (80, 58), "d": (150, 26), "e": (150, 90), "f": (200, 58)}
-    out = [f'<rect x="4" y="4" width="98" height="110" rx="10" fill="#dde6ff" stroke="blue" stroke-width="1" stroke-dasharray="4 3"/>']
-    e = [("a", "b", "2"), ("a", "c", "3"), ("b", "c", "1"), ("c", "d", "5"), ("c", "e", "4"), ("b", "e", "7"), ("d", "f", "2"), ("e", "f", "3"), ("d", "e", "6")]
-    for x, y, wv in e:
-        cross = (x in "abc") != (y in "abc")
-        best = (x, y) == ("c", "e")
-        out.append(edge(*p[x], *p[y], r=10, color=Rd if best else ("#999999" if cross else "#cccccc"), w=2.4 if best else 1.2, label=wv))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=10))
-    return pic(*out, h=118)
-
-
-def mst_ties():
-    p = {"a": (40, 56), "b": (180, 56)}
-    out = [f'<circle cx="40" cy="56" r="26" fill="#dde6ff" stroke="blue"/>', f'<circle cx="180" cy="56" r="26" fill="#dff2dd" stroke="darkgreen"/>']
-    out.append(f'<path d="M64,46 Q110,20 156,46" fill="none" stroke="red" stroke-width="2"/>'); out.append(f'<path d="M64,66 Q110,92 156,66" fill="none" stroke="red" stroke-width="2"/>')
-    out.append(lab(110, 30, "3 (#2)", Rd)); out.append(lab(110, 94, "3 (#5)", Rd))
-    out.append(lab(40, 60, "A", B)); out.append(lab(180, 60, "B", G))
-    return pic(*out, h=106)
 
 
 # ---------------------------------------------------------------- Newton
@@ -353,78 +211,224 @@ def cat_paths():
     return pic(*out, h=Y(-1) + 10)
 
 
-# ---------------------------------------------------------------- random number generators
-def rng_randu():
-    rnd_x = 1; pts = []
-    for _ in range(600):
-        a = rnd_x; rnd_x = (65539 * rnd_x) % 2 ** 31; b = rnd_x; rnd_x = (65539 * rnd_x) % 2 ** 31; c = rnd_x
-        pts.append((a / 2 ** 31, b / 2 ** 31, c / 2 ** 31))
-    # view along the direction that shows the 15 planes: project onto (9x - 6y + z)
+# ---------------------------------------------------------------- Fermat's Little Theorem and Euler's Theorem
+def fe_week():
+    # days after Monday: 2, 4, 1 and round again
+    x0, w = 12, 28; at = lambda d: x0 + d * w + w / 2
+    assert [2 ** k % 7 for k in range(1, 7)] == [2, 4, 1, 2, 4, 1]
+    out = [boxes(x0, 40, ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], w=w, h=24, size=12, mono=False, hi={0: Gy, 1: B, 2: B, 4: B})]
+    out += [arc(at(2), at(4), 38, h=22, color=B, arrow=True), arc(at(1), at(2), 38, h=16, color=B, arrow=True), arc(at(4), at(1), 66, h=26, color=B, arrow=True, up=False)]
+    out += [lab(at(3), 14, Plain("times 2"), B)]
+    return pic(*out, h=94)
+
+
+def fe_halfway():
+    # dividing by 3 on the clock with 7 hours is multiplying by 5
     out = []
-    for a, b, c in pts:
-        u = 9 * a - 6 * b + c
-        out.append(f'<circle cx="{40 + a * 170:.1f}" cy="{104 - (u + 6) * 6:.1f}" r="1.2" fill="blue"/>')
-    out.append(lab(34, 104 - 15 * 6 + 4, "9", Gy, anchor="end")); out.append(lab(34, 104 - 1 * 6 + 4, "−5", Gy, anchor="end"))
+    for r, (a, b) in enumerate(((3, 1), (6, 2), (1, 5))):
+        assert a * 5 % 7 == b and b * 3 % 7 == a
+        y = 26 + r * 30
+        out += [boxes(30, y, [str(a)], w=36, h=24, hi={0: B}), arrow(72, y + 12, 146, y + 12, Rd), boxes(152, y, [str(b)], w=36, h=24, hi={0: Rd})]
+    out.append(lab(110, 16, Plain("times 5"), Rd))
+    return pic(*out, h=116)
+
+
+def fe_shuffle():
+    # times 3 on the clock with 7 hours: the same six numbers in another order
+    to = [3 * k % 7 for k in range(1, 7)]; assert sorted(to) == [1, 2, 3, 4, 5, 6] and to == [3, 6, 2, 5, 1, 4]
+    w = 32; x0 = rowx(6, w); at = lambda i: x0 + i * w + w / 2
+    out = [boxes(x0, 8, [str(k) for k in range(1, 7)], w=w, h=22), boxes(x0, 74, [str(k) for k in range(1, 7)], w=w, h=22)]
+    out += [arrow(at(k), 31, at(v - 1), 72, B, w=1.1) for k, v in enumerate(to)]
+    return pic(*out, h=102)
+
+
+def fe_last():
+    # the last digits of the powers of 7
+    assert [7 ** k % 10 for k in range(1, 5)] == [7, 9, 3, 1]
+    p = [(40, 30), (180, 30), (180, 88), (40, 88)]; out = []
+    for i, d in enumerate("7931"):
+        a, b = p[i], p[(i + 1) % 4]; out += [edge(*a, *b, r=13, color=B, arrow=True), node(*a, d, r=13, stroke=Rd if d == "9" else B)]
+    out.append(lab(110, 63, Plain("times 7"), B))
+    return pic(*out, h=108)
+
+
+# ---------------------------------------------------------------- Tail Bounds and Amplification
+def tb_coin():
+    # the chances of 0..100 heads; 75 and more in red
+    n = 100; ch = [math.comb(n, k) / 2 ** n for k in range(n + 1)]; X = lambda k: 12 + (k - 30) * 3.9; top = max(ch)
+    assert 3.5e6 < 1 / sum(ch[75:]) < 3.6e6
+    out = [R(X(k) - 1.6, 80 - 62 * ch[k] / top, 3.2, max(62 * ch[k] / top, 0.5), fill=B, stroke="none", sw=0) for k in range(31, 74)]
+    out += [L(X(30), 80, X(80), 80, color=Gy, w=1), L(X(75), 48, X(75), 76, color=Rd, w=1.6, arrow=True), lab(X(75), 42, "75", Rd), lab(X(50), 96, "50"), lab(X(40), 96, "40"), lab(X(60), 96, "60")]
+    return pic(*out, h=102)
+
+
+def tb_vote():
+    return hbars([("1", 33.3, Gy), ("11", 12.2, B), ("51", 0.7, B)], fmt=lambda v: f"{v:g}%")
+
+
+# ---------------------------------------------------------------- Bellman-Ford and Negative Cycles
+def bf_detour():
+    # s -> a takes 4, s -> b -> a takes 5 - 3
+    p = {"s": (24, 34), "a": (196, 34), "b": (110, 88)}
+    out = [edge(*p["s"], *p["a"], r=13, color="#999999", label="4", off=-10, arrow=True), edge(*p["s"], *p["b"], r=13, color=B, label="5", off=10, arrow=True), edge(*p["b"], *p["a"], r=13, color=B, label="−3", off=12, arrow=True)]
+    return pic(*out, *[node(x, y, k, r=13) for k, (x, y) in p.items()], h=108)
+
+
+def bf_circle():
+    p = {"b": (110, 90), "a": (190, 26), "c": (30, 26)}; assert -3 + 2 + 0 == -1
+    out = [edge(*p["b"], *p["a"], r=13, color=Rd, label="−3", off=14, arrow=True), edge(*p["a"], *p["c"], r=13, color=Rd, label="2", off=10, arrow=True), edge(*p["c"], *p["b"], r=13, color=Rd, label="0", off=10, arrow=True)]
+    return pic(*out, *[node(x, y, k, r=13) for k, (x, y) in p.items()], lab(110, 56, Plain("together −1"), Rd), h=110)
+
+
+def bf_height():
+    # the car's roads with the distances from s as heights
+    h = {"s": 0, "a": 2, "b": 5, "c": 4}; out = []
+    for r, (u, v, w) in enumerate((("b", "a", -3), ("s", "a", 4), ("a", "c", 2))):
+        n = w + h[u] - h[v]; assert n >= 0; y = 20 + r * 26; m = lambda x: str(x).replace("-", "−")
+        out += [lab(12, y, Plain(f"{u} → {v}"), "black", anchor="start", size=13), lab(98, y, m(w), O if w < 0 else "black", anchor="end", size=14), arrow(110, y - 5, 150, y - 5, Gy), lab(176, y, m(n), B, anchor="end", size=14)]
+    return pic(*out, h=80)
+
+
+# ---------------------------------------------------------------- Minimum Spanning Trees: Kruskal, Prim and Borůvka
+def mst_swap():
+    # two groups, the cable that is there, and the shorter one
+    out = [f'<ellipse cx="42" cy="54" rx="34" ry="44" fill="{LB}" stroke="{B}" stroke-width="1"/>', f'<ellipse cx="178" cy="54" rx="34" ry="44" fill="{LG}" stroke="{G}" stroke-width="1"/>']
+    out += [L(52, 32, 168, 32, color=Rd, w=2.4), L(52, 76, 168, 76, color=Gy, w=1.6, dash=True), lab(110, 26, "7", Rd, size=14), lab(110, 70, "9", size=14), lab(110, 94, "take it away")]
+    out += [C(x, y, 4, fill="black", stroke="none") for x in (52, 168) for y in (32, 76)]
+    return pic(*out, h=104)
+
+
+# ---------------------------------------------------------------- White, Pink and Brown Noise
+def cn_dice():
+    # the three dice of the table and their sum
+    rows_ = ((3, 5, 2, 6, 1, 4, 4, 2), (4, 4, 1, 1, 5, 5, 3, 3), (2, 2, 2, 2, 6, 6, 6, 6)); s = [sum(c) for c in zip(*rows_)]; assert s == [9, 11, 5, 9, 12, 15, 13, 11]
+    X = lambda i: 14 + i * 24; out = []
+    for vals, k, col, y0, h in ((s, 1, Pu, 8, 4.6), (rows_[2], 4, B, 84, 4)):
+        pts = []
+        for i, v in enumerate(vals): pts += [(X(i), y0 + 72 - v * h if col == Pu else y0 + 28 - v * h), (X(i + 1), y0 + 72 - v * h if col == Pu else y0 + 28 - v * h)]
+        out.append(P(pts, color=col, w=1.8))
+    out += [lab(14, 16, "sum", Pu, anchor="start"), lab(14, 92, "third die", B, anchor="start")]
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- Pseudorandom Number Generators
+def rng_front():
+    # the 16 states of 5x + 3 in order: the last binary digit goes back and forth, the first one doesn't
+    x, xs = 0, []
+    for _ in range(16): xs.append(x); x = (5 * x + 3) % 16
+    assert x == 0 and [v % 2 for v in xs] == [0, 1] * 8
+    w = 11; x0 = 40; out = []
+    for r, (word, f) in enumerate((("first", lambda v: v >> 3), ("last", lambda v: v & 1))):
+        y = 14 + r * 34; out.append(lab(x0 - 6, y + 14, word, anchor="end"))
+        out += [R(x0 + i * w, y, w - 1.5, 20, fill=B if f(v) else "white", stroke=B, sw=0.8) for i, v in enumerate(xs)]
+    return pic(*out, h=76)
+
+
+# ---------------------------------------------------------------- Arithmetic Coding
+def ac_zoom():
+    # b, a, c: each time the piece is stretched to the whole width
+    probs = [("a", 0.6, B), ("b", 0.3, G), ("c", 0.1, O)]; x0, w = 12, 196; out = []; lo, hi = 0.0, 1.0
+    for r, pick in enumerate("bac"):
+        y = 8 + r * 38; s = 0
+        for name, p, col in probs:
+            on = name == pick
+            out += [R(x0 + s * w, y, p * w, 20, fill=FILL[col] if on else "white", stroke=col, sw=1.8 if on else 0.9), lab(x0 + (s + p / 2) * w, y + 15, name, col)]
+            if on:
+                a, b = lo + s * (hi - lo), lo + (s + p) * (hi - lo)
+                if r < 2: out += [L(x0 + s * w, y + 21, x0, y + 37, color=Gy, w=0.8, dash=True), L(x0 + (s + p) * w, y + 21, x0 + w, y + 37, color=Gy, w=0.8, dash=True)]
+            s += p
+        lo, hi = a, b
+    assert abs(lo - 0.762) < 1e-9 and abs(hi - 0.78) < 1e-9
     return pic(*out, h=110)
 
 
-def rng_xorshift():
-    w = 12; x0 = 30
-    x = "0010110100110110"
-    out = [lab(x0 - 4, 21, "x", anchor="end"), boxes(x0, 8, list(x), w=w, h=18, size=12)]
-    shifted = (x + "0" * 13)[13:13 + 16]
-    out.append(lab(x0 - 4, 45, "≪13", B, anchor="end")); out.append(boxes(x0, 32, list(shifted), w=w, h=18, size=12, hi={i: B for i in range(3)}))
-    res = "".join("1" if p != q else "0" for p, q in zip(x, shifted))
-    out.append(lab(x0 - 4, 75, "⊕", Rd, anchor="end")); out.append(boxes(x0, 62, list(res), w=w, h=18, size=12, hi={i: Rd for i in range(3)}))
-    return pic(*out, h=88)
+# ---------------------------------------------------------------- Entropy and Information Lower Bounds
+def en_ask():
+    # ape? bear? cat? and where each answer ends
+    p = [(34, 20), (76, 48), (118, 76)]; names = ["ape", "bear", "cat"]; out = []
+    for i, (x, y) in enumerate(p):
+        out += [R(x - 24, y - 11, 48, 22, fill=LB, stroke=B, sw=1.2), lab(x, y + 5, names[i] + "?", B, size=13)]
+        nx, ny = (x + 42, y + 28) if i < 2 else (x + 46, y + 28)
+        out += [arrow(x + 14, y + 12, nx - 8, ny - (13 if i < 2 else 4), Gy), lab(x + 38, y + 14, "no", Gy)]
+        out += [lab(170 + 0 * i, y + 5, f"{i + 1} question" + ("s" if i else ""), "black", anchor="middle") if i < 2 else lab(196, y + 5, "3", "black")]
+    out.append(lab(178, 110, "dog", "black", size=13))
+    return pic(*out, h=116)
+
+
+def en_room():
+    # the shares of 0, 10, 110, 111
+    x, out = 10, []
+    for word, share, name in (("0", 1 / 2, "ape"), ("10", 1 / 4, "bear"), ("110", 1 / 8, "cat"), ("111", 1 / 8, "dog")):
+        w = 200 * share; out += [R(x, 10, w, 30, fill=LB, stroke=B, sw=1.2), lab(x + w / 2, 30, word, B), lab(x + w / 2, 56, name)]; x += w
+    assert x == 210
+    return pic(*out, h=62)
+
+
+# ---------------------------------------------------------------- Hamming Codes
+def hm_xor():
+    # the places of the ones in 0110111, digit by digit
+    on = [2, 3, 5, 6, 7]; s = 0; out = []
+    for v in on: s ^= v
+    assert s == 5
+    for r, v in enumerate(on):
+        y = 16 + r * 17; out.append(lab(66, y, str(v), "black", anchor="end", size=14))
+        out += [lab(104 + c * 22, y, f"{v:03b}"[c], B if f"{v:03b}"[c] == "1" else Gy, size=14) for c in range(3)]
+    out.append(L(50, 90, 162, 90, color=Gy, w=1.2)); out.append(lab(66, 108, "5", Rd, anchor="end", size=15)); out += [lab(104 + c * 22, 108, "101"[c], Rd, size=15) for c in range(3)]
+    return pic(*out, h=114)
 
 
 CUES = {
-"tail-bounds": [
-    ("intuition", tb_three(), "Chance that $100$ fair coins show $70$ or more heads, bounded three ways: Markov $0.71$, Chebyshev $0.063$, Chernoff $0.00034$."),
+"random-number-generators": [
+    ("linear-congruential", rng_front(), "The first and the last binary digit of the sixteen numbers, blue for a $1$. The last one goes back and forth.", "Now look at which ones are odd."),
 ],
-"entropy": [
-    ("intuition", en_surprise(), "Probabilities $\\frac12, \\frac14, \\frac18, \\frac18$ carry $1, 2, 3, 3$ bits of surprise; the average is $H = 1.75$ bits."),
-    ("codes-and-the-kraft-inequality", en_kraft(), "The prefix code $0, 10, 110, 111$ as tree leaves; its lengths satisfy $\\sum 2^{-\\ell_i} = 1$.", "A prefix code gives each symbol"),
-    ("counting-bounds", en_tree(), "Eight possible answers need eight leaves, so some path asks $\\log_2 8 = 3$ questions.", "The same argument bounds algorithms"),
+"minimum-spanning-tree": [
+    ("intuition", mst_swap(), "Two groups of villages. Whoever has the cable of $9$ can take the one of $7$ instead."),
+],
+"bellman-ford": [
+    ("intuition", bf_detour(), "The direct road takes $4$. The detour takes $5$ and gives $3$ back."),
+    ("negative-cycles", bf_circle(), "Each time round you have $1$ more in the battery.", "Do one more round than you need."),
+    ("potentials", bf_height(), "The roads before and after. None is negative any more.", "Think of height."),
+],
+"tail-bounds": [
+    ("intuition", tb_coin(), "How often $100$ flips give each number of heads. At $75$ the bars are far too low to see."),
+    ("amplification", tb_vote(), "How often the majority of $1$, $11$ and $51$ runs is wrong, if each is right two times out of three.", "It can be wrong in both directions."),
 ],
 "fermat-euler": [
-    ("intuition", fe_cycle(), "Powers of $3$ modulo $7$: $1, 3, 2, 6, 4, 5$, and then $3^6 \\equiv 1$ closes the cycle after $p - 1 = 6$ steps."),
+    ("intuition", fe_week(), "From Monday on, $2$, $4$, $8$, $16$ and more days. The powers of $2$ only ever get to three of the seven days."),
+    ("what-you-can-do-with-it", fe_halfway(), "On the clock with $7$ hours, times $5$ divides by $3$. A third of $6$ is $2$, and a third of $1$ is $5$.", "Divide."),
+    ("why-it-holds", fe_shuffle(), "Times $3$, and always what is left after dividing by $7$. No two arrows end at the same number.", "Multiply each of the numbers"),
+    ("when-it-is-not-a-prime", fe_last(), "The last digits of the powers of $7$. After $222$ steps you are at $9$.", "What is the last digit"),
+],
+"entropy": [
+    ("intuition", en_ask(), "Ask for the likely one first. The ape takes one question, the cat and the dog take three."),
+    ("codes-and-the-kraft-inequality", en_room(), "The room that each code takes. Everything is given away.", "There is only so much room."),
+    ("counting-bounds", en_tree(), "Three questions with yes or no have eight different ends, and no more.", "Questions also have a limit"),
 ],
 "arithmetic-coding": [
-    ("intuition", ac_interval(), "With $P(a, b, c) = .6, .3, .1$: $a$ zooms into $[0, .6)$, then $b$ into its middle slice, $[.36, .54)$."),
-    ("finite-precision", ac_scale(), "Once the interval lies in the upper half, the first bit is $1$: send it and double the interval.", "The exact interval needs more and more digits"),
+    ("intuition", ac_zoom(), "$b$, then $a$, then $c$. Each time the piece is stretched and divided again."),
+    ("finite-precision", ac_scale(), "The piece lies in the upper half, so the first bit is a $1$. Send it, and double the piece.", "Send what is certain."),
 ],
 "lz77-deflate": [
     ("intuition", lz_copy(), "$abcabcabcd$: after $abc$, the pair $(3, 6)$ copies six characters from three back, overlapping itself."),
     ("the-deflate-format", lz_canonical(), "Lengths $1, 2, 3, 3$ alone fix the canonical code $0, 10, 110, 111$.", "A dynamic block sends its two Huffman codes"),
 ],
 "hamming-codes": [
-    ("intuition", hm_positions(), "Hamming(7,4) with parity at $1, 2, 4$: bit $5$ flips, checks $1$ and $4$ fail, and $1 + 4 = 5$ names it."),
-    ("distance", hm_distance(), "Codewords at distance $3$: a word with one error stays nearer its own codeword.", "The Hamming distance between two bit strings"),
-    ("one-more-parity-bit", hm_burst(), "A burst of $4$ flips in one block defeats it; interleaving spreads the burst to one flip in each of four blocks.", "When errors come in bursts"),
+    ("intuition", hm_xor(), "The places of the ones that arrived, in binary. Columns with an odd number of ones give a $1$. Place $5$ is wrong."),
+    ("distance", hm_distance(), "Two allowed words with the distance $3$. With one mistake it is still clear where you belong.", "Count in how many places"),
+    ("what-to-watch-out-for", hm_burst(), "Four mistakes in a row. If the blocks are mixed, each gets only one of them.", "Mistakes often come together."),
 ],
 "reed-solomon": [
     ("evaluating-a-polynomial", rs_poly(), "A message of $k = 3$ coefficients sent as $5$ values; any $3$ of them recover the parabola, so two can be lost."),
     ("erasures", rs_erasure(), "A byte known to be missing costs one check byte; an error at an unknown place costs two.", "When the bad positions are already known"),
 ],
 "coloured-noise": [
-    ("intuition", cn_walk(), "White noise (gray) and its running sum, brown noise (orange): the sum wanders slowly."),
-    ("pink", cn_voss(), "Voss-McCartney: row $r$ is redrawn every $2^r$ samples (blue); the sum of the rows is pink noise.", "No finite filter integrates"),
-    ("any-slope", cn_spectrum(), "On log scales the power falls like $f^{-\\beta}$: flat white, pink $\\beta = 1$, brown $\\beta = 2$.", "Spectral synthesis makes any colour exactly"),
-],
-"bellman-ford": [
-    ("negative-cycles", bf_negcycle(), "The cycle $a, b, c$ sums to $2 - 4 + 1 = -1$; every round still lowers its distances, so round $V$ exposes it."),
-    ("negative-cycles", bf_arb(), "Rates $0.9 \\cdot 0.9 \\cdot 1.3 = 1.053 > 1$; with weights $-\\log r$ the cycle is negative.", "Negative cycles have uses"),
+    ("intuition", cn_dice(), "The sum of three dice jumps a little all the time and changes its level when the third die is thrown."),
+    ("pink", cn_voss(), "When each die is thrown (blue). With every step only one of the slower ones changes.", "You needn't look at all of them"),
 ],
 "floyd-warshall": [
     ("intuition", fw_via(), "The turn of $d$. So far it takes $7$ hours from $b$ to $a$. Through $d$ it takes $5$."),
     ("the-way-itself", fw_next(), "The best way from $b$ to $a$, one town after the other.", "To read off a way"),
     ("negative-weights", fw_diag(), "Three roads in a circle, $2 + 1 - 4 = -1$. The loops leave a negative number for every place on it.", "But you must not win"),
-],
-"minimum-spanning-tree": [
-    ("intuition", mst_cut(), "For the split $\\{a, b, c\\}$ against the rest, the lightest crossing edge, $c$-$e$ of weight $4$, belongs to a minimum spanning tree."),
-    ("three-algorithms", mst_ties(), "Two edges of weight $3$ join fragments $A$ and $B$; comparing by edge index makes both fragments pick $\\#2$.", "needs tie-breaking to be safe"),
 ],
 "newtons-method": [
     ("when-it-fails", nt_fail(), "Newton on $\\arctan x$ from $x_0 = 1.6$: the tangent is so flat that $x_1 \\approx -2.0$, further from the root at $0$, and it diverges."),
@@ -440,9 +444,5 @@ CUES = {
 "catalan-numbers": [
     ("intuition", cat_split(), "$(())()$ splits at the partner of its first $($: $()$ inside and $()$ after, so $C_n = \\sum C_i C_{n-1-i}$."),
     ("the-reflection", cat_paths(), "$(()())$ as a path of up and down steps that never goes below $0$; the bad paths touch $-1$ (dashed).", "Write"),
-],
-"random-number-generators": [
-    ("testing", rng_randu(), "RANDU: $9x_i - 6x_{i+1} + x_{i+2}$ (up) is always a whole number from $-5$ to $9$, so every triple of outputs lies on one of $15$ planes."),
-    ("xorshift-and-xoshiro", rng_xorshift(), "One xorshift step, $x \\oplus (x \\ll 13)$: each output bit is the XOR of two state bits, a linear map over GF(2).", "Marsaglia's xorshift"),
 ],
 }

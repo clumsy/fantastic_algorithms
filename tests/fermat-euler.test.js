@@ -28,6 +28,12 @@ module.exports = (C, { R }) => {
     // and Fermat catches other composites quickly with base 2: pseudoprimes to base 2 below 10,000
     const psp2 = []; for (let n = 3n; n < 10000n; n += 2n) if (!C.isPrimeSmall(n) && C.fermatTest(n, 2n)) psp2.push(n);
     ok(psp2.slice(0, 4).join() === '341,561,645,1105', 'base-2 pseudoprimes ' + psp2.slice(0, 4));
+    // the post's numbers: the weekday, the table for 7, shortened powers, dividing by 3, 91, the last digit and halfway
+    const row = a => [1, 2, 3, 4, 5, 6].map(k => C.powMod(BigInt(a), BigInt(k), 7n)).join('');
+    ok([1, 2, 3, 4, 5, 6].map(row).join() === '111111,241241,326451,421421,546231,616161', 'the table');
+    ok(C.powMod(2n, 100n, 7n) === 2n && String(2n ** 100n).length === 31 && C.reducedPow(5n, 2026n, 7n) === 2n && 2026 === 6 * 337 + 4 && C.fermatInverse(3n, 7n) === 5n, 'weekday, 5^2026 and a third');
+    ok(C.powMod(2n, 90n, 91n) === 64n && C.powMod(7n, 222n, 10n) === 9n && C.phi(10n) === 4n && C.order(7n, 10n) === 4n, '91 and the last digit');
+    ok([1, 2, 3, 4, 5, 6].every(a => (C.powMod(BigInt(a), 3n, 7n) === 1n) === [1, 2, 4].includes(a)), 'squares');
     // toy RSA round trips
     const k = C.rsaToy(61n, 53n, 17n);
     ok(k.n === 3233n && k.d === 2753n, 'textbook key');

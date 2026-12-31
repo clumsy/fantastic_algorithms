@@ -6,117 +6,144 @@ body = r'''
 arriving. Do you sort the whole waiting room each time? You don't need to. You
 only have to know who is next, and a heap keeps exactly that much order and no
 more.</p>
-<p>This post describes the binary heap, the usual priority queue: insert
-an item and remove the smallest in $O(\log n)$, look at the smallest in
-$O(1)$. It is a complete binary tree stored in a plain array, with no
-pointers. J. W. J. Williams introduced it in 1964 as part of heapsort,
-and Robert Floyd showed the same year that a heap can be built from $n$
-items in linear time. Many posts on this site use one: to merge the
-lightest trees in <a href="../huffman-coding/index.html">Huffman Coding</a>, to keep the best $k$ keys in <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>, to order timers before
-<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> replace it.</p>
-<p>I like
-it because the whole tree structure is two lines of index arithmetic.</p>
+<p>Programs have such waiting rooms everywhere. Which town does a route planner look at next? Which timer goes off first? Which of the
+half-finished files is merged next? You put things in, in any order, and always take the most urgent one out.</p>
+<p>J. W. J. Williams described the heap in 1964, and Robert Floyd made it faster in the same year.</p>
+<p>I like it because the whole tree lives in a plain row of numbers. You find your way with two small sums.</p>
 
-<h3 id="the-array-layout">The Array Layout</h3>
-<p>Fill a binary tree level by level, left to right, and number the
-nodes in that order from $0$. The children of node $i$ are $2i + 1$ and
-$2i + 2$, its parent is $\lfloor (i - 1)/2 \rfloor$, and a tree of $n$
-nodes is exactly positions $0$ to $n - 1$ of an array. A <em>min-heap</em>
-also keeps the <em>heap property</em>: every node is at most its
-children. In $1, 4, 2, 7, 5, 6$ the children of position $1$ are at $3$ and
-$4$, and $4$ is indeed below $7$ and $5$. So the smallest item is at the root, $a[0]$, though the rest
-is only partly sorted. The tree has $\lfloor \log_2 n \rfloor + 1$ levels,
-and both updates walk one path between the root and a leaf.</p>
+<h3 id="six-patients">Six Patients</h3>
+<p>Everybody gets a number, the minutes that they can wait. A small number is urgent. There is one rule. <b>Nobody stands below somebody who is less
+urgent.</b> Whoever has the smallest number is then at the top.</p>
+<p>A new patient goes to the end, at the bottom. If the one above can wait longer, the two change places. Go on until the rule is right again.
+Six people come, one after the other:</p>
+<table class="steps">
+<thead><tr><th>comes</th><th>climbs past</th><th>the row</th></tr></thead>
+<tbody>
+<tr><td>4</td><td></td><td>4</td></tr>
+<tr><td>2</td><td>4</td><td>2 4</td></tr>
+<tr><td>7</td><td></td><td>2 4 7</td></tr>
+<tr><td>1</td><td>4 and 2</td><td class="result">1 2 7 4</td></tr>
+<tr><td>5</td><td></td><td>1 2 7 4 5</td></tr>
+<tr><td>6</td><td>7</td><td>1 2 6 4 5 7</td></tr>
+</tbody>
+</table>
+<p>Here is how the $1$ gets to the top:</p>
+<img src="img/climb.svg" alt="three small trees: first 2 at the top, 4 and 7 below it, and the new 1 below the 4; then the 1 has changed places with the 4; then it has changed places with the 2 and is at the top" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>The row isn't sorted.</b> $6$ comes before $4$ and $5$. That is all right, because nobody has asked who is third or fourth. By not answering that,
+you save most of the work.</p>
 
-<h3 id="sift-up-and-sift-down">Sift Up and Sift Down</h3>
-<p>To insert, put the new item at the end of the array, the next free
-leaf, and <em>sift it up</em>: while it is smaller than its parent,
-swap the two. Only the path from the new leaf to the root changes, and
-everything off the path still has the heap property. Here $3$ is added
-to a heap of $10$ keys at index $10$, passes $5$ and $4$, and stops below
-the root $1$; the arrows show the same moves in the array:</p>
-<img src="img/siftup.svg" alt="a min-heap 1 4 2 7 5 6 9 8 10 12 drawn as a tree and as an array, with a new key 3 at index 10 sifting up to index 4 then index 1, below the root 1" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>To remove the minimum, take $a[0]$, move the last item into the root
-and <em>sift it down</em>: while it is larger than its smaller child,
-swap it with that child. Each level costs two comparisons, one to pick
-the smaller child and one against it. Code usually moves the sifting
-item once at the end instead of swapping at every level, as the demo's
-code does. A max-heap is the same with the comparison reversed, and
-keys can be pairs such as (priority, item).</p>
+<h3 id="sift-up-and-sift-down">The Next One, Please</h3>
+<p>The $1$ is called in, and the top is empty. Put the last one there, the $7$. It surely isn't right at the top, so it sinks. It changes places with
+the more urgent of the two below, until the rule is right again:</p>
+<img src="img/leave.svg" alt="three small trees: after 1 has left, 7 is at the top with 2 and 6 below it and 4 and 5 below the 2; then the 2 has moved up and the 7 is below it; then the 4 has moved up and the 7 is at the bottom" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>Why the more urgent of the two?</b> If the $6$ went up, it would stand above the $2$. That breaks the rule at once.</p>
+<p><b>Why the last one?</b> It leaves no gap. If you only moved the others up, there would soon be holes in the tree.</p>
+
+<h3 id="the-array-layout">A Tree in a Row</h3>
+<p>You don't need a tree with pointers. Write the levels one after the other, from the top to the bottom: $1, 2, 6, 4, 5, 7$. The places count
+from $0$. Now you find everybody with a small sum:</p>
+<ul>
+<li>Below place $i$ are the places $2i + 1$ and $2i + 2$. The $2$ is at place $1$, so the $4$ and the $5$ below it are at $3$ and $4$.</li>
+<li>Above place $i$ is half of $i - 1$, rounded down. The $7$ is at place $5$, and above it is place $2$, the $6$.</li>
+</ul>
+<p>There are no gaps, because people come and go only at the end.</p>
+
+<h3 id="how-much-work-is-it">How Much Work Is It?</h3>
+<p>Every level has twice as many places as the one above. So six patients need three levels, a thousand need ten, and a million need $20$. Whoever
+climbs or sinks passes each level at most once.</p>
+<p><b>Compare that with the obvious ways.</b> A million people are waiting, and one more comes. If you keep them sorted, you have to move half a
+million of them on average. If you don't sort at all, you have to look at a million to find the next one. In a heap one comes and one goes
+with about $40$ comparisons, most of them on the way down.</p>
+<p>In general both take $O(\log n)$ steps, and it takes none to see who is next.</p>
+
+<h3 id="building-a-heap-in-linear-time">The Whole Room at Once</h3>
+<p>The six are here already when you open, in the row $4, 2, 7, 1, 5, 6$. You could let them in one by one. It is faster to leave them where they are
+and to repair the tree from below. The last three have nobody below them. So begin with the third, and let each one sink:</p>
+<table class="steps">
+<thead><tr><th>sinks</th><th>below</th><th>the row</th></tr></thead>
+<tbody>
+<tr><td></td><td></td><td>4 2 7 1 5 6</td></tr>
+<tr><td>7</td><td>6</td><td>4 2 6 1 5 7</td></tr>
+<tr><td>2</td><td>1</td><td>4 1 6 2 5 7</td></tr>
+<tr><td>4</td><td>1 and 2</td><td class="result">1 2 6 4 5 7</td></tr>
+</tbody>
+</table>
+<p><b>Why is this faster?</b> Half of the people are at the very bottom and don't move at all. A quarter can sink by one level, and an eighth by two. Only
+one can sink all the way. If they come in one by one, it is the other way round. Most start at the bottom, and each may have to climb to the
+top.</p>
+<p>With $65{,}536$ numbers in the worst order it took $131{,}040$ comparisons like this and $917{,}522$ one by one. So the whole heap takes only
+$O(n)$.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>Read the heap as an organisation chart in which every boss outranks their two
-staff. Nothing says how the staff of different bosses compare, so the chart is far
-from a full ranking, but the top is always the best. When the top leaves, the better
-of the two deputies steps up, then the better of that deputy's staff takes the
-empty desk, and so on down one line of the chart. Only $\log_2 n$ people move. The
-empty desk left at the bottom goes to the most recently hired person, the last item
-of the array, who sifts up if they outrank their new boss. Here $1$ leaves, $2$ and
-then $6$ step up, and $12$ fills the gap:</p>
+<p>Think of a company in which every boss is better than the two people below. Nobody compares the staff of different bosses. So you don't know who is
+fifth, but you do know who is first.</p>
+<p>When the boss at the top leaves, the better of the two deputies moves up. Then the better of that deputy's people moves up, and so on. Only one person
+on each level changes desks. The last desk goes to whoever was hired last:</p>
 <img src="img/promotion.svg" alt="the heap 1, 4, 2, 7, 5, 6, 9, 8, 10, 12 drawn as a tree; the root 1 leaves, 2 moves up into its place and 6 into 2's place, and 12, the last item, takes the empty position" style="display: block; width: 85%; margin: 2em auto;"/>
 
-<h3 id="building-a-heap-in-linear-time">Building a Heap in Linear Time</h3>
-<p>Inserting $n$ items one at a time costs $O(n \log n)$ in the worst
-case, which happens when they arrive in decreasing order. Floyd's method
-treats the unsorted array as a tree and sifts down every node that has
-children, from the last one, $\lfloor n/2 \rfloor - 1$, back to the root.
-Each subtree is a heap by the time its root is sifted.</p>
-<p>Half of the nodes are leaves and don't move at all. A quarter can sink one
-level, an eighth two levels. Only the root can sink all the way. In general, a node at height
-$h$ sifts at most $h$ levels, and only about $n / 2^{h+1}$ nodes have
-height $h$, so the total is at most $\sum_h h \, n / 2^{h+1} = n$ levels and
-under $2n$ comparisons. On $65{,}536$ keys in decreasing order, the
-demo's code made $131{,}040$ comparisons to heapify them and $917{,}522$
-to push them one by one.</p>
-
-<h3 id="what-heaps-are-used-for">What Heaps Are Used For</h3>
+<h3 id="what-heaps-are-used-for">What It Is Good For</h3>
+<p>Take a heap whenever you need the smallest again and again while new ones arrive:</p>
 <ul>
-<li><em>Heapsort</em>: heapify as a max-heap, then swap the root to the
-end of the array and sift down the rest, $n$ times. That is
-$O(n \log n)$ in the worst case with $O(1)$ extra memory, but it is not
-stable, and it jumps around memory more than quicksort does.</li>
-<li><em>The $k$ largest of a stream</em>: a min-heap of size $k$ holds
-the best $k$ so far, and its root is the one a new item must beat,
-$O(n \log k)$ in all. <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a> and <a href="../priority-sampling/index.html">Priority Sampling</a> do exactly this with random keys.</li>
-<li><em>Repeatedly taking the smallest</em>: Huffman coding merges the
-two lightest trees and inserts the result. <a href="../prufer-code/index.html">Prüfer Codes</a> repeatedly remove the smallest leaf.</li>
-<li><em>Decrease-key</em>: Dijkstra's and Prim's algorithms lower the
-key of an item already in the queue. An <em>indexed heap</em> keeps
-each item's position in the array, so the item can be found and sifted
-up in $O(\log n)$. The demo's code includes one.</li>
+<li><b>The ten best of a million.</b> Keep a heap with ten, the worst of them at the top. Whoever comes has to beat only that one. You never store
+more than ten. <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a> does this.</li>
+<li><b>Always the nearest.</b> <a href="../dijkstra/index.html">Dijkstra's Algorithm</a> takes the next town from a heap, and
+<a href="../huffman-coding/index.html">Huffman Coding</a> the two lightest trees.</li>
+<li><b>Merge many sorted files.</b> Put the first line of each file into a heap. Take the smallest, and put in the next line of the same file.</li>
+<li><b>Sort.</b> Put everything in, and take it out again. This is heapsort. It needs no extra memory and never has a bad day, but usually
+other methods are faster.</li>
 </ul>
-<p>A binary heap cannot merge two heaps faster than rebuilding,
-$O(n)$. <a href="../skew-heap/index.html">Skew Heaps</a> are a
-pointer-based heap that melds in $O(\log n)$ amortised time. In <a href="../treap/index.html">Treaps</a> the same heap property holds on
-random priorities while the keys form a search tree. With millions of
-timers, most of them cancelled, <a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> beat a heap's $O(\log n)$ per operation.</p>
-<p>The demo's code matched a sorted array on $80{,}000$ random pushes
-and pops. Heapify, max-heaps, heapsort and the top $k$ were checked on
-$300$ random arrays, and the indexed heap's decrease-key and remove
-were checked against a map.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Which end is up?</b> Some libraries give you the smallest first, as Python does, and others the largest, as C++ does. If yours is the wrong way round,
+put in the numbers with a minus.</p>
+<p><b>Two are equally urgent.</b> A heap doesn't know who came first. If that matters, use pairs of the urgency and a counter.</p>
+<p><b>Somebody gets worse while waiting.</b> You can't just change the number, because then the rule is broken. Let them climb from where they are. For
+that you must know where they are, so an indexed heap keeps a list of everybody's place. Or put them in a second time, and ignore the old
+entry when it comes out.</p>
+<p><b>You want to put two heaps together.</b> This heap can't do it quickly. <a href="../skew-heap/index.html">Skew Heaps</a> can. And for a million
+timers, most of which are cancelled, <a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> are faster still.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>push(x) {
-  i <- n; n <- n + 1
-  while i > 0 and x < a[parent(i)]: a[i] <- a[parent(i)]; i <- parent(i)
+<pre><code># a[0] is the most urgent; n is how many there are
+above(i) = (i - 1) / 2, rounded down
+
+push(x) {
+  i <- n
+  n <- n + 1
+  while i > 0 and x < a[above(i)] {
+    a[i] <- a[above(i)]
+    i <- above(i)
+  }
   a[i] <- x
 }
+
 pop() {
-  top <- a[0]; n <- n - 1; x <- a[n]; i <- 0
-  while 2 * i + 1 < n {
-    c <- the smaller of the children 2 * i + 1 and 2 * i + 2
-    if a[c] >= x: break
-    a[i] <- a[c]; i <- c
-  }
-  a[i] <- x; return top
+  top <- a[0]
+  n <- n - 1
+  sink(a[n], 0)
+  return top
 }
-heapify(a) { for i from n/2 - 1 down to 0: sift_down(i) }
+
+# put x at place i, or further down
+sink(x, i) {
+  while there is a place below i {
+    c <- the smaller of a[2i + 1] and a[2i + 2]
+    if c >= x: break
+    a[i] <- c
+    i <- the place of c
+  }
+  a[i] <- x
+}
+
+# the whole room at once
+build(a) {
+  for i from n / 2 - 1 down to 0: sink(a[i], i)
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can heapify a list, push values and pop the minimum. The red
-path is the last sift, as in the figure. The list given heapifies to the
-figure's heap, so pushing $3$ repeats the figure.</p>
+<p>These are the six patients. Let another one in, or call the next. Whoever climbs or sinks leaves a red
+trail.</p>
 '''
 demo_js = ESC + r'''
 
@@ -127,7 +154,7 @@ function bhHeapify() {
     if (a.some(v => !isFinite(v))) { document.getElementById('bhout').textContent = 'Numbers only.'; return; }
     if (a.length > 31) { document.getElementById('bhout').textContent = 'At most 31 numbers, five levels, so the tree fits.'; return; }
     let c = 0; bhH = new BinaryHeap((x, y) => { c++; return x < y; }, a); bhLast = [];
-    bhMsg = 'Heapified ' + a.length + ' numbers with ' + c + ' comparisons, sifting down from index ' + ((a.length >> 1) - 1) + ' back to 0.';
+    bhMsg = 'The rule is right for all ' + a.length + ' after ' + c + ' comparisons.';
     bhDraw();
 }
 function bhPush() {
@@ -136,7 +163,7 @@ function bhPush() {
     if (!isFinite(x)) { out.textContent = 'Push a number.'; return; }
     if (bhH.size >= 31) { bhMsg = 'The heap is full for drawing: 31 numbers.'; bhDraw(); return; }
     bhH.trace = []; bhH.push(x); bhLast = bhH.trace; bhH.trace = null;
-    bhMsg = 'Pushed ' + x + ' at index ' + bhLast[0] + '; it sifted up ' + (bhLast.length - 1) + ' level' + (bhLast.length === 2 ? '' : 's') + ' to index ' + bhLast[bhLast.length - 1] + '.';
+    bhMsg = x + ' came in at place ' + bhLast[0] + (bhLast.length > 1 ? ' and climbed ' + (bhLast.length - 1) + ' level' + (bhLast.length === 2 ? '' : 's') + ' to place ' + bhLast[bhLast.length - 1] : ' and stays there') + '.';
     bhDraw();
 }
 function bhPop() {
@@ -144,7 +171,7 @@ function bhPop() {
     if (!bhH.size) { bhMsg = 'The heap is empty.'; bhLast = []; bhDraw(); return; }
     const moved = bhH.a[bhH.size - 1];
     bhH.trace = []; const top = bhH.pop(); bhLast = bhH.trace; bhH.trace = null;
-    bhMsg = 'Popped the minimum ' + top + '. ' + (bhH.size ? 'The last item ' + moved + ' moved to the root and sifted down ' + (bhLast.length - 1) + ' level' + (bhLast.length === 2 ? '' : 's') + ' to index ' + bhLast[bhLast.length - 1] + '.' : 'The heap is now empty.');
+    bhMsg = top + ' was called in. ' + (bhH.size ? 'The last one, ' + moved + ', went to the top' + (bhLast.length > 1 ? ' and sank ' + (bhLast.length - 1) + ' level' + (bhLast.length === 2 ? '' : 's') + ' to place ' + bhLast[bhLast.length - 1] : ' and stays there') + '.' : 'Nobody is left.');
     bhDraw();
 }
 function bhDraw() {
@@ -166,16 +193,16 @@ function bhDraw() {
         svg += '<rect x="' + X + '" y="' + top + '" width="' + (C - 2) + '" height="22" fill="none" stroke="' + (on.has(j) ? 'red' : 'gray') + '" stroke-width="' + (on.has(j) ? 2 : 1) + '"/><text x="' + (X + C / 2 - 1) + '" y="' + (top + 15) + '" text-anchor="middle" font-size="' + Math.min(12, C / 2.4) + '" fill="currentColor">' + a[j] + '</text><text x="' + (X + C / 2 - 1) + '" y="' + (top + 36) + '" text-anchor="middle" font-size="8" fill="gray">' + j + '</text>';
     }
     document.getElementById('bhfig').innerHTML = svg + '</svg>';
-    document.getElementById('bhout').textContent = bhMsg + ' Size ' + n + (n ? ', minimum ' + a[0] : '') + '.';
+    document.getElementById('bhout').textContent = bhMsg + (n ? ' Next is ' + a[0] + '.' : '');
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>numbers <input id="bha" size="40" value="12 4 9 7 1 6 2 8 10 5"/></label>
-  <button onClick="bhHeapify()">Heapify</button><br/>
-  <label>value <input id="bhx" size="4" value="3"/></label>
-  <button onClick="bhPush()">Push</button>
-  <button onClick="bhPop()">Pop minimum</button>
+  <label>numbers <input id="bha" size="40" value="4 2 7 1 5 6"/></label>
+  <button onClick="bhHeapify()">The whole room at once</button><br/>
+  <label>number <input id="bhx" size="4" value="3"/></label>
+  <button onClick="bhPush()">Comes in</button>
+  <button onClick="bhPop()">Next, please</button>
   <div id="bhfig"></div>
   <p id="bhout"></p>
 </div>'''

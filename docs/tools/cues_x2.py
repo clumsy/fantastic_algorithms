@@ -70,20 +70,6 @@ def ch_chain():
     return pic(*out, h=112)
 
 
-# ---------------------------------------------------------------- polygon area
-def pa_three():
-    s = 20; ox, oy = 40, 100
-    poly = [(0, 0), (4, 0), (4, 2), (2, 4), (0, 3)]
-    X = lambda p: (ox + p[0] * s, oy - p[1] * s)
-    out = [P([X(p) for p in poly], color="black", w=1.4, close=True, fill="#eeeeee")]
-    A2 = sum(poly[i][0] * poly[(i + 1) % 5][1] - poly[(i + 1) % 5][0] * poly[i][1] for i in range(5))
-    out.append(lab(170, 30, f"A = {A2 / 2:g}", B)); out.append(lab(170, 50, "shoelace", Gy))
-    q = (1, 2)
-    out.append(C(*X(q), 3.5, fill=Rd, stroke=Rd)); out.append(L(*X(q), 212 - 0, X(q)[1], color=Rd, w=1.2, arrow=True))
-    out.append(lab(170, 82, "1 crossing: in", Rd))
-    return pic(*out, h=108)
-
-
 # ---------------------------------------------------------------- rectangle union
 def ru_sweep():
     rects = [(1, 1, 5, 4), (3, 2, 8, 6), (6, 0, 9, 3)]
@@ -152,12 +138,6 @@ def uf_compress():
         out.append(node(*l, "", r=9, stroke=Rd if k == 2 else "black"))
     out.append(lab(150, 102, "all → root", B))
     return pic(*out, h=108)
-
-
-# ---------------------------------------------------------------- approximation algorithms
-def apx_setcover():
-    sets = [("S₁", 5, B), ("S₂", 3, G), ("S₃", 2, O)]
-    return hbars([(n, v, c) for n, v, c in sets], fmt=lambda v: f"+{v:g} new")
 
 
 # ---------------------------------------------------------------- Gaussian quadrature
@@ -302,9 +282,6 @@ CUES = {
 "convex-hull": [
     ("intuition", ch_chain(), "The lower chain from left to right: a point that makes the chain turn the wrong way (red) is dropped."),
 ],
-"polygon-area": [
-    ("intuition", pa_three(), "One pentagon, three tools: the shoelace sum gives $A = 13$, and a ray from the red point crosses once, so it is inside."),
-],
 "rectangle-union": [
     ("intuition", ru_sweep(), "At this position the sweep line is covered over length $5$; that length changes only at rectangle edges."),
 ],
@@ -319,9 +296,6 @@ CUES = {
 ],
 "union-find": [
     ("intuition", uf_compress(), "Path compression: after one find from the bottom of a chain, every node on the path points straight at the root."),
-],
-"approximation-algorithms": [
-    ("intuition", apx_setcover(), "Greedy set cover takes the set covering the most still-uncovered elements: $5$ new, then $3$, then $2$."),
 ],
 "gaussian-quadrature": [
     ("intuition", gq_count(), "Three points and three weights are six numbers to choose: enough to integrate every polynomial up to degree $5$ exactly."),

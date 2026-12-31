@@ -2,6 +2,14 @@
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
     let graphs = 0;
+    // the post's maze: who is waiting after each step, the shortest way with 5 corridors, and the way with 7 when alone
+    const nm = 'sabcdefgh', maze = C.buildAdj(9, 'sa sb ac bc bd ce de df eg fg gh ab'.split(' ').map(e => [...e].map(c => nm.indexOf(c))), false), word = l => l.map(v => nm[v]).join('');
+    const steps = [], wide = C.bfs(9, maze, 0, steps), deep = C.dfs(9, maze, false);
+    ok(steps.map(x => nm[x.u] + ':' + word(x.queue)).join(' ') === 's:ab a:bc b:cd c:de d:ef e:fg f:g g:h h:' && word(C.bfsPath(wide.parent, 0, 8)) === 'sacegh', 'with helpers');
+    ok(word(C.bfsPath(deep.parent, 0, 8)) === 'sacbdegh' && word(nm.split('').map((_, v) => v).sort((a, b) => deep.disc[a] - deep.disc[b])) === 'sacbdegfh', 'alone');
+    // getting dressed: trousers 0, shoes 1, belt 2, socks 3; and with the shoes before the trousers it can't be done
+    const dress = [[0, 1], [0, 2], [3, 1]], dr = C.dfs(4, C.buildAdj(4, dress, true), true);
+    ok(dr.finishOrder.join('') === '1203' && dr.topo.join('') === '3021' && C.dfs(4, C.buildAdj(4, [...dress, [1, 0]], true), true).hasCycle, 'getting dressed');
     for (let t = 0; t < 1500; t++) {
         const directed = t % 2 === 1, n = 1 + R(13), m = R(3 * n), E = [];
         for (let e = 0; e < m; e++) E.push([R(n), R(n)]);

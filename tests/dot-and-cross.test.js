@@ -4,6 +4,14 @@ module.exports = (C, { R }) => {
     const P = s => [R(2 * s + 1) - s, R(2 * s + 1) - s];
     const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e * (1 + Math.abs(a) + Math.abs(b));
 
+    // the walk of the post from (0, 0) to (3, 1): tree, stone and well, dog and lamp, the fence and the distance
+    const to = [3, 1], tree = [1, 2], stone = [2, 0], here = [0, 0];
+    ok([tree, stone, [6, 2]].map(p => C.cross(to, p)).join() === '5,-2,0' && [tree, [-1, 1], [-1, 3]].map(p => C.dot(to, p)).join() === '5,-2,0' && C.orient([2, 1], [5, 2], [3, 3]) === 1, 'left, right, in front, behind');
+    ok(C.cross(C.sub(stone, tree), C.sub(here, tree)) === -4 && C.cross(C.sub(stone, tree), C.sub(to, tree)) === 3, 'seen along the fence');
+    const hit = C.segmentIntersection(here, to, tree, stone); ok(near(hit.p[0], 12 / 7) && near(hit.p[1], 4 / 7) && near(hit.p[0], 1 + 5 / 7), 'where you hit the fence');
+    ok(near(C.distToLine(here, to, tree), 5 / Math.sqrt(10)) && C.distToLine(here, to, tree).toFixed(2) === '1.58' && C.closestOnSegment(here, to, tree).join() === '1.5,0.5' && near(C.angle(to, tree), Math.PI / 4), 'distance and angle');
+    ok(C.cross([0.3, 0.1], [0.9, 0.3]) < 0 && C.cross([0.1, 0.3], [0.3, 0.9]) > 0 && C.cross([3, 1], [9, 3]) === 0, 'rounding makes 0 into left or right');
+
     // segment tests against an independent rule: solve a + t r = c + u s with integers, then compare
     // t and u against [0, 1] without dividing; parallel segments by overlapping projections onto r
     function brute(a, b, c, d) {

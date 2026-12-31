@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's four pixels, there and back
+    const four = C.dctNaive([10, 20, 30, 40]), two = four.map(v => Math.round(v / 10) * 10 + 0); ok(four.map(v => v.toFixed(1).replace('-0.0', '0.0')).join() === '50.0,-22.3,0.0,-1.6' && C.idctNaive(two).map(v => Math.round(v)).join() === '12,20,30,38', 'four pixels ' + four);
+    ok((10 * 0.92388 + 20 * 0.38268 - 30 * 0.38268 - 40 * 0.92388).toFixed(1) === '-31.5' && (-31.5 * Math.sqrt(2 / 4)).toFixed(1) === '-22.3', 'one of them by hand');
     const close = (a, b, e = 1e-9) => a.every((v, i) => Math.abs(v - b[i]) < e * (1 + Math.abs(b[i])));
     for (const N of [2, 4, 8, 16, 64, 256]) for (let t = 0; t < 10; t++) {
         const x = Array.from({ length: N }, () => Math.random() * 200 - 100), X = C.dct(x);

@@ -2,87 +2,89 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You have to post guards at the crossings of a museum so that every
-corridor is watched. Finding the smallest number could take a computer
-centuries. Would you accept a plan that is ready in a second and provably
-needs at most twice as many?</p>
-<p>This post describes two such approximation algorithms: greedy set cover,
-which comes within a factor $H(d) \le 1 + \ln d$ of the fewest sets that
-cover everything, and the vertex cover from a maximal matching, which
-comes within a factor $2$ of the fewest vertices that touch every edge.
-Both problems are NP-hard, so no polynomial algorithm is known that
-always finds the optimum, but these two run in polynomial time, the
-vertex cover in linear time, and come with a proof of how far off they
-can be. Choosing sensors,
-test cases or warehouses to cover a set of needs is set cover; placing
-monitors on the routers of a network so that every link is watched is
-vertex cover. I'm fond of them because each guarantee is proved against
-an optimum nobody has computed.</p>
+<p>A museum has corridors, and where they meet there are corners. A guard at a corner can watch every corridor that starts there. You want to watch all of them with as few guards as possible.</p>
+<p>For a small museum you try a bit and find the best plan. For a large one nobody knows how to do that. The best computer could work on it for centuries.</p>
+<p>Would you take a plan that is ready in a second, if I could prove that it needs at most twice as many guards as the best one? The odd thing is that I can prove that without knowing the best one.</p>
+<p>You meet such questions wherever something has to be covered with few things. Which of your tests are enough to check every part of the program? Where do you put masts so that every village has a signal?</p>
+<p>I like it because you can say how good your answer is, although nobody has ever seen the right one.</p>
 
-<h3 id="greedy-set-cover">Greedy Set Cover</h3>
-<p>Given a universe of $n$ elements and a family of sets, choose as few
-sets as possible whose union is everything. The greedy rule: repeatedly
-take the set that covers the most elements not yet covered. Charge each
-newly covered element $1/g$, where $g$ is how many new elements the set
-covered, so that every chosen set costs $1$ in total.</p>
-<p>Take any set $S$ of
-the optimal cover. When greedy covers an element of $S$ while $j$
-elements of $S$ are still uncovered, the set it chose covers at least
-$j$ new elements, since $S$ itself would, so that element is charged at
-most $1/j$. Over the elements of $S$, covered in some order, that adds
-up to at most $1 + 1/2 + \cdots + 1/|S| = H(|S|)$ per
-optimal set, so greedy uses at most $H(d)$ times the optimum, for the
-largest set size $d$.</p>
-<p>The bound is nearly tight. Two rows of $7$ elements are the optimal
-cover, but blocks of columns of $8$, $4$ and $2$ elements each look
-better to greedy at the moment it chooses:</p>
-<img src="img/covers.svg" alt="left: fourteen elements in two rows covered by three column blocks chosen greedily instead of the two rows; right: an eight-vertex graph with a maximal matching of four edges and the cover of all their ends" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>Greedy takes three sets where two would do. In each row, four elements
-are charged $\frac18$, two are charged $\frac14$ and one $\frac12$, which
-adds up to $\frac32$. The two rows together pay for the three sets, and
-each stays below $H(7) \approx 2.59$.</p>
-<p>Feige proved in 1998 that doing better than $(1 - \varepsilon) \ln n$
-for any $\varepsilon > 0$ would mean NP problems have algorithms only
-slightly slower than polynomial, so the greedy rule is essentially the
-best possible.</p>
+<h3 id="vertex-cover-from-a-matching">Eight Corners, Ten Corridors</h3>
+<p>Go through the corridors in any order. If nobody watches a corridor yet, put a guard at <em>both</em> ends. If someone does, go on:</p>
+<img src="img/museum.svg" alt="a museum with eight corners A to H and ten corridors; the corridors BF, CD and GH are red, and guards stand at both ends of each"/>
+<table class="steps">
+<thead><tr><th>corridor</th><th>watched?</th><th>new guards</th></tr></thead>
+<tbody>
+<tr><td>BF</td><td>no</td><td class="result">B and F</td></tr>
+<tr><td>AB, BC</td><td>yes, by B</td><td></td></tr>
+<tr><td>CD</td><td>no</td><td class="result">C and D</td></tr>
+<tr><td>DE, EF, FA, FG</td><td>yes</td><td></td></tr>
+<tr><td>GH</td><td>no</td><td class="result">G and H</td></tr>
+<tr><td>HE</td><td>yes, by H</td><td></td></tr>
+</tbody>
+</table>
+<p>That makes six guards. The best plan has four, at $B$, $D$, $F$ and $H$.</p>
+<p><b>Why can it never be more than twice as many?</b> Look at the three red corridors. No two of them share a corner. So every plan in the world needs a different guard for each of them, and that makes at least three. We have two for each. So we have at most twice as many as the best plan.</p>
+<p><b>Both ends seems wasteful.</b> Why not only one? Because you might take the wrong one each time. Think of a hall with $100$ corridors that lead off like the rays of a star. One guard in the middle is enough. If you always take the outer end, you need $100$. With both ends, the right one is always among them.</p>
 
-<h3 id="vertex-cover-from-a-matching">Vertex Cover from a Matching</h3>
-<p>Go through the edges, and whenever neither end of an edge is in the
-cover yet, put both ends in. The edges that triggered this form a
-<em>matching</em>, no two sharing a vertex, and a maximal one, since every
-other edge touches one of them. Every edge is covered. Any vertex cover,
-the optimal one included, needs at least one end of each matched edge,
-and those ends are all different vertices because the edges are
-disjoint. So the optimum has at least as many vertices as there are
-matched edges, and the cover found has exactly twice that many: at most
-twice the optimum.</p>
-<p>The factor $2$ is reached: on the figure's graph, $8$ vertices
-against $4$. Under the Unique Games Conjecture no polynomial algorithm
-does better than $2 - \varepsilon$. With weights, Chvátal's weighted greedy keeps
-the $H(d)$ factor for set cover, and rounding a linear programming
-relaxation keeps the factor $2$ for vertex cover.</p>
+<h3 id="greedy-set-cover">Masts for Fourteen Villages</h3>
+<p>Fourteen villages lie in two rows of seven. There are five places for a mast. North reaches the whole upper row, and South the whole lower row. West, Middle and East reach villages in both rows, $8$, $4$ and $2$ of them.</p>
+<p>The obvious rule is to be greedy. Always build the mast that brings the most <em>new</em> villages:</p>
+<table class="steps">
+<thead><tr><th>mast</th><th>1st</th><th>2nd</th><th>3rd</th></tr></thead>
+<tbody>
+<tr><td>West</td><td class="result">8</td><td></td><td></td></tr>
+<tr><td>Middle</td><td>4</td><td class="result">4</td><td></td></tr>
+<tr><td>East</td><td>2</td><td>2</td><td class="result">2</td></tr>
+<tr><td>North</td><td>7</td><td>3</td><td>1</td></tr>
+<tr><td>South</td><td>7</td><td>3</td><td>1</td></tr>
+</tbody>
+</table>
+<img src="img/covers.svg" alt="fourteen villages in two rows of seven; three blue blocks of eight, four and two villages are the masts that the greedy rule takes, and two dashed red rows are the best plan"/>
+<p>Greedy builds three masts. North and South alone would have been enough. It lost because $8$ looked better than $7$.</p>
+
+<h3 id="how-bad-can-greedy-be">How Bad Can Greedy Be?</h3>
+<p>Say every mast costs one coin, and the villages that it brings in share the bill. For West each of eight villages pays $\frac18$. For Middle it is $\frac14$ each, and for East $\frac12$ each.</p>
+<p><b>Now add up what the upper row pays.</b> Four villages pay $\frac18$, two pay $\frac14$ and one pays $\frac12$. Together that is $1.5$ coins. North would have cost them only one.</p>
+<p><b>There is a limit to that.</b> Take the moment when only one village of the upper row is left. It pays at most one coin. When two were left, North would still have brought two new ones. Greedy took something at least as good, so nobody paid more than $\frac12$. When three were left it was at most $\frac13$, and so on. So a row of seven pays at most
+$$1 + \tfrac12 + \tfrac13 + \tfrac14 + \tfrac15 + \tfrac16 + \tfrac17 \approx 2.59.$$</p>
+<p>So greedy never needs more than $2.59$ times as many masts as the best plan. This sum grows very slowly. If the largest mast reaches $1{,}000$ villages, it is $7.5$, and for a million it is $14.4$. And that is the worst case. In practice greedy is often only a few percent off.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Look at what has to be covered:</p>
+<ul>
+<li><b>Every need has exactly two places that could serve it</b>, like a corridor with two ends. Take both ends. You are never more than twice as bad.</li>
+<li><b>Things cover many needs at once</b>, like masts or tests. Take the greedy rule.</li>
+<li><b>Don't be greedy with the guards.</b> To put a guard at the corner with the most open corridors looks clever, and it is often better. But there are museums where it is worse than two times, and it gets worse the larger they are.</li>
+<li><b>Few choices.</b> With up to about $25$ masts try all of them, and you know the best plan.</li>
+<li><b>Good answers for real money.</b> Take a solver for whole-number programs. It starts from an answer like this one, improves it, and tells you how far off it can still be.</li>
+</ul>
+<p><b>Can somebody find a better rule?</b> Probably not. In 1998 Uriel Feige showed that beating greedy clearly on every input would solve a whole family of hard problems much faster than anyone thinks possible. For the guards nobody has found anything clearly better than two in fifty years.</p>
+<p>In books the guards are called a vertex cover, and corridors without a common corner are a <a href="../hopcroft-karp/index.html">matching</a>. The masts are called set cover. If the largest set has $d$ elements, greedy takes at most $1 + \frac12 + \cdots + \frac1d \le 1 + \ln d$ times the best.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>greedy_set_cover(U, sets) {
-  C <- []; uncovered <- U
-  while uncovered is not empty {
-    S <- the set with the most elements in uncovered
-    append S to C; remove S's elements from uncovered
+<pre><code>guards(corridors) {
+  G <- nobody
+  for each corridor (u, v) {
+    if neither u nor v is in G:
+      add both to G
   }
-  return C                                 # at most H(d) * optimum
+  return G            # at most twice the best
 }
 
-matching_vertex_cover(edges) {
-  C <- {}
-  for each edge (u, v): if u and v are not in C then add both to C
-  return C                                 # at most 2 * optimum
+masts(villages, places) {
+  open <- all villages
+  M <- nothing
+  while open is not empty {
+    p <- the place with the most villages in open
+    add p to M
+    remove its villages from open
+  }
+  return M
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Draw a random graph and compare the cover from a maximal matching
-with the smallest cover, found by an exponential search. Below, draw a
-random set system and compare greedy with the best choice of sets.</p>
+<p>First a museum. The guards are blue, and the red corridors are the ones that nobody watched. The orange rings are the best plan, which the page finds by trying everything. Below that are masts for a few villages, greedy against the best.</p>
 '''
 demo_js = ESC + r'''
 
@@ -92,24 +94,24 @@ function apGraph() {
     edges.sort(() => Math.random() - 0.5);
     const a = matchingVertexCover(n, edges), o = exactVertexCover(n, edges), A = new Set(a), O = new Set(o);
     const matched = new Set(); for (let k = 0; k < a.length; k += 2) matched.add(a[k] + ',' + a[k + 1]);
-    let svg = '<svg viewBox="0 0 400 340" width="400" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a random graph with two vertex covers">';
+    let svg = '<svg viewBox="0 0 400 340" width="400" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a museum with two plans for its guards">';
     edges.forEach(([u, v]) => { const m = matched.has(u + ',' + v) || matched.has(v + ',' + u); svg += '<line x1="' + P[u][0] + '" y1="' + P[u][1] + '" x2="' + P[v][0] + '" y2="' + P[v][1] + '" stroke="' + (m ? 'red' : '#999999') + '" stroke-width="' + (m ? 3 : 1) + '"/>'; });
     P.forEach(([x, y], v) => svg += '<circle cx="' + x + '" cy="' + y + '" r="13" fill="' + (A.has(v) ? '#dde6ff' : 'white') + '" stroke="' + (O.has(v) ? 'darkorange' : 'black') + '" stroke-width="' + (O.has(v) ? 3 : 1) + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="12">' + v + '</text>');
-    document.getElementById('apg').innerHTML = svg + '</svg><p>' + edges.length + ' edges. The matching gives a cover of <b>' + a.length + '</b> vertices (blue, from the red edges); the smallest has <b>' + o.length + '</b> (orange rings): a ratio of ' + (o.length ? (a.length / o.length).toFixed(2) : '–') + '.</p>';
+    document.getElementById('apg').innerHTML = svg + '</svg><p>' + edges.length + ' corridors. The fast rule posts <b>' + a.length + '</b> guards (blue). The best plan needs <b>' + o.length + '</b> (orange rings)' + (o.length ? ', so it takes ' + (a.length / o.length).toFixed(2) + ' times as many' : '') + '.</p>';
 }
 function apSets() {
     const ne = 16, m = 12, sets = Array.from({ length: m }, () => [...new Set(Array.from({ length: 2 + Math.floor(Math.random() * 5) }, () => Math.floor(Math.random() * ne)))].sort((a, b) => a - b));
     for (let e = 0; e < ne; e++) if (!sets.some(s => s.includes(e))) sets[Math.floor(Math.random() * m)].push(e);
     const g = greedySetCover(ne, sets), o = exactSetCover(ne, sets), d = Math.max(...sets.map(s => s.length));
     const rows = sets.map((s, i) => '<tr><td>S' + i + '</td><td style="font-family: monospace;">' + s.join(' ') + '</td><td>' + (g.includes(i) ? 'greedy #' + (g.indexOf(i) + 1) : '') + '</td><td>' + (o.includes(i) ? 'best' : '') + '</td></tr>').join('');
-    document.getElementById('aps').innerHTML = '<table class="trace"><tr><th>set</th><th>elements</th><th>greedy</th><th>optimal</th></tr>' + rows + '</table><p>Greedy uses <b>' + g.length + '</b> sets, the optimum <b>' + o.length + '</b>; the guarantee is H(' + d + ') = ' + harmonic(d).toFixed(2) + ' times the optimum, here ' + (harmonic(d) * o.length).toFixed(1) + ' sets.</p>';
+    document.getElementById('aps').innerHTML = '<table class="trace"><tr><th>mast</th><th>villages</th><th>greedy</th><th>best</th></tr>' + rows + '</table><p>Greedy builds <b>' + g.length + '</b> masts, the best plan <b>' + o.length + '</b>. The largest mast reaches ' + d + ' villages, so greedy can never need more than ' + harmonic(d).toFixed(2) + ' times as many.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <button onClick="apGraph()">Random graph</button>
+  <button onClick="apGraph()">Another museum</button>
   <div id="apg"></div>
-  <button onClick="apSets()">Random sets</button>
+  <button onClick="apSets()">Other masts</button>
   <div id="aps"></div>
 </div>'''
 further = [

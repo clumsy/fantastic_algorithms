@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { rng }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // Ann, Bob and Cem
+    const chat = C.runClocks(3, [{ p: 0, kind: 'send', msg: 0 }, { p: 1, kind: 'recv', msg: 0 }, { p: 1, kind: 'send', msg: 1 }, { p: 2, kind: 'local' }, { p: 2, kind: 'recv', msg: 1 }]);
+    ok(chat.map(e => e.vec.join('')).join() === '100,110,120,001,122' && chat.map(e => e.lam).join() === '1,2,3,1,4' && C.compareVec(chat[2].vec, chat[3].vec) === 'concurrent' && C.compareVec(chat[0].vec, chat[2].vec) === 'before', 'three friends ' + JSON.stringify(chat));
     const r = rng(4);
     let pairs = 0, conc = 0, lamportFalse = 0;
     for (let t = 0; t < 300; t++) {

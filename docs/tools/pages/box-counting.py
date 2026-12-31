@@ -2,83 +2,68 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Halve the squares of your squared paper. A straight line then crosses
-twice as many of them, and a filled patch covers four times as many. A
-coastline does something in between, say $2.4$ times as many. That factor
-tells you how wrinkled it is, and it even gives the coast a dimension: more
-than a line, less than a surface.</p>
-<p>This post describes box counting, the usual way to measure the
-fractal dimension of a set from data: cover it with a grid of boxes of
-side $\varepsilon$, count the boxes it touches, and see how the count
-grows as the boxes shrink. A smooth curve needs about $1/\varepsilon$
-boxes and a filled region $1/\varepsilon^2$; a fractal needs
-$\varepsilon^{-D}$ for a dimension $D$ in between.</p>
-<p>Mandelbrot's 1967
-question, "How long is the coast of Britain?", turned on this: the
-measured length keeps growing as the ruler shrinks, at a rate set by the
-dimension. Box counting is applied to coastlines and river networks,
-cracks and fracture surfaces, tumour and blood-vessel outlines in
-medical images, and as a texture feature in image analysis.</p>
-<p>I like it
-because one loop over the points, repeated at a few scales, measures
-something as abstract as dimension.</p>
+<p>How long is the coast of Britain? With a ruler of $100$ kilometres you get one number. With a ruler of one kilometre you get a much larger one, because now you go into every bay. And with a ruler of one metre it is larger still. It never settles.</p>
+<p>So length is the wrong question. But how fast it grows is a fine one. That tells you how wrinkled a line is, and doctors, geologists and image programs measure it for the edges of tumours, for cracks in rock and for rivers.</p>
+<p>Benoit Mandelbrot asked the question about Britain in 1967.</p>
+<p>I like it because you need nothing but squared paper.</p>
 
-<h3 id="counting-boxes">Counting Boxes</h3>
-<p>For each box size $\varepsilon$, map every point $(x, y)$ to its box
-$(\lfloor x/\varepsilon \rfloor, \lfloor y/\varepsilon \rfloor)$ and count
-the distinct boxes with a hash set: $O(n)$ per scale for $n$ points.
-Then fit a straight line to $\log N(\varepsilon)$ against
-$\log(1/\varepsilon)$; its slope is the estimate
-$$D \approx \frac{\log N(\varepsilon)}{\log(1/\varepsilon)}.$$
-The Koch curve is four copies of itself at one third the size, so
-shrinking the boxes by $3$ multiplies the count by $4$, and
-$D = \log 4/\log 3 \approx 1.262$:</p>
+<h3 id="squared-paper">Squared Paper</h3>
+<p>Draw a straight line, a jagged coast and a filled square. Count how many boxes each of them touches. Then halve the boxes and count again:</p>
+<table class="steps">
+<thead><tr><th>side</th><th>line</th><th>coast</th><th>patch</th></tr></thead>
+<tbody>
+<tr><td>1/8</td><td>12</td><td>18</td><td>64</td></tr>
+<tr><td>1/16</td><td>25</td><td>44</td><td>256</td></tr>
+<tr><td>1/32</td><td>51</td><td>98</td><td>1,024</td></tr>
+<tr><td></td><td class="result">× 2</td><td class="result">× 2.4</td><td class="result">× 4</td></tr>
+</tbody>
+</table>
+<p>The line needs twice as many each time, and the patch four times as many. The coast is in between.</p>
+<p><b>Turn that into a dimension.</b> $2$ is $2^1$, and a line has one dimension. $4$ is $2^2$, and a patch has two. $2.4$ is about $2^{1.26}$. So the coast has the dimension $1.26$. It is more than a line and less than a patch.</p>
+<p>The coast in the table is the Koch curve. It is made of four pieces, each like the whole but a third as large. So with boxes a third as large you need four times as many, and the exact dimension is $\log 4 / \log 3 \approx 1.262$.</p>
+
+<h3 id="counting-boxes">Doing It with a Program</h3>
+<p>You have the shape as a list of points. Divide both numbers of a point by the side of a box and round down. That is the box where it lies. Put all boxes into a set, and the set forgets the doubles. Then count what is in it.</p>
+<p><b>Do this for several sizes.</b> A single factor depends a little on where the grid happens to lie. Above it was once $2.44$ and once $2.23$. So draw all the counts on paper with powers of two on both axes. They lie nearly on a straight line, and its slope is the dimension:</p>
 <img src="img/koch.svg" alt="the Koch curve covered by the 18 boxes of side 1/8 and the 98 boxes of side 1/32 that it touches, and a log-log plot of box counts for box sizes 1/4 to 1/512 with a fitted slope of 1.257" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>In general a shape with the dimension $D$ needs about $\varepsilon^{-D}$ boxes of the side $\varepsilon$.</p>
 
-<h3 id="choosing-the-scales">Choosing the Scales</h3>
-<p>The fit only means something over the range of scales where the set
-really is self-similar. Real data has two limits. Boxes much larger than
-the set all contain it, and boxes smaller than the spacing of the
-samples each hold one point, so the count stops growing at the number of
-points and the slope falls to zero.</p>
-<p>The demo's tests showed both: a
-thousand points of the Sierpiński triangle filled nearly a thousand
-boxes of side $2^{-12}$, whatever the true dimension. In between, the
-grid's alignment matters for sets built on a particular ratio. The Cantor
-dust, built in thirds, measured exactly $2 \log 2/\log 3 \approx 1.262$
-with boxes in powers of $1/3$, but $1.309$ with powers of $1/2$. Averaging
-over shifted grids, or using many scales and looking for a straight part
-of the plot, is the usual remedy.</p>
-<p>The demo's code measured a line at $0.97$, a filled square at $2.00$,
-the Koch curve at $1.257$, the Sierpiński triangle, sampled by the chaos
-game, at $1.61$ against $\log 3/\log 2 \approx 1.585$, and the trace of a
-long random walk at $1.78$, on its way to the plane-filling $2$ of
-Brownian motion.</p>
-<p>Fractal terrain can be checked the same way. A height profile made by
-midpoint displacement, the one-dimensional form of <a href="../diamond-square/index.html">Diamond-Square Terrain</a>, has
-roughness $H$ and a graph of dimension $2 - H$. Averaged over four profiles
-of $4{,}097$ heights, box counting measured $1.61$, $1.43$ and $1.22$ for
-$H = 0.2$, $0.5$ and $0.8$, against $1.8$, $1.5$ and $1.2$. The rough
-profiles come out low, because the finest boxes are close to the spacing
-of the heights, where every curve looks straight.</p>
+<h3 id="choosing-the-scales">Which Sizes?</h3>
+<p><b>Not too small.</b> You have only so many points. When the boxes get smaller than the gaps between them, each point sits alone in its box. Then the count doesn't grow any more, and the slope is $0$. You are measuring your list and not the shape.</p>
+<p><b>Not too large.</b> If one box covers everything, the count is $1$, and you learn nothing.</p>
+<p><b>Look at the picture before you believe the number.</b> Take only the part where the points really lie on a line. If there is no such part, the shape has no dimension of this kind.</p>
+<p><b>Sometimes the grid plays a trick.</b> A shape that is built in thirds doesn't like boxes that are halved. One of them measured $1.31$ and not $1.26$. With boxes in thirds it came out exactly.</p>
+
+<h3 id="what-comes-out">What Comes Out</h3>
+<table class="steps">
+<thead><tr><th>shape</th><th>measured</th><th>exact</th></tr></thead>
+<tbody>
+<tr><td>straight line</td><td>0.97</td><td>1</td></tr>
+<tr><td>Koch curve</td><td>1.26</td><td>1.262</td></tr>
+<tr><td>Sierpiński triangle</td><td>1.61</td><td>1.585</td></tr>
+<tr><td>random walk</td><td>1.78</td><td>2</td></tr>
+<tr><td>filled square</td><td>2.00</td><td>2</td></tr>
+</tbody>
+</table>
+<p>The coast of Britain has about $1.25$, and that of South Africa, which is quite smooth, about $1.02$.</p>
+<p><b>The random walk is far off.</b> It fills the plane only after a very long time, and until then it has holes. Real data often behave like that. So say to one digit what you have measured, and not to three.</p>
+<p><b>You can also use it backwards.</b> If you make mountains with <a href="../diamond-square/index.html">Diamond-Square Terrain</a>, you choose how rough they are. Then measure whether they are.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>box_dimension(points, sizes) {
-  for each eps in sizes {
+<pre><code>dimension(points, sizes) {
+  for each side in sizes {
     boxes <- empty set
-    for (x, y) in points:
-      add (floor(x/eps), floor(y/eps)) to boxes
-    record (log(1/eps), log |boxes|)
+    for (x, y) in points {
+      add (x / side, y / side), rounded down, to boxes
+    }
+    note (log(1 / side), log(number of boxes))
   }
-  return least-squares slope of the records
+  return the slope of the line through the notes
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can pick a set and the range of box sizes. The demo draws
-the set with the boxes of the middle size it touches, plots the counts,
-and fits the slope. Try including box sizes far smaller than the point
-spacing, and watch the estimate drop.</p>
+<p>Choose a shape and which boxes to use. Then make the smallest boxes far too small, and see how the number falls.</p>
 '''
 demo_js = ESC + r'''
 
@@ -104,15 +89,15 @@ function bcRun() {
     svg += '<line x1="' + PX(x0) + '" y1="' + PY(my + D * (x0 - mx)) + '" x2="' + PX(x1) + '" y2="' + PY(my + D * (x1 - mx)) + '" stroke="red" stroke-dasharray="4 3"/>';
     svg += '<g transform="translate(375,252)">' + /*math 11 gray middle \log N\text{ against }\log(1/\varepsilon)*/'' + '</g></svg>';
     document.getElementById('bcfig').innerHTML = svg;
-    document.getElementById('bcnote').textContent = bcPts.length.toLocaleString('en-US') + ' points; boxes of side 1/' + base ** a + ' to 1/' + (base ** b).toLocaleString('en-US') + ' (shaded: side 1/' + base ** (a + Math.floor((b - a + 1) / 2)) + ', ' + seen.size.toLocaleString('en-US') + ' boxes). Fitted dimension ' + D.toFixed(3) + '; the true value is ' + exact.toFixed(3) + '.';
+    document.getElementById('bcnote').textContent = bcPts.length.toLocaleString('en-US') + ' points, boxes from 1/' + base ** a + ' to 1/' + (base ** b).toLocaleString('en-US') + '. In the picture they are 1/' + base ** (a + Math.floor((b - a + 1) / 2)) + ', and it takes ' + seen.size.toLocaleString('en-US') + ' of them. The measured dimension is ' + D.toFixed(3) + ', and the exact one is ' + exact.toFixed(3) + '.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>set <select id="bck" onchange="bcRun()"><option value="koch">Koch curve</option><option value="sierpinski">Sierpiński triangle (chaos game)</option><option value="cantor">Cantor dust</option><option value="walk">random walk</option><option value="rough">terrain profile, H = 0.3</option><option value="smooth">terrain profile, H = 0.7</option><option value="few">Sierpiński, only 2,000 points</option></select></label><br/>
+  <label>shape <select id="bck" onchange="bcRun()"><option value="koch">Koch curve</option><option value="sierpinski">Sierpiński triangle</option><option value="cantor">Cantor dust</option><option value="walk">random walk</option><option value="rough">rough mountains</option><option value="smooth">smooth mountains</option><option value="few">Sierpiński, only 2,000 points</option></select></label><br/>
   <label>largest box 1/2<sup>k</sup>, k = <select id="bca" onchange="bcRun()"><option>1</option><option selected>2</option><option>3</option></select></label>
   <label>smallest box, k = <select id="bcb" onchange="bcRun()"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>10</option><option>12</option></select></label>
-  <label><input type="checkbox" id="bc3" onchange="bcRun()"/> powers of 3 instead (for the Cantor dust)</label>
+  <label><input type="checkbox" id="bc3" onchange="bcRun()"/> thirds and not halves (for the Cantor dust)</label>
   <div id="bcfig"></div>
   <p id="bcnote"></p>
 </div>'''

@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the workshop: the best plan, its prices, and a little more of each limit
+    const shop = [[1, 1], [1, 3], [1, 0]], earn = [3, 2], best = b => +C.simplex(shop, b, earn).value.toFixed(2);
+    ok(C.certifies(shop, [4, 7, 3], earn, [3, 1], [2, 0, 1]) && [[4, 7, 3], [4.1, 7, 3], [5, 7, 3], [4, 7, 4], [4, 8, 3]].map(best).join() === '11,11.2,11.67,12,11', 'the workshop');
     const close = (a, b, e = 1e-6) => Math.abs(a - b) <= e * (1 + Math.abs(a) + Math.abs(b));
     let optimal = 0, weak = 0, inf = 0;
     for (let t = 0; t < 1500; t++) {

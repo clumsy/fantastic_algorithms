@@ -2,147 +2,150 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Today is Monday. Which day is it in $2^{100}$ days? The number has $31$
-digits, but you don't need them. Divide the powers of $2$ by $7$, and the
-remainders are $2, 4, 1, 2, 4, 1$ and so on, a circle of three. Since
-$100 = 3 \cdot 33 + 1$, the remainder is $2$, and it is a Wednesday.</p>
-<p>This post describes Fermat's little theorem, $a^{p-1} \equiv 1 \pmod p$
-for a prime $p$ and any $a$ it does not divide, and Euler's extension
-$a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ coprime to $n$. Pierre de
-Fermat stated the first in a letter in 1640 without proof. Leonhard Euler
-proved it in 1736 and generalised it in 1763 with the function
-$\varphi$ that now bears his name.</p>
-<p>Together with
-<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
-they are the arithmetic behind much of the cryptography and number
-theory on this site. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> are $a^{p-2}$, <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> starts from Fermat's congruence, RSA decrypts because of Euler's,
-and Shamir's secret sharing and X25519 divide by the same trick.</p>
-<p>I like
-the theorem because its proof is a single observation about multiplying
-every residue by $a$.</p>
+<p>Today is Monday. Which day is it in $2^{100}$ days? The number has $31$ digits, but you don't need them. A week has seven days, so
+all that counts is what is left over when you divide by $7$. And for the powers of $2$ that is $2, 4, 1, 2, 4, 1$ and so on, a circle of
+three. You will see in a minute that it is a Wednesday.</p>
+<p>The powers of every number go round in a circle like this. Fermat's little theorem tells you how long the circle is. After that a huge
+power is no harder than a small one.</p>
+<p>It is good for more than calendars. With it you can divide on a clock, show that a number isn't a prime without finding a divisor,
+and see why RSA works.</p>
+<p>Pierre de Fermat wrote it down in a letter in 1640 and left out the proof. Leonhard Euler found one almost a hundred years later.</p>
+<p>I like it because a circle with three places gets rid of a number with $31$ digits.</p>
 
-<h3 id="why-it-holds">Why It Holds</h3>
-<p>Modulo a prime $p$, multiplying the nonzero residues
-$1, 2, \ldots, p - 1$ by $a$ only shuffles them, since $ax \equiv ay$
-forces $x \equiv y$. Modulo $7$, multiplying $1, 2, 3, 4, 5, 6$ by $3$ gives
-$3, 6, 2, 5, 1, 4$, the same six numbers. So the products of the two lists are equal:
-$a^{p-1}(p-1)! \equiv (p-1)!$, and $(p-1)!$ can be cancelled because it
-is coprime to $p$. The same argument with only the $\varphi(n)$ residues
-coprime to $n$ gives Euler's theorem.</p>
-<p>A second view explains more. The powers $1, a, a^2, \ldots$ eventually
-return to $1$. The least $k$ with $a^k \equiv 1$ is the <em>order</em> of
-$a$, and the powers form a cycle of that length. Lagrange's theorem says
-the order divides the number of units, $p - 1$, so $a^{p-1}$ is a whole
-number of trips around the cycle. Modulo $7$, $3$ visits all six nonzero
-residues, while $2$ only reaches $1, 2, 4$:</p>
-<img src="img/powers.svg" alt="the residues 1 to 6 modulo 7 on two circles: multiplying by 3 visits 1, 3, 2, 6, 4, 5 and returns to 1, order 6; multiplying by 2 visits only 1, 2, 4, order 3, leaving 3, 5 and 6 unvisited" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>A residue whose order is all of $p - 1$, like $3$ here, is a
-<em>primitive root</em>, and every prime has $\varphi(p - 1)$ of them. The
-order of the base sets the size of the group that Diffie-Hellman works
-in, which is why it uses a generator of a large subgroup.</p>
+<h3 id="which-day-is-it">Which Day Is It?</h3>
+<p>Start with small powers. In two days it is Wednesday, in four days Friday. Eight days are one week and a day:</p>
+<table class="steps">
+<thead><tr><th>days</th><th>left over</th><th>day</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>2</td><td>Wednesday</td></tr>
+<tr><td>4</td><td>4</td><td>Friday</td></tr>
+<tr><td>8</td><td>1</td><td>Tuesday</td></tr>
+<tr><td>16</td><td>2</td><td>Wednesday</td></tr>
+<tr><td>32</td><td>4</td><td>Friday</td></tr>
+<tr><td>64</td><td>1</td><td>Tuesday</td></tr>
+</tbody>
+</table>
+<p><b>You never need the large numbers.</b> Take what was left over in the row above and double it. $4$ doubled is $8$, and that leaves
+$1$. As soon as you are at $1$, everything comes again from the start.</p>
+<p>So one round takes three steps. $100$ is $33$ rounds and one step more. Then $2^{100}$ leaves the same as $2^1$, which is $2$, and it is a
+Wednesday.</p>
+
+<h3 id="back-after-six-steps">Back After Six Steps</h3>
+<p>What if you start with another number than $2$? Here are the first six powers of $1$ to $6$, and always what is left over when you divide
+by $7$:</p>
+<table class="steps">
+<thead><tr><th></th><th>1st</th><th>2nd</th><th>3rd</th><th>4th</th><th>5th</th><th>6th</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td class="result">1</td></tr>
+<tr><td>2</td><td>2</td><td>4</td><td>1</td><td>2</td><td>4</td><td class="result">1</td></tr>
+<tr><td>3</td><td>3</td><td>2</td><td>6</td><td>4</td><td>5</td><td class="result">1</td></tr>
+<tr><td>4</td><td>4</td><td>2</td><td>1</td><td>4</td><td>2</td><td class="result">1</td></tr>
+<tr><td>5</td><td>5</td><td>4</td><td>6</td><td>2</td><td>3</td><td class="result">1</td></tr>
+<tr><td>6</td><td>6</td><td>1</td><td>6</td><td>1</td><td>6</td><td class="result">1</td></tr>
+</tbody>
+</table>
+<p>Look at the last column. After six steps every number is at $1$. Some have been there before, $2$ after three steps and $6$ after
+two. Then six steps are two or three whole rounds. The numbers $3$ and $5$ need all six:</p>
+<img src="img/powers.svg" alt="the numbers 1 to 6 on two circles: times 3 goes through 3, 2, 6, 4, 5 and 1, six steps and all the numbers; times 2 goes through 2, 4 and 1 only, three steps, and never gets to 3, 5 and 6" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>This is Fermat's little theorem.</b> Six is one less than seven, and it is like this for every prime $p$. If $p$ doesn't divide
+$a$, then after $p - 1$ steps you are back at $1$:
+$$a^{p-1} \equiv 1 \pmod p$$
+The sign with three lines says that both sides leave the same when you divide by $p$. How many steps a number really needs is called its
+order.</p>
+
+<h3 id="what-you-can-do-with-it">What You Can Do with It</h3>
+<p><b>Shorten a power.</b> What does $5^{2026}$ leave when you divide by $7$? Every six steps you are back at $1$, and $2026$ is $337$ times
+six and four more. So take $5^4$. The table says $2$.</p>
+<p><b>Divide.</b> On a clock with $7$ hours, how do you divide by $3$? The $6$th power of $3$ leaves $1$, so $3$ times its $5$th power leaves
+$1$. That $5$th power is $5$. So multiply by $5$, and you have divided by $3$. Try it with $6$: $6 \cdot 5 = 30$ leaves $2$, and that is a third
+of $6$. In general you divide by $a$ when you multiply by $a^{p-2}$. <a href="../modular-inverse/index.html">Modular Inverses and
+Montgomery’s Trick</a> has more ways.</p>
+<p><b>Show that a number isn't a prime.</b> Is $91$ one? If it is, then $2^{90}$ must leave $1$. It leaves $64$. So $91$ isn't a prime, and you
+know it without having found $7 \cdot 13$. This works for numbers with hundreds of digits, whose divisors nobody can find.</p>
+<p><b>But some numbers cheat.</b> $561$ is $3 \cdot 11 \cdot 17$, and still $a^{560}$ leaves $1$ for every $a$ that has no divisor in common
+with it. There are seven such numbers below $10{,}000$, the Carmichael numbers. The
+<a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> looks more closely and catches them too.</p>
+<p><b>Keep a secret.</b> In <a href="../rsa/index.html">RSA</a> two powers take you round the circle and back to the message.</p>
+<p>All of this needs large powers. <a href="../binary-exponentiation/index.html">Binary Exponentiation</a> finds them in a few
+steps.</p>
+
+<h3 id="why-it-holds">Why It Works</h3>
+<p>Multiply each of the numbers $1$ to $6$ by $3$, and keep what is left over after dividing by $7$. You get $3, 6, 2, 5, 1$ and $4$. These
+are the same six numbers in another order.</p>
+<p><b>So both rows have the same product.</b> The first is $1 \cdot 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6 = 720$. The second is $720$ with six more
+threes in it. They leave the same when you divide by $7$, so the six threes don't change anything. That means $3^6$ leaves $1$.</p>
+<p><b>Why are they always the same numbers?</b> If two of them came out equal, $3$ times their difference would be a multiple of $7$. But $7$
+divides neither $3$ nor the difference. This is where you need a prime.</p>
+
+<h3 id="when-it-is-not-a-prime">When It Isn't a Prime</h3>
+<p>What is the last digit of $7^{222}$? Now you divide by $10$, and $10$ is no prime. The last digits of the powers of $7$ are $7, 9, 3, 1$
+and then the same again. One round takes four steps, and $222$ is $55$ rounds and two steps. So the last digit is $9$.</p>
+<p><b>Where does the four come from?</b> The numbers below $10$ that have no divisor in common with it are $1, 3, 7$ and $9$. There are four of
+them, and after four steps each of them is at $1$. The others never get there. The powers of $2$ end in $2, 4, 8, 6$, and that is even for ever.</p>
+<p>Euler gave this count a name, $\varphi(10) = 4$, and showed that it works for every $n$. If $a$ and $n$ have no common divisor, then
+$$a^{\varphi(n)} \equiv 1 \pmod n.$$
+For a prime it is $p - 1$ again. For a product of two primes it is $(p - 1)(q - 1)$, so $\varphi(10) = 1 \cdot 4$.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>A counting argument proves the theorem in the form $a^p \equiv a \pmod p$, which
-holds for every $a$. Make strings of $p$ beads using $a$ colours, so there are $a^p$
-strings. Set aside the $a$ strings of a single colour, which leaves $a^p - a$.
-Now close each string into a necklace and group together the strings that are
-rotations of each other. Rotating a string one step at a time returns it to itself
-after $d$ steps, where $d$ divides $p$. Since $p$ is prime, $d$ is $1$ or $p$, and
-$d = 1$ would mean one colour. So every group has exactly $p$ strings, and $p$
-divides $a^p - a$. With $3$ beads in $2$ colours, the $6$ two-colour strings form
-$2$ groups of $3$. With $4$ beads, which is not prime, the alternating string comes
-back after $2$ steps, and the $14$ strings do not split evenly:</p>
+<p>You can also see it with beads. String three beads, each black or white. There are $2^3 = 8$ ways. Put the two with a single colour
+aside, and six are left.</p>
+<p>Now move the first bead to the end, again and again. After three moves you have the string that you started with. So the six fall into groups
+of three, and $3$ divides $2^3 - 2$. With a prime number of beads and $a$ colours it is always like this, and $p$ divides $a^p - a$.</p>
+<p>With four beads it goes wrong. Black, white, black, white comes back after only two moves, and $14$ isn't a multiple of $4$:</p>
 <img src="img/necklaces.svg" alt="left: with 3 beads in 2 colours, the 6 two-colour strings form 2 rotation groups of exactly 3, and the 2 one-colour strings are set aside; right: with 4 beads, the 14 two-colour strings form groups of 4, 4, 4 and 2, because the alternating string repeats after 2 rotations, so 4 does not divide 14" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Dividing by $a$ gives $a^{p-1} \equiv 1$ when $p$ does not divide $a$. Counting
-the groups instead of the strings is <a href="../burnside/index.html">Burnside’s Lemma and Pólya Counting</a>: there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
+<p>If you count the groups, you know how many different necklaces there are. <a href="../burnside/index.html">Burnside’s Lemma and Pólya
+Counting</a> does that for every number of beads.</p>
 
-<h3 id="adding-up-phi">Adding Up φ</h3>
-<p>Euler's function has a property that a row of fractions makes plain:
-the values $\varphi(d)$ over the divisors $d$ of $n$ add up to $n$. Write
-$\frac{1}{n}, \frac{2}{n}, \dots, \frac{n}{n}$ and reduce each to lowest
-terms. Every denominator is a divisor $d$ of $n$, and the fractions
-with denominator $d$ are exactly $\frac{a}{d}$ with $a$ coprime to $d$,
-$\varphi(d)$ of them. No fraction is lost or counted twice, so
-$\sum_{d \mid n} \varphi(d) = n$. For $n = 12$:
-$1 + 1 + 2 + 2 + 2 + 4 = 12$. Gauss used this to prove that primitive roots
-exist. Among the $p - 1$ nonzero residues modulo a prime, at most
-$\varphi(d)$ have order $d$, for each divisor $d$ of $p - 1$. The
-identity says these bounds add up to $p - 1$ exactly, so every bound is
-reached, including $\varphi(p - 1)$ elements of order $p - 1$:</p>
-<img src="img/fractions.svg" alt="the fractions 1/12 to 12/12 reduced to lowest terms and sorted by denominator: 1/1; 1/2; 1/3, 2/3; 1/4, 3/4; 1/6, 5/6; 1/12, 5/12, 7/12, 11/12; the counts are phi of 1, 2, 3, 4, 6 and 12, which add up to 12" style="display: block; width: 85%; margin: 2em auto;"/>
-
-<h3 id="squares-and-reciprocity">Squares and Reciprocity</h3>
-<p>Fermat also decides which residues are squares. For an odd prime $p$
-and $a$ not divisible by $p$, the number $a^{(p-1)/2}$ squares to
-$a^{p-1} \equiv 1$, so it is $\pm 1$. It is $+1$ exactly when $a$ is a
-square modulo $p$. That is <em>Euler's criterion</em>, and its value is
-the <em>Legendre symbol</em> $(a \mid p)$, computed by one fast
-exponentiation. Squares turn up in square roots modulo $p$ and in primality tests.
-Quadratic reciprocity links the two questions "is $q$ a square modulo
-$p$?" and "is $p$ a square modulo $q$?" for odd primes $p \ne q$: the
-answers are the same unless both primes are $3$ modulo $4$, and then they
-are opposite.</p>
-<p>Gotthold Eisenstein's proof of 1844 is a picture. Draw the box
-$0 &lt; x &lt; p/2$, $0 &lt; y &lt; q/2$ and the diagonal $y = qx/p$. No
-lattice point lies on the diagonal, because $p$ and $q$ are coprime.
-Eisenstein's lemma, which comes from Euler's criterion, says that
-$(q \mid p)$ is $-1$ to the number of lattice points below the diagonal,
-and $(p \mid q)$ is $-1$ to the number above it. Together they are all
-$\frac{p-1}{2} \cdot \frac{q-1}{2}$ points of the box, so
-$$(p \mid q)(q \mid p) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}},$$
-which is $-1$ only when both halves are odd. For $p = 7$ and $q = 11$,
-$8$ points lie below and $7$ above. So $11$ is a square modulo $7$,
-since $11 \equiv 4 = 2^2$, and $7$ is not a square modulo $11$. The script
-that draws the figure checked Euler's criterion against squaring for every residue modulo
-every odd prime below $200$, and both counts against the Legendre
-symbols for every pair of those primes:</p>
+<h3 id="squares-and-reciprocity">Is It a Square?</h3>
+<p>On the clock with $7$ hours, $1, 2$ and $4$ are squares: $1 \cdot 1 = 1$, $3 \cdot 3$ leaves $2$, and $2 \cdot 2 = 4$. How can you tell without
+trying?</p>
+<p><b>Stop halfway.</b> Look at the $3$rd column of the table. It is $1$ for $1, 2$ and $4$, and $6$ for the others. $6$ is the same as
+$-1$. It is like this for every prime but $2$: $a^{(p-1)/2}$ is $1$ if $a$ is a square, and $-1$ if it isn't. This is Euler's criterion.
+<a href="../square-roots-mod-p/index.html">Square Roots Modulo p</a> then finds the root.</p>
+<p><b>Two primes know about each other.</b> $11$ leaves $4$ on the clock with $7$ hours, so it is a square there. Is $7$ a square on the clock with
+$11$ hours? The answers are always the same, unless both primes leave $3$ when you divide by $4$. Here both do, so it isn't.</p>
+<p>Gotthold Eisenstein found a picture for this in 1844. Draw a box, half of $7$ wide and half of $11$ high, and its diagonal. Count the points
+with whole numbers. There are $8$ below the diagonal. That is even, so $11$ is a square. There are $7$ above it. That is odd, so $7$ isn't:</p>
 <img src="img/reciprocity.svg" alt="the box 0 < x < 7/2, 0 < y < 11/2 with its 15 lattice points and the diagonal y = 11x/7; 8 points below it in blue give (11 | 7) = +1, and 7 points above it in red give (7 | 11) = -1" style="display: block; width: 85%; margin: 2em auto;"/>
 
-<h3 id="what-it-is-used-for">What It Is Used For</h3>
-<ul>
-<li><em>Inverses</em>: $a \cdot a^{p-2} = a^{p-1} \equiv 1$, so
-$a^{-1} \equiv a^{p-2} \pmod p$, about $2\log_2 p$ multiplications by
-square and multiply, with no extended Euclid.</li>
-<li><em>Shrinking exponents</em>: $a^e \equiv a^{e \bmod (p-1)} \pmod p$,
-so a huge exponent such as $2^{10^{18}}$ modulo a prime costs no more than
-a small one.</li>
-<li><em>Primality tests</em>: if $a^{n-1} \not\equiv 1 \pmod n$, then $n$ is
-composite, a proof that never finds a factor. The converse fails for
-<em>Carmichael numbers</em>, composites such as
-$561 = 3 \cdot 11 \cdot 17$ that pass for every base coprime to them.
-Miller-Rabin closes that gap by also checking the square roots of $1$
-along the way.</li>
-<li><em>RSA</em>: with $n = pq$, $\varphi(n) = (p - 1)(q - 1)$. A public
-exponent $e$ and a private $d$ with $ed \equiv 1 \pmod{\varphi(n)}$ give
-$(m^e)^d = m^{1 + k\varphi(n)} \equiv m$. The textbook key $p = 61$,
-$q = 53$, $e = 17$ has $d = 2{,}753$.</li>
-</ul>
-<p>The demo's code checked Fermat's congruence and the inverse
-$a^{p-2}$ for $2{,}000$ random primes and bases, and Euler's theorem with
-the order dividing $\varphi(n)$ for $1{,}231$ coprime pairs. It counted
-$\varphi(p - 1)$ primitive roots for every prime up to $659$. It found the
-seven Carmichael numbers below $10{,}000$ by Korselt's criterion, $561$,
-$1{,}105$, $1{,}729$, $2{,}465$, $2{,}821$, $6{,}601$ and $8{,}911$, and
-confirmed that they fool the Fermat test for every coprime base it
-tried.</p>
+<h3 id="adding-up-phi">How Many Go All the Way Round?</h3>
+<p>$3$ and $5$ go through all six numbers before they are back. Such numbers are called primitive roots. Does every prime have some? Diffie-Hellman
+wants to know, because there it takes a number with a long way round.</p>
+<p>Gauss answered this with a row of fractions. Write $\frac{1}{12}, \frac{2}{12}$ and so on up to $\frac{12}{12}$, and shorten them. Each
+number that divides $12$ turns up as a denominator, $6$ for example in $\frac{1}{6}$ and $\frac{5}{6}$. For a denominator $d$ there are
+$\varphi(d)$ fractions. Together they are the twelve that you started with:</p>
+<img src="img/fractions.svg" alt="the fractions 1/12 to 12/12 reduced to lowest terms and sorted by denominator: 1/1; 1/2; 1/3, 2/3; 1/4, 3/4; 1/6, 5/6; 1/12, 5/12, 7/12, 11/12; the counts are phi of 1, 2, 3, 4, 6 and 12, which add up to 12" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>In the same way sort the numbers $1$ to $p - 1$ by the steps they need. At most $\varphi(d)$ of them need $d$ steps. As these add up to
+exactly $p - 1$, none of the groups can be smaller. So $\varphi(p - 1)$ numbers go all the way round. For $7$ that is
+$\varphi(6) = 2$, the $3$ and the $5$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fermat:   a^(p-1) = 1 (mod p)        for prime p, p not dividing a
-euler:    a^phi(n) = 1 (mod n)       for gcd(a, n) = 1
-phi(n) = n * product over primes q | n of (1 - 1/q)
+<pre><code># what a^e leaves when divided by the prime p,
+# which doesn't divide a
+big_power(a, e, p) = pow(a, e mod (p - 1), p)
 
+# multiply by this to divide by a
 inverse(a, p) = pow(a, p - 2, p)
-order(a, n) {                        # the least k with a^k = 1
+
+# false: n is certainly not a prime
+maybe_prime(n, a) = (pow(a, n - 1, n) = 1)
+
+# how many of 1..n have no divisor in common with n
+phi(n) = n * product of (1 - 1/q) over primes q | n
+
+# the length of the circle of a
+order(a, n) {
   k <- phi(n)
-  for each prime q | k: while q | k and pow(a, k/q, n) = 1: k <- k / q
+  for each prime q that divides k {
+    while q | k and pow(a, k / q, n) = 1: k <- k / q
+  }
   return k
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw the cycle of powers of any base modulo any number,
-find its order and Euler's $\varphi$, and run the Fermat test on a number
-to see whether it is caught or fooled.</p>
+<p>Choose a number and a clock, and watch the powers go round. Then test whether a number may be a prime.
+Try $561$ as well, which cheats.</p>
 '''
 demo_js = ESC + r'''
 
@@ -150,7 +153,7 @@ function feRun() {
     let a, n;
     try { a = BigInt(document.getElementById('fea').value.trim()); n = BigInt(document.getElementById('fen').value.trim()); } catch (e) { document.getElementById('feout').textContent = 'Whole numbers only.'; return; }
     const out = document.getElementById('feout');
-    if (n < 2n || n > 200n || a < 1n) { out.textContent = 'Use a modulus from 2 to 200 so the circle fits, and a base of at least 1.'; return; }
+    if (n < 2n || n > 200n || a < 1n) { out.textContent = 'Take a clock with 2 to 200 hours, so that it fits, and a number from 1 on.'; return; }
     const ph = phi(n), units = []; for (let k = 1n; k < n; k++) if (gcd(k, n) === 1n) units.push(k);
     const W = 360, cx = 180, cy = 180, R = 150, N = Number(n), pos = k => [cx + R * Math.sin(2 * Math.PI * Number(k) / N), cy - R * Math.cos(2 * Math.PI * Number(k) / N)];
     const cyc = []; if (gcd(a, n) === 1n) { let x = 1n; do { cyc.push(x); x = x * a % n; } while (x !== 1n && cyc.length <= N); }
@@ -159,9 +162,9 @@ function feRun() {
     cyc.forEach((x, i) => { const [x1, y1] = pos(x), [x2, y2] = pos(cyc[(i + 1) % cyc.length]); svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="red" stroke-opacity="0.7"/>'; });
     for (let k = 0n; k < n; k++) { const [x, y] = pos(k), u = gcd(k, n) === 1n; svg += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="white" stroke="' + (on.has(String(k)) ? 'red' : u ? 'black' : 'gray') + '" stroke-opacity="' + (u ? 1 : 0.4) + '"/>' + (N <= 40 ? '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" fill="black">' + k + '</text>' : ''); }
     document.getElementById('fefig').innerHTML = svg + '</svg>';
-    if (!cyc.length) { out.textContent = 'gcd(' + a + ', ' + n + ') = ' + gcd(a, n) + ', so ' + a + ' has no inverse modulo ' + n + ' and its powers never return to 1. φ(' + n + ') = ' + ph + '.'; return; }
-    out.innerHTML = 'φ(' + n + ') = ' + ph + ' units. The powers of ' + a + ' cycle through ' + cyc.join(', ') + ': order ' + cyc.length + ', which divides ' + ph + ', so ' + a + '<sup>' + ph + '</sup> ≡ 1.' +
-        (BigInt(cyc.length) === ph ? ' Every unit is a power of ' + a + ': it is a primitive root.' : '') + ' Inverse of ' + a + ': ' + powMod(a, ph - 1n, n) + '.';
+    if (!cyc.length) { out.textContent = gcd(a, n) + ' divides both ' + a + ' and ' + n + '. So the powers of ' + a + ' never get to 1, and you can\'t divide by ' + a + ' on this clock.'; return; }
+    out.innerHTML = 'The powers of ' + a + ' go through ' + cyc.slice(1).concat(cyc[0]).join(', ') + ', a circle of ' + cyc.length + (cyc.length === 1 ? ' step' : ' steps') + '. φ(' + n + ') = ' + ph + (BigInt(cyc.length) === ph ? ' too' : ', and that is ' + ph / BigInt(cyc.length) + ' rounds') + '. So ' + a + '<sup>' + ph + '</sup> leaves 1.' +
+        ' To divide by ' + a + ', multiply by ' + powMod(a, ph - 1n, n) + '.';
 }
 function feTest() {
     let n; try { n = BigInt(document.getElementById('fet').value.trim()); } catch (e) { document.getElementById('fetout').textContent = 'A whole number, please.'; return; }
@@ -169,19 +172,19 @@ function feTest() {
     if (n < 3n || n > 10n ** 12n) { out.textContent = 'Use 3 to 10^12.'; return; }
     const bases = [2n, 3n, 5n, 7n, 11n, 13n].filter(b => b < n), fails = bases.filter(b => gcd(b, n) === 1n && !fermatTest(n, b));
     const prime = isPrimeSmall(n), carm = !prime && n < 10n ** 9n && isCarmichael(n);
-    out.textContent = n + ' is ' + (prime ? 'prime' : 'composite (' + [...factor(n)].map(([p, e]) => p + (e > 1 ? '^' + e : '')).join(' · ') + ')') + '. ' +
-        (fails.length ? 'Base ' + fails[0] + ' proves it composite: ' + fails[0] + '^(' + (n - 1n) + ') ≢ 1 mod ' + n + '.' : 'Every base in ' + bases.join(', ') + ' coprime to it passes the Fermat test' + (prime ? ', as for every prime.' : carm ? ': a Carmichael number, which fools Fermat for every coprime base.' : '.'));
+    out.textContent = n + ' is ' + (prime ? 'a prime' : 'not a prime (' + [...factor(n)].map(([p, e]) => p + (e > 1 ? '^' + e : '')).join(' · ') + ')') + '. ' +
+        (fails.length ? fails[0] + '^' + (n - 1n) + ' leaves ' + powMod(fails[0], n - 1n, n) + ' and not 1, so it can\'t be a prime.' : 'a^' + (n - 1n) + ' leaves 1 for every a in ' + bases.filter(b => gcd(b, n) === 1n).join(', ') + (prime ? ', as it must.' : carm ? '. It cheats: this is a Carmichael number.' : '. It cheats for these.'));
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>base a <input id="fea" size="4" value="3"/></label>
-  <label>modulus n <input id="fen" size="4" value="7"/></label>
-  <button onClick="feRun()">Powers</button>
+  <label>number <input id="fea" size="4" value="3"/></label>
+  <label>hours on the clock <input id="fen" size="4" value="7"/></label>
+  <button onClick="feRun()">Go round</button>
   <div id="fefig"></div>
   <p id="feout"></p>
-  <label>n <input id="fet" size="14" value="561"/></label>
-  <button onClick="feTest()">Fermat test</button>
+  <label>is it a prime? <input id="fet" size="14" value="91"/></label>
+  <button onClick="feTest()">Test</button>
   <p id="fetout"></p>
 </div>'''
 further = [

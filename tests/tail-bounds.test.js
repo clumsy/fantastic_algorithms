@@ -1,6 +1,10 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's numbers: 75 heads three ways and exactly, the page that 60% like, voting, and a thousand coins
+    ok(C.markov(50, 75) === 2 / 3 && C.chebyshev(5, 5) === 1 / 25 && Math.round(Math.exp(2 * 100 * 0.25 ** 2) / 1000) === 268 && (1e-6 / C.binomialTail(100, 0.5, 75)).toFixed(1) === '3.5', '75 heads');
+    ok([10, 100, 1000].map(n => Math.exp(-2 * n * 0.01).toPrecision(3)).join() === '0.819,0.135,2.06e-9' && Math.round(1e-6 / Math.exp(-20)) === 485, 'the new page');
+    ok([1, 11, 51, 101].map(r => Math.round(1 / C.majorityFailure(2 / 3, r))).join() === '3,8,145,3671' && Math.round(1 / C.binomialTail(100, 0.5, 65)) === 569, 'votes and a thousand coins');
     const rnd = Math.random;
     // each bound is above the exact tail of a binomial, and they get tighter in order
     let rows = [];

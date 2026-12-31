@@ -65,20 +65,6 @@ def ntt_roots():
     return pic(*out, h=116)
 
 
-# ---------------------------------------------------------------- DCT
-def dct_edges():
-    a = [1, 2, 4, 7]
-    s = 13; out = []
-    def draw(vals, x0, col, title):
-        for i, v in enumerate(vals):
-            out.append(R(x0 + i * s, 70 - v * 8, s - 2, v * 8, fill=FILL.get(col, "#dddddd") if i < 4 else "white", stroke=col if i < 4 else "#bbbbbb", sw=0.8))
-        out.append(lab(x0 + len(vals) * s / 2, 88, title, col))
-    draw(a + a, 8, Rd, "repeat: jump")
-    draw(a + a[::-1], 116, B, "mirror: smooth")
-    out.append(L(8 + 4 * s - 1, 10, 8 + 4 * s - 1, 72, color=Rd, w=1, dash=True))
-    return pic(*out, h=94)
-
-
 # ---------------------------------------------------------------- Haar
 def haar_steps():
     a = [9, 7, 3, 5]
@@ -89,23 +75,6 @@ def haar_steps():
            lab(x0 - 6, 81, "round 2", anchor="end"), boxes(x0, 66, [str(v) for v in avg2 + d2 + d1], w=w, hi={0: B, 1: Rd, 2: Rd, 3: Rd})]
     out.append(lab(x0, 106, "average", B, anchor="start")); out.append(lab(x0 + 4 * w, 106, "details", Rd, anchor="end"))
     return pic(*out, h=110)
-
-
-# ---------------------------------------------------------------- vector clocks
-def vc_diagram():
-    ys = [24, 64, 104]; X = lambda t: 34 + t * 34
-    out = []
-    for k, y in enumerate(ys):
-        out.append(L(24, y, 210, y, color="#cccccc", w=1)); out.append(lab(14, y + 4, "PQR"[k], Gy))
-    ev = {"a": (0, 1, "100"), "b": (1, 2, "110"), "c": (0, 3, "200"), "d": (2, 3, "111"), "e": (1, 4, "220")}
-    for a, b in (("a", "b"), ("b", "d"), ("c", "e")):
-        (pa, ta, _), (pb, tb, _) = ev[a], ev[b]
-        out.append(L(X(ta), ys[pa], X(tb), ys[pb], color=B, w=1.4, arrow=True))
-    for k, (p_, t, v) in ev.items():
-        out.append(C(X(t), ys[p_], 4, fill="black", stroke="black"))
-        out.append(lab(X(t), ys[p_] - 8 if p_ < 2 else ys[p_] + 18, v, Rd if k in "cd" else B))
-    out.append(lab(206, 88, "c, d: neither", Rd, anchor="end"))
-    return pic(*out, h=124)
 
 
 # ---------------------------------------------------------------- CRDTs
@@ -516,7 +485,38 @@ def cs_wealth():
     return pic(*out, h=156)
 
 
+# ---------------------------------------------------------------- Lamport Clocks and Vector Clocks
+def vc_two():
+    # Bob's answer against Ann's question, and against Cem's bike
+    out = []
+    for r, (word, a, b) in enumerate((("Ann", (1, 0, 0), (1, 2, 0)), ("Cem", (0, 0, 1), (1, 2, 0)))):
+        y = 26 + r * 58
+        out += [lab(34, y + 15, word, anchor="end"), lab(34, y + 39, "Bob", anchor="end")]
+        out += [boxes(42, y, [str(v) for v in a], w=30, h=20, hi={i: Rd for i in range(3) if a[i] > b[i]}), boxes(42, y + 24, [str(v) for v in b], w=30, h=20, hi={i: B for i in range(3) if b[i] > a[i]})]
+        out.append(lab(142, y + 27, "he knew it" if all(x <= z for x, z in zip(a, b)) else "neither", B if r == 0 else Rd, anchor="start"))
+    return pic(*out, h=132)
+
+
+# ---------------------------------------------------------------- Discrete Cosine Transform
+def dct_four():
+    # 10 20 30 40, rounded to two shapes, and back
+    c = lambda k, j: math.cos(math.pi * k * (2 * j + 1) / 8) * math.sqrt((1 if k == 0 else 2) / 4)
+    x = [10, 20, 30, 40]; X = [sum(x[j] * c(k, j) for j in range(4)) for k in range(4)]; q = [10 * round(v / 10) for v in X]; back = [sum(q[k] * c(k, j) for k in range(4)) for j in range(4)]
+    assert q == [50, -20, 0, 0] and [round(v) for v in back] == [12, 20, 30, 38]
+    out = []
+    for vals, x0, col, word in ((x, 14, B, "before"), (back, 122, Rd, "after")):
+        for j, v in enumerate(vals): out += [R(x0 + j * 22, 78 - v * 1.4, 19, v * 1.4, fill=FILL[col], stroke=col, sw=1.2), lab(x0 + j * 22 + 9.5, 74 - v * 1.4, str(round(v)), col)]
+        out.append(lab(x0 + 43, 96, word, col))
+    return pic(*out, h=102)
+
+
 CUES = {
+"discrete-cosine-transform": [
+    ("intuition", dct_four(), "The four pixels, and what comes back from only two numbers."),
+],
+"vector-clocks": [
+    ("intuition", vc_two(), "Bob's answer beside the messages of the two others. Whoever is ahead is coloured."),
+],
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
 ],
@@ -532,14 +532,8 @@ CUES = {
 "number-theoretic-transform": [
     ("intuition", ntt_roots(), "Modulo $17$, $\\omega = 9$ has order $8$: its powers are $1, 9, 13, 15, 16, 8, 4, 2$, and its square $13$ has order $4$ (blue)."),
 ],
-"discrete-cosine-transform": [
-    ("intuition", dct_edges(), "The block $1, 2, 4, 7$ repeated jumps from $7$ back to $1$; mirrored, it continues smoothly, so fewer frequencies are needed."),
-],
 "haar-wavelet": [
     ("intuition", haar_steps(), "$9, 7, 3, 5$: averages $8, 4$ and half-differences $1, -1$; then $6$ and $2$. Flat stretches give zero details."),
-],
-"vector-clocks": [
-    ("intuition", vc_diagram(), "Stamps $(P, Q, R)$: $a \\to b \\to d$ along messages, so $100 \\le 111$; $c = 200$ and $d = 111$ are each larger somewhere: concurrent."),
 ],
 "crdts": [
     ("intuition", crdt_merge(), "A grow-only counter, one entry per replica: merging takes the larger of each entry, $(3, 4, 1)$, whatever the order; the value is $8$."),

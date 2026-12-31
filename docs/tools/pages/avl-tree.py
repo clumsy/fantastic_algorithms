@@ -3,114 +3,107 @@ from mkpage import page, ESC
 from breakit import break_it
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Put $10{,}000$ words into a plain search tree in alphabetical order, and
-each new word goes to the right of the one before. You get a chain, and to
-find the last word you walk past all the others. An AVL tree holds the same
-words, and no search takes more than $14$ steps.</p>
-<p>This post describes the AVL tree, the first balanced binary search
-tree. It keeps a sorted set with search, insert and delete in
-$O(\log n)$ in the worst case, whatever order the keys arrive in. Georgy
-Adelson-Velsky and Evgenii Landis published it in 1962, in a three-page
-note on organising information. Red-black trees, the balanced trees
-usually behind C++'s <code>std::map</code> and Java's <code>TreeMap</code>, came
-in 1978 and use the same rotations under a looser rule.</p>
-<p>Several posts here
-either use a balanced search tree, such as the sweep in
-<a href="../segment-intersection/index.html">Segment Intersection by Sweep</a>, or
-replace one, such as <a href="../treap/index.html">Treaps</a>,
-<a href="../splay-tree/index.html">Splay Trees</a> and
-<a href="../skip-list/index.html">Skip Lists</a>.</p>
-<p>I like the AVL tree
-because its rule fits in one line and a single local move enforces it.</p>
+<p>Put $10{,}000$ words into a plain search tree in alphabetical order, and each new word goes to the right of the one before. You get a chain, and to
+find the last word you walk past all the others. An AVL tree holds the same words, and no search takes more than $14$ steps.</p>
+<p>You need such a tree when words come and go all the time and you still want them in order. Then you can ask for the next one, for all between two others, or
+for the tenth. The sorted maps of C++ and Java are close relatives of it.</p>
+<p>Georgy Adelson-Velsky and Evgenii Landis published it in 1962. It was the first tree that keeps itself in balance.</p>
+<p>I like it because its rule fits in one line, and a single small move is enough to keep it.</p>
 
-<h3 id="search-trees-and-their-height">Search Trees and Their Height</h3>
-<p>In a binary search tree every key in a node's left subtree is smaller
-than the node's key and every key in its right subtree is larger, so a
-search goes down one path and reading the tree in order lists the keys
-sorted. Every operation costs the height of the tree. Inserting keys in
-random order puts the average key at depth about $2 \ln n \approx 1.39
-\log_2 n$, though the tallest path is longer. Inserting them in
-sorted order, a common case, gives a path of height $n$:</p>
-<img src="img/sorted.svg" alt="keys 1 to 7 inserted in order: a plain search tree becomes a path of height 7, while the AVL tree is perfect, with 4 at the root, 2 and 6 below it, and 1, 3, 5, 7 as leaves, after 4 rotations" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>The AVL rule: at every node, the heights of the two subtrees differ
-by at most one.</p>
-<p>How tall can such a tree get? The sparsest trees of height $1$, $2$, $3$
-and $4$ have $1$, $2$, $4$ and $7$ nodes. In general, the sparsest tree of height $h$ that obeys it has a
-subtree of height $h - 1$ and one of height $h - 2$, both sparsest. So it
-has $F_{h+2} - 1$ nodes, with $F$ the Fibonacci numbers, which grow like
-$1.618^h$. Turned around, an AVL tree of $n$ keys has height below
-$1.4405 \log_2 (n + 2)$, at most $44\%$ more than a perfect tree.</p>
+<h3 id="search-trees-and-their-height">Seven Keys in Order</h3>
+<p>In a search tree everything smaller is on the left and everything larger is on the right. So at each step you know which way to go, and a search takes as many steps
+as the tree has levels.</p>
+<p>Now put in $1, 2, 3$ and so on up to $7$. In a plain tree each one goes below the last. An AVL tree has one more rule. <b>At every key the two sides may differ by at
+most one level.</b> When the $3$ comes, the $1$ has two levels on its right and none on its left. So the $2$ is lifted up and takes its place:</p>
+<table class="steps">
+<thead><tr><th>comes</th><th>goes up</th><th>at the top</th><th>levels</th></tr></thead>
+<tbody>
+<tr><td>1</td><td></td><td>1</td><td>1</td></tr>
+<tr><td>2</td><td></td><td>1</td><td>2</td></tr>
+<tr><td>3</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>4</td><td></td><td>2</td><td>3</td></tr>
+<tr><td>5</td><td>4</td><td>2</td><td>3</td></tr>
+<tr><td>6</td><td>4</td><td>4</td><td>3</td></tr>
+<tr><td>7</td><td>6</td><td>4</td><td class="result">3</td></tr>
+</tbody>
+</table>
+<p>Four small moves, and in the end there are three levels and not seven:</p>
+<img src="img/sorted.svg" alt="keys 1 to 7 inserted in order: a plain search tree becomes a path of height 7, while the AVL tree is perfect, with 4 at the root, 2 and 6 below it, and 1, 3, 5, 7 as leaves, after 4 rotations" style="display: block; width: 85%; margin: 2em auto;"/>
 
-<h3 id="rotations">Rotations</h3>
-<p>A rotation changes the shape of a tree in $O(1)$ without changing its
-order. Rotating right at $x$ lifts its left child $y$ into its place,
-and $y$'s right subtree $B$ moves across to become $x$'s left subtree.
-Only the three subtrees' parents change, and the in-order sequence $A$,
-$y$, $B$, $x$, $C$ is the same before and after:</p>
-<img src="img/rotation.svg" alt="a right rotation at x: before, x has left child y with subtrees A and B, and right subtree C; after, y is on top with left subtree A and right child x, which has subtrees B and C. A left rotation at y undoes it" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>Each node stores its height. After an insertion or deletion, walk back
-up the search path, recompute heights and check each node's balance, the
-height of its left subtree minus that of its right. If a node's balance
-reaches $+2$, its left side is too tall.</p>
-<p>When the extra height is in the
-left child's left subtree, one right rotation at the node fixes it. When
-it is in the left child's right subtree, rotate left at the child first,
-which moves it to the outside, then right at the node: a <em>double
-rotation</em>. A balance of $-2$ is the mirror image. Inserting $1$ to $7$
-in order above takes four single rotations.</p>
-<p>After an insertion the rotation brings the subtree back to the height
-it had before, so at most one single or double rotation is ever needed.
-A deletion can need one at every level, $O(\log n)$ in all, each still
-$O(1)$.</p>
+<h3 id="rotations">Lifting a Key</h3>
+<p>The move is called a rotation. In the picture $y$ goes up and $x$ goes down. What stood between them, the part $B$, changes sides:</p>
+<img src="img/rotation.svg" alt="a right rotation at x: before, x has left child y with subtrees A and B, and right subtree C; after, y is on top with left subtree A and right child x, which has subtrees B and C. A left rotation at y undoes it" style="display: block; width: 85%; margin: 2em auto;"/>
+<p><b>The order stays the same.</b> Read both trees from left to right, and you get $A, y, B, x, C$ each time. Only who is above whom has changed. And it
+costs the same few steps, however large the three parts are.</p>
+<p><b>When do you do it?</b> Every key remembers how many levels are below it. After putting something in, walk back up and count again. Where one side has
+two levels more than the other, lift the key on that side.</p>
 
-<h3 id="more-than-a-set">More Than a Set</h3>
-<p>Nodes can store more than heights, as long as it can be recomputed
-from the children after a rotation. With subtree sizes, the tree also
-answers "the $k$-th smallest key" and "how many keys are smaller than
-$x$" in $O(\log n)$; the demo's code does this. With the largest right
-end of the intervals below each node, it becomes the dynamic form of <a href="../interval-tree/index.html">Interval Trees</a>. If the search
-frequencies are known in advance, <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a> does better than any balanced one by putting
-frequent keys near the root.</p>
-<p>AVL trees are more strictly balanced than red-black trees, whose
-height can reach $2 \log_2 n$, so searches are a little faster and updates
-rotate a little more. Treaps and skip lists use randomness to get the
-same bounds in expectation with simpler code. Splay trees store no
-balance at all and get them amortised.</p>
-<p>The demo's code matched a set over $80{,}000$ random insertions and
-deletions, checking search order, balance, stored heights and sizes, the
-$k$-th key and rank after each run, and never needed more than two
-rotations for an insertion. $10{,}000$ sorted keys gave a tree of height
-$14$, against $10{,}000$ for a plain search tree.</p>
+<h3 id="the-key-in-the-middle">When One Move Isn't Enough</h3>
+<p>Put in $1$, then $3$, then $2$. The right side of the $1$ is too tall again. But if you lift the $3$, the $2$ changes sides and hangs below the $1$, and now the
+left side is too tall.</p>
+<p><b>First bring it to the outside.</b> Lift the $2$ above the $3$, and then above the $1$. Now $2$ is at the top. This is a double rotation. You need it whenever the
+extra level is on the inside.</p>
+<p>After putting a key in, one move or one double move is always enough. After taking one out, you may need one on every level.</p>
+
+<h3 id="how-tall-can-it-get">How Tall Can It Get?</h3>
+<p>The rule allows a little slack, so the tree isn't always perfect. How bad can it be? Build the thinnest tree that is still allowed. For three levels you need four
+keys. For four levels take the thinnest ones with three and with two levels and a key on top, $4 + 2 + 1 = 7$ keys. Then it goes on with $12$, $20$ and $33$.</p>
+<p>These numbers grow almost like the Fibonacci numbers. So the tree can never have more than $1.44$ times as many levels as a perfect one. For a million
+keys a perfect tree has $20$ levels, and an AVL tree at most $28$. In general it has $O(\log n)$.</p>
+
+<h3 id="more-than-a-set">Which One Is the Tenth?</h3>
+<p>A key can remember more than its levels. Let it remember how many keys are below it. Then you find the tenth one in a few steps. If there are six on the left, it isn't
+there, and you look for the third on the right.</p>
+<p>In the same way you can count how many keys are smaller than some number. And if every key remembers the latest end of the intervals below it, you have an
+<a href="../interval-tree/index.html">Interval Tree</a>.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>A tree like this is the right thing when keys come and go and the order matters. Otherwise something simpler will do:</p>
+<ul>
+<li><b>The keys never change.</b> Take a sorted list and <a href="../binary-search/index.html">Binary Search</a>. It is smaller and faster.</li>
+<li><b>You don't need any order.</b> Take a hash table.</li>
+<li><b>You search a lot and change little.</b> An AVL tree is good at that. Red-black trees are a little taller and move a little less, and most libraries have
+them.</li>
+<li><b>You want simple code.</b> <a href="../treap/index.html">Treaps</a> and <a href="../skip-list/index.html">Skip Lists</a> throw dice and need no
+counting. <a href="../splay-tree/index.html">Splay Trees</a> lift whatever you have just looked for.</li>
+</ul>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>insert(t, key) {
-  if t is empty: return a new leaf of height 1
-  if key < t.key: t.left <- insert(t.left, key)
-  else if key > t.key: t.right <- insert(t.right, key)
-  return rebalance(t)
+  if t is empty: return a new key with one level
+  if key &lt; t.key: t.left <- insert(t.left, key)
+  if key > t.key: t.right <- insert(t.right, key)
+  return repair(t)
 }
-rebalance(t) {
-  t.h <- 1 + max(h(t.left), h(t.right))
-  if h(t.left) - h(t.right) = 2 {
-    if h(t.left.left) < h(t.left.right): t.left <- rotate_left(t.left)
-    return rotate_right(t)
+
+repair(t) {
+  t.levels <- 1 + the larger of its two sides
+  if the left side has 2 levels more {
+    y <- t.left
+    # the extra level is on the inside
+    if y.right is taller than y.left {
+      t.left <- lift_right(y)
+    }
+    return lift_left(t)
   }
-  if h(t.right) - h(t.left) = 2: mirror image
+  # the same the other way round for the right side
   return t
 }
-rotate_right(x) {
-  y <- x.left; x.left <- y.right; y.right <- x
-  update x.h, then y.h; return y
+
+# the left key y goes up, and x goes down
+lift_left(x) {
+  y <- x.left
+  x.left <- y.right
+  y.right <- x
+  count the levels of x, then of y
+  return y
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can insert and delete keys and watch the tree rebalance. The
-small numbers are each node's balance, and the message says how many
-rotations the last operation needed.</p>
-<p>Then <em>break it</em>: do everything as before, but never rotate. What will the
-tree look like when the keys come in order? And how much is lost when they come
-in random order?</p>
+<p>Put keys in and take them out. The small numbers say how many levels the left side has more than the right one.</p>
+<p>Then <em>break it</em>: do everything as before, but never lift a key. What will the tree look like when the keys come in order? And how
+much is lost when they come in random order?</p>
 '''
 demo_js = ESC + r'''
 
@@ -154,7 +147,7 @@ function avDraw() {
         svg += '<text x="' + (X.get(t) + r + 2) + '" y="' + (Y.get(t) - r + 2) + '" font-size="9" fill="gray">' + (b > 0 ? '+' + b : b) + '</text>';
     }
     document.getElementById('avfig').innerHTML = n ? svg + '</svg>' : '';
-    document.getElementById('avout').textContent = avMsg + ' Size ' + n + ', height ' + Ht + (n ? ' (a perfect tree of ' + n + ' keys has height ' + Math.ceil(Math.log2(n + 1)) + '); median ' + avlKth(avT, (n - 1) >> 1) : '') + '.' +
+    document.getElementById('avout').textContent = avMsg + ' Keys: ' + n + ', levels: ' + Ht + (n ? ' (a perfect tree with ' + n + ' keys has ' + Math.ceil(Math.log2(n + 1)) + '); the key in the middle is ' + avlKth(avT, (n - 1) >> 1) : '') + '.' +
         (n && avBroken() ? ' With rotations the height would be ' + avlH(avReplay(false)) + '.' : '');
 }
 '''

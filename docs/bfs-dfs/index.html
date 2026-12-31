@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Breadth-First and Depth-First Search</title>
     <!-- preview -->
-    <meta name="description" content="The two ways to visit every vertex of a graph in O(V + E): a queue gives shortest paths in edges and layers by distance, a stack gives discovery and finish times, edge types, cycles and topological…"/>
+    <meta name="description" content="How do you search a maze? With helpers in every passage, or alone with a piece of chalk. The first finds the shortest way. The second tells you in which order to get dressed, and whether something…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/bfs-dfs/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Breadth-First and Depth-First Search"/>
-    <meta property="og:description" content="The two ways to visit every vertex of a graph in O(V + E): a queue gives shortest paths in edges and layers by distance, a stack gives discovery and finish times, edge types, cycles and topological…"/>
+    <meta property="og:description" content="How do you search a maze? With helpers in every passage, or alone with a piece of chalk. The first finds the shortest way. The second tells you in which order to get dressed, and whether something…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/bfs-dfs/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -42,121 +42,126 @@ send one down every passage at once, and the first to get out has found the
 shortest way. Alone you would follow one passage to its end, come back, and
 try the next, marking the walls with chalk. These are the two ways to search
 anything.</p>
-<p>This post describes the two ways to visit every vertex of a graph
-that the graph posts on this site build on. Breadth-first search (BFS)
-visits vertices in order of their distance in edges from a start, and so
-finds shortest paths when every edge counts the same. Depth-first search
-(DFS) goes as deep as it can before backing up, and the times at which
-it enters and leaves each vertex reveal cycles, a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An order of the vertices of a directed acyclic graph in which every edge goes from an earlier vertex to a later one.">topological order</span> and
-the components that Tarjan's algorithm finds. Both take $O(V + E)$ time.</p>
-<p>Depth-first search is older than computers: Charles Trémaux described it
-in the 19th century as a way out of a maze, marking passages with chalk.
-Edward Moore published BFS for shortest paths through mazes in 1959, and
-C. Y. Lee used it in 1961 to route wires on circuit boards. Robert
-Tarjan's 1972 paper showed how much more a depth-first search can
-compute.</p>
-<p>I like how small the difference between them is: the same loop
-with a queue or with a stack.</p>
+<p>The first is called breadth-first search, or BFS, and the second depth-first search, or DFS. A maze is only one use for them. Friends of
+friends, the moves of a puzzle, the files in a folder and the programs that must be installed before another one are all searched like
+this.</p>
+<p>Charles Trémaux walked mazes with chalk in the 19th century. Edward Moore published the search with helpers in 1959.</p>
+<p>I like how small the difference is. You keep a list of what to look at next, and take either the oldest or the newest.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Breadth-first search explores like a ripple: everything one step away, then everything two steps away, so it reaches each vertex first by a path with the fewest edges. Depth-first search explores like someone in a maze with chalk: follow one passage as far as it goes and back up only at a dead end. When it meets a vertex it is still inside, it has found a cycle, and the order in which vertices are finished puts a graph without cycles in an order that respects every edge.</p>
+<p data-cue="0">Keep a list of places to look at next. If you always take the one that has waited longest, you spread out like a ripple: first everything one step away, then everything two steps away. So the first way you find to a place is the shortest. If you always take the newest one, you walk like someone alone in a maze, down one passage to its end and then back. That tells you what lies behind what, and whether you have walked in a circle.</p>
 
-<h3 id="breadth-first-search">Breadth-First Search</h3>
-<p>Put the start $s$ in a queue with distance $0$. Repeatedly take the
-vertex $u$ at the front, and for each neighbour $v$ not seen before, set
-$\text{dist}(v) = \text{dist}(u) + 1$, remember $u$ as its parent and add
-$v$ at the back. The queue always holds vertices of at most two
-consecutive distances, smaller ones in front, so vertices leave it in
-order of distance, and the first time $v$ is seen is along a path with
-the fewest edges.</p>
-<p>The parents form a tree of shortest paths. Here the
-small numbers are distances from $s$, solid edges are the BFS tree and
-dashed edges are the rest:</p>
-<img src="img/bfs.svg" alt="a graph of 9 vertices laid out in columns by BFS distance from s: s at 0; a and b at 1; c and d at 2; e and f at 3; g at 4; h at 5. Tree edges are solid, other edges dashed and gray" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Every edge joins two vertices whose distances differ by at most one,
-so the dashed edges stay within a column or join neighbouring columns.
-This structure is what other algorithms use.
-<a href="../shortest-cycle/index.html">Shortest Cycle</a> is found
-from the dashed edges of a BFS from every vertex.
-<a href="../zero-one-bfs/index.html">0-1 BFS</a> keeps the queue sorted
-by distance when some edges are free. <a href="../dinic/index.html">Dinic's Maximum Flow</a> and <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
-use the BFS layers to send flow or grow matchings only along shortest
-paths. <a href="../aho-corasick/index.html">Aho-Corasick</a> builds its
-failure links in breadth-first order, so a shorter string's link is
-always ready. <a href="../retrograde-analysis/index.html">Retrograde Analysis</a> runs a BFS backwards from the finished positions of a game.
-A graph is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> exactly when no edge joins two vertices of the same
-distance from the start in any of its components.</p>
+<h3 id="breadth-first-search">With Helpers: Breadth First</h3>
+<p>Here is a maze with nine rooms. You are in $s$, and the exit is in $h$. You don't really need helpers. Keep a list of the rooms where
+somebody would be waiting, and always go to the one that has waited longest. Each time put the rooms next door at the end of the list, unless
+you have seen them before:</p>
+<table class="steps">
+<thead><tr><th>go to</th><th>new</th><th>waiting</th></tr></thead>
+<tbody>
+<tr><td>s</td><td>a, b</td><td>a, b</td></tr>
+<tr><td>a</td><td>c</td><td>b, c</td></tr>
+<tr><td>b</td><td>d</td><td>c, d</td></tr>
+<tr><td>c</td><td>e</td><td>d, e</td></tr>
+<tr><td>d</td><td>f</td><td>e, f</td></tr>
+<tr><td>e</td><td>g</td><td>f, g</td></tr>
+<tr><td>f</td><td></td><td>g</td></tr>
+<tr><td>g</td><td class="result">h</td><td class="result">h</td></tr>
+</tbody>
+</table>
+<p>First come the rooms next to $s$, then those two corridors away, then three. The numbers say how many corridors it is:</p>
+<img src="img/bfs.svg" alt="a maze of 9 rooms in columns by their distance from s: s at 0; a and b at 1; c and d at 2; e and f at 3; g at 4; h at 5. The corridors by which a room was found first are solid, the others dashed and gray" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>So the first way that you find is the shortest.</b> Remember for each room from where you saw it first, and go back from the end: $h$, $g$,
+$e$, $c$, $a$, $s$. That is five corridors, and there is no shorter way.</p>
 
-<h3 id="depth-first-search">Depth-First Search</h3>
-<p>Depth-first search keeps a stack of the vertices it is inside. From
-the top vertex $u$ it takes the next edge it has not looked at; if that
-edge leads to an undiscovered vertex $v$, it pushes $v$ and continues
-from there, and when $u$ has no edges left it pops $u$. A counter gives
-each vertex a <em>discovery time</em> when it is pushed and a <em>finish
-time</em> when it is popped.</p>
-<p>The intervals $[\text{disc}(u),
-\text{fin}(u)]$ nest like parentheses: two of them are either disjoint
-or one contains the other, and $v$ is a descendant of $u$ in the DFS
-tree exactly when $u$'s interval contains $v$'s. Here a search from $a$,
-then from $e$, labels each vertex discovery/finish:</p>
-<img src="img/dfs.svg" alt="a directed graph after a depth-first search, each vertex labelled discovery/finish: a 0/7, b 1/6, c 2/3, d 4/5, e 8/11, f 9/10. Tree edges a to b, b to c, b to d, e to f; back edges c to a and f to e; a forward edge a to d; cross edges d to c and e to d" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="depth-first-search">Alone with Chalk: Depth First</h3>
+<p>Now you are alone. From every room take the first corridor that leads to a room without a chalk mark. If there is none, go back one room:</p>
+<img src="img/alone.svg" alt="the same maze searched alone: s, a, c, b, d, e, g and f are entered one after the other, numbered 1 to 8; f is a dead end, so you go back to g and find h, number 9; the way walked is s, a, c, b, d, e, g, h with seven corridors" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>You go $s, a, c, b, d, e, g$ and into $f$. All the rooms around $f$ have a mark, so go back to $g$. From there you find $h$.</p>
+<p><b>It isn't the shortest way.</b> You have come through seven corridors and not five. But you only had to remember the way behind you, and you
+never had to jump from one end of the maze to the other.</p>
 
-<h3 id="edge-types">Edge Types</h3>
-<p>When the search looks at an edge $u \to v$, the state of $v$ says what
-kind of edge it is:</p>
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Both get to every room. It depends on what you want to know:</p>
 <ul>
-<li>A <em>tree</em> edge leads to an undiscovered $v$, which the search
-then enters.</li>
-<li>A <em>back</em> edge leads to a $v$ still on the stack: an ancestor of
-$u$, so the tree path from $v$ to $u$ and this edge form a cycle.</li>
-<li>A <em>forward</em> edge leads to a finished descendant of $u$, such
-as $a \to d$ above.</li>
-<li>A <em>cross</em> edge leads to a finished vertex that is not a
-descendant, discovered before $u$, such as $d \to c$ and $e \to d$.</li>
+<li><b>You want the fewest steps:</b> breadth first. How many handshakes is it to somebody, and how few moves solve the puzzle?
+<a href="../dinic/index.html">Dinic's Maximum Flow</a> and <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a> use it to go
+only along shortest paths. If the corridors have different lengths, take <a href="../dijkstra/index.html">Dijkstra's Algorithm</a>.</li>
+<li><b>You want to know what comes before what,</b> or whether something runs in a circle: depth first. The next section shows how.
+<a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a> and
+<a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a> build on it.</li>
+<li><b>You only want to know what you can reach:</b> either one. Start in a room that has no mark yet, mark all that you can reach, and
+count how often you have to start. Then you know how many separate parts there are. <a href="../flood-fill/index.html">Flood Fill</a> colours an
+area like this.</li>
 </ul>
-<p data-cue="1">A directed graph has a cycle exactly when its search finds a back
-edge. Without one, every edge $u \to v$ has $\text{fin}(u) &gt;
-\text{fin}(v)$, so listing vertices by decreasing finish time is a
-topological order. In an undirected graph each edge is seen first from
-one end, and only tree and back edges occur. <a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a> finds <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A directed graph is strongly connected when every vertex can reach every other along directed edges.">strongly connected</span> components by tracking how far
-back edges reach. <a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a> turns the order a DFS walks a tree into an
-array of ranges.</p>
-<p>Recursion is the natural way to write a DFS, but a path of a million
-vertices overflows the call stack of most languages. The code here
-keeps an explicit stack of (vertex, next edge) pairs, which gives exactly
-the order and times of the recursive version. A common shortcut pushes
-all of a vertex's neighbours onto a plain stack at once. That still
-visits every reachable vertex, but if it marks vertices when they are
-pushed the order is no longer depth-first, and in either form there is
-no moment when a vertex finishes, so there are no finish times or edge
-types.</p>
-<p>The demo's code matched Floyd-Warshall distances for BFS, and the
-recursive DFS's times and edge types for the iterative one, on $1{,}500$
-random directed and undirected graphs with loops and parallel edges.
-The tests also checked the parenthesis property, every edge type,
-cycles against Kahn's algorithm, topological orders and components
-against union-find. A path of a million vertices is searched both ways
-without running out of stack.</p>
+
+<h3 id="getting-dressed">Getting Dressed</h3>
+<p>Trousers come before shoes and before the belt. Socks come before shoes. In which order do you put them on?</p>
+<p data-cue="1">Search depth first. An arrow goes from each thing to those that come after it. Whenever you can't get any further from a thing, write it
+down:</p>
+<table class="steps">
+<thead><tr><th>go to</th><th>from there to</th><th>write down</th></tr></thead>
+<tbody>
+<tr><td>trousers</td><td>shoes</td><td></td></tr>
+<tr><td>shoes</td><td></td><td>shoes</td></tr>
+<tr><td>trousers</td><td>belt</td><td></td></tr>
+<tr><td>belt</td><td></td><td>belt</td></tr>
+<tr><td>trousers</td><td></td><td>trousers</td></tr>
+<tr><td>socks</td><td></td><td>socks</td></tr>
+</tbody>
+</table>
+<p><b>Read it backwards:</b> socks, trousers, belt, shoes. That works, and it always does. A thing is written down only after everything that
+comes after it. This is called a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An order of the vertices of a directed acyclic graph in which every edge goes from an earlier vertex to a later one.">topological order</span>. It tells in which order to install programs, to compute the cells of a spreadsheet, or to
+take courses that build on each other.</p>
+<p><b>And if it can't be done?</b> Say that somebody wants the shoes on before the trousers. Then you go from the trousers to the shoes and from
+there to the trousers. You are not finished with them yet, so you have walked in a circle. This is how an installer notices that two programs
+wait for each other.</p>
+
+<h3 id="edge-types">Coming and Going</h3>
+<p>Look at the clock when you enter a room and when you leave it for good. These two times tell you a lot. Here is a search with one-way
+corridors, first from $a$ and then from $e$:</p>
+<img src="img/dfs.svg" alt="a directed graph after a depth-first search, each vertex labelled with the times of entering and leaving: a 0/7, b 1/6, c 2/3, d 4/5, e 8/11, f 9/10. Tree edges a to b, b to c, b to d, e to f; back edges c to a and f to e; a forward edge a to d; cross edges d to c and e to d" style="display: block; width: 65%; margin: 2em auto;"/>
+<p>You were in $b$ from $1$ to $6$. In this time you entered and left $c$ and $d$, so both are behind $b$. The times are like brackets. One pair
+is inside another one or beside it, but they never cross.</p>
+<p><b>Every corridor is of one of four kinds.</b> It leads into</p>
+<ul>
+<li>a room without a mark. This is a tree edge.</li>
+<li>a room that you are still inside. This is a back edge, and it means that there is a circle.</li>
+<li>a room behind you that you have already left. This is a forward edge.</li>
+<li>a room that you left before you came here. This is a cross edge.</li>
+</ul>
+<p>If you can use the corridors in both directions, there are only the first two kinds.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Mark a room when you put it on the list,</b> and not when you get there. Otherwise it gets on the list once for every door.</p>
+<p><b>Don't let a function call itself a million times.</b> Depth first is easy to write like that, but in a long row of rooms most languages run
+out of memory for the calls. Keep a list of your own instead, with the room and the door that comes next. The code here does this.</p>
+<p><b>It is fast.</b> You look at every room once and at every corridor from both ends. With a million rooms and two million corridors, breadth
+first took half a second and depth first less than two. In general it takes $O(V + E)$ for $V$ rooms and $E$ corridors.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">bfs</span>(s) {
-  <span class="tk-fn">dist</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; queue <span class="tk-op">&lt;-</span> [s]
-  <span class="tk-kw">while</span> queue <span class="tk-kw">not</span> empty {
-    u <span class="tk-op">&lt;-</span> pop front of queue
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge u - v: <span class="tk-kw">if</span> <span class="tk-fn">dist</span>(v) unset {
-      <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span>; <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> u; push v at back
+<pre><code><span class="tk-fn">breadth_first</span>(s) {
+  <span class="tk-fn">dist</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  waiting <span class="tk-op">&lt;-</span> [s]
+  <span class="tk-kw">while</span> waiting is <span class="tk-kw">not</span> empty {
+    u <span class="tk-op">&lt;-</span> take the oldest of waiting
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> v next to u, <span class="tk-kw">if</span> <span class="tk-fn">dist</span>(v) is <span class="tk-kw">not</span> set {
+      <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span>
+      <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> u
+      add v to waiting
     }
   }
 }
-<span class="tk-fn">dfs</span>(u) {                          <span class="tk-com"># run from each undiscovered vertex</span>
-  <span class="tk-fn">disc</span>(u) <span class="tk-op">&lt;-</span> time++               <span class="tk-com"># on the stack from now</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge u <span class="tk-op">-&gt;</span> v {
-    <span class="tk-kw">if</span> v undiscovered: tree edge; <span class="tk-fn">dfs</span>(v)
-    <span class="tk-kw">else</span> <span class="tk-kw">if</span> v unfinished: back edge (a cycle)
-    <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">disc</span>(v) &gt; <span class="tk-fn">disc</span>(u): forward edge
-    <span class="tk-kw">else</span>: cross edge
+
+<span class="tk-com"># call it for every room that has no mark yet</span>
+<span class="tk-fn">depth_first</span>(u) {
+  mark u as entered
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> v that u leads to {
+    <span class="tk-kw">if</span> v has no mark: <span class="tk-fn">depth_first</span>(v)
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> v is <span class="tk-kw">not</span> finished: there is a circle
   }
-  <span class="tk-fn">fin</span>(u) <span class="tk-op">&lt;-</span> time++                <span class="tk-com"># reverse finish order = topological order</span>
+  mark u as finished
+  <span class="tk-com"># read backwards, this is the order</span>
+  write down u
 }
 </code></pre>
 
@@ -167,11 +172,8 @@ without running out of stack.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the edges, choose directed or undirected and a
-start, and step through either search. In BFS the red vertex is the one
-being expanded, blue ones are in the queue and black edges form the
-tree. In DFS blue vertices are on the stack, gray ones are finished and
-edges take the colours of the figure.</p>
+<p>Step through the maze in both ways. The red room is the one where you are, and the blue
+ones are waiting. Or get dressed, or draw a maze of your own.</p>
 
 <script>
 
@@ -344,7 +346,7 @@ function bdDraw() {
         html = gdDraw(names, E, { directed: dir, edgeColor: i => tree.has(i) ? 'black' : 'gray', edgeDash: i => !tree.has(i),
             nodeStroke: v => v === st.u ? 'red' : q.has(v) ? 'blue' : 'black', nodeFill: v => st.dist[v] < 0 ? 'white' : '#e8eeff' });
         const seen = st.dist.map((d, v) => d >= 0 ? nm(v) + ' ' + d : null).filter(Boolean);
-        msg = 'Step ' + (bdK + 1) + ' of ' + bdTr.length + ': expand <b>' + nm(st.u) + '</b> at distance ' + st.dist[st.u] + '. Queue: ' + (st.queue.length ? st.queue.map(nm).join(' ') : 'empty') +
+        msg = 'Step ' + (bdK + 1) + ' of ' + bdTr.length + ': go to <b>' + nm(st.u) + '</b>, distance ' + st.dist[st.u] + '. Waiting: ' + (st.queue.length ? st.queue.map(nm).join(' ') : 'nobody') +
             '.<br/>Distances: ' + seen.join(', ') + (bdK === bdTr.length - 1 && seen.length < n ? '; unreachable: ' + names.map((_, v) => v).filter(v => st.dist[v] < 0).map(nm).join(' ') : '') + '.';
     } else {
         const disc = [], fin = [], type = [], stack = [];
@@ -358,15 +360,15 @@ function bdDraw() {
         html = gdDraw(names, E, { directed: dir, edgeColor: i => type[i] ? col[type[i]] : '#cccccc', edgeDash: i => type[i] === 'cross',
             edgeLabel: i => type[i] && type[i] !== 'tree' ? type[i] : '',
             nodeStroke: v => v === top ? 'red' : 'black', nodeFill: v => fin[v] !== undefined ? '#dddddd' : disc[v] !== undefined ? '#e8eeff' : 'white' });
-        const what = e.ev === 'discover' ? 'discover <b>' + nm(e.u) + '</b> at time ' + e.time + (e.from !== undefined ? ' from ' + nm(e.from) : ', a new root')
-            : e.ev === 'finish' ? 'finish <b>' + nm(e.u) + '</b> at time ' + e.time
-            : nm(e.u) + (dir ? ' → ' : ' – ') + nm(e.v) + ' is a <b>' + e.type + '</b> edge' + (e.type === 'back' ? ', closing a cycle' : '');
-        msg = 'Step ' + (bdK + 1) + ' of ' + bdTr.length + ': ' + what + '. Stack: ' + (stack.length ? stack.map(nm).join(' ') : 'empty') + '.<br/>Times: ' +
+        const what = e.ev === 'discover' ? 'enter <b>' + nm(e.u) + '</b> at time ' + e.time + (e.from !== undefined ? ' from ' + nm(e.from) : ', a new start')
+            : e.ev === 'finish' ? 'leave <b>' + nm(e.u) + '</b> for good at time ' + e.time
+            : nm(e.u) + (dir ? ' → ' : ' – ') + nm(e.v) + ' is a <b>' + e.type + '</b> edge' + (e.type === 'back' ? ', so there is a circle' : '');
+        msg = 'Step ' + (bdK + 1) + ' of ' + bdTr.length + ': ' + what + '. Inside: ' + (stack.length ? stack.map(nm).join(' ') : 'nothing') + '.<br/>Times: ' +
             names.map((_, v) => v).filter(v => disc[v] !== undefined).sort((a, b) => disc[a] - disc[b]).map(v => nm(v) + ' ' + disc[v] + '/' + (fin[v] !== undefined ? fin[v] : '–')).join(', ') + '.';
         if (bdK === bdTr.length - 1) {
             const cyc = type.some(t => t === 'back');
             const order = names.map((_, v) => v).sort((a, b) => fin[b] - fin[a]);
-            msg += '<br/>' + (cyc ? 'A back edge means the graph has a cycle.' : dir ? 'No back edge, so no cycle: by decreasing finish time, a topological order is ' + order.map(nm).join(' ') + '.' : 'No back edge: the graph is a forest.');
+            msg += '<br/>' + (cyc ? 'There is a circle.' : dir ? 'There is no circle. Backwards from the last one you left: <b>' + order.map(nm).join(', ') + '</b>.' : 'There is no circle.');
         }
     }
     document.getElementById('bdout').innerHTML = html + '<p>' + msg + '</p>';
@@ -376,15 +378,15 @@ function bdExample(edges, dir, s) { document.getElementById('bdedges').value = e
 </script>
 <div id="demo">
   <textarea id="bdedges" rows="3" cols="60">s a, s b, a c, b c, b d, c e, d e, d f, e g, f g, g h, a b</textarea><br/>
-  <label><input type="checkbox" id="bddir"/> directed</label>
-  <label>start <input id="bds" size="4" value="s"/></label>
-  <button onClick="bdRun('bfs')">BFS</button>
-  <button onClick="bdRun('dfs')">DFS</button>
+  <label><input type="checkbox" id="bddir"/> one-way</label>
+  <label>start in <input id="bds" size="4" value="s"/></label>
+  <button onClick="bdRun('bfs')">Breadth first</button>
+  <button onClick="bdRun('dfs')">Depth first</button>
   <button onClick="bdStep(-1)">&larr;</button>
   <button onClick="bdStep(1)">&rarr;</button>
   <button onClick="bdEnd()">End</button>
-  <button onClick="bdExample('a b, a d, b c, b d, c a, d c, e d, e f, f e', true, 'a')">The DFS figure</button>
-  <button onClick="bdExample('shirt tie, tie jacket, trousers shoes, trousers belt, belt jacket, socks shoes, shirt belt', true, 'shirt')">Getting dressed</button>
+  <button onClick="bdExample('a b, a d, b c, b d, c a, d c, e d, e f, f e', true, 'a')">One-way corridors</button>
+  <button onClick="bdExample('trousers shoes, trousers belt, socks shoes', true, 'trousers')">Getting dressed</button>
   <div id="bdout"></div>
 </div>
 <script>
@@ -402,13 +404,13 @@ bdRun('bfs');
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">A queue spreads out like a ripple, a stack follows one path to the end. Everything else is the same.</p>
-<details class="recall"><summary>Why doesn't depth-first search find shortest paths?</summary>
-<p>It follows the first passage it sees and may reach a place next door only after a long detour. Breadth-first search has looked at everything one step away before it takes a second step.</p></details>
-<details class="recall"><summary>How does a depth-first search notice a cycle?</summary>
-<p>It meets a vertex that it has entered but not left yet. It is still on the stack, so there is a path from it to here, and the new edge closes the ring.</p></details>
-<details class="recall"><summary>Can the queue hold vertices with the distances $2$, $3$ and $4$ at once?</summary>
-<p>No. A vertex with distance $4$ is added only when one with distance $3$ is taken out, and by then all those with distance $2$ are gone.</p></details>
+<p class="remember">Take the oldest from the list, and you spread like a ripple. Take the newest, and you follow one path to its end.</p>
+<details class="recall"><summary>Why doesn't depth first find the shortest way?</summary>
+<p>It takes the first corridor and may get to the room next door only after a long detour. Breadth first has looked at everything one step away before it takes a second step.</p></details>
+<details class="recall"><summary>How does depth first notice a circle?</summary>
+<p>It gets to a room that it has entered but not left yet. So there is a way from that room to here, and the new corridor closes the circle.</p></details>
+<details class="recall"><summary>Can rooms with the distances $2$, $3$ and $4$ be waiting at the same time?</summary>
+<p>No. A room with distance $4$ gets on the list only when one with distance $3$ is taken off, and by then all those with distance $2$ are gone.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -421,8 +423,8 @@ bdRun('bfs');
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="100.6" y1="25.7" x2="69.4" y2="44.3" stroke="#999999" stroke-width="1.2"/><line x1="119.4" y1="25.7" x2="150.6" y2="44.3" stroke="#999999" stroke-width="1.2"/><line x1="53.7" y1="59.0" x2="42.3" y2="75.0" stroke="#999999" stroke-width="1.2"/><line x1="66.3" y1="59.0" x2="77.7" y2="75.0" stroke="#999999" stroke-width="1.2"/><line x1="160.0" y1="61.0" x2="160.0" y2="73.0" stroke="#999999" stroke-width="1.2"/><line x1="95.0" y1="84.0" x2="149.0" y2="84.0" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="20.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(106.35,24.70) scale(0.013)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(91.12,10.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(124.00,10.00) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="60.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(56.02,54.70) scale(0.013)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><path transform="translate(38.68,40.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(74.00,40.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="160.0" cy="50.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(156.29,54.70) scale(0.013)" fill="black" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><path transform="translate(138.58,40.00) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(174.00,40.00) scale(0.012)" fill="red" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="36.0" cy="84.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(32.02,88.70) scale(0.013)" fill="black" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(14.25,74.00) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(50.00,74.00) scale(0.012)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="84.0" cy="84.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(80.21,88.70) scale(0.013)" fill="black" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(62.88,74.00) scale(0.012)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(98.00,74.00) scale(0.012)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="160.0" cy="84.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(157.59,88.70) scale(0.013)" fill="black" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599z"/><path transform="translate(138.56,74.00) scale(0.012)" fill="blue" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(174.00,74.00) scale(0.012)" fill="red" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(42.24,118.00) scale(0.012)" fill="blue" d="M535 204l-88 0l0-288l-7 0q-8 15-26 37q-17 23-49 41q-31 18-83 18q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l10 0l0-88l85 0zm-240-271q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM874 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1510 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2048 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM2684 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(144.75,118.00) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM820-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1090 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1721 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2153-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/></svg><figcaption>Visit order from $a$: breadth-first (blue) finishes each ring first; depth-first (red) goes down $b, d$, then $e, f$, then back to $c$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="edge-types"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="42.0" y1="30.0" x2="96.0" y2="30.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="122.0" y1="30.0" x2="176.0" y2="30.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="180.4" y1="37.2" x2="121.2" y2="81.6" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="110.0" y1="78.0" x2="110.0" y2="44.0" stroke="red" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/><circle cx="30.0" cy="30.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(26.35,34.70) scale(0.013)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="110.0" cy="30.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(106.02,34.70) scale(0.013)" fill="red" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="190.0" cy="30.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(186.29,34.70) scale(0.013)" fill="red" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><circle cx="110.0" cy="90.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(106.02,94.70) scale(0.013)" fill="red" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(52.35,70.00) scale(0.012)" fill="red" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1483 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1915-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/></svg><figcaption>Depth-first from $a$: the edge $d \to b$ reaches a vertex still on the stack, a back edge, so there is a cycle.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(11.00,14.00) scale(0.012)" fill="blue" d="M200 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM895 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1352-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1552-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2424-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3157 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3598-728l0 728l-88 0l0-728zM3752 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM4594 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4947 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM5509 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="11.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(18.09,35.70) scale(0.013)" fill="blue" d="M475-528l0 88q-38-22-78-34q-39-11-79-11q-61 0-91 20q-30 20-30 60q0 37 22 55q23 18 112 35l36 7q67 13 102 51q34 38 34 99q0 81-58 127q-57 45-160 45q-40 0-85-8q-44-9-96-26l0-93q50 26 96 39q46 13 87 13q60 0 92-24q33-24 33-68q0-62-120-86l-3-1l-34-7q-78-15-113-51q-36-36-36-98q0-79 53-121q53-43 152-43q44 0 85 8q40 8 79 24z"/><rect x="33.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(40.09,35.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="55.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(62.09,35.70) scale(0.013)" fill="blue" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="77.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(84.09,35.70) scale(0.013)" fill="blue" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="99.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(106.09,35.70) scale(0.013)" fill="blue" d="M419-477l0-283l90 0l0 760l-90 0l0-69q-23 41-60 62q-37 21-86 21q-99 0-156-77q-57-77-57-212q0-133 57-209q57-76 156-76q49 0 87 21q37 21 59 62zm-264 204q0 105 33 158q33 53 98 53q65 0 99-54q34-53 34-157q0-104-34-157q-34-54-99-54q-65 0-98 53q-33 54-33 158z"/><rect x="121.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(128.09,35.70) scale(0.013)" fill="blue" d="M543-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119z"/><rect x="143.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(150.09,35.70) scale(0.013)" fill="blue" d="M519-760l0 75l-102 0q-48 0-67 20q-19 19-19 70l0 48l188 0l0 70l-188 0l0 477l-90 0l0-477l-146 0l0-70l146 0l0-38q0-90 41-132q42-43 129-43z"/><rect x="165.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(172.09,35.70) scale(0.013)" fill="blue" d="M419-278q0-101-33-153q-33-53-96-53q-66 0-101 53q-34 52-34 153q0 101 35 154q35 53 101 53q62 0 95-53q33-53 33-154zm90 243q0 123-58 186q-58 64-171 64q-37 0-78-7q-40-7-81-20l0-89q48 23 87 33q39 11 72 11q73 0 106-39q33-40 33-126l0-4l0-61q-22 46-59 68q-37 23-90 23q-96 0-153-77q-57-76-57-205q0-129 57-205q57-77 153-77q53 0 89 21q37 21 60 65l0-71l90 0z"/><rect x="187.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(194.09,35.70) scale(0.013)" fill="blue" d="M513-339l0 339l-90 0l0-339q0-74-26-108q-26-35-81-35q-63 0-97 45q-34 44-34 128l0 309l-90 0l0-760l90 0l0 295q24-47 65-71q41-24 97-24q84 0 125 55q41 55 41 166z"/><path transform="translate(11.00,66.00) scale(0.012)" fill="red" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-728l0 728l-88 0l0-728zM1103 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1569-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2302 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="11.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(18.09,87.70) scale(0.013)" fill="red" d="M475-528l0 88q-38-22-78-34q-39-11-79-11q-61 0-91 20q-30 20-30 60q0 37 22 55q23 18 112 35l36 7q67 13 102 51q34 38 34 99q0 81-58 127q-57 45-160 45q-40 0-85-8q-44-9-96-26l0-93q50 26 96 39q46 13 87 13q60 0 92-24q33-24 33-68q0-62-120-86l-3-1l-34-7q-78-15-113-51q-36-36-36-98q0-79 53-121q53-43 152-43q44 0 85 8q40 8 79 24z"/><rect x="33.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(40.09,87.70) scale(0.013)" fill="red" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="55.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(62.09,87.70) scale(0.013)" fill="red" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="77.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(84.09,87.70) scale(0.013)" fill="red" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="99.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(106.09,87.70) scale(0.013)" fill="red" d="M419-477l0-283l90 0l0 760l-90 0l0-69q-23 41-60 62q-37 21-86 21q-99 0-156-77q-57-77-57-212q0-133 57-209q57-76 156-76q49 0 87 21q37 21 59 62zm-264 204q0 105 33 158q33 53 98 53q65 0 99-54q34-53 34-157q0-104-34-157q-34-54-99-54q-65 0-98 53q-33 54-33 158z"/><rect x="121.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(128.09,87.70) scale(0.013)" fill="red" d="M543-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119z"/><rect x="143.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(150.09,87.70) scale(0.013)" fill="red" d="M419-278q0-101-33-153q-33-53-96-53q-66 0-101 53q-34 52-34 153q0 101 35 154q35 53 101 53q62 0 95-53q33-53 33-154zm90 243q0 123-58 186q-58 64-171 64q-37 0-78-7q-40-7-81-20l0-89q48 23 87 33q39 11 72 11q73 0 106-39q33-40 33-126l0-4l0-61q-22 46-59 68q-37 23-90 23q-96 0-153-77q-57-76-57-205q0-129 57-205q57-77 153-77q53 0 89 21q37 21 60 65l0-71l90 0z"/><rect x="165.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(172.09,87.70) scale(0.013)" fill="red" d="M519-760l0 75l-102 0q-48 0-67 20q-19 19-19 70l0 48l188 0l0 70l-188 0l0 477l-90 0l0-477l-146 0l0-70l146 0l0-38q0-90 41-132q42-43 129-43z"/><rect x="187.0" y="72.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(194.09,87.70) scale(0.013)" fill="red" d="M513-339l0 339l-90 0l0-339q0-74-26-108q-26-35-81-35q-63 0-97 45q-34 44-34 128l0 309l-90 0l0-760l90 0l0 295q24-47 65-71q41-24 97-24q84 0 125 55q41 55 41 166z"/></svg><figcaption>The same maze twice, and the order in which the rooms are entered.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="getting-dressed"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="14.0" width="68.0" height="24.0" fill="white" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(20.70,31.00) scale(0.013)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM404 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM985 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1548 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM2140 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2712 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3065 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3627 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="134.0" y="14.0" width="68.0" height="24.0" fill="white" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(156.44,31.00) scale(0.013)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM919 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1360-728l0 728l-88 0l0-728zM1744-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="12.0" y="72.0" width="68.0" height="24.0" fill="white" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(27.96,89.00) scale(0.013)" fill="black" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM827 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1427 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1859-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM2511 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="134.0" y="72.0" width="68.0" height="24.0" fill="white" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(149.60,89.00) scale(0.013)" fill="black" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM693-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1418 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2026 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2565 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><line x1="82.0" y1="26.0" x2="132.0" y2="26.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="82.0" y1="84.0" x2="132.0" y2="84.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="74.0" y1="40.0" x2="138.0" y2="71.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/></svg><figcaption>An arrow says that one thing comes before the other.</figcaption></figure>
 </aside>
 </article>
       </div>

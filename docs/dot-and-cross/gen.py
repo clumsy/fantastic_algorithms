@@ -1,10 +1,42 @@
-"""products: vectors u and v from one point; the dot product is |u| times the length of v's shadow on u
-(blue), the cross product the signed area of the parallelogram they span (shaded red).
-straddle: two segments cross exactly when each one's endpoints lie on opposite sides of the other's line:
-the four orientation signs, for a crossing pair and for a pair that only one line separates."""
+"""walk: you at (0, 0) looking to (3, 1), a tree, a stone and a well, each with its cross product. fence: the same walk and the
+fence from the tree to the stone, cut in the ratio of the two cross products.
+products: vectors u and v from one point; the dot product is |u| times the length of v's shadow on u (blue), the cross product the
+signed area of the parallelogram they span (shaded red).
+straddle: two segments cross exactly when each one's endpoints lie on opposite sides of the other's line."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Tex, Plain
+
+cross = lambda u, v: u[0] * v[1] - u[1] * v[0]
+to, tree, stone, well = (3, 1), (1, 2), (2, 0), (6, 2)
+assert [cross(to, p) for p in (tree, stone, well)] == [5, -2, 0]
+s = SVG(520, 236)
+U = 62; X = lambda x: 60 + x * U; Y = lambda y: 186 - y * U
+for x in range(0, 8): s.line(X(x), Y(-0.4), X(x), Y(2.6), color="#e2e2e2", arrow=False)
+for y in range(0, 3): s.line(X(-0.4), Y(y), X(7.2), Y(y), color="#e2e2e2", arrow=False)
+s.line(X(3), Y(1), X(6.9), Y(2.3), color="gray", arrow=False, dash=True)
+s.line(X(0), Y(0), X(3), Y(1), color="black", sw=2.5)
+s.circle(X(0), Y(0), 7, fill="black"); s.text(X(0) - 6, Y(0) + 27, "you", size=17)
+for p, name, col, dx, dy, a in ((tree, "tree", "blue", -14, 6, "end"), (stone, "stone", "red", 14, 22, "start"), (well, "well", "gray", 2, 30, "middle")):
+    s.circle(X(p[0]), Y(p[1]), 8, stroke=col, fill={"blue": "#dde6ff", "red": "#ffdede"}.get(col, "white"), sw=2)
+    s.text(X(p[0]) + dx, Y(p[1]) + dy, Plain(f"{name}: {cross(to, p)}".replace("-", "\u2212")), size=18, color=col, anchor=a)
+s.text(X(1.35), Y(0.45) - 13, "left", size=16, color="gray"); s.text(X(1.62), Y(0.54) + 24, "right", size=16, color="gray")
+s.save("img/walk.svg")
+
+# the fence
+k = 5 / 7; m = (tree[0] + k * (stone[0] - tree[0]), tree[1] + k * (stone[1] - tree[1]))
+assert abs(cross(to, m)) < 1e-12 and abs(m[0] - 12 / 7) < 1e-12 and abs(m[1] - 4 / 7) < 1e-12
+s = SVG(440, 270)
+U = 104; X = lambda x: 50 + x * U; Y = lambda y: 232 - y * U
+for x in range(0, 4): s.line(X(x), Y(-0.2), X(x), Y(2.15), color="#e2e2e2", arrow=False)
+for y in range(0, 3): s.line(X(-0.2), Y(y), X(3.4), Y(y), color="#e2e2e2", arrow=False)
+s.line(X(0), Y(0), X(3), Y(1), color="black", sw=2.5)
+s.line(X(tree[0]), Y(tree[1]), X(m[0]), Y(m[1]), color="blue", arrow=False, sw=5); s.line(X(m[0]), Y(m[1]), X(stone[0]), Y(stone[1]), color="red", arrow=False, sw=5)
+s.circle(X(tree[0]), Y(tree[1]), 8, stroke="blue", fill="#dde6ff", sw=2); s.text(X(tree[0]) - 14, Y(tree[1]) + 6, "tree", size=18, anchor="end")
+s.circle(X(stone[0]), Y(stone[1]), 8, stroke="red", fill="#ffdede", sw=2); s.text(X(stone[0]) + 14, Y(stone[1]) + 22, "stone", size=18, anchor="start")
+s.text(X(1.36) + 16, Y(1.28), Plain("5"), size=20, color="blue", anchor="start"); s.text(X(1.86) + 14, Y(0.28) + 5, Plain("2"), size=20, color="red", anchor="start")
+s.circle(X(m[0]), Y(m[1]), 6, fill="white", stroke="black", sw=2); s.circle(X(0), Y(0), 7, fill="black"); s.text(X(0), Y(0) + 27, "you", size=17)
+s.save("img/fence.svg")
 
 # products
 s = SVG(520, 250)

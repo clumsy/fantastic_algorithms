@@ -14,17 +14,16 @@ const TS = %s;
 console.log(JSON.stringify([false, true].map(p => TS.map(t => C.kuhnExploitability(C.kuhnCFR(t, p))))));
 """ % json.dumps(TS)
 cfr, plus = json.loads(subprocess.run(["node", "-e", JS], capture_output=True, text=True, check=True).stdout)
-s = SVG(480, 250)
-X = lambda t: 50 + (math.log10(t) - 1) / 3 * 380
-Y = lambda e: 20 + (-math.log10(e) - 0.5) / 4 * 190
-for e in (0.1, 0.01, 0.001, 0.0001):
-    s.line(X(10), Y(e), X(10000), Y(e), color="#eeeeee", arrow=False)
-    s.text(X(10) - 6, Y(e) + 4, e, size=10, color="gray", anchor="end")
-for t in (10, 100, 1000, 10000):
-    s.text(X(t), 230, f"{t:,}", size=10, color="gray")
-s.text(X(316), 246, "iterations", size=11, color="gray")
+s = SVG(480, 256)
+X = lambda t: 62 + (math.log10(t) - 1) / 3 * 350
+Y = lambda e: 26 + (-math.log10(e) - 1) / 2 * 160
+for e in (0.1, 0.01, 0.001):
+    s.line(X(10), Y(e), X(10000), Y(e), color="#dddddd", arrow=False)
+    s.text(X(10) - 8, Y(e) + 5, e, size=15, color="gray", anchor="end")
+for t in (10, 100, 1000, 10000): s.text(X(t), 220, f"{t:,}", size=15, color="gray")
+s.text(X(316), 246, "rounds with itself", size=16, color="gray")
 for data, col, label, dash in ((cfr, "blue", "CFR", False), (plus, "red", "CFR+", True)):
     s.path("M" + " L".join(f"{X(t):.1f},{Y(e):.1f}" for t, e in zip(TS, data)), color=col, arrow=False, sw=2, dash=dash)
-    s.text(X(10000) + 4, Y(data[-1]) + (0 if col == "blue" else 12), label, size=12, color=col, anchor="start")
+    s.text(X(10000) + 6, Y(data[-1]) + (0 if col == "blue" else 14), label, size=16, color=col, anchor="start")
 s.save("img/convergence.svg")
 print(cfr[-1], plus[-1])

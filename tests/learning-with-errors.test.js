@@ -1,6 +1,15 @@
 'use strict';
 module.exports = C => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's prices 3 and 5 on a clock of 97: three bills, a locked 3, a locked 1 and 2 added, and the wrong prices
+    const s2 = [3, 5], bills = [[12, 40, 1], [7, 61, -2], [55, 9, 1]].map(([x, y, e]) => ({ a: [x, y], b: C.mod(3 * x + 5 * y + e, 97) })), T = { q: 97, t: 4, delta: 24, n: 2 };
+    ok(bills.map(c => c.b).join() === '43,33,17', 'bills');
+    const plus = (c, m) => ({ a: c.a, b: C.mod(c.b + 24 * m, 97) }), three = plus(C.lweAdd(T, bills[0], bills[2]), 3);
+    ok(three.a.join() === '67,49' && three.b === 35 && C.lwePhase(T, s2, three) === 74 && C.lweDecrypt(T, s2, three) === 3, 'a locked 3');
+    const sum12 = C.lweAdd(T, plus(bills[0], 1), plus(bills[2], 2)); ok(sum12.a.join() === '67,49' && sum12.b === 35, '1 + 2 locked');
+    const prices = [[43, 33], [42, 35]].map(([x, y]) => { const w = []; for (let p = 0; p < 97; p++) for (let r = 0; r < 97; r++) if (C.mod(12 * p + 40 * r, 97) === x && C.mod(7 * p + 61 * r, 97) === y) w.push(p + ' ' + r); return w.join(); });
+    ok(prices.join() === '34 3,3 5', 'prices from the published and the true totals ' + prices);
+    ok(C.additionBudget(C.lweParams()) > 290000 && C.additionBudget(C.lweParams()) < 320000 && Math.ceil(257 * 26 / 8) === 836, 'room and size');
     const rnd = C.seeded(11), P = C.lweParams(), { s, pub } = C.lweKeygen(P, rnd);
     // round trips, and the fresh error's spread, sum x_j e_j over the key's own errors e_j
     const fresh = [];

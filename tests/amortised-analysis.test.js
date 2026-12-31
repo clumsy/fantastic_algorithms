@@ -1,6 +1,10 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's sixteen items, the counter up to eight, and a million items with doubling and with fixed steps
+    const six = C.runArray(new Array(16).fill('push'), 4); ok(six.costs.join(' ') === '1 2 3 1 5 1 1 1 9 1 1 1 1 1 1 1' && six.total === 31, 'sixteen items');
+    const bc = new C.BinaryCounter(8), ch = []; for (let k = 0; k < 8; k++) ch.push(bc.increment()); ok(ch.join('') === '12131214' && bc.ones() === 1, 'the counter');
+    let twice = 0, step = 0; for (let k = 1; k < 1e6; k *= 2) twice += k; for (let k = 1000; k < 1e6; k += 1000) step += k; ok(twice === 1048575 && step === 499500000, 'a million items');
     // dynamic array: any mix of pushes and pops costs at most 3 per operation, and the potential argument holds:
     // real cost + change in potential <= 3 for every single operation
     let worstAvg = 0, worstOne = 0, worstAmort = -Infinity;

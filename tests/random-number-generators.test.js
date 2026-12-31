@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's small generator, twice a step, and the unfair die
+    let sx = 0; const small = []; for (let i = 0; i < 16; i++) { small.push(sx); sx = (5 * sx + 3) % 16; } ok(small.join() === '0,3,2,13,4,7,6,1,8,11,10,5,12,15,14,9' && sx === 0, 'times five plus three');
+    const twice = C.lcgJump(5n, 3n, 1n << 32n, 2n); ok([25n, 18n].every(v => JSON.stringify(Object.values(twice).map(String)).includes(String(v))), 'two steps at once');
     const take = (g, n) => Array.from({ length: n }, () => g());
     // reference outputs from the authors' code
     ok(take(C.lcg32(0), 2).join() === '1013904223,1196435762', 'Numerical Recipes LCG');

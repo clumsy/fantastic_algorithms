@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's four bits, the mistake at place 5, and the table of costs
+    const word = C.hammingEncode([1, 0, 1, 1], 3), bad5 = word.slice(); bad5[4] ^= 1; ok(word.join('') === '0110011' && (3 ^ 6 ^ 7) === 2 && C.syndrome(bad5) === 5, 'four bits');
+    ok([3, 4, 7, 10].map(r => C.hammingParams(r)).map(h => h.k + ' ' + h.n).join() === '4 7,11 15,120 127,1013 1023', 'costs');
     let single = 0, doubles = 0;
     for (const r of [2, 3, 4, 5, 6]) {
         const { n, k } = C.hammingParams(r);

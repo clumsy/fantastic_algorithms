@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Faces of a Planar Graph and Point Location</title>
     <!-- preview -->
-    <meta name="description" content="The regions a straight-line planar graph cuts the plane into, by sorting each vertex&#x27;s edges by angle and walking with the face on the left, and which face a point is in, by two binary searches over…"/>
+    <meta name="description" content="Turn left at every corner, and you walk round one block. Do it from every street and you have found all blocks of a city, with their areas. Then cut the city into strips, and you know which block a…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/planar-faces/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Faces of a Planar Graph and Point Location"/>
-    <meta property="og:description" content="The regions a straight-line planar graph cuts the plane into, by sorting each vertex&#x27;s edges by angle and walking with the face on the left, and which face a point is in, by two binary searches over…"/>
+    <meta property="og:description" content="Turn left at every corner, and you walk round one block. Do it from every street and you have found all blocks of a city, with their areas. Then cut the city into strips, and you know which block a…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/planar-faces/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,74 +37,80 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Walk through a city, keep the houses on your left, and turn left at every
-corner. After a while you are back where you started, and you have walked round
-one block. Do this from every street, in both directions, and you have found
-every block in the city.</p>
-<p>This post describes how to find the faces of a planar graph drawn with straight edges, the regions it
-cuts the plane into, in $O(E \log E)$ time, and how to answer "which face is this point in?" in
-$O(\log n)$ per query after building a slab structure. A map of countries, the floor plan of a building, a
-mesh, or the arrangement of roads around a city block are such graphs, and their faces are the things people
-ask about: the area of a block, the room a sensor is in, the country a click falls into.</p>
-<p>The faces come from a
-single rule applied at every vertex, and every directed edge belongs to exactly one of them.</p>
-<p>I like the method
-because a picture that looks like it needs a flood fill comes out of sorting each vertex's neighbours by angle.</p>
+<p>Walk through a city, keep the houses on your left, and turn left at every corner. After a while you are back where you started, and you have walked round one block.</p>
+<p>Do this from every street, in both directions, and you have found every block in the city. You didn't need a map, only the order of the streets at each corner.</p>
+<p>A computer needs this more often than you would think. It has a list of corners and streets, or of walls, or of borders. But the questions are about what lies between them. How large is this block? Which room is this lamp in? Which country did you click on?</p>
+<p>I like it because it looks like a job for paint, and all it takes is turning left.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Walk along an edge keeping a region on your left hand. At each corner, turn into the next edge clockwise from the one you arrived on, and you will trace that region's border and come back to the start. Every edge, taken in each of its two directions, borders exactly one region, so these walks find all of them. To find the region around a point, cut the plane into vertical strips at the corners: within a strip the edges never cross, so they stack in order, and a binary search finds the one just below the point.</p>
+<p data-cue="0">Keep one hand on the wall and walk, and at each corner take the way furthest to the left. You go round one block and come back to where you started. Every street has a block on either side, so it is used twice, once in each direction. To find the block of a point, cut the town into strips at the corners. Inside a strip the streets lie above each other like shelves, and you look for the one just below the point.</p>
 
-<h3 id="walking-around-a-face">Walking Around a Face</h3>
-<p>Sort the neighbours of every vertex counter-clockwise by the angle of the edge, with the exact comparison
-from <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>. Now take any directed edge
-$u \to v$ and walk so that the face is always on the left. At $v$, the edges around it divide the plane into
-wedges, and the face on the left of $u \to v$ is the wedge just clockwise of the edge $v \to u$. So the walk
-leaves $v$ by the next edge clockwise from $v \to u$, and repeats until it comes back to $u \to v$:</p>
-<img src="img/walk.svg" alt="a plane graph of seven vertices and four bounded faces, each shaded a different colour; red arrows walk around the green face, keeping it on the left" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>Each directed edge has exactly one face on its left and is followed by exactly one edge, so the walks
-partition the $2E$ directed edges. Each walk is one face. The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> on a walk gives a positive area
-for a bounded face, traversed counter-clockwise, and a negative one for the outer face of a connected graph,
-which is traversed clockwise.</p>
-<p>A tree has a single walk of area $0$ that goes along each edge twice. For a
-connected graph, Euler's formula $V - E + F = 2$ is a check. On $300$ random connected plane graphs the demo's
-code found $2{,}263$ faces, with one negative walk per graph and areas summing to zero.</p>
-<p>The sorting dominates: $O(E \log E)$ in all. A graph with several components has one outer walk per
-component, and placing each component's outer walk inside the face of another that surrounds it takes one
-point location per component.</p>
+<h3 id="walking-around-a-face">Seven Corners</h3>
+<p>Here is a small town with seven corners and ten streets. Start in $C$ and walk to $D$. Keep to the left all the time. The red arrows show where you go:</p>
+<img src="img/walk.svg" alt="a town of seven corners A to G and ten streets with four blocks, each shaded in its own colour; red arrows walk round the green block C, D, E, G, keeping it on the left"/>
+<p>At $D$ there is only one way on, to $E$. At $E$ you could go to $F$ or to $G$. The street to $G$ is further to the left, so take that. In $G$ there are three ways, and the leftmost one goes to $C$. You are back, and the block is $CDEG$.</p>
+<p>Now start with a street that you haven't used in this direction, and do the same again. Go on until there is none left:</p>
+<table class="steps">
+<thead><tr><th>walk</th><th>streets</th><th>area</th></tr></thead>
+<tbody>
+<tr><td>C D E G</td><td>4</td><td>12,400</td></tr>
+<tr><td>A B G F</td><td>4</td><td>14,250</td></tr>
+<tr><td>B C G</td><td>3</td><td>5,400</td></tr>
+<tr><td>E F G</td><td>3</td><td>5,550</td></tr>
+<tr><td>A F E D C B</td><td>6</td><td class="result">&minus;37,600</td></tr>
+</tbody>
+</table>
+<p><b>The last one is the outside.</b> There you walk round the whole town with the fields on your left. You go the other way round, so its <a href="../polygon-area/index.html">area</a> comes out negative. That is how you recognise it. It is also exactly the sum of the four blocks.</p>
+<p><b>The number of streets fits too.</b> $4 + 4 + 3 + 3 + 6 = 20$, and that is every one of the ten streets once in each direction.</p>
 
-<h3 id="point-location">Point Location</h3>
-<p>Draw a vertical line through every vertex. Between two consecutive lines, in a <em>slab</em>, no edge
-starts, ends or crosses another, so the edges that span the slab are sorted from bottom to top, the same way
-at every $x$ in it. To locate a point $q$, binary search the slab by $x$, then binary search the slab's edges with an
-orientation test for the last edge below $q$. The face above that edge, which is the face on the left of the
-edge directed rightwards, contains $q$. With no edge below, $q$ is in the unbounded face. Both searches are
-$O(\log n)$:</p>
-<img src="img/slabs.svg" alt="the same graph cut into vertical slabs by dashed lines through its vertices; the slab holding the query point q is highlighted, and the edge just below q is blue" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>Storing every slab separately takes $O(n^2)$ memory in the worst case, since an edge can span many slabs.
-Neighbouring slabs differ only by the edges that start or end on the line between them, so a sweep from left
-to right can build each slab from the previous one. Sarnak and Tarjan made that sweep's search tree
-<em>persistent</em>, keeping every old version while sharing the unchanged parts, which brings the memory to
-$O(n)$ with the same $O(\log n)$ queries. When all queries are known in advance, the sweep can also answer them
-in order, with an ordinary balanced tree. The demo's code matched testing every face polygon on
-$60{,}000$ random queries.</p>
+<h3 id="why-you-come-back">Why You Always Come Back</h3>
+<p>For each street and direction there is exactly one next street. And there is exactly one that you could have come from. So the walk can't run into the middle of an old one. The only place where it can end is its own beginning.</p>
+<p data-cue="1"><b>Counting is a good check.</b> Take the corners, subtract the streets, add the regions with the outside. For a map in one piece you always get $2$. Here it is $7 - 10 + 5 = 2$. Leonhard Euler found that in 1750. If your program gets something else, there is a mistake in it.</p>
+<p><b>A dead end is no problem.</b> If there is only one street at a corner, you turn round and go back. A map without any block, like a tree, gives a single walk with the area $0$.</p>
+
+<h3 id="how-to-find-the-leftmost-street">Which Street Is the Leftmost</h3>
+<p>At every corner, sort the streets once by their direction, against the clock. If you arrive from $E$, look for $E$ in this list and take the one just before it. That is the leftmost.</p>
+<p>Don't compute angles for that. Rounding errors could swap two streets that lie close together. The <a href="../dot-and-cross/index.html">cross product</a> says which of two is further left, and with whole numbers it is exact.</p>
+<p><b>The sorting is most of the work.</b> For a town with a million streets that is about $20$ million comparisons. All the walks together take only two million steps.</p>
+
+<h3 id="point-location">In Which Block Is the Lamp?</h3>
+<p>Now someone gives you a point and wants to know the block. You could try all of them. For one question that is fine. For many you want something faster.</p>
+<p>Draw a line straight up through every corner. That cuts the town into six strips. Inside a strip no street begins, ends or crosses another one. So they lie above each other like the shelves of a cupboard:</p>
+<img src="img/slabs.svg" alt="the same town cut into strips by dashed lines through its corners; the strip with the lamp q is highlighted, and the street just below the lamp is blue"/>
+<p><b>First find the strip</b>, by <a href="../binary-search/index.html">halving</a>. The lamp $q$ is between $E$ and $C$.</p>
+<p><b>Then find the shelf</b>, by halving again. In this strip there are three streets, from the bottom $BC$, $GC$ and $ED$. The lamp is above $GC$ and below $ED$.</p>
+<p><b>Then read off the block.</b> Each street knows what is above it. For $GC$ that is $CDEG$. If there is no street below the lamp, it is outside.</p>
+<p>With a million corners both steps together take about $40$ comparisons.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p>Real maps are less tidy than this one:</p>
+<ul>
+<li><b>Memory.</b> A long street appears in every strip that it crosses. In the worst case that is corners times streets. But two strips side by side are nearly the same. A tree that keeps its old versions stores only what changes, and then the memory grows only with the number of corners. Neil Sarnak and Robert Tarjan found that in 1986.</li>
+<li><b>All questions known before.</b> Then you need no strips. Move a line from left to right over the town, keep the streets that it crosses in order, and answer each question as you pass it.</li>
+<li><b>Streets that cross without a corner.</b> Then the walks are wrong. Find the <a href="../segment-intersection/index.html">crossings</a> first and make each one a corner.</li>
+<li><b>Two towns.</b> Each has its own walk round the outside. If one of them lies inside a block of the other, look up one of its corners to find out in which.</li>
+</ul>
+<p>In books the blocks are called faces, and a map without crossings is called a planar graph. To find all faces takes $O(E \log E)$ for $E$ streets, and to find the face of a point takes $O(\log n)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">faces</span>(V, E) {
-  sort the neighbours of <span class="tk-kw">each</span> vertex counter-clockwise by angle
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> directed edge (u, v) <span class="tk-kw">not</span> yet on a face {
-    start a new face f
+<pre><code><span class="tk-fn">find_faces</span>(corners, streets) {
+  at <span class="tk-kw">each</span> corner, sort the streets by direction,
+    against the clock
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> street u <span class="tk-op">-&gt;</span> v <span class="tk-kw">not</span> used yet {
+    start a new face
     <span class="tk-kw">repeat</span> {
-      mark (u, v) as on f
-      w <span class="tk-op">&lt;-</span> the neighbour of v just clockwise of u
+      mark u <span class="tk-op">-&gt;</span> v as used, it borders this face
+      w <span class="tk-op">&lt;-</span> the one just before u <span class="tk-kw">in</span> v's list
       (u, v) <span class="tk-op">&lt;-</span> (v, w)
-    } <span class="tk-kw">until</span> (u, v) is marked
+    } <span class="tk-kw">until</span> u <span class="tk-op">-&gt;</span> v is used
   }
 }
 
-<span class="tk-fn">locate</span>(q) {
-  s <span class="tk-op">&lt;-</span> the slab whose x range contains q.x            <span class="tk-com"># binary search</span>
-  e <span class="tk-op">&lt;-</span> the last edge of s with q on <span class="tk-kw">or</span> above it       <span class="tk-com"># binary search, orientation tests</span>
-  <span class="tk-kw">return</span> e ? the face above e : the unbounded face
+<span class="tk-fn">find_block</span>(q) {
+  strip <span class="tk-op">&lt;-</span> halve <span class="tk-kw">until</span> q lies between two lines
+  s <span class="tk-op">&lt;-</span> halve <span class="tk-kw">until</span> s is the last street below q
+  <span class="tk-kw">if</span> there is none: <span class="tk-kw">return</span> outside
+  <span class="tk-kw">return</span> the face above s
 }
 </code></pre>
 
@@ -115,9 +121,7 @@ $60{,}000$ random queries.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Generate a random plane graph. Each bounded face gets its own colour, with its area. Move the mouse
-over the drawing, or click, to locate a point: its slab is highlighted, the edge just below it is blue, and
-the face found is outlined.</p>
+<p>This is the town from above, and each block has its area written below when the lamp is in it. Move the mouse over it, or tap, to move the lamp. You see its strip, the street just below it in blue, and its block with a red border. Then try larger towns.</p>
 
 <script>
 
@@ -209,6 +213,13 @@ function plRandom(n) {
     for (const [i, j] of cand) if (!E.some(([u, v]) => cross3(P[i], P[j], P[u], P[v])) && !P.some(p => through(P[i], P[j], p))) E.push([i, j]);
     const connected = es => { const adj = P.map(() => []); es.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); }); const seen = new Set([0]), st = [0]; while (st.length) for (const w of adj[st.pop()]) if (!seen.has(w)) { seen.add(w); st.push(w); } return seen.size === n; };
     for (let t = 0; t < E.length * 0.5; t++) { const k = Math.floor(Math.random() * E.length), G = E.filter((_, i) => i !== k); if (connected(G)) E = G; }
+    plSet(P, E);
+}
+function plTown() {
+    plQ = [285, 170];
+    plSet([[80, 220], [190, 260], [310, 230], [370, 140], [260, 60], [140, 90], [230, 160]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [5, 6], [6, 2], [1, 6], [6, 4]]);
+}
+function plSet(P, E) {
     // screen y points down: flip it so that counter-clockwise means what it does in the text
     const M = P.map(([x, y]) => [x, 320 - y]);
     plG = { P, M, E, F: planarFaces(M, E) };
@@ -217,7 +228,7 @@ function plRandom(n) {
 }
 function plDraw() {
     const { P, M, E, F } = plG, hue = i => 'hsl(' + (i * 137) % 360 + ', 70%, 85%)', qm = [plQ[0], 320 - plQ[1]], f = locatePoint(plL, qm);
-    let svg = '<svg id="plsvg" viewBox="0 0 480 320" width="480" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a random plane graph with its faces">';
+    let svg = '<svg id="plsvg" viewBox="0 0 480 320" width="480" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a town with its blocks">';
     F.faces.forEach((w, i) => { if (F.area[i] > 0) svg += '<polygon points="' + w.map(v => P[v].join(',')).join(' ') + '" fill="' + hue(i) + '" fill-opacity="0.8" stroke="none"/>'; });
     let lo = -1;
     for (let s = 0; s + 1 < plL.xs.length; s++) if (plL.xs[s] <= qm[0] && qm[0] < plL.xs[s + 1]) lo = s;
@@ -233,14 +244,14 @@ function plDraw() {
     svg += '<circle cx="' + plQ[0] + '" cy="' + plQ[1] + '" r="5" fill="red"/>';
     document.getElementById('plfig').innerHTML = svg + '</svg>';
     const bounded = F.area.filter(a => a > 0).length;
-    document.getElementById('plnote').textContent = P.length + ' vertices, ' + E.length + ' edges, ' + F.faces.length + ' faces (' + bounded + ' bounded): V − E + F = ' + (P.length - E.length + F.faces.length) + '. The point is ' + (f < 0 ? 'in the unbounded face.' : 'in a face with ' + F.faces[f].length + ' sides and area ' + F.area[f].toLocaleString('en-US') + '.');
+    document.getElementById('plnote').textContent = P.length + ' corners − ' + E.length + ' streets + ' + F.faces.length + ' regions = ' + (P.length - E.length + F.faces.length) + '. The regions are ' + bounded + ' block' + (bounded === 1 ? '' : 's') + ' and the outside. The lamp is ' + (f < 0 ? 'outside.' : 'in a block with ' + F.faces[f].length + ' streets round it and an area of ' + F.area[f].toLocaleString('en-US') + '.');
 }
 function plMove(ev) { const svg = document.getElementById('plsvg'); if (!svg) return; const r = svg.getBoundingClientRect(); plQ = [(ev.clientX - r.left) * 480 / r.width, (ev.clientY - r.top) * 320 / r.height]; plDraw(); }
-function plInit() { const f = document.getElementById('plfig'); f.addEventListener('click', plMove); f.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') plMove(ev); }); plRandom(18); }
+function plInit() { const f = document.getElementById('plfig'); f.addEventListener('click', plMove); f.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') plMove(ev); }); plTown(); }
 
 </script>
 <div id="demo">
-  <button onClick="plRandom(10)">10 vertices</button> <button onClick="plRandom(18)">18 vertices</button> <button onClick="plRandom(40)">40 vertices</button>
+  <button onClick="plTown()">seven corners</button> <button onClick="plRandom(18)">18 corners</button> <button onClick="plRandom(40)">40 corners</button>
   <div id="plfig"></div>
   <p id="plnote"></p>
 </div>
@@ -258,13 +269,13 @@ plInit();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Keep the face on your left, and at each corner take the first way to the left. Every street borders two blocks, one per direction.</p>
+<p class="remember">Keep left at every corner, and you walk round one block. Every street is used twice, once in each direction.</p>
 <details class="recall"><summary>Why does each street appear in two walks?</summary>
 <p>It has a block on either side. Going one way, the first is on your left, and going back, the other.</p></details>
 <details class="recall"><summary>How do you recognise the outside?</summary>
-<p>Its walk goes round the other way, clockwise, so its area comes out negative.</p></details>
-<details class="recall"><summary>A map has $7$ corners, $10$ streets and is in one piece. How many regions are there?</summary>
-<p>Five, with the outside: $7 - 10 + F = 2$. If your walks give another number, there is a mistake somewhere.</p></details>
+<p>Its walk goes round the other way, so its area comes out negative. For the town with seven corners it is $-37{,}600$, minus the sum of the four blocks.</p></details>
+<details class="recall"><summary>A map has $7$ corners and $10$ streets and is in one piece. How many regions are there?</summary>
+<p>Five, with the outside: $7 - 10 + 5 = 2$. If your walks give another number, there is a mistake somewhere.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -279,7 +290,8 @@ plInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="24.0,96.0 110.0,96.0 67.0,24.0" fill="#dde6ff" stroke="none" stroke-width="0"/><line x1="34.0" y1="96.0" x2="100.0" y2="96.0" stroke="#999999" stroke-width="1.2"/><line x1="120.0" y1="96.0" x2="186.0" y2="96.0" stroke="#999999" stroke-width="1.2"/><line x1="29.1" y1="87.4" x2="61.9" y2="32.6" stroke="#999999" stroke-width="1.2"/><line x1="72.1" y1="32.6" x2="104.9" y2="87.4" stroke="#999999" stroke-width="1.2"/><line x1="115.1" y1="87.4" x2="147.9" y2="32.6" stroke="#999999" stroke-width="1.2"/><line x1="158.1" y1="32.6" x2="190.9" y2="87.4" stroke="#999999" stroke-width="1.2"/><line x1="77.0" y1="24.0" x2="143.0" y2="24.0" stroke="#999999" stroke-width="1.2"/><line x1="34.0" y1="96.0" x2="98.0" y2="96.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="104.9" y1="87.4" x2="73.2" y2="34.3" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="61.9" y1="32.6" x2="30.2" y2="85.7" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="24.0" cy="96.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(20.35,100.70) scale(0.013)" fill="black" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="110.0" cy="96.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(106.02,100.70) scale(0.013)" fill="black" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="196.0" cy="96.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(192.29,100.70) scale(0.013)" fill="black" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><circle cx="67.0" cy="24.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(63.02,28.70) scale(0.013)" fill="black" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><circle cx="153.0" cy="24.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(149.21,28.70) scale(0.013)" fill="black" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(53.58,74.00) scale(0.012)" fill="blue" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM584 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1215 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM1794 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>From $a \to b$, turn into the next edge clockwise at each corner: $a, b, d$ and back, the border of one face (blue).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 132" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="136.0" y1="8.0" x2="114.0" y2="48.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><path transform="translate(150.00,16.00) scale(0.012)" fill="blue" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM447 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1028 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1406 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2574 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82z"/><line x1="121.2" y1="66.4" x2="186.0" y2="92.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><path transform="translate(192.09,101.40) scale(0.014)" fill="red" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><line x1="103.5" y1="72.1" x2="78.0" y2="112.0" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><path transform="translate(66.92,127.10) scale(0.014)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><line x1="99.1" y1="57.1" x2="30.0" y2="26.0" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><path transform="translate(14.97,26.10) scale(0.014)" fill="gray" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314z"/><circle cx="110.0" cy="62.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(105.15,66.70) scale(0.013)" fill="black" d="M385 10q-97 0-170-46q-73-45-114-129q-41-84-41-198q0-116 41-200q41-83 113-129q72-45 165-45q58 0 108 17q50 17 90 49q39 31 65 75q26 44 36 96l-95 0q-12-35-30-62q-19-28-44-48q-26-20-58-31q-33-10-71-10q-64 0-116 33q-53 33-83 97q-31 64-31 158q0 92 31 156q31 64 84 98q53 33 120 33q62 0 109-26q47-26 73-75q26-48 26-113l28 5l-217 0l0-81l280 0l0 80q0 90-39 157q-39 66-106 102q-67 37-154 37z"/><path transform="translate(150.00,66.00) scale(0.012)" fill="red" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1156-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1453-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1565 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2663 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3227 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3784-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>You come from $E$ and have three ways on. Take the one furthest to the left.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="why-you-come-back"><svg class="fig" viewBox="0 0 220 54" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(25.19,26.00) scale(0.017)" fill="black" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(8.15,46.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1248 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1728-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2461 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2814 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3376 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(69.55,26.00) scale(0.017)" fill="black" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1384 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(64.65,46.00) scale(0.012)" fill="gray" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM820-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM932 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1521 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2104 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2672-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2960 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(127.33,26.00) scale(0.017)" fill="black" d="M290-49l0-472l82 0l0 472zm-195-197l0-78l471 0l0 78zM953 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(116.90,46.00) scale(0.012)" fill="gray" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM666 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1240 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1632 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2096 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2562-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3251 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(178.80,26.00) scale(0.017)" fill="red" d="M110-350l0-81l442 0l0 81zm0 212l0-81l442 0l0 81zM1018 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(172.45,46.00) scale(0.012)" fill="red" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM727-728l0 728l-88 0l0-728zM1004 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2237 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM2994 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>Corners minus streets plus regions is always $2$, for every map in one piece.</figcaption></figure>
 </aside>
 </article>
       </div>

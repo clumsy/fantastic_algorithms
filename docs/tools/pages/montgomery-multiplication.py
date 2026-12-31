@@ -2,100 +2,93 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Dividing by $10$ is easy when the number ends in $0$: you strike out the
-zero. $36$ doesn't. But suppose only the remainder modulo $7$ matters to you.
-Then you may add $7$ as often as you like, and $36 + 7 + 7 = 50$. Strike out
-the zero and you have $5$, which is $36$ divided by $10$, modulo $7$. No real
-division was needed.</p>
-<p>This post describes Montgomery multiplication, which computes $a b \bmod n$ without dividing by $n$.
-Public-key cryptography is mostly modular multiplication. A 2048-bit
-<a href="../rsa/index.html">RSA</a> signature or <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> is about $3{,}000$ of them, and each
-<a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> round is a full exponentiation. The multiplication
-itself is cheap. Reducing the double-length product modulo $n$ is the slow part, because it needs a
-division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.</p>
-<p>Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
-shift. It is how OpenSSL, GMP and hardware crypto engines do modular arithmetic, and how
-elliptic-curve code multiplies in a prime field.</p>
-<p>I like it because it changes the question: instead of
-computing $ab \bmod n$, it computes something slightly different that is easy, and arranges for the
-difference to cancel.</p>
+<p>Dividing by $10$ is easy when the number ends in $0$: you strike out the zero. $36$ doesn't. But suppose only the remainder modulo $7$
+matters to you. Then you may add $7$ as often as you like, and $36 + 7 + 7 = 50$. Strike out the zero and you have $5$, which is $36$ divided by $10$,
+modulo $7$. No real division was needed.</p>
+<p>Computers love this. Dividing by a number like $7$ is the slowest thing a processor does with whole numbers, and striking out zeros costs next to
+nothing. Every time your browser opens a secure page, it computes thousands of products and wants to know what each leaves when divided by some huge number.
+It does it like this.</p>
+<p>Peter Montgomery published the trick in 1985.</p>
+<p>I like it because it answers a slightly different question that is easier, and arranges things so that the difference cancels out.</p>
 
-<h3 id="montgomery-form">Montgomery Form</h3>
-<p>Pick $R = 2^k &gt; n$, with $n$ odd so that $R$ has an inverse modulo $n$. Represent each number $a$ by
-$\tilde a = aR \bmod n$, its Montgomery form. The product of two such numbers is
-$\tilde a \tilde b = abR^2$, one factor of $R$ too many. So the basic operation, REDC, takes $t &lt; nR$ and
-returns $tR^{-1} \bmod n$:
-$$\text{REDC}(\tilde a \tilde b) = abR^2 \cdot R^{-1} = abR \bmod n = \widetilde{ab}.$$
-Products stay in Montgomery form, as do sums and differences. Converting in costs one REDC of
-$a \cdot (R^2 \bmod n)$, and converting out costs one REDC of $\tilde a$. For an exponentiation, which multiplies
-thousands of times between one conversion in and one out, those two conversions are negligible.</p>
+<h3 id="one-product">One Product</h3>
+<p>What does $45 \cdot 78$ leave when divided by $97$? The usual way is $45 \cdot 78 = 3510$, and then you have to divide by $97$.</p>
+<p><b>First give both numbers two zeros</b> and take what is left. $4500$ leaves $38$, and $7800$ leaves $40$. From now on you work with these. Then
+multiply them, add the right number of $97$s, and strike out two zeros:</p>
+<table class="steps">
+<tbody>
+<tr><td>38 · 40</td><td>1520</td></tr>
+<tr><td>add 40 · 97</td><td>3880</td></tr>
+<tr><td>together</td><td>5400</td></tr>
+<tr><td>strike out 00</td><td class="result">54</td></tr>
+</tbody>
+</table>
+<p>$54$ is the result, and it still has its two zeros inside. To get rid of them, do the last two steps once more. $54 + 18 \cdot 97 = 1800$, and
+without the zeros that is $18$. Check it: $3510 = 36 \cdot 97 + 18$.</p>
+<p><b>Why give them zeros at all?</b> Each product loses two zeros when you strike them out. If both numbers bring two with them, there are four, and
+two are left over. So the result is a number of the same kind, and you can go on with it.</p>
+<p><b>That is where it pays.</b> For one product it is a detour. But for a power you multiply thousands of times, and you put the zeros in only once at the start
+and take them out once at the end.</p>
 
-<h3 id="redc">Dividing by R Instead</h3>
-<p>Dividing $t$ by $R$ is a shift, but only if the low $k$ bits of $t$ are zero. Adding a multiple of $n$
-does not change $t$ modulo $n$, so add the multiple that clears them. With
-$$n' = -n^{-1} \bmod R, \quad \text{that is} \quad n n' \equiv -1 \pmod R, \tag{1}$$
-computed once, take
-$$m = (t \bmod R) \cdot n' \bmod R. \tag{2}$$
-By (2), $m n \equiv t\, n' n \pmod R$, and by (1) that is $-t$. So $t + mn \equiv t - t \equiv 0 \pmod R$: the
-low $k$ bits of $t + mn$ are zero, and dividing by $R$ is exact. The result
-$$u = \frac{t + mn}{R} \equiv tR^{-1} \pmod n,$$
-because $uR = t + mn \equiv t \pmod n$, and multiplying by $R^{-1}$ gives the congruence.
-Both "mod $R$" steps are masks of the low $k$ bits. Since $t &lt; nR$ and $m &lt; R$, $u &lt; 2n$, so one
-conditional subtraction finishes the job. For $n = 97$ and $R = 128$:</p>
-<img src="img/redc.svg" alt="a worked Montgomery product for n = 97, R = 128 and n prime = 95: 45 and 78 have Montgomery forms 37 and 90; their product t = 3330; m = 62; m n = 6014; t + m n = 9344, whose low 7 bits are zero; shifted right by 7 it is 73, which is 45 times 78 times 128 mod 97, and 73 times the inverse of R is 18 = 45 times 78 mod 97" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>$n'$ needs no division either. If $x n \equiv 1 \pmod{2^j}$, write $n x = 1 + \delta 2^j$. Then
-$n \cdot x(2 - nx) = (1 + \delta 2^j)(1 - \delta 2^j) = 1 - \delta^2 2^{2j}$, so $x(2 - nx)$ is an inverse modulo
-$2^{2j}$. This is <a href="../newtons-method/index.html">Newton's Method</a> for $1/n$ run on the 2-adic integers, and
-the number of correct bits doubles each step. Any odd $n$ is its own inverse modulo $8$, so $3$ correct
-bits double to $6$, $12$, $24$, and $2{,}048$ bits take $10$ steps.</p>
+<h3 id="redc">How Many Do You Add?</h3>
+<p>$1520$ ends in $20$. You need a multiple of $97$ that ends in $80$, so that together they end in $00$.</p>
+<p><b>Do it digit by digit.</b> The last digit is a $0$ already, so strike it out, and $152$ is left. Now it ends in $2$. A multiple of $97$ that ends in
+$8$ is $4 \cdot 97 = 388$. Together that is $540$, and without the zero $54$. You only need to know which multiple of $7$ ends in which digit, and
+there are just ten of those.</p>
+<p><b>Or do it at once.</b> $67 \cdot 97 = 6499$ ends in $99$, which is one less than $100$. So take the last two digits, $20$, times $67$. That is $1340$, and
+its last two digits are $40$. That is how many you add. The $67$ belongs to the $97$, and you compute it once.</p>
+<p><b>In general</b> let $n$ be the number that you divide by, and $R$ a power of ten or two that is larger. Find $n'$ so that $n n'$ is one less than a multiple of
+$R$. For a number $t$ take
+$$m = (t \bmod R) \cdot n' \bmod R, \qquad u = \frac{t + m n}{R}.$$
+The division comes out even. $u$ is less than $2n$, so perhaps you have to take away $n$ once. This step is called REDC.</p>
+
+<h3 id="montgomery-form">With Zeros and Ones</h3>
+<p>A computer strikes out zeros in binary. So $R$ is $128$ and not $100$, and the last seven bits have to become zero. Here is the same product once more:</p>
+<img src="img/redc.svg" alt="a worked Montgomery product for n = 97, R = 128 and n prime = 95: 45 and 78 have Montgomery forms 37 and 90; their product t = 3330; m = 62; m n = 6014; t + m n = 9344, whose low 7 bits are zero; shifted right by 7 it is 73, which is 45 times 78 times 128 mod 97, and 73 times the inverse of R is 18 = 45 times 78 mod 97" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>The number must be odd.</b> The multiples of an even number are all even, so you could never turn a last bit $1$ into a $0$. In
+<a href="../rsa/index.html">RSA</a> and <a href="../diffie-hellman/index.html">Diffie-Hellman</a> it always is odd.</p>
+<p><b>How do you find $n'$?</b> You double the number of correct bits again and again. This is <a href="../newtons-method/index.html">Newton's
+Method</a>, on the bits from the right. For a number with $2{,}048$ bits it takes ten steps.</p>
 
 <h3 id="word-by-word">Word by Word</h3>
-<p>Real implementations do not form the whole $2k$-bit product first. They process the multiplier one
-machine word at a time. Add $a \cdot b_i$ to the running sum, then add the multiple of $n$ that zeroes its
-lowest word, then drop that word. The running sum never grows beyond $n$ plus two words, so the whole
-product needs $s$ extra words of memory for an $s$-word modulus and $2s^2 + s$ word multiplications. Koç,
-Acar and Kaliski compared five arrangements of these loops, and the CIOS order used in the demo's code is the
-usual choice. The demo's version uses 16-bit words, so every product fits exactly in a JavaScript number. It
-matched the BigInt REDC on $400$ random moduli up to $640$ bits.</p>
-<p>The other division-free method is Barrett's (1986). Precompute $\mu = \lfloor 4^k / n\rfloor$ once, and
-estimate the quotient of $t$ by $n$ with two multiplications and shifts. The estimate is never more than two
-too small, so at most two subtractions correct it. That held on all $2{,}000$ tests. Barrett needs no change
-of representation, which suits a single reduction. Montgomery is a little cheaper per product, which suits
-long chains.</p>
+<p>Real numbers in cryptography have $2{,}048$ bits or more. A processor works on $64$ of them at a time, one word. So you do it like the digits
+above. Multiply by one word, add the right multiple of $n$, and strike out one word of zeros. Then take the next one.</p>
+<p>The number in the middle never gets longer than $n$ and two words more. So you need hardly any extra memory.</p>
 
-<h3 id="in-practice">In Practice</h3>
-<ul>
-<li><em>Speed</em>: in C with machine words, REDC avoids a division instruction that costs tens of
-cycles per word. In JavaScript BigInt, whose division is native code, the gain is smaller. A 2048-bit
-exponentiation took $5.5$ ms with REDC and $10.5$ ms with <code>%</code> in the tests, but over repeated
-runs on $1{,}024$ to $4{,}096$ bits REDC was anywhere from $0.6$ to $1.7$ times as fast.</li>
-<li><em>Constant time</em>: the final conditional subtraction leaks timing. Constant-time code
-subtracts always and selects the result with a mask, or keeps values below $2n$ and skips it.</li>
-<li><em>Odd moduli only</em>: RSA moduli and the primes of Diffie-Hellman and elliptic curves are all
-odd. Even moduli are split into a power of two and an odd part, combined with <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>.</li>
-</ul>
-<p>The demo's code was checked on $4{,}800$ products with random moduli of $3$ to $2{,}048$ bits, on $300$
-exponentiations, and on every product modulo each odd number below $200$. Miller-Rabin rebuilt
-on it matched trial division below $20{,}000$, rejected the Carmichael numbers and confirmed the Mersenne
-primes $2^{127} - 1$ and $2^{521} - 1$.</p>
+<h3 id="in-practice">Is It Worth It?</h3>
+<p><b>In a language like C it is.</b> A division costs tens of clock cycles for every word, and here there is none. OpenSSL and the chips in bank cards
+work like this.</p>
+<p><b>In JavaScript it depends.</b> There the division of large numbers is built in and fast. In the tests a power with $2{,}048$ bits took $5.5$ ms like
+this and $10.5$ ms with division. In other runs it was anything from a little slower to $1.7$ times as fast. Try it in the demo.</p>
+<p><b>For a single remainder it isn't.</b> Then putting the zeros in costs more than you save. Barrett's method is better there. It guesses how often $n$ fits, with
+two multiplications, and is never more than two off.</p>
+<p><b>Watch the last step.</b> Sometimes you take away $n$ and sometimes you don't. Somebody with a clock can see the difference, and learn something about a
+secret key. So real programs always take it away and then choose between the two results.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>setup(n) {                            # n odd, R = 2^k > n
-  n' <- -n^-1 mod R                   # Newton: x <- x (2 - n x) mod R
-  R2 <- R^2 mod n                     # the one real division
+<pre><code># n is odd, and R = 2^k is larger than n
+prepare(n) {
+  # n * n1 is one less than a multiple of R
+  n1 <- -(inverse of n) mod R
+  R2 <- R^2 mod n        # the only real division
 }
-redc(t) {                             # t < n R
-  m <- ((t mod R) * n') mod R         # masks, no division
-  u <- (t + m * n) / R                  # exact: a shift by k
-  return u >= n ? u - n : u
+
+# strike out k zeros
+redc(t) {
+  m <- (last k bits of t) * n1, last k bits of that
+  u <- (t + m * n) / R   # comes out even: a shift
+  if u >= n: u <- u - n
+  return u
 }
-mul(aR, bR) = redc(aR * bR)           # = abR mod n
-to(a) = redc(a * R2);  from(aR) = redc(aR)
+
+put_in(a)   = redc(a * R2)
+multiply(a, b) = redc(a * b)
+take_out(a) = redc(a)
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter an odd modulus and two numbers and follow one Montgomery product step by step, or
-time an exponentiation with REDC against BigInt <code>%</code>.</p>
+<p>This is the product from above, with zeros and ones. Take other numbers, or a huge one. The last button compares the time for a
+large power with and without division.</p>
 '''
 demo_js = ESC + r'''
 
@@ -103,7 +96,7 @@ function mmParse(id) { const s = document.getElementById(id).value.trim().replac
 function mmRun() {
     const n = mmParse('mmn'), a = mmParse('mma'), b = mmParse('mmb'), out = document.getElementById('mmout');
     if (n === null || a === null || b === null) { out.textContent = 'Enter whole numbers, decimal or 0x hex.'; return; }
-    if (n <= 1n || (n & 1n) === 0n) { out.textContent = 'The modulus must be odd and greater than 1.'; return; }
+    if (n <= 1n || (n & 1n) === 0n) { out.textContent = 'n must be odd and greater than 1.'; return; }
     if (bitLength(n) > 4096) { out.textContent = 'Up to 4,096 bits here.'; return; }
     const M = montgomery(n), A = M.to(a), B = M.to(b), t = A * B, mask = M.R - 1n, m = ((t & mask) * M.nPrime) & mask, s = t + m * n, u = s >> BigInt(M.k), r = u >= n ? u - n : u, ab = M.from(r);
     const show = x => { const d = x.toString(); return d.length > 60 ? d.slice(0, 28) + '…' + d.slice(-28) + ' (' + d.length + ' digits)' : d; };
@@ -126,7 +119,7 @@ function mmTime() {
     const M = montgomery(n), a = (n * 3n) / 7n, e = n - 2n;
     let t0 = performance.now(); const x = M.pow(a, e); const tm = performance.now() - t0;
     t0 = performance.now(); const y = powModPlain(a, e, n); const tp = performance.now() - t0;
-    out.textContent = 'a^(n-2) mod n for a ' + M.k + '-bit n: REDC ' + tm.toFixed(2) + ' ms, BigInt % ' + tp.toFixed(2) + ' ms' + (x === y ? ', same result.' : ', DIFFERENT results.');
+    out.textContent = 'The power a^(n-2) for an n with ' + M.k + ' bits took ' + tm.toFixed(2) + ' ms like this and ' + tp.toFixed(2) + ' ms with division' + (x === y ? '. The results are the same.' : ', and the results are DIFFERENT.');
 }
 function mmBig() { let x = 1n; for (let i = 0; i < 2048; i += 30) x = (x << 30n) | BigInt(Math.floor(Math.random() * 2 ** 30)); x = (x & ((1n << 2048n) - 1n)) | (1n << 2047n) | 1n; document.getElementById('mmn').value = x.toString(); document.getElementById('mma').value = (x / 3n).toString(); document.getElementById('mmb').value = (x / 5n).toString(); mmRun(); }
 '''
@@ -134,8 +127,8 @@ demo_html = r'''
 <div id="demo">
   n <input id="mmn" value="97" size="24"/> a <input id="mma" value="45" size="12"/> b <input id="mmb" value="78" size="12"/>
   <button onClick="mmRun()">Multiply</button>
-  <button onClick="mmBig()">Random 2048-bit n</button>
-  <button onClick="mmTime()">Time a^(n-2) mod n</button>
+  <button onClick="mmBig()">A huge n</button>
+  <button onClick="mmTime()">Which is faster?</button>
   <div id="mmout"></div>
   <p id="mmtime"></p>
 </div>'''

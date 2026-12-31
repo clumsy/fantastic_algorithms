@@ -2,81 +2,104 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Three apples and two pears cost $12$, one apple and four pears cost $14$.
-What does an apple cost? A bit of school algebra. Now suppose every total is
-wrong by a little, and nobody says by how much. With two unknowns you can still
-guess. With $256$ unknowns nobody on Earth can, and that makes a good
-lock.</p>
-<p>This post describes encryption from the <em>learning with errors</em> problem, the lattice-based kind that
-fully homomorphic encryption is built on. As with <a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a>, anyone with
-the public key can add ciphertexts and get an encryption of the sum without seeing any of the numbers. Here
-every ciphertext carries a small random error, every addition makes it larger, and decryption works while the
-error stays below a threshold. That error is what makes the scheme hard to break, for quantum computers too,
-and the budget it leaves is what the fully homomorphic schemes spend on additions and multiplications.</p>
-<p>Oded
-Regev introduced the problem in 2005. ML-KEM, the key exchange NIST standardised in 2024 to replace
-Diffie-Hellman against quantum attacks, is a structured version of it, and the BFV, BGV and CKKS schemes that
-compute on encrypted data in practice all rest on it.</p>
-<p>I like it because the security comes from something every
-engineer knows, a little noise in a linear equation, which ruins Gaussian elimination.</p>
+<p>Three apples and two pears cost $12$. One apple and four pears cost $14$. What does an apple cost? It is $2$, and a pear is $3$. You learned at school how to find that.</p>
+<p>Now suppose that every total is wrong by a little, and nobody says by how much. With two unknown prices you can still guess. With $256$ of them nobody on Earth can, and no computer either. That makes a good lock.</p>
+<p>Your browser uses a lock like this when it opens a secure page. It is built to hold even against quantum computers, which would break <a href="../rsa/index.html">RSA</a> and <a href="../diffie-hellman/index.html">Diffie-Hellman</a>. It can also do something odd. You can add two locked numbers without opening them.</p>
+<p>Oded Regev found it in 2005. The version in browsers is called ML-KEM and became a standard in 2024.</p>
+<p>I like it because what protects your data is a small mistake, made on purpose.</p>
 
-<h3 id="noisy-linear-equations">Noisy Linear Equations</h3>
-<p>Fix a secret vector $s$ of $n$ small numbers and a modulus $q$. A sample is a uniformly random vector $a$ and
-$b = \langle a, s \rangle + e \bmod q$, where $e$ is a small random error, a few units either way. Without the
-errors, $n$ samples would be $n$ linear equations in $n$ unknowns and Gaussian elimination would find $s$ at once;
-the demo's code does exactly that for a $24$-entry secret. With errors of $\pm 2$, elimination returns garbage,
-because every row operation mixes the errors into large ones. The best known attacks, which search for short vectors
-in a lattice, take time exponential in $n$, and Regev showed that solving random instances is as hard as the
-worst cases of lattice problems believed hard even for quantum algorithms.</p>
+<h3 id="noisy-linear-equations">Prices That Are a Little Wrong</h3>
+<p>Take two secret prices, $3$ and $5$. All sums go round like a clock, here with $97$ instead of $12$. So after $96$ comes $0$ again. Now write down three bills. The first one has $12$ of one thing and $40$ of the other. That makes $12 \cdot 3 + 40 \cdot 5 = 236$, which is $42$ on the clock. Then change each total by a little:</p>
+<table class="steps">
+<thead><tr><th>bill</th><th>amounts</th><th>true total</th><th>mistake</th><th>published</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>12, 40</td><td>42</td><td>+1</td><td class="result">43</td></tr>
+<tr><td>2</td><td>7, 61</td><td>35</td><td>&minus;2</td><td class="result">33</td></tr>
+<tr><td>3</td><td>55, 9</td><td>16</td><td>+1</td><td class="result">17</td></tr>
+</tbody>
+</table>
+<p>The amounts and the published totals are for everyone. The prices and the mistakes are secret.</p>
+<p><b>With the true totals</b> two bills are enough. The method from school gives $3$ and $5$.</p>
+<p><b>With the published totals</b> the same method gives $34$ and $3$. The mistakes were only $1$ and $2$, but the answer is far off. The method multiplies the bills and subtracts them, and it does the same to the mistakes. On a clock a small mistake can end up anywhere.</p>
+<p>And you can't see that anything went wrong. $34$ looks as good as $3$.</p>
 
-<h3 id="hiding-a-message-in-the-high-bits">Hiding a Message in the High Bits</h3>
-<p>The public key is a list of $m$ samples $(A_j, b_j)$. To encrypt a message $\mu$ modulo a small $t$, combine
-the samples with random coefficients $x_j \in \{-1, 0, 1\}$, which gives another sample
-$(a, b) = (\sum x_j A_j, \sum x_j b_j)$ with error $\sum x_j e_j$, and add $\mu \Delta$ to $b$, where
-$\Delta = \lfloor q / t \rfloor$. Whoever knows $s$ computes the <em>phase</em> $b - \langle a, s \rangle
-= \mu \Delta + \text{error}$ and rounds it to the nearest multiple of $\Delta$.</p>
-<p>With $q = 97$ and $t = 4$, a slot is $24$ wide. The message $3$ becomes $72$, and an error of $2$ makes
-it $74$. $74 / 24$ is about $3.08$, which rounds to $3$. With an error of $13$ it would be $3.54$, and you
-would read $4$.</p>
-<p>To everyone else $(a, b)$ looks
-like a random sample, so it hides $\mu$. With the demo's parameters, $n = 256$, $q = 2^{26}$ and $t = 256$, a
-slot is $\Delta = 262{,}144$ wide and a fresh ciphertext's error has standard deviation about $60$.</p>
-<img src="img/phase.svg" alt="the residues modulo q split into eight slots, one per message; a fresh ciphertext's phase is a narrow bell in the middle of its slot, a sum of many is a wider bell, and too much noise spreads across slot boundaries so that rounding decodes the wrong message" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="hiding-a-message-in-the-high-bits">Locking a Number</h3>
+<p>Someone wants to send you a $3$. She has only the three published bills. The clock is cut into four parts, one for each of $0$, $1$, $2$ and $3$. Each part is $24$ wide, so the $3$ becomes $3 \cdot 24 = 72$.</p>
+<p>She picks a few bills at random, say the first and the third, and adds them. Then she adds the $72$ to the total:</p>
+<table class="steps">
+<thead><tr><th></th><th>amounts</th><th>total</th></tr></thead>
+<tbody>
+<tr><td>bill 1</td><td>12, 40</td><td>43</td></tr>
+<tr><td>bill 3</td><td>55, 9</td><td>17</td></tr>
+<tr><td>the message</td><td></td><td>72</td></tr>
+<tr><td>she sends</td><td class="result">67, 49</td><td class="result">132 = 35</td></tr>
+</tbody>
+</table>
+<p><b>You know the prices.</b> So you work out what $67$ and $49$ should cost. It is $67 \cdot 3 + 49 \cdot 5 = 446$, or $58$ on the clock. You take that away from $35$ and get $-23$, which is $74$. And $74 / 24 = 3.08$. Round it, and there is the $3$.</p>
+<p><b>The mistakes are still in there.</b> They make up the $2$ between $72$ and $74$. Rounding throws them away.</p>
+<p><b>Anyone else</b> sees one more bill with a strange total. Without the prices it looks like all the others.</p>
 
-<h3 id="adding-and-the-noise-budget">Adding and the Noise Budget</h3>
-<p>Ciphertexts add componentwise: $(a_1 + a_2, b_1 + b_2)$ has phase $(\mu_1 + \mu_2) \Delta + e_1 + e_2$, an
-encryption of $\mu_1 + \mu_2 \bmod t$. Multiplying a ciphertext by a small integer $k$ multiplies its message and its
-error by $k$. So the scheme computes the same linear functions as Paillier. The difference is the error. Independent
-errors add like a random walk, so a sum of $k$ fresh ciphertexts has an error about $\sqrt k$ times larger, and
-decryption fails once the error passes half a slot. In the demo's tests, sums of $1$, $16$ and $256$ ciphertexts
-had errors of root mean square $62$, $262$ and $914$, against a limit of $131{,}072$: room for a few hundred
-thousand additions. Scaling multiplies the error at once: by $1{,}001$, $2\%$ of the test's ciphertexts decrypted wrongly,
-and by $5{,}001$, $67\%$.</p>
-<p>Multiplying two ciphertexts is possible in the schemes built on this one, at the cost of multiplying their errors
-together, so a computation can only go a few multiplications deep. Gentry's 2009 breakthrough, <em>bootstrapping</em>,
-evaluates the decryption circuit itself homomorphically, on an encryption of the secret key, which produces a fresh
-ciphertext of the same message with a small error again. With it any computation can continue indefinitely, which made
-encryption <em>fully</em> homomorphic. It is slow, and practical systems pick parameters for the depth they need
-and bootstrap as rarely as possible.</p>
+<h3 id="how-wide-is-a-part">How Much Can Go Wrong</h3>
+<p>Rounding works as long as the mistake is less than half a part. Here that is $12$. With a mistake of $13$ you would have $85 / 24 = 3.54$, and you would read $4$ instead of $3$.</p>
+<img src="img/phase.svg" alt="the clock cut into eight parts, one per message; a freshly locked 3 lies in a narrow bell in the middle of its part, a sum of many is a wider bell, and too much noise spreads over the borders so that rounding gives the wrong message"/>
+<p>In practice there is far more room. The demo uses $256$ secret prices and a clock with $2^{26}$ numbers, about $67$ million. A part is $262{,}144$ wide, and the mistake in a locked number is about $60$.</p>
+
+<h3 id="adding-and-the-noise-budget">Adding Without Opening</h3>
+<p>Lock a $1$ with the first bill, and you send $(12, 40)$ and $43 + 24 = 67$. Lock a $2$ with the third bill, and you send $(55, 9)$ and $17 + 48 = 65$. Now add the two, place by place. You get $(67, 49)$ and $132$, which is $35$ on the clock. That is exactly the locked $3$ from above.</p>
+<p><b>So a stranger can add for you.</b> A server can count votes or add up salaries, and it never sees a single one. Only you can open the sum. <a href="../paillier/index.html">Paillier</a> can do that too, but a quantum computer would break it.</p>
+<p><b>The mistakes add up as well.</b> But some are positive and some negative, so they partly cancel. The demo's code measured how large they get:</p>
+<table class="steps">
+<thead><tr><th>locked numbers added</th><th>usual mistake</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>62</td></tr>
+<tr><td>16</td><td>262</td></tr>
+<tr><td>256</td><td>914</td></tr>
+<tr><td>the limit</td><td class="result">131,072</td></tr>
+</tbody>
+</table>
+<p>Sixteen times as many numbers make it only four times as large. So there is room for about $300{,}000$ of them.</p>
+<p><b>Multiplying is worse.</b> If you multiply a locked number by $1{,}001$, the mistake becomes $1{,}001$ times as large. In the test, $2\%$ came out wrong. With $5{,}001$ it was $67\%$.</p>
+
+<h3 id="computing-anything">Computing Anything</h3>
+<p>If you can add and multiply locked numbers, you can compute anything with them. You can also multiply two locked numbers with each other, but then the mistakes grow so fast that you have to stop after a few steps.</p>
+<p>In 2009 Craig Gentry found a way out. You lock the key itself and give that to the server. The server then runs the whole unlocking on locked data. Out comes the same number, still locked, but with a small mistake again. This is called bootstrapping. With it you can go on for ever.</p>
+<p>It is slow, so people do it as rarely as they can. The best-known systems are called BFV, BGV and CKKS.</p>
+
+<h3 id="in-general">In General</h3>
+<p>The secret is a list $s$ of $n$ small numbers. A bill is a random list $a$ with the total $b = \langle a, s \rangle + e \bmod q$. Here $\langle a, s \rangle$ is the sum of amount times price, and $e$ is the small mistake. To find $s$ from many such bills is the problem that is called learning with errors. A message $m$ is added as $m \Delta$, where $\Delta$ is the width of a part.</p>
+<p><b>How sure are we that it is hard?</b> All known ways take time that doubles with every few extra prices, on quantum computers too. And Regev proved something stronger. If you could do it for random bills, you could also solve the hardest cases of some old problems about grids of points, which people have tried for a long time.</p>
+<p><b>It has a price in size.</b> One byte becomes a list of $257$ numbers, about $835$ bytes. ML-KEM is cleverer and locks a $32$-byte key in about $1{,}100$ bytes. That is still many times more than Diffie-Hellman needs.</p>
+<p><b>Don't write your own for real use.</b> The demo is for learning. Real code must also take the same time for every key, or someone can read the key from the clock on the wall.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>keygen(n, q, m) {
-  s <- n random entries in {-1, 0, 1}
-  for j in 1..m: A_j <- uniform in Z_q^n; b_j <- &lt;A_j, s&gt; + small error mod q
-  return secret s, public (A, b)
+<pre><code>make_key() {
+  s <- n random numbers from -1, 0, 1       # secret
+  for j in 1..m {
+    A[j] <- n random numbers from 0 to q - 1
+    b[j] <- sum of A[j] * s, plus a small mistake
+  }
+  publish A and b
 }
-encrypt((A, b), mu) {                # mu modulo t, Delta = floor(q / t)
-  x_j <- random in {-1, 0, 1} for each j
-  return (sum x_j * A_j, sum x_j * b_j + mu * Delta) mod q
+
+lock(message) {
+  for each j: x[j] <- random from -1, 0, 1
+  a <- sum of x[j] * A[j]
+  t <- sum of x[j] * b[j]
+  return a, t + message * width
 }
-decrypt(s, (a, b)) = round((b - &lt;a, s&gt; mod q) / Delta) mod t
-add((a1, b1), (a2, b2)) = (a1 + a2, b1 + b2) mod q
+
+unlock(a, t) {
+  return round((t - sum of a * s) / width)
+}
+
+add((a1, t1), (a2, t2)) {
+  return a1 + a2, t1 + t2
+}
+# all of it on a clock with q numbers
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Each button encrypts numbers modulo $256$ under a fresh key with $n = 256$ and $q = 2^{26}$, adds the
-ciphertexts, and decrypts the sum. The bar shows how much of the noise budget, half a slot, the sum's error uses.
-Scaling by a large constant uses it up, and the scale buttons count how often that breaks decryption.</p>
+<p>Each button locks numbers from $0$ to $255$, adds them while they are locked, and opens the sum. The bar shows how much of the room is used up. If you multiply by a large number, the bar gets full and the answers go wrong.</p>
 '''
 demo_js = ESC + r'''
 
@@ -105,8 +128,8 @@ function lwScale(f) {
 '''
 demo_html = r'''
 <div id="demo">
-  Add <button onClick="lwSum(2)">2</button> <button onClick="lwSum(100)">100</button> <button onClick="lwSum(1000)">1,000</button> encrypted numbers;
-  scale one by <button onClick="lwScale(3)">3</button> <button onClick="lwScale(1001)">1,001</button> <button onClick="lwScale(5001)">5,001</button> <button onClick="lwScale(20001)">20,001</button>
+  Add <button onClick="lwSum(2)">2</button> <button onClick="lwSum(100)">100</button> <button onClick="lwSum(1000)">1,000</button> locked numbers;
+  multiply one by <button onClick="lwScale(3)">3</button> <button onClick="lwScale(1001)">1,001</button> <button onClick="lwScale(5001)">5,001</button> <button onClick="lwScale(20001)">20,001</button>
   <button onClick="lwInit(); lwSum(100)">New key</button>
   <div id="lwout"></div>
 </div>'''

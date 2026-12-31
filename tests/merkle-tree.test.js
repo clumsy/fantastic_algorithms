@@ -1,6 +1,8 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's four fingerprints of two digits, and a wrong piece
+    const join = (a, b) => (a * 31 + b) % 100; ok(join(12, 47) === 19 && join(33, 80) === 3 && join(19, 3) === 92 && join(34, 80) === 34 && join(19, 34) === 23 && 20 * 32 === 640, 'four pieces');
     const bytes = n => Uint8Array.from({ length: n }, () => R(256));
     const fromHex = h => Uint8Array.from(h.match(/../g) || [], x => parseInt(x, 16));
     // Certificate Transparency's reference inputs and roots (from the RFC 6962 reference test data)

@@ -3,134 +3,97 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>In the 1920s Otakar Borůvka was asked how to bring electricity to the
-towns of Moravia with as little cable as possible. Every town must be
-connected, and a loop would be a waste. His answer: every town picks the
-shortest line to another town, and then every connected group does the
-same.</p>
-<p>This post describes three algorithms for the minimum spanning tree of a
-weighted undirected graph. A spanning tree is a set of $V - 1$ edges that
-connects all $V$ vertices without a cycle. The minimum one has the smallest total
-weight: the cheapest way to wire up every house, pipe every
-field, or link every city.</p>
-<p>Kruskal (1956) sorts the edges and takes each one
-that does not close a cycle. Prim (1957, and Jarník in 1930) grows a single
-tree from one vertex. Borůvka (1926), the oldest of the three, lets every
-fragment grab its cheapest edge at once. All three run in $O(E \log V)$, and all
-three are greedy. Greedy algorithms are usually wrong, but here one short
-argument, the cut property, shows every one of them is right. The same trees
-give single-linkage clustering, a factor-2 approximation for the metric
-travelling salesman, and, with random weights, the contractions of
-<a href="../karger-min-cut/index.html">Karger's Min Cut</a>.</p>
-<p>I like the topic
-because the three algorithms look so different and one argument covers them all.</p>
+<p>In the 1920s Otakar Borůvka was asked how to bring electricity to the towns of Moravia with as little cable as possible. Every town must be connected, and a loop would be a
+waste. His answer: every town picks the shortest line to another town, and then every connected group does the same.</p>
+<p>The same question comes up with water pipes and computer networks. It also comes up where nobody lays a cable, for example when you want to sort customers or photos into
+groups of similar ones.</p>
+<p>Robert Prim and Joseph Kruskal found two other answers in the 1950s. All three always take what is cheapest at the moment. Usually that is a mistake, but here it isn't.</p>
+<p>I like it because the three look so different, and one argument is enough for all of them.</p>
 
-<h3 id="the-cut-property">The Cut Property</h3>
-<p>Split the vertices into two non-empty sides, any way at all. This is a cut, and the
-edges with one end on each side cross it. <em>The cut property</em>: a
-lightest crossing edge belongs to some minimum spanning tree.</p>
-<p>Proof: take a
-minimum tree $T$ without that edge $e$. Adding $e$ to $T$ makes a cycle,
-and the cycle crosses the cut once on $e$ and must cross back on some other
-edge $f$ of $T$. Swapping $f$ for $e$ gives another spanning tree, and it is no
-heavier, because $e$ was a lightest crossing edge. So some minimum tree uses $e$.</p>
-<img src="img/cut.svg" alt="a weighted graph on seven vertices a to g with its minimum spanning tree of weight 38 in red; the shaded side a, d, g of a cut has five crossing edges, of which the lightest, ab with weight 7, is drawn thick and is in the tree; on the right Kruskal's list of edges by weight marks each as taken or skipped because its ends are already connected" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>The mirror statement is the <em>cycle property</em>: a heaviest edge on any
-cycle, if strictly heaviest, is in no minimum tree, because every tree using it could swap it for
-another edge of the cycle. Each algorithm below adds edges that the cut property
-says are safe. Kruskal's cut separates the two fragments an edge joins. Prim's cut separates
-the tree so far from everything else. Borůvka's cut separates each fragment from the rest.</p>
-<p>If all weights are distinct, the minimum tree is unique, since every
-"some minimum tree" above becomes "every minimum tree". With ties there can be
-several, all of the same weight. Breaking ties by edge index, as the code here does,
-makes the three algorithms return the same tree.</p>
+<h3 id="seven-villages">Seven Villages</h3>
+<p>Seven villages need electricity. These cables are possible, and the numbers are their lengths. Go through them from the shortest to the longest, and lay each one unless its two villages are connected
+already:</p>
+<table class="steps">
+<thead><tr><th>cable</th><th>length</th><th></th></tr></thead>
+<tbody>
+<tr><td>a d</td><td>5</td><td>lay it</td></tr>
+<tr><td>c e</td><td>5</td><td>lay it</td></tr>
+<tr><td>d g</td><td>6</td><td>lay it</td></tr>
+<tr><td>a b</td><td>7</td><td>lay it</td></tr>
+<tr><td>b e</td><td>7</td><td>lay it</td></tr>
+<tr><td>b c</td><td>8</td><td>connected through e</td></tr>
+<tr><td>e f</td><td>8</td><td>lay it</td></tr>
+<tr><td></td><td class="result">38</td><td></td></tr>
+</tbody>
+</table>
+<p>After six cables all seven villages are connected, and you can stop:</p>
+<img src="img/tree.svg" alt="seven villages a to g and twelve possible cables with their lengths; the six cables of the cheapest net, a d 5, c e 5, d g 6, a b 7, b e 7 and e f 8, are red and are 38 long together" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>This is Kruskal's algorithm. The result is called a minimum spanning tree. To know at once whether two villages are connected, use <a href="../union-find/index.html">Union-Find</a>.</p>
 
-<h3 id="three-algorithms">Three Algorithms</h3>
+<h3 id="the-cut-property">Why Is That the Cheapest?</h3>
+<p>Divide the villages into two groups, any way you like, for example $a, d, g$ and the rest. Five cables lead from one group to the other. The shortest is $ab$ with $7$:</p>
+<img src="img/cut.svg" alt="the same villages with a, d and g on a blue area; five cables cross its border, a b 7, b d 9, d e 15, e g 9 and f g 11, and the shortest, a b, is thick and red" style="display: block; width: 75%; margin: 2em auto;"/>
+<p><b>It can always be in the cheapest net.</b> Suppose somebody has a net without it. Some other cable must connect the two groups there, say $bd$. Lay $ab$ as well and take $bd$ away. All the villages are still
+connected, and the net has become cheaper.</p>
+<p><b>That is all you need.</b> When Kruskal takes a cable, look at the group at one end of it and at everything else. Every shorter cable has been looked at before, so this is the shortest one that leads
+out. So it is a right one. This is the cut property.</p>
+
+<h3 id="three-algorithms">Two Other Ways</h3>
+<p><b>Grow from one village.</b> Start in $a$ and always take the shortest cable that leads out of what you have. That is $ad$, $dg$, $ab$, $be$, $ec$ and $ef$. The net is the same, only the order is another
+one. This is Prim's algorithm. It works like <a href="../dijkstra/index.html">Dijkstra's Algorithm</a>, but it takes the village that is nearest to the net and not the one nearest to the start.</p>
+<p><b>Let everybody choose at once.</b> Each village takes its shortest cable. After that there are only two groups, $a, b, d, g$ and $c, e, f$. Then each group takes its shortest cable, and it is the same one
+for both, $be$. This is Borůvka's algorithm. In every round the number of groups falls to half or less. It took $7$ rounds for $20{,}000$ villages.</p>
+<p><b>Which one to take?</b> Kruskal is the shortest to write, and it is good when the cables are sorted already. Prim is good when nearly every village can be connected to every other. Borůvka is good when many computers
+work together, because all the groups can choose at the same time. The first two take $O(E \log V)$ for $E$ cables and $V$ villages, and so does the third.</p>
+<p><b>Be careful when two are equally long.</b> If every group chooses for itself, two of them might take different cables and make a loop. So agree on an order for equal ones, such as their place in the list.</p>
+
+<h3 id="variants">What Else You Can Do with It</h3>
+<p>The tree is useful for more than cables:</p>
 <ul>
-<li><em>Kruskal</em> sorts the edges by weight and takes each edge whose ends
-are not yet connected. A <a href="../union-find/index.html">Union-Find</a>
-structure answers "already connected?" in near-constant time, so sorting
-dominates: $O(E \log E)$. It can stop once it has $V - 1$ edges. On the
-$100{,}000$-edge test graph it stopped after $86{,}617$ edges. Edges that come
-already sorted, or with small integer weights, make it nearly linear.</li>
-<li><em>Prim</em> starts at any vertex and repeatedly takes the lightest edge
-leaving the tree. It is the loop of <a href="../dijkstra/index.html">Dijkstra's Algorithm</a>
-with the edge weight as the key in place of the distance from the source. With <a href="../binary-heap/index.html">Binary Heaps</a> holding the candidate edges
-it runs in $O(E \log V)$. The code here uses lazy deletion: edges whose ends
-are both in the tree are discarded when popped. On a dense graph, an array of
-"cheapest edge to each outside vertex" scanned in full each step gives $O(V^2)$, the
-best possible when $E \approx V^2$.</li>
-<li><em>Borůvka</em> works in rounds. Every fragment, starting with single
-vertices, finds its lightest outgoing edge, and all of these edges are added at
-once. Each round at least halves the number of fragments, so there are at most
-$\log_2 V$ rounds of $O(E)$ work. On $20{,}000$ vertices it needed $7$
-rounds, far fewer than the bound of $15$. Each round is a scan of all the edges, so it splits across
-threads or machines, which is why parallel and external-memory MST codes start
-from it. It is also the basis of the fastest known algorithms: Karger, Klein and Tarjan
-mix Borůvka rounds with random sampling for expected $O(E)$ time.</li>
+<li><b>Find groups.</b> Stop Kruskal earlier. If you stop with three groups left, you have divided everything into three clusters, and the gaps between them are as wide as possible.</li>
+<li><b>Plan a round trip.</b> Walk around the tree and leave out the towns where you have been. If the direct way is never longer than a detour, this trip is at most twice as long as the best
+one.</li>
+<li><b>Avoid the narrow bridge.</b> Take the longest cables first instead of the shortest. Then on the way between any two places the weakest part is as strong as it can be.</li>
+<li><b>Have a plan B.</b> The second cheapest net differs in a single cable. Try every cable that isn't in the net. It makes a loop, and there you take out the longest one. For the villages it is $39$.</li>
 </ul>
-<p>Borůvka needs tie-breaking to be safe. With two equal edges, two fragments
-could each pick a different one and close a cycle, and comparing equal weights by edge index
-prevents this.</p>
 
-<h3 id="variants">Variants</h3>
-<ul>
-<li><em>Maximum spanning tree</em>: negate the weights, or sort the other way.
-The maximum tree's path between two vertices has the widest bottleneck of any
-path, which answers widest-path queries for all pairs at once.</li>
-<li><em>Minimum spanning forest</em>: on a disconnected graph all three
-algorithms return a minimum tree per component, as the code here does.</li>
-<li><em>Second-best tree</em>: the second-lightest spanning tree differs from
-a minimum one by a single swap. For each non-tree edge $(u, v)$, adding it and
-removing the heaviest tree edge on the tree path from $u$ to $v$ is a candidate.
-The best candidate wins. Walking the tree from every vertex gives the path maxima in $O(V^2)$.
-Binary lifting, as in
-<a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a>,
-with the heaviest edge stored next to each jump, gives them in
-$O(\log V)$ per edge.</li>
-<li><em>Clustering</em>: run Kruskal and stop when $k$ fragments remain. The
-result is single-linkage clustering, which maximises the smallest gap
-between clusters.</li>
-<li><em>Euclidean MST</em>: for points in the plane, the minimum tree of the
-complete graph uses only edges of the
-<a href="../delaunay/index.html">Delaunay Triangulation</a>, at most $3n$
-of them, so $O(n \log n)$ in total.</li>
-<li><em>Travelling salesman</em>: for distances that obey the triangle
-inequality, walking around the minimum tree and skipping repeated cities gives
-a tour at most twice the optimum. Removing one edge from the optimal tour leaves a
-spanning tree, so the tree is no longer than the tour.</li>
-</ul>
-<p>The demo's code was checked on $1{,}500$ random multigraphs with ties and loops,
-some disconnected. Kruskal, Prim and Borůvka returned the same tree, of the weight that
-brute force over all edge subsets found. The second-best tree matched brute
-force as well.</p>
+<h3 id="what-it-is-not">What It Isn't</h3>
+<p><b>It doesn't give you short ways.</b> From $c$ to $b$ you go through $e$ now, which is $12$, though the direct cable has $8$. For short ways take Dijkstra's algorithm.</p>
+<p><b>It isn't safe.</b> If one cable breaks, the net falls into two parts. For safety you need loops.</p>
+<p><b>You may not build new junctions.</b> For three towns in a triangle it can be cheaper to put a junction in the middle. Finding the best junctions is a much harder problem.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>kruskal(V, E) {
-  sort E by weight
-  for (u, v, w) in E
-    if union(u, v)                    # false when u and v are already connected
-      tree.add((u, v, w))
-}
-prim(V, E, s) {
-  in_tree[s] <- true; push the edges of s on a heap
-  while heap not empty {
-    (u, v, w) <- pop the lightest
-    if in_tree[v] continue            # both ends inside: stale
-    in_tree[v] <- true; tree.add((u, v, w)); push the edges of v
+<pre><code>kruskal(cables) {
+  for (u, v) in cables, from the shortest on {
+    if u and v are not connected yet {
+      lay (u, v)
+      connect u and v          # union-find
+    }
   }
 }
-boruvka(V, E) {
-  repeat until no edge is added
-    for each fragment, best[fragment] <- its lightest outgoing edge
-    add every best edge (union-find skips duplicates)
+
+prim(start) {
+  net <- {start}
+  H <- heap with the cables of start
+  while H is not empty {
+    (u, v) <- the shortest of H
+    if v is in net already: continue
+    lay (u, v)
+    add v to net, and its cables to H
+  }
+}
+
+boruvka() {
+  repeat until one group is left {
+    each group finds its shortest cable to outside
+    lay all of these
+  }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit a weighted undirected graph and step through each
-algorithm: red edges are in the tree, a dashed orange edge was just skipped
-because it would close a cycle.</p>
+<p>These are the seven villages. Step through each of the three ways. Red cables are laid, and a dashed orange one was left out because
+its villages are connected already.</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
@@ -139,7 +102,7 @@ function msEvents(alg) {                 // each event: { take: [edge indices], 
     const { names, E } = msG, n = names.length, ev = [], nm = v => escapeHtml(names[v]), en = i => nm(E[i][0]) + nm(E[i][1]) + ' ' + E[i][2];
     if (alg === 'kruskal') {
         const d = makeDSU(n), order = E.map((_, i) => i).sort((i, j) => E[i][2] - E[j][2] || i - j);
-        for (const i of order) ev.push(d.union(E[i][0], E[i][1]) ? { take: [i], skip: -1, note: 'take ' + en(i) + ', the lightest edge left' } : { take: [], skip: i, note: 'skip ' + en(i) + ': its ends are already connected' });
+        for (const i of order) ev.push(d.union(E[i][0], E[i][1]) ? { take: [i], skip: -1, note: 'take ' + en(i) + ', the shortest that is left' } : { take: [], skip: i, note: 'skip ' + en(i) + ': its two villages are connected already' });
     } else if (alg === 'prim') {
         const inT = new Uint8Array(n);
         for (let s = 0; s < n; s++) {
@@ -148,7 +111,7 @@ function msEvents(alg) {                 // each event: { take: [edge indices], 
                 let b = -1; E.forEach(([u, v], i) => { if (inT[u] !== inT[v] && (b < 0 || edgeLess(E, i, b))) b = i; });
                 if (b < 0) break;
                 const x = inT[E[b][0]] ? E[b][1] : E[b][0]; inT[x] = 1;
-                ev.push({ take: [b], skip: -1, note: 'take ' + en(b) + ', the lightest edge leaving the tree grown from ' + nm(s) });
+                ev.push({ take: [b], skip: -1, note: 'take ' + en(b) + ', the shortest that leads out of the net of ' + nm(s) });
             }
         }
     } else {
@@ -158,14 +121,14 @@ function msEvents(alg) {                 // each event: { take: [edge indices], 
             E.forEach(([u, v], i) => { const a = d.find(u), b = d.find(v); if (a === b) return; for (const c of [a, b]) if (!best.has(c) || edgeLess(E, i, best.get(c))) best.set(c, i); });
             const take = [...new Set(best.values())].filter(i => d.union(E[i][0], E[i][1]));
             if (!take.length) break;
-            ev.push({ take, skip: -1, note: 'round ' + (++round) + ': every fragment takes its lightest outgoing edge, ' + take.map(en).join(', ') });
+            ev.push({ take, skip: -1, note: 'round ' + (++round) + ': every group takes its shortest cable, ' + take.map(en).join(', ') });
         }
     }
     return ev;
 }
 function msRun(alg) {
     const { names, E } = gdParse(document.getElementById('msedges').value, true), out = document.getElementById('msout');
-    if (!names.length || E.some(e => !isFinite(e[2]))) { out.textContent = 'Edges as "u v weight", separated by commas.'; return; }
+    if (!names.length || E.some(e => !isFinite(e[2]))) { out.textContent = 'Write cables as "a b length", with commas between them.'; return; }
     msG = { names, E }; msAlg = alg || msAlg; msEv = msEvents(msAlg); msK = 0; msDraw();
 }
 function msStep(d) { if (!msG) return; msK = Math.max(0, Math.min(msEv.length, msK + d)); msDraw(); }
@@ -174,8 +137,8 @@ function msDraw() {
     for (let k = 0; k < msK; k++) msEv[k].take.forEach(i => taken.add(i));
     const skip = last ? last.skip : -1, w = [...taken].reduce((s, i) => s + E[i][2], 0), done = msK === msEv.length, r = kruskal(n, E);
     const label = { kruskal: 'Kruskal', prim: 'Prim', boruvka: 'Borůvka' }[msAlg];
-    let msg = label + ', step ' + msK + ' of ' + msEv.length + ': ' + (last ? last.note : 'nothing taken yet') + '. Weight so far ' + w + '.';
-    if (done) { const sb = n > 1 && r.components === 1 ? secondBest(n, E) : Infinity; msg += ' Done: ' + (r.components === 1 ? 'minimum spanning tree' : 'minimum spanning forest of ' + r.components + ' components') + ', weight ' + r.weight + (isFinite(sb) ? '; the second-best spanning tree weighs ' + sb : '') + '.'; }
+    let msg = label + ', step ' + msK + ' of ' + msEv.length + ': ' + (last ? last.note : 'nothing laid yet') + '. So far it is ' + w + ' long.';
+    if (done) { const sb = n > 1 && r.components === 1 ? secondBest(n, E) : Infinity; msg += ' Done' + (r.components === 1 ? '' : ', but there are ' + r.components + ' parts that no cable connects') + '.' + (isFinite(sb) ? ' The second cheapest net is ' + sb + ' long.' : ''); }
     document.getElementById('msout').innerHTML = gdDraw(names, E, { edgeLabel: i => E[i][2], edgeColor: i => taken.has(i) ? 'red' : i === skip ? 'darkorange' : 'gray', edgeDash: i => i === skip }) + '<p>' + msg + '</p>';
 }
 '''

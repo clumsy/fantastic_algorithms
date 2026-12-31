@@ -7,15 +7,15 @@ graph g {
   { rank=same; e f; }
   { rank=same; g; }
   { rank=same; h; }
-  s [xlabel=<<font point-size="10" color="gray">0</font>>, color=red, fontcolor=red, penwidth=2];
-  a [xlabel=<<font point-size="10" color="gray">1</font>>];
-  b [xlabel=<<font point-size="10" color="gray">1</font>>];
-  c [xlabel=<<font point-size="10" color="gray">2</font>>];
-  d [xlabel=<<font point-size="10" color="gray">2</font>>];
-  e [xlabel=<<font point-size="10" color="gray">3</font>>];
-  f [xlabel=<<font point-size="10" color="gray">3</font>>];
-  g [xlabel=<<font point-size="10" color="gray">4</font>>];
-  h [xlabel=<<font point-size="10" color="gray">5</font>>];
+  s [xlabel=<<font point-size="17" color="blue">0</font>>, color=red, fontcolor=red, penwidth=2];
+  a [xlabel=<<font point-size="17" color="blue">1</font>>];
+  b [xlabel=<<font point-size="17" color="blue">1</font>>];
+  c [xlabel=<<font point-size="17" color="blue">2</font>>];
+  d [xlabel=<<font point-size="17" color="blue">2</font>>];
+  e [xlabel=<<font point-size="17" color="blue">3</font>>];
+  f [xlabel=<<font point-size="17" color="blue">3</font>>];
+  g [xlabel=<<font point-size="17" color="blue">4</font>>];
+  h [xlabel=<<font point-size="17" color="blue">5</font>>];
   s -- a;
   s -- b;
   a -- c;

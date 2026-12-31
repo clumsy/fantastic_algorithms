@@ -2,6 +2,11 @@
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
     let queries = 0;
+    // the post's week in the shop, the hotel, the days that add up to ten, and the square of the table
+    const week = [3, 5, 2, 6, 4, 7], T = C.prefixSums(week);
+    ok(T.join() === '0,3,8,10,16,20,27' && C.rangeSum(T, 1, 5) === 17 && C.rangeSum(T, 2, 5) === 12 && C.countSubarraysWithSum(week, 10) === 2, 'the shop');
+    ok(C.applyRangeAdds(8, [[1, 4, 5], [3, 7, 2]]).join() === '0,5,5,7,2,2,2,0', 'the hotel');
+    ok(C.rectSum(C.prefixSums2D([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), 1, 1, 3, 3) === 28, 'the square');
     for (let t = 0; t < 300; t++) {
         const n = R(80), a = Array.from({ length: n }, () => R(41) - 20), P = C.prefixSums(a);
         for (let q = 0; q < 50; q++) {

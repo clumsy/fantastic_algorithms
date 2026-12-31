@@ -34,21 +34,19 @@ def slope(P, lo=2, hi=100):
     return -sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / sum((a - mx) ** 2 for a in xs)
 rnd = random.Random(11)
 rows = [("white", 0, "#555555"), ("pink", 1, "#d0457a"), ("brown", 2, "#8b5a2b"), ("violet", -2, "#7a3db8")]
-s = SVG(740, 4 * 90 + 50)
+s = SVG(500, 4 * 86 + 34)
 for r, (name, beta, col) in enumerate(rows):
     x = synth(8192, beta, rnd); P = spectrum(x); b = slope(P)
     assert abs(b - beta) < 0.25, (name, b)
-    y0 = 20 + r * 90
-    s.text(20, y0 + 40, name, size=13, anchor="start", color=col)
-    s.text(20, y0 + 56, f"β = {beta}", size=11, anchor="start", color="gray")
+    y0 = 6 + r * 86
+    s.text(6, y0 + 44, name, size=17, anchor="start", color=col)
     seg = x[:512]; lo, hi = min(seg), max(seg)
-    s.path("M" + " L".join(f"{90 + 300 * t / 511:.1f},{y0 + 70 - 60 * (v - lo) / (hi - lo):.1f}" for t, v in enumerate(seg)), color=col, arrow=False)
+    s.path("M" + " L".join(f"{62 + 254 * t / 511:.1f},{y0 + 70 - 60 * (v - lo) / (hi - lo):.1f}" for t, v in enumerate(seg)), color=col, arrow=False)
     lp = {f: math.log10(P[f]) for f in range(2, 129)}; mid = sum(lp.values()) / len(lp)
-    X1 = 440; DEC = 13                             # the same scale in every row: 13 pixels per factor of ten in power
-    s.rect(X1, y0 + 6, 200, 68, stroke="#dddddd")
-    s.path("M" + " L".join(f"{X1 + 200 * (math.log10(f) - math.log10(2)) / (math.log10(128) - math.log10(2)):.1f},{y0 + 40 - DEC * (lp[f] - mid):.1f}" for f in range(2, 129)), color=col, arrow=False)
-    s.text(X1 + 206, y0 + 44, f"slope {-b:.2f}", size=11, color="gray", anchor="start")
-s.text(240, 4 * 90 + 32, "512 samples", size=11, color="gray")
-s.text(540, 4 * 90 + 32, "power against frequency, log-log, same scale", size=11, color="gray")
+    X1, W1, DEC = 334, 160, 13                     # the same scale in every row: 13 pixels per factor of ten in power
+    s.rect(X1, y0 + 6, W1, 68, stroke="#dddddd")
+    s.path("M" + " L".join(f"{X1 + W1 * (math.log10(f) - math.log10(2)) / (math.log10(128) - math.log10(2)):.1f},{y0 + 40 - DEC * (lp[f] - mid):.1f}" for f in range(2, 129)), color=col, arrow=False, sw=1.6)
+s.text(190, 4 * 86 + 24, "the signal", size=16, color="gray")
+s.text(414, 4 * 86 + 24, "power, slow to fast", size=16, color="gray")
 s.save("img/colours.svg")
 print("ok")

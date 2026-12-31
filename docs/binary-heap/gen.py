@@ -1,52 +1,55 @@
-"""A binary min-heap of 10 keys drawn as a tree and as the array it is stored in, with the sift-up path of a new
-key 3 marked: it starts at index 10, compares with its parents at 4, 1 and 0, and stops below the root."""
-import sys
+"""climb: the 1 comes in below 2, 4 and 7 and climbs to the top. leave: the 1 is called in, the last one, 7, goes to the top and
+sinks. promotion: a larger heap as a company in which everybody outranks the two people below."""
+import math, sys
 sys.path.insert(0, "../tools")
-import svg
-from svg import SVG
-svg.COLORS["green"] = "#2a8a2a"
+from svg import SVG, Plain
 
-a = [1, 4, 2, 7, 5, 6, 9, 8, 10, 12]
-x = 3
-b = a + [x]
-path, i = [], len(b) - 1
-while i > 0 and b[(i - 1) // 2] > b[i]:
-    p = (i - 1) // 2; path.append((i, p)); b[i], b[p] = b[p], b[i]; i = p
-assert b[0] == 1 and i == 1, (b, i)
-assert all(b[j] >= b[(j - 1) // 2] for j in range(1, len(b)))
-n = len(a) + 1
-def pos(j):
-    d = (j + 1).bit_length() - 1; k = j + 1 - (1 << d)
-    return 30 + (k + 0.5) * 520 / (1 << d), 30 + d * 62
-s = SVG(600, 330)
-moved = {len(a)} | {p for _, p in path}
-for j in range(1, n):
-    (x1, y1), (x2, y2) = pos((j - 1) // 2), pos(j)
-    on = any(j == c for c, _ in path)
-    s.line(x1, y1 + 16, x2, y2 - 16, color="red" if on else "black", arrow=False, sw=2 if on else 1)
-for j in range(n):
-    cx, cy = pos(j)
-    new = j == len(a)
-    s.circle(cx, cy, 16, stroke="red" if j in moved else "black", sw=2 if j in moved else 1, dash=new)
-    s.text(cx, cy + 5, a[j] if j < len(a) else x, size=14, color="red" if new else "black")
-    s.text(cx + 20, cy - 12, j, size=10, color="gray", anchor="start")
-# the array
-C = 40
-for j in range(n):
-    X = 80 + j * C
-    s.rect(X, 270, C - 2, 28, stroke="red" if j in moved else "#bbbbbb", fill="none", sw=2 if j in moved else 1, dash=j == len(a))
-    s.text(X + C / 2 - 1, 289, a[j] if j < len(a) else x, size=13, color="red" if j == len(a) else "black")
-    s.text(X + C / 2 - 1, 314, j, size=10, color="gray")
-for c, p in path:
-    s.path(f"M{80 + c * C + C / 2 - 1},268 C{80 + c * C + C / 2},245 {80 + p * C + C / 2},245 {80 + p * C + C / 2 - 1},268", color="red")
-s.text(60, 289, "a:", size=13, color="gray", anchor="end")
-print(path, b)
-s.save("img/siftup.svg")
+
+def climbing(a):
+    """the row after each exchange, and where the climber is"""
+    out, i = [(a[:], len(a) - 1)], len(a) - 1
+    while i and a[(i - 1) // 2] > a[i]:
+        p = (i - 1) // 2; a[i], a[p] = a[p], a[i]; i = p; out.append((a[:], i))
+    return out
+
+
+def sinking(a):
+    out, i = [(a[:], 0)], 0
+    while 2 * i + 1 < len(a):
+        c = min((j for j in (2 * i + 1, 2 * i + 2) if j < len(a)), key=lambda j: a[j])
+        if a[c] >= a[i]: break
+        a[i], a[c] = a[c], a[i]; i = c; out.append((a[:], i))
+    return out
+
+
+def trees(states, words, name):
+    W, s = 184, SVG(560, 206)
+    for k, ((a, at), word) in enumerate(zip(states, words)):
+        def pos(i):
+            d = (i + 1).bit_length() - 1; w = 164 / 2 ** d
+            return 6 + k * W + w * (i + 1 - 2 ** d + 0.5), 26 + d * 58
+        for i in range(1, len(a)):
+            (x1, y1), (x2, y2) = pos((i - 1) // 2), pos(i); L = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / L * 18, (y2 - y1) / L * 18
+            s.line(x1 + ux, y1 + uy, x2 - ux, y2 - uy, color="#999999", arrow=False, sw=1.3)
+        for i, v in enumerate(a):
+            x, y = pos(i)
+            s.circle(x, y, 18, stroke="red" if i == at else "black", fill="#ffdede" if i == at else "white", sw=2.2 if i == at else 1.4)
+            s.text(x, y + 6, Plain(str(v)), size=19, color="red" if i == at else "black")
+        s.text(6 + k * W + 82, 196, Plain(word), size=17, color="gray")
+        if k: s.line(k * W - 14, 84, k * W + 8, 84, color="gray", sw=1.6)
+    s.save(f"img/{name}.svg")
+
+
+up = climbing([2, 4, 7, 1]); assert [r for r, _ in up] == [[2, 4, 7, 1], [2, 1, 7, 4], [1, 2, 7, 4]]
+trees(up, ["1 comes in", "past the 4", "past the 2"], "climb")
+down = sinking([7, 2, 6, 4, 5]); assert [r for r, _ in down] == [[7, 2, 6, 4, 5], [2, 7, 6, 4, 5], [2, 4, 6, 7, 5]]
+trees(down, ["7 goes to the top", "2 moves up", "4 moves up"], "leave")
 
 # promotions: the heap as an organisation in which every boss outranks (is smaller than) their staff. When the top
 # leaves, the better of the two deputies steps up, then the better of that deputy's staff, down to the bottom; the
 # last-hired person (the last array item) fills the one desk left empty.
-h = a[:]                                   # the heap of the figure above, before the insert
+a = [1, 4, 2, 7, 5, 6, 9, 8, 10, 12]
+h = a[:]
 hole, moves = 0, []
 while 2 * hole + 1 < len(h):
     c = 2 * hole + 1
@@ -59,7 +62,6 @@ h = h[:last]
 # the result is a heap holding the original keys but the minimum
 assert all(h[(i - 1) // 2] <= h[i] for i in range(1, len(h))) and sorted(h) == sorted(a)[1:]
 assert [a[c] for c, _ in moves] == [2, 6]
-import math
 p = SVG(640, 270)
 def tp(i, n=len(a)):
     d = int(math.log2(i + 1)); j = i - (2 ** d - 1); w = 600 / 2 ** d

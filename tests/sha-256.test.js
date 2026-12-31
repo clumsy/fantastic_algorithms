@@ -3,6 +3,12 @@ const crypto = require('crypto');
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
     const bytes = n => Buffer.from(Array.from({ length: n }, () => R(256)));   // seeded, so runs repeat
+    // the post's tiny hash, and how fast "hello" and "hallo" drift apart in the real one
+    const tiny = w => { const s = [1]; for (const ch of w) s.push((s[s.length - 1] * 31 + ch.charCodeAt(0) - 96) % 1000); return s.slice(1).join(); };
+    ok(tiny('hello') === '39,214,646,38,193' && tiny('hallo').endsWith(',29') && tiny('boo').endsWith(',193'), 'the tiny hash');
+    const stir = w => { const t = []; C.sha256Compress(C.SHA256_H0.slice(), C.sha256Pad(C.utf8(w))[0], t); return t; }, one = stir('hello'), two = stir('hallo');
+    const apart = [1, 2, 3, 4, 5, 6, 12, 64].map(r => one[r - 1].reduce((s, x, i) => s + ((x ^ two[r - 1][i]) >>> 0).toString(2).replace(/0/g, '').length, 0));
+    ok(apart.join() === '2,16,48,73,95,116,129,116', 'how fast it spreads ' + apart);
     // FIPS 180-4 / NIST examples
     ok(C.sha256Hex('abc') === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'abc');
     ok(C.sha256Hex('') === 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'empty');

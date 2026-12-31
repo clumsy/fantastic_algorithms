@@ -1,42 +1,27 @@
-"""sums: an array a, its prefix sums P underneath (one longer, starting at 0), and the range a[2..6) whose sum is
-P[6] - P[2]. diff: adding 5 to a[1..4) and 2 to a[3..7) as four entries of a difference array, then one running sum."""
+"""grid: the sum of a square of a table from four totals that all start in the top left corner. markers: a road whose signs
+are the prefix sums of the lengths between towns."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Tex, Plain
 
-a = [3, -1, 4, 1, -5, 9, 2, 6]
-P = [0]
-for x in a: P.append(P[-1] + x)
-l, r = 2, 6
-assert P[r] - P[l] == sum(a[l:r]) == 9
-C = 46
-s = SVG(560, 330)
-def row(y, vals, x0, label, hi=lambda i: None):
-    s.text(x0 - 12, y + 19, label, size=13, color="gray", anchor="end", italic=True)
-    for i, v in enumerate(vals):
-        col = hi(i)
-        s.rect(x0 + i * C, y, C - 4, 28, stroke=col or "#bbbbbb", fill={"red": "#ffdede", "blue": "#dde6ff"}.get(col, "none"), sw=2 if col else 1)
-        s.text(x0 + i * C + C / 2 - 2, y + 19, v, size=13)
-        s.text(x0 + i * C + C / 2 - 2, y - 4, i, size=9, color="gray")
-row(30, a, 100, "a", lambda i: "red" if l <= i < r else None)
-row(86, P, 100 - C / 2, "P", lambda i: "blue" if i in (l, r) else None)
-s.text(300, 140, f"a[2] + a[3] + a[4] + a[5] = P[6] − P[2] = {P[r]} − {P[l]} = {P[r] - P[l]}", size=13, color="gray")
-# difference array
-n, ups = 8, [(1, 4, 5), (3, 7, 2)]
-D = [0] * (n + 1)
-for L, R_, v in ups: D[L] += v; D[R_] -= v
-out, run = [], 0
-for i in range(n): run += D[i]; out.append(run)
-direct = [0] * n
-for L, R_, v in ups:
-    for i in range(L, R_): direct[i] += v
-assert out == direct == [0, 5, 5, 7, 2, 2, 2, 0]
-row(196, D, 100, "D", lambda i: "red" if D[i] else None)
-row(252, out, 100, "a", lambda i: None)
-s.text(300, 190 - 12, "add 5 to a[1..4) and 2 to a[3..7): D[1] += 5, D[4] −= 5, D[3] += 2, D[7] −= 2", size=12, color="gray")
-s.text(300, 306, "then a[i] = D[0] + … + D[i], one running sum", size=12, color="gray")
-s.save("img/sums.svg")
-print(P, D, out)
+g = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+total = lambda r, c: sum(g[i][j] for i in range(r) for j in range(c))
+want = sum(g[i][j] for i in (1, 2) for j in (1, 2))
+assert (total(3, 3), total(1, 3), total(3, 1), total(1, 1)) == (45, 6, 12, 1) and want == 45 - 6 - 12 + 1 == 28
+s = SVG(640, 168)
+C, W = 32, 132
+parts = [("", want, lambda i, j: i and j, "red"), ("=", total(3, 3), lambda i, j: True, "blue"), ("−", total(1, 3), lambda i, j: i == 0, "blue"),
+         ("−", total(3, 1), lambda i, j: j == 0, "blue"), ("+", total(1, 1), lambda i, j: i == j == 0, "blue")]
+for k, (sign, v, on, col) in enumerate(parts):
+    X0 = 8 + k * W
+    if sign: s.text(X0 - 17, 66, Plain(sign), size=24)
+    for i in range(3):
+        for j in range(3):
+            hot = on(i, j)
+            s.rect(X0 + j * C, 10 + i * C, C - 2, C - 2, stroke=col if hot else "#cccccc", fill=({"red": "#ffdede", "blue": "#dde6ff"}[col]) if hot else "none", sw=1.4 if hot else 1)
+            s.text(X0 + j * C + C / 2 - 1, 10 + i * C + 21, Plain(str(g[i][j])), size=17, color="black" if hot else "#999999")
+    s.text(X0 + 1.5 * C - 1, 144, Plain(str(v)), size=22, color=col)
+s.save("img/grid.svg")
 
 # mile markers: the markers along a road are the prefix sums of the lengths between towns, and any trip's length
 # is the marker where it ends minus the marker where it starts.

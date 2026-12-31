@@ -2,108 +2,113 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>The hash of "hello" begins with <code>2cf24dba</code>, and that of
-"hallo" with <code>d3751d33</code>. One letter changed, and $128$ of the
-$256$ bits are different, exactly half. Nobody can tell from the hash how
-close the two words were. How do you get such chaos out of adding and
-shifting bits?</p>
-<p>This post describes SHA-256, the hash function standardised by NIST
-in 2002 as part of the SHA-2 family (FIPS 180-2) and specified today in
-FIPS 180-4. It
-maps a message of any length to $256$ bits, and is designed so that
-nobody can find two messages with the same hash, find a message with a
-given hash, or predict anything about the hash without computing it.
-It identifies files and commits, links the blocks of Bitcoin, sits
-inside TLS certificates and signatures, and keys
-<a href="../merkle-tree/index.html">Merkle Trees</a>. The whole function is
-a few dozen lines of additions, rotations and two bit functions.</p>
-<p>I like it because nothing in it is mysterious, yet after $64$ rounds of those
-simple steps no one knows how to steer the output. The code here is for
-learning; real systems should use a vetted library.</p>
+<p>The hash of "hello" begins with <code>2cf24dba</code>, and that of "hallo" with <code>d3751d33</code>. One letter changed, and $128$ of the $256$ bits are different, exactly half. Nobody can tell from the hash how close the two words were.</p>
+<p>A hash is a fingerprint for data. It has always the same length, for a single word as well as for a film. If two files have the same one, they are the same file. Your computer checks with it whether a download is complete, Git finds its versions with it, and Bitcoin
+ties its blocks together with it.</p>
+<p>SHA-256 was made by the American security agency NSA and has been a standard since 2002. It has been attacked for more than twenty years, and it still holds.</p>
+<p>I like it because nothing in it is mysterious. It is adding and shifting, $64$ times over, and still nobody can steer what comes out.</p>
 
-<h3 id="padding-and-blocks">Padding and Blocks</h3>
-<p>SHA-256 is a Merkle-Damgård construction: it processes the message in
-$64$-byte blocks, feeding each through a compression function together
-with a $256$-bit state of eight $32$-bit words. Before that the message
-is padded: append a single $1$ bit, then zeros, then the message length
-in bits as a $64$-bit big-endian number, so that the total is a multiple
-of $512$ bits. Including the length rules out simple collisions between
-messages that differ only in trailing zeros:</p>
-<img src="img/padding.svg" alt="the 64 bytes of the padded block for the message abc: 61 62 63 in blue, 80 in red, zeros, and the length 0x18 in the last byte, with the last eight bytes in green" style="display: block; width: 92%; margin: 2em auto;"/>
+<h3 id="a-tiny-hash">A Tiny Hash</h3>
+<p>Make one yourself. Start with $1$. For each letter multiply by $31$, add the place of the letter in the alphabet, and keep the last three digits:</p>
+<table class="steps">
+<thead><tr><th></th><th>h</th><th>e</th><th>l</th><th>l</th><th>o</th></tr></thead>
+<tbody>
+<tr><td>add</td><td>8</td><td>5</td><td>12</td><td>12</td><td>15</td></tr>
+<tr><td>now</td><td>39</td><td>214</td><td>646</td><td>38</td><td class="result">193</td></tr>
+</tbody>
+</table>
+<p>"hello" has the hash $193$. With "hallo" you get $29$. So a single letter changes everything, as it should. For sorting words into a table this is quite good, and many programs do nearly the same.</p>
+<p><b>But it is easy to cheat.</b> "boo" has the hash $193$ too. With three digits there are only a thousand different ones, so you find such a word after a few hundred tries. And even with more digits you could calculate it. Multiplying and adding can be
+undone.</p>
+<p>A hash for security needs three things that this one lacks: it must be long, you must not be able to go back, and nobody must find two texts with the same one.</p>
 
-<h3 id="the-compression-function">The Compression Function</h3>
-<p>Each block becomes $16$ words $W_0, \dots, W_{15}$, expanded to $64$
-by $W_t = \sigma_1(W_{t-2}) + W_{t-7} + \sigma_0(W_{t-15}) + W_{t-16}$,
-where the $\sigma$ functions XOR three rotations or shifts of a word.
-Then $64$ rounds update eight working words $a, \dots, h$:
-$$T_1 = h + \Sigma_1(e) + \mathrm{Ch}(e, f, g) + K_t + W_t, \quad T_2 = \Sigma_0(a) + \mathrm{Maj}(a, b, c),$$
-after which every word moves down one place, $e$ becomes $d + T_1$ and
-$a$ becomes $T_1 + T_2$. So each round makes only two new words, and the other
-six just move along.</p>
-<p>$\mathrm{Ch}(e, f, g)$ picks bits of $f$ or $g$ by the
-bits of $e$, $\mathrm{Maj}$ takes the majority of three bits, and the round
-constants $K_t$ are the first $32$ bits of the fractional parts of the cube
-roots of the first $64$ primes, numbers with no room for a hidden
-trapdoor. At the end the working words are added to the state, which is
-the hash after the last block.</p>
-<p>Mixing addition modulo $2^{32}$ with XOR and rotation is what makes it
-hard to analyse: each is easy alone, but they do not agree on what
-"linear" means. After a few rounds every output bit depends on every
-input bit. In the demo's tests, flipping one input bit changed on average
-$128.3$ of the $256$ output bits, as for a random function.</p>
+<h3 id="padding-and-blocks">First Cut It into Pieces</h3>
+<p>SHA-256 works like the tiny hash. It has a state, and it stirs in one piece of the text after the other. But the state has $256$ bits, and each piece is $64$ letters long.</p>
+<p><b>The last piece has to be full.</b> So the text gets a single $1$, then zeros, and at the very end its own length. This is "abc":</p>
+<img src="img/padding.svg" alt="the 64 bytes of the padded block for the message abc: 61 62 63 in blue, 80 in red, zeros, and the length 0x18 in the last byte, with the last eight bytes in green" style="display: block; width: 90%; margin: 2em auto;"/>
+<p><b>Why the length?</b> Without it "abc" and "abc" with some zeros at the end could become the same piece, and then they would have the same hash.</p>
 
-<h3 id="length-extension-and-hmac">Length Extension and HMAC</h3>
-<p>The Merkle-Damgård structure has one well-known weakness: the hash
-<em>is</em> the final state, so anyone who knows $\mathrm{SHA256}(m)$ and the
-length of $m$ can continue hashing and compute $\mathrm{SHA256}(m \,\|\,
-\text{padding} \,\|\, x)$ for any $x$ without knowing $m$. A message
-authentication code made as $\mathrm{SHA256}(\text{key} \,\|\, m)$ can
-therefore be forged for extended messages. HMAC (Bellare, Canetti and
-Krawczyk, 1996) avoids this by hashing twice with two derived keys,
-$H((k \oplus \text{opad}) \,\|\, H((k \oplus \text{ipad}) \,\|\, m))$.</p>
-<p>The demo's code matched the FIPS examples, including a million
-repetitions of "a", and Node's built-in SHA-256 at every message length
-from $0$ to $199$ bytes, which covers all the padding cases, and on $200$
-random inputs; its HMAC matched RFC 4231 and Node's HMAC.</p>
+<h3 id="the-compression-function">Then Stir It 64 Times</h3>
+<p>The state is eight words with $32$ bits each. They stand in a row. In every round six of them only move on by one place, and two are made anew. Into the new ones go a bit of the text, a constant, and a mixture of the others.</p>
+<p><b>The mixture is made of very simple things.</b></p>
+<ul>
+<li>Turn a word round by some places, and combine it with itself. So each bit gets to many places.</li>
+<li>Let one word choose. Where it has a $1$, take the bit of the second word, and where it has a $0$, that of the third.</li>
+<li>Let three words vote. Each place gets the bit that at least two of them have.</li>
+<li>Add it all up, and forget what doesn't fit into $32$ bits.</li>
+</ul>
+<p><b>How fast does it spread?</b> Take "hello" and "hallo" again and count in how many of the $256$ bits their states differ after each round:</p>
+<table class="steps">
+<thead><tr><th>round</th><th>different bits</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2</td></tr>
+<tr><td>2</td><td>16</td></tr>
+<tr><td>3</td><td>48</td></tr>
+<tr><td>4</td><td>73</td></tr>
+<tr><td>6</td><td>116</td></tr>
+<tr><td>12</td><td class="result">129</td></tr>
+<tr><td>64</td><td>116</td></tr>
+</tbody>
+</table>
+<p>After six rounds there is nothing left to see. About half of the bits are different, as if the two had nothing to do with each other. The other $58$ rounds are there for safety.</p>
+
+<h3 id="why-you-cant-go-back">Why You Can't Go Back</h3>
+<p><b>Each step alone is harmless.</b> Turning and combining bits is like a system of equations, which a computer solves at once. Adding is easy to undo as well. But the two don't fit together. When you add, a carry runs from one place to the next, and the equations know nothing of
+carries. After a few rounds nobody can untangle it.</p>
+<p><b>At the end the old state is added.</b> Even if somebody could run the $64$ rounds backwards, he would need to know the state at the start, and that is just what he is looking for.</p>
+<p><b>The constants hide nothing.</b> They are the first digits of the cube roots of the first $64$ primes. The authors could have written any numbers there, and everybody would have asked why just those.</p>
+<p><b>So only trying is left.</b> To find a text for a given hash takes about $2^{256}$ tries. To find any two texts with the same hash takes $2^{128}$, because of the
+<a href="../pigeonhole/index.html">Birthday Paradox</a>. Both are far out of reach for all the computers in the world.</p>
+
+<h3 id="length-extension-and-hmac">What to Watch Out For</h3>
+<p><b>Don't store passwords with it.</b> It is too fast. A graphics card tries billions of passwords in a second. For passwords there are functions that are slow on purpose, such as Argon2 or bcrypt.</p>
+<p><b>Don't just put a key in front.</b> You and I share a key, and I want to prove that a message is from me. So I send the hash of the key and the message together. That is a mistake. The hash is the whole state after the last piece. Anybody can go on stirring from there and append something
+to my message, without knowing the key.</p>
+<p>The cure is called HMAC. It hashes twice, the second time with the first result. Then nobody sees the state any more.</p>
+<p><b>A hash alone doesn't prove who sent something.</b> If somebody can exchange the file on a web page, he can also exchange the hash beside it. For that you need a signature, as in <a href="../rsa/index.html">RSA</a>.</p>
+<p><b>Take a library.</b> The code here is for learning. If you have many pieces and want to check single ones, take a <a href="../merkle-tree/index.html">Merkle Tree</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>sha256(m) {
-  H <- H0                       # 8 words
-  pad m: 1 bit, zeros, 64-bit length
-  for each 64-byte block {
-    W[0..15] <- the block's words
-    W[t] <- s1(W[t-2]) + W[t-7]
-            + s0(W[t-15]) + W[t-16]
-    (a..h) <- H
-    for t = 0 .. 63 {
-      T1 <- h + S1(e) + Ch(e,f,g) + K[t] + W[t]
-      T2 <- S0(a) + Maj(a,b,c)
-      (a..h) <- (T1+T2, a, b, c, d+T1, e, f, g)
+<pre><code>sha256(text) {
+  H <- eight fixed words
+  add a 1, zeros and the length to text
+  for each piece of 64 bytes {
+    W[0 .. 15] <- its words
+    for t in 16 .. 63 {
+      W[t] <- mix1(W[t-2]) + W[t-7]
+              + mix0(W[t-15]) + W[t-16]
     }
-    H <- H + (a..h)             # word by word
+    (a, b, c, d, e, f, g, h) <- H
+    for t in 0 .. 63 {
+      T1 <- h + turn1(e) + choose(e, f, g)
+              + K[t] + W[t]
+      T2 <- turn0(a) + vote(a, b, c)
+      # six move on, two are new
+      (a, b, c, d, e, f, g, h)
+        <- (T1 + T2, a, b, c, d + T1, e, f, g)
+    }
+    H <- H + (a, b, c, d, e, f, g, h)
   }
   return H
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can type a message and see its hash and padded blocks.
-The grid shows which of the $256$ output bits change when the first bit
-of the message is flipped.</p>
+<p>Type something, and look at its hash. The squares are the $256$ bits. The red ones change when a single bit of your text is different.</p>
 '''
 demo_js = ESC + r'''
 
 function shRun() {
     const text = document.getElementById('shm').value, b = utf8(text), t0 = performance.now(), h = sha256(b), ms = performance.now() - t0;
     const blocks = sha256Pad(b);
-    let html = '<p style="font-family: monospace; word-break: break-all;">SHA-256 = ' + hex(h) + '</p><p>' + b.length + ' byte' + (b.length === 1 ? '' : 's') + ', ' + blocks.length + ' block' + (blocks.length === 1 ? '' : 's') + ' after padding, ' + ms.toFixed(1) + ' ms.</p>';
+    let html = '<p style="font-family: monospace; word-break: break-all;">SHA-256 = ' + hex(h) + '</p><p>' + b.length + ' byte' + (b.length === 1 ? '' : 's') + ', ' + blocks.length + ' piece' + (blocks.length === 1 ? '' : 's') + ' to stir in.</p>';
     if (blocks.length <= 4) html += '<p style="font-family: monospace; font-size: 0.8em;">' + blocks.map(w => [...w].map(x => x.toString(16).padStart(8, '0')).join(' ')).join('<br/>') + '</p>';
     if (b.length) {
         const c = Uint8Array.from(b); c[0] ^= 0x80;
         const h2 = sha256(c);
         let svg = '<svg viewBox="0 0 260 260" width="200" xmlns="http://www.w3.org/2000/svg">', d = 0;
         for (let i = 0; i < 256; i++) { const diff = (h[i >> 3] ^ h2[i >> 3]) >> (7 - (i & 7)) & 1; d += diff; svg += '<rect x="' + (2 + (i % 16) * 16) + '" y="' + (2 + Math.floor(i / 16) * 16) + '" width="14" height="14" fill="' + (diff ? 'red' : 'gray') + '" fill-opacity="' + (diff ? 0.8 : 0.2) + '"/>'; }
-        html += svg + '</svg><p>Flipping the first bit of the message changes ' + d + ' of the 256 output bits (red).</p>';
+        html += svg + '</svg><p>If the first bit of the text is different, ' + d + ' of the 256 bits change.</p>';
     }
     document.getElementById('shout').innerHTML = html;
 }

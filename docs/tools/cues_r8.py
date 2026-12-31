@@ -107,31 +107,6 @@ def astar_grid():
 
 
 # ---------------------------------------------------------------- optimal BST
-def obst_tree():
-    keys = [("a", 2), ("b", 8), ("c", 1), ("d", 5)]
-    pts = {"b": (90, 18), "a": (46, 56), "d": (150, 56), "c": (120, 94)}
-    out = []
-    for a, b in (("b", "a"), ("b", "d"), ("d", "c")):
-        out.append(edge(*pts[a], *pts[b], r=12, color="#999999"))
-    fr = dict(keys)
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=12, stroke=B if fr[k] >= 5 else "black"))
-        out.append(lab(x + 16, y + 4, f"×{fr[k]}", B if fr[k] >= 5 else Gy, anchor="start"))
-    cost = 8 * 1 + 2 * 2 + 5 * 2 + 1 * 3
-    out.append(lab(16, 112, f"cost {cost}", B, anchor="start"))
-    return pic(*out, h=118)
-
-
-def obst_root():
-    keys = ["a", "b", "c", "d", "e"]
-    w = 30; x0 = rowx(5, w)
-    out = [boxes(x0, 30, keys, w=w, hi={2: Rd}, fills={0: LB, 1: LB, 3: LG, 4: LG})]
-    out.append(brace(x0, x0 + 2 * w, 56, "C(0, 2)", B)); out.append(brace(x0 + 3 * w, x0 + 5 * w, 56, "C(3, 5)", G))
-    out.append(lab(x0 + 2.5 * w, 22, "root", Rd))
-    out.append(lab(110, 100, "+ W(0, 5)", Gy))
-    return pic(*out, h=106)
-
-
 def obst_knuth():
     w = 22; x0 = 40; out = []
     rows_ = [(0, 3, 1), (0, 4, 2), (1, 4, 2)]
@@ -316,23 +291,44 @@ def sam_states():
     return pic(*out, h=124)
 
 
-# ---------------------------------------------------------------- approximation
-def apx_cover():
-    p = {"a": (20, 30), "b": (80, 30), "c": (140, 30), "d": (200, 30), "e": (50, 90), "f": (110, 90), "g": (170, 90)}
-    e = [("a", "b"), ("b", "c"), ("c", "d"), ("a", "e"), ("b", "f"), ("c", "g"), ("e", "f"), ("f", "g")]
-    match = [("a", "b"), ("c", "d"), ("f", "g")]
+# ---------------------------------------------------------------- Optimal Binary Search Trees
+def obst_two():
+    # a ten times, b and c once: the balanced tree and the chain
     out = []
-    for a, b in e:
-        m = (a, b) in match
-        out.append(edge(*p[a], *p[b], r=11, color=Rd if m else "#999999", w=2.4 if m else 1.2))
-    cover = {v for ab in match for v in ab}
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=11, stroke=B if k in cover else "black"))
-    out.append(lab(110, 120, "6 ≤ 2 × best", B))
+    for x0, at, edges, col, word in ((6, {"b": (50, 20), "a": (22, 58), "c": (78, 58)}, ("ba", "bc"), Gy, "23 steps"), (112, {"a": (22, 20), "b": (50, 54), "c": (78, 88)}, ("ab", "bc"), B, "15 steps")):
+        q = {k: (x0 + x, y) for k, (x, y) in at.items()}
+        out += [edge(*q[u], *q[v], r=13, color="#999999") for u, v in edges] + [node(*q[k], k, r=13, stroke=Rd if k == "a" else "black") for k in q]
+        out.append(lab(x0 + (50 if x0 == 6 else 26), 118, word, col, anchor="middle"))
+    assert 10 * 2 + 1 + 2 == 23 and 10 + 2 + 3 == 15
     return pic(*out, h=124)
 
 
+# ---------------------------------------------------------------- Set Cover and Vertex Cover Approximations
+def apx_double():
+    # three red corridors that share no corner: any plan needs one guard each, ours has two
+    out = []
+    for k in range(3):
+        x = 40 + k * 70
+        out += [edge(x, 22, x, 78, r=11, color=Rd, w=3), node(x, 22, "", r=11, stroke=B), node(x, 78, "", r=11, stroke=B)]
+    return pic(*out, lab(110, 112, Plain("best: at least 3"), Rd), lab(110, 130, Plain("ours: 6"), B), h=136)
+
+
+def apx_bill():
+    # what the upper row pays: 4 x 1/8, 2 x 1/4, 1/2
+    out = []; x = 14
+    for n, p, col in ((4, "1/8", B), (2, "1/4", G), (1, "1/2", O)):
+        w = {"1/8": 16, "1/4": 32, "1/2": 64}[p]
+        for _ in range(n): out.append(R(x, 14, w, 24, fill=FILL[col], stroke=col, sw=1.4)); x += w
+        out.append(lab(x - n * w / 2, 54, f"{n} × {p}" if n > 1 else p, col))
+    out += [L(14, 66, 14 + 128, 66, color=Rd, w=3), lab(78, 82, Plain("North costs 1"), Rd)]
+    return pic(*out, h=88)
+
+
 CUES = {
+"approximation-algorithms": [
+    ("intuition", apx_double(), "The red corridors share no corner. So the best plan needs at least one guard for each, and we have two."),
+    ("how-bad-can-greedy-be", apx_bill(), "The upper row pays $1.5$ coins for the greedy masts. North alone would have cost one.", "Now add up what the upper row pays."),
+],
 "counting-inversions": [
     ("counting-while-merging", ci_kinds(), "The eight wrong pairs: one inside the front half, two inside the back half, five across the middle.", "Cut the queue in the middle"),
 ],
@@ -349,9 +345,8 @@ CUES = {
     ("intuition", astar_grid(), "On an open grid with Manhattan $h$, only cells with $g + h$ at most the true distance $9$ are expanded (blue): a band from $s$ to $t$."),
 ],
 "optimal-bst": [
-    ("intuition", obst_tree(), "Keys $a..d$ searched $2, 8, 1, 5$ times: the frequent $b$ at the root, cost $8 \\cdot 1 + (2 + 5) \\cdot 2 + 1 \\cdot 3 = 25$."),
-    ("choosing-the-root", obst_root(), "Root $c$ for keys $a..e$: $C(0, 5) = C(0, 2) + C(3, 5) + W(0, 5)$, every key one level deeper.", "Whatever the root of a range"),
-    ("knuths-speed-up", obst_knuth(), "$\\text{root}(0, 3) \\le \\text{root}(0, 4) \\le \\text{root}(1, 4)$: each search runs only between its neighbours' roots.", "Knuth proved in 1971"),
+    ("intuition", obst_two(), "$a$ is wanted ten times as often as the others. On the right it is at the top."),
+    ("knuths-speed-up", obst_knuth(), "The best root of the longer row lies between those of the two shorter ones.", "The best root moves only one way."),
 ],
 "interval-tree": [
     ("intuition", it_stab(), "The point $x = 5$ stabs the four red intervals; the three that cross the centre $6.5$ are the ones stored at the root."),
@@ -387,8 +382,5 @@ CUES = {
 ],
 "suffix-automaton": [
     ("intuition", sam_states(), "The automaton of $abb$: $b$ and $ab$ both end at positions $1$ and $2$, so they share state $4$."),
-],
-"approximation-algorithms": [
-    ("vertex-cover-from-a-matching", apx_cover(), "A maximal matching of $3$ edges (red) gives a cover of $6$ vertices (blue); any cover needs one end of each, so $6 \\le 2 \\cdot$ best.", "Go through the edges, and whenever"),
 ],
 }

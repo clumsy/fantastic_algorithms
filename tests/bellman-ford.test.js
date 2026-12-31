@@ -1,6 +1,11 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the electric car: a 0, c 1, b 2, s 3, in the order of the post's list; one more road from c to b makes a circle; and the appointments
+    const car = [[0, 1, 2], [2, 0, -3], [3, 0, 4], [3, 2, 5]], way = C.bellmanFord(4, car, 3);
+    ok(way.dist.join() === '2,4,5,0' && way.rounds === 4 && C.bellmanFord(4, [[3, 2, 5], [2, 0, -3], [0, 1, 2], [3, 0, 4]], 3).rounds === 2, 'the car');
+    ok(C.bellmanFord(4, [...car, [1, 2, 0]], 3).negativeCycle.slice().sort().join() === '0,1,2', 'the circle');
+    ok(C.solveDifferenceConstraints(2, [[0, 1, 5], [1, 0, -3]]) !== null && C.solveDifferenceConstraints(2, [[0, 1, 2], [1, 0, -3]]) === null, 'walls and roof');
     let plain = 0, cyc = 0, spfaSaved = 0, bfWork = 0;
     for (let t = 0; t < 3000; t++) {
         const n = 1 + R(10), m = R(3 * n), E = [], neg = R(3) === 0;

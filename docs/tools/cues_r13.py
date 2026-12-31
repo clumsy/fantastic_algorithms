@@ -50,23 +50,6 @@ def ra_label():
     return pic(*out, h=106)
 
 
-# ---------------------------------------------------------------- regret matching
-def rm_rps():
-    regrets = [("rock", 2, Gy), ("paper", 5, B), ("scissors", 3, G)]
-    tot = sum(r for _, r, _ in regrets)
-    return hbars([(n, r / tot, c) for n, r, c in regrets], fmt=lambda v: f"{round(v * tot)}/{tot}")
-
-
-def rm_update():
-    out = [lab(110, 14, "rock vs paper")]
-    rows_ = [("rock", "−1", "0", Gy), ("paper", "0", "+1", B), ("scissors", "+1", "+2", B)]
-    for k, (a, u, r, c) in enumerate(rows_):
-        y = 26 + k * 22
-        out.append(lab(80, y + 14, a, c, anchor="end")); out.append(lab(110, y + 14, u, c)); out.append(lab(170, y + 14, r, c))
-    out.append(lab(110, 98, "payoff", Gy)); out.append(lab(170, 98, "regret", Gy))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- multiplicative weights
 MW_DAYS = [(1, 0, 1), (1, 0, 0), (0, 0, 1), (1, 0, 0)]        # who was wrong: Ann, Bob, Carol
 
@@ -224,7 +207,7 @@ def bc_scales():
     pts = [(k, k * 1.58) for k in range(1, 7)] + [(7, 9.2), (8, 9.4), (9, 9.5)]
     X = lambda v: v
     return plot([pts], 0, 10, y0=0, y1=11, h=100, colors=(B,), dots=[(x, y, Rd if x >= 7 else B) for x, y in pts],
-                labels=[(3, 8, "slope 1.58", B), (8.2, 7.6, "flat", Rd)])
+                labels=[(3, 8, "right", B), (8.2, 7.6, "too small", Rd)])
 
 
 # ---------------------------------------------------------------- chaos game
@@ -338,15 +321,9 @@ def sha_blocks():
     return pic(*out, h=80)
 
 
-def sha_schedule():
-    w = 13; x0 = 6
-    out = [boxes(x0, 30, [""] * 16, w=w, h=20, fills={i: LG for i in range(16)}, stroke="#999999")]
-    t = 16
-    out.append(boxes(x0 + 16 * w, 30, [""], w=w, h=20, hi={0: Rd}))
-    for j, col in ((t - 2, B), (t - 7, B), (t - 15, O), (t - 16, O)):
-        out.append(arc(x0 + (j + 0.5) * w, x0 + (t + 0.5) * w, 30, h=10 + (t - j) * 1.2, color=col, w=1.1))
-    out.append(lab(x0 + 8 * w, 72, "W₀ … W₁₅", G)); out.append(lab(x0 + 16.5 * w, 72, "W₁₆", Rd, anchor="end"))
-    return pic(*out, h=78)
+def sha_spread():
+    v = [2, 16, 48, 73, 95, 116]                   # "hello" against "hallo" after rounds 1 to 6
+    return vbars(v, hi={i: B for i in range(6)}, sub=[str(i) for i in range(1, 7)], h=112, top=140, line=128, linecol=Rd)
 
 
 def sha_ext():
@@ -356,49 +333,52 @@ def sha_ext():
     return pic(*out, h=78)
 
 
-# ---------------------------------------------------------------- Merkle tree
-def mk_proof():
-    vals = [None] * 15
-    out = []
-    pts = []
-    for lv, cnt in enumerate((1, 2, 4, 8)):
-        for i in range(cnt):
-            pts.append((14 + (196 / cnt) * (i + 0.5), 14 + lv * 30, lv, i))
-    idx = {(lv, i): k for k, (_, _, lv, i) in enumerate(pts)}
-    for x, y, lv, i in pts:
-        if lv:
-            px, py, _, _ = pts[idx[(lv - 1, i // 2)]]
-            out.append(L(px, py + 7, x, y - 7, color="#bbbbbb", w=1))
-    path = {(3, 5), (2, 2), (1, 1), (0, 0)}
-    sib = {(3, 4), (2, 3), (1, 0)}
-    for x, y, lv, i in pts:
-        col = Rd if (lv, i) in path else B if (lv, i) in sib else "#999999"
-        out.append(R(x - 8, y - 7, 16, 14, fill=FILL.get(col, "white"), stroke=col, sw=1.4 if col != "#999999" else 0.6))
-    out.append(lab(14 + (196 / 8) * 5.5, 120, "leaf 5", Rd))
-    return pic(*out, h=124)
+# ---------------------------------------------------------------- Box-Counting Dimension
+def bc_three():
+    # a line, a zigzag and a patch on the same grid of 8 boxes a side
+    out = []; s = 7.2
+    for k, name in enumerate(("line", "coast", "patch")):
+        x0 = 6 + k * 74; on = set()
+        if name == "line": pts = [(0.02 * i * 0.94 + 0.3, 0.02 * i * 0.6 + 1) for i in range(400)]; pts = [p for p in pts if p[0] < 8 and p[1] < 8]
+        elif name == "coast":
+            seg = [(0.0, 2.6), (8.0, 2.6)]
+            for _ in range(5):
+                new = []
+                for (xa, ya), (xb, yb) in zip(seg, seg[1:]):
+                    dx, dy = (xb - xa) / 3, (yb - ya) / 3; new += [(xa, ya), (xa + dx, ya + dy), (xa + 1.5 * dx - dy * 0.866, ya + 1.5 * dy + dx * 0.866), (xa + 2 * dx, ya + 2 * dy)]
+                seg = new + [seg[-1]]
+            pts = seg
+        else: pts = [(i / 4 + 0.1, j / 4 + 0.1) for i in range(32) for j in range(32)]
+        on = {(min(7, int(x)), min(7, int(y))) for x, y in pts}
+        for i in range(8):
+            for j in range(8): out.append(R(x0 + i * s, 62 - j * s - s, s, s, fill=LB if (i, j) in on else "white", stroke="#cccccc", sw=0.5))
+        if name != "patch": out.append(P([(x0 + x * s, 62 - y * s) for x, y in pts], color=B, w=1.2))
+        else: out.append(R(x0, 62 - 8 * s, 8 * s, 8 * s, fill=B, stroke=B, sw=1))
+        out.append(lab(x0 + 4 * s, 80, name))
+    return pic(*out, h=86)
 
 
-def mk_consistency():
-    out = []
-    for k in range(6):
-        col = G if k < 4 else O
-        out.append(R(20 + k * 30, 70, 24, 18, fill=FILL[col], stroke=col, sw=1))
-    out.append(R(20, 40, 114, 18, fill="none", stroke=G, sw=1.4)); out.append(lab(77, 53, "old root (4)", G))
-    out.append(R(20, 10, 174, 18, fill="none", stroke=O, sw=1.4)); out.append(lab(107, 23, "new root (6)", O))
-    return pic(*out, h=94)
+# ---------------------------------------------------------------- Merkle Trees
+def mk_four():
+    j = lambda a, b: (a * 31 + b) % 100; h = [12, 47, 33, 80]; m = [j(12, 47), j(33, 80)]; r = j(*m); assert m == [19, 3] and r == 92
+    pos = [(30, 96), (83, 96), (136, 96), (189, 96)]; mid = [(56, 56), (163, 56)]; top = (110, 18); out = []
+    for i in range(4): out.append(edge(*mid[i // 2], *pos[i], r=14, color="#999999"))
+    for q in mid: out.append(edge(*top, *q, r=14, color="#999999"))
+    col = {2: Rd, 3: B}
+    out += [node(*pos[i], str(h[i]), r=14, stroke=col.get(i, "black")) for i in range(4)] + [node(*mid[0], "19", r=14, stroke=B), node(*mid[1], "03", r=14, stroke=Rd), node(*top, "92", r=14, stroke=Rd)]
+    return pic(*out, h=114)
 
 
 CUES = {
+"merkle-tree": [
+    ("intuition", mk_four(), "Four fingerprints and their root. For the third piece you need the blue ones, and you compute the red ones."),
+],
 "monte-carlo-tree-search": [
     ("intuition", mcts_tree(), "Wins over visits at each node: the search keeps descending the promising branch (blue) and finishes each visit with a random playout."),
     ("the-ucb-rule", mcts_ucb(), "UCB1 at the root after $12$ visits: $b$'s mean is lowest, but its exploration bonus from only $3$ visits puts it on top.", "Each node's choice among its children"),
 ],
 "retrograde-analysis": [
     ("labelling-backwards", ra_label(), "From the mate (LOSS $0$): positions with a move to it are WIN $1$; one whose every move reaches a win is LOSS $2$, and so on."),
-],
-"regret-matching": [
-    ("intuition", rm_rps(), "Positive regrets $2, 5, 3$ in rock-paper-scissors: next round plays paper with chance $5/10$."),
-    ("regret-matching", rm_update(), "We played rock against paper, payoff $-1$: paper would have earned $1$ more and scissors $2$ more, and those are added to the regrets.", "In round"),
 ],
 "multiplicative-weights": [
     ("intuition", mw_trust(), "The points after four days. Ann was wrong three times, Carol twice, and Bob never."),
@@ -424,7 +404,8 @@ CUES = {
     ("diamonds-and-squares", ds_noise(), "Each round halves the spacing and shrinks the noise by $2^{-H}$, here $H = 1$.", "Then halve the size"),
 ],
 "box-counting": [
-    ("choosing-the-scales", bc_scales(), "$\\log N$ against $\\log(1/\\varepsilon)$ for a sampled Sierpinski triangle: slope $1.58$ until the boxes reach the sample spacing, then flat."),
+    ("intuition", bc_three(), "The boxes that a line, a coast and a patch touch."),
+    ("choosing-the-scales", bc_scales(), "Counts for smaller and smaller boxes. When every point has a box of its own, the line gets flat.", "Not too small."),
 ],
 "chaos-game": [
     ("intuition", chaos(), "Jump halfway to a random corner $1800$ times: the points fill in the Sierpinski triangle."),
@@ -441,12 +422,8 @@ CUES = {
     ("intuition", dla_tips(), "Walkers released on the dashed circle stick where they first touch the cluster: the tips catch most, so arms grow."),
 ],
 "sha-256": [
-    ("intuition", sha_blocks(), "Each $512$-bit block $M_i$ is stirred into the eight-word state $H_i$; the last state is the hash."),
-    ("the-compression-function", sha_schedule(), "$W_{16}$ is built from $W_{14}$ and $W_9$ (blue) and $W_1$ and $W_0$ (orange); the same for each word up to $W_{63}$.", "Each block becomes"),
-    ("length-extension-and-hmac", sha_ext(), "From $\\mathrm{SHA}(m)$ and $|m|$ alone, anyone can keep hashing $x$ after the padding: HMAC exists to stop this.", "has one well-known weakness"),
-],
-"merkle-tree": [
-    ("intuition", mk_proof(), "To prove leaf $5$ is in the tree: its path to the root (red) needs only the three sibling hashes (blue)."),
-    ("consistency-proofs", mk_consistency(), "The first $4$ leaves' tree is a left part of the $6$-leaf tree, so a few hashes connect the old root to the new one.", "An append-only log publishes its root"),
+    ("intuition", sha_blocks(), "One piece after the other is stirred into the state. The last state is the hash."),
+    ("the-compression-function", sha_spread(), "How many of the $256$ bits differ for \"hello\" and \"hallo\", round by round. The line is one half.", "How fast does it spread?"),
+    ("length-extension-and-hmac", sha_ext(), "Whoever knows the hash can go on stirring from there.", "Don't just put a key in front."),
 ],
 }

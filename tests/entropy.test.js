@@ -1,6 +1,12 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's animals, the number that is 7 half of the time, the two coins, and four tosses together
+    const zoo = [1 / 2, 1 / 4, 1 / 8, 1 / 8], four = [1 / 4, 1 / 4, 1 / 4, 1 / 4];
+    ok(C.entropy(zoo) === 1.75 && C.crossEntropy(zoo, four) === 2 && C.klDivergence(zoo, four) === 0.25 && C.kraftSum([1, 2, 3, 3]) === 1, 'the animals');
+    ok(Math.abs(C.entropy([0.5, ...new Array(999).fill(0.5 / 999)]) - 6) < 0.03, 'half of the time 7');
+    ok(C.klDivergence([0.5, 0.5], [0.9, 0.1]).toFixed(2) === '0.74' && C.klDivergence([0.9, 0.1], [0.5, 0.5]).toFixed(2) === '0.53' && C.entropy([0.9, 0.1]).toFixed(2) === '0.47', 'the coins');
+    ok(Math.ceil(C.log2Factorial(1000)) === 8530 && C.mergeSortWorst(1000) === 8977, 'sorting');
     let n = 0;
     for (let t = 0; t < 500; t++) {
         const k = 2 + R(11), p = C.normalise(Array.from({ length: k }, () => 1 + R(100))), H = C.entropy(p);

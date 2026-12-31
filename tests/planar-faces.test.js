@@ -1,6 +1,12 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's town: five walks and their areas, three streets in the lamp's strip, and the block it is in
+    const V7 = [[40, 200], [150, 240], [270, 210], [330, 120], [220, 40], [100, 70], [190, 140]].map(([x, y]) => [x, 280 - y]), S10 = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [5, 6], [6, 2], [1, 6], [6, 4]];
+    const town = C.planarFaces(V7, S10), names = town.faces.map((f, i) => f.map(v => 'ABCDEFG'[v]).join('') + ' ' + town.area[i]);
+    ok(names.join() === 'AFEDCB -37600,ABGF 14250,BCG 5400,CDEG 12400,EFG 5550', 'the town: ' + names);
+    const strips = C.buildLocator(V7, S10, town), lamp = [245, 130];
+    ok(strips.slabs.length === 6 && strips.slabs[4].map(e => 'ABCDEFG'[e.u] + 'ABCDEFG'[e.v]).join() === 'BC,GC,ED' && C.locatePoint(strips, lamp) === 3, 'the lamp');
     const crosses = (a, b, c, d) => C.orient(a, b, c) * C.orient(a, b, d) < 0 && C.orient(c, d, a) * C.orient(c, d, b) < 0;
     const onOpen = (a, b, p) => C.orient(a, b, p) === 0 && Math.min(a[0], b[0]) <= p[0] && p[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= p[1] && p[1] <= Math.max(a[1], b[1]) && !(p[0] === a[0] && p[1] === a[1]) && !(p[0] === b[0] && p[1] === b[1]);
     // a random connected plane graph: greedy triangulation (shortest non-crossing edges first), then edges removed

@@ -1,6 +1,17 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's numbers: the run with two dice, the rule 1 / sqrt(n), the walk, four measurements, a pair for e^x, and birthdays
+    const dice = C.makeRng(2), die = () => 1 + Math.floor(dice() * 6), shares = []; let tens = 0, throws = 0;
+    for (const n of [10, 100, 1000, 10000, 100000, 1000000]) { for (; throws < n; throws++) if (die() + die() >= 10) tens++; shares.push((100 * tens / n).toFixed(2)); ok(Math.abs(tens / n - 1 / 6) < 1 / Math.sqrt(n), 'within the rule'); }
+    ok(shares.join() === '10.00,18.00,18.50,16.48,16.73,16.70', 'two dice ' + shares);
+    let within = 0; for (let t = 0; t < 2000; t++) { const r = C.makeRng(90000 + t); let water = 0; for (let i = 0; i < 100; i++) if (r() < 0.3) water++; if (Math.abs(water / 100 - 0.3) <= 0.1) within++; }
+    ok(within / 2000 > 0.95, 'a hundred darts, off by at most 10%: ' + within);
+    for (let n = 1; n <= 10; n++) { let sum = 0; for (let k = 0; k < 2 ** n; k++) { const at = [...k.toString(2).padStart(n, '0')].reduce((a, b) => a + (b === '1' ? 1 : -1), 0); sum += at * at; } ok(sum / 2 ** n === n, 'the walk of ' + n); }
+    let turn = 0; const four = C.estimate(() => [4, 6, 5, 9][turn++], 4, null); ok(four.mean === 6 && four.sd.toFixed(1) === '2.2' && (2 * four.se).toFixed(1) === '2.2', 'four measurements');
+    ok(((Math.exp(0.2) + Math.exp(0.8)) / 2).toFixed(2) === '1.72' && (Math.E - 1).toFixed(3) === '1.718', 'a pair');
+    const br = C.makeRng(5); let same = 0; for (let i = 0; i < 100000; i++) { const seen = new Set(); while (seen.size < 23) { const d = Math.floor(br() * 365); if (seen.has(d)) { same++; break; } seen.add(d); } }
+    ok((same / 1000).toFixed(1) === '50.8', 'birthdays ' + same);
     // the error shrinks like 1 / sqrt(n): 100 times more samples, 10 times smaller standard error
     const e1 = C.estimate(C.piSample, 10000, C.makeRng(1)), e2 = C.estimate(C.piSample, 1000000, C.makeRng(2));
     ok(Math.abs(e1.se / e2.se - 10) < 0.3, 'se ratio ' + e1.se / e2.se);

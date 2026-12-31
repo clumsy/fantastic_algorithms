@@ -2,126 +2,138 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>How much of a map is water? Close your eyes and throw $100$ darts at it.
-If $30$ land in water, it is about $30\%$, give or take $5\%$. With
-$10{,}000$ darts it is give or take half a percent. A hundred times the work
-for ten times the precision: that is the whole law.</p>
-<p>This post describes Monte Carlo estimation: computing an average, an
-integral or a probability by sampling at random and taking the mean. The
-law of large numbers says the mean converges to the true value, and the
-central limit theorem says how fast. The error is about $\sigma / \sqrt{n}$
-for $n$ samples, whatever the dimension, so each extra decimal digit
-costs a hundred times more samples.</p>
-<p>Stanislaw Ulam and John von Neumann
-named the method in 1946 at Los Alamos, after the casino, and Nicholas
-Metropolis and Ulam published it in 1949.</p>
-<p>Many posts on this site
-estimate something this way and quote its error. The <a href="../minhash/index.html">MinHash and LSH</a> estimate of a Jaccard
-similarity has standard deviation $\sqrt{J(1 - J)/k}$, a
-<a href="../hyperloglog/index.html">HyperLogLog</a>'s error is
-$1.04 / \sqrt m$, <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>
-averages along a random walk, and <a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a> exist to beat $1/\sqrt n$. I like it because one formula
-for the error tells you in advance how much work an answer will cost.</p>
+<p>How much of a map is water? Close your eyes and throw $100$ darts at it. If $30$ of them land in water, it is about $30\%$, and you are
+almost certainly not off by more than $10\%$. With $10{,}000$ darts it is $1\%$. A hundred times the work makes it ten times as exact.</p>
+<p>This is called the Monte Carlo method, after the casino. You try something at random, many times, and take the average. It works when a
+formula is hard to find and trying is easy. Will the queue get too long? How often does this move win? What does the insurance have to pay in
+a bad year?</p>
+<p>Stanislaw Ulam thought of it in 1946, when he was ill and played patience. He wanted to know how often a game comes out. Counting all the
+cases was hopeless, but he could play a hundred games and count.</p>
+<p>I like it because you know in advance how much work an answer will cost.</p>
 
-<h3 id="the-mean-and-its-error">The Mean and Its Error</h3>
-<p>To estimate $\mu = E[f(X)]$, draw $X_1, \ldots, X_n$ independently and
-take $\bar f = \frac1n \sum f(X_i)$. It is <em>unbiased</em>: its
-expectation is $\mu$.</p>
-<p>Variances of independent terms add, so
-$\text{Var}(\sum f(X_i)) = n\sigma^2$ and $\text{Var}(\bar f) = \sigma^2 / n$.
-The spread of the estimate, its <em>standard error</em>, is
-$\sigma / \sqrt n$.</p>
-<p>The central limit theorem adds that for large $n$ the
-error is close to normally distributed. So
-$\bar f \pm 1.96\, s / \sqrt n$, with $s$ the sample standard deviation,
-is a $95\%$ confidence interval: it contains $\mu$ in $95\%$ of runs.
-<a href="../welford/index.html">Welford's Algorithm</a> keeps $\bar f$ and
-$s$ in one pass.</p>
-<p>For $\pi$, throw points into the unit square and count the fraction
-inside the quarter circle, which is $\pi / 4$. Five runs of $100{,}000$
-points each wander a lot at first and then settle inside the band that
-the formula predicts. About one run in twenty spends time outside it, as
-a $95\%$ band should allow:</p>
-<img src="img/funnel.svg" alt="five running estimates of pi from random points, from 10 to 100,000 points on a log scale, inside a shaded funnel pi plus or minus 1.96 sigma over root n that narrows tenfold for every hundredfold increase in points" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>The rate does not depend on the dimension, which is why Monte Carlo
-wins for integrals over many variables, where grids need
-exponentially many points. It also needs only a way to sample, not a
-formula. That is how <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a> rates a move by the mean result of random
-playouts, and its $c\sqrt{\ln N / n}$ bonus is a confidence width of
-exactly this shape. <a href="../morris-counter/index.html">Morris Counters</a> are unbiased estimators too, and averaging several cuts its
-variance in the same way.</p>
+<h3 id="a-hundred-darts">How Many Darts?</h3>
+<p>There is a rule that you can do in your head. Divide $1$ by the root of the number of darts:</p>
+<table class="steps">
+<thead><tr><th>darts</th><th>root</th><th>off by at most</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>10</td><td>10 %</td></tr>
+<tr><td>400</td><td>20</td><td>5 %</td></tr>
+<tr><td>2,500</td><td>50</td><td>2 %</td></tr>
+<tr><td>10,000</td><td>100</td><td>1 %</td></tr>
+<tr><td>1,000,000</td><td>1,000</td><td>0.1 %</td></tr>
+</tbody>
+</table>
+<p>"At most" means in $95$ of $100$ tries. Now and then you are unlucky.</p>
+<p><b>You know this rule from the news.</b> Polls ask about $1{,}000$ people, and the root of that is about $32$. That is why they say "give or
+take three per cent". It doesn't matter whether the country has one million people or a hundred.</p>
+<p><b>Half the error costs four times the work.</b> From $10\%$ to $5\%$ you need $400$ darts and not $200$. So decide first how exact it has to
+be.</p>
+
+<h3 id="try-it-with-dice">Try It with Dice</h3>
+<p>Throw two dice. How often do they show $10$ or more? Here you can count. It is $6$ of the $36$ pairs, or $16.67\%$. So you can check whether
+trying works. This is one run of a program:</p>
+<table class="steps">
+<thead><tr><th>throws</th><th>result</th><th>off by</th><th>rule</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>10 %</td><td>6.7</td><td>32</td></tr>
+<tr><td>100</td><td>18 %</td><td>1.3</td><td>10</td></tr>
+<tr><td>1,000</td><td>18.5 %</td><td>1.8</td><td>3.2</td></tr>
+<tr><td>10,000</td><td>16.48 %</td><td>0.19</td><td>1</td></tr>
+<tr><td>100,000</td><td>16.73 %</td><td>0.06</td><td>0.32</td></tr>
+<tr><td>1,000,000</td><td>16.70 %</td><td>0.03</td><td>0.1</td></tr>
+</tbody>
+</table>
+<p>It doesn't get better with every step. From $100$ to $1{,}000$ throws it even got worse. But in this run it never was further off than the rule says.</p>
+<p><b>Now make it harder.</b> Take seven dice, count only the best three, and throw every $1$ again. The formula is a nightmare. In the program you
+change one line. This is what the method is for.</p>
+<p>Here is another one. Of $23$ people, how often do two have the same birthday? In $100{,}000$ tries it was $50.8\%$. The exact answer is
+$50.7\%$.</p>
+
+<h3 id="why-the-root">Why the Root?</h3>
+<p>Every dart is a little wrong. It says "all water" or "no water". But some are wrong in one direction and some in the other, and that partly
+cancels out. How much is left?</p>
+<p><b>Toss a coin and walk.</b> For heads take a step forward, and for tails a step back. After two tosses you are at $2$, $0$, $0$ or $-2$. The
+squares are $4, 0, 0, 4$, and their average is $2$. After three tosses it is $3$, and after $100$ it is $100$. So after $100$ steps you are
+about $10$ away from the start, and not $100$.</p>
+<p>For the average you divide by the number of steps. $10$ divided by $100$ is a tenth, and that is $1$ divided by the root.</p>
+<p>In the picture darts are thrown at a square with a quarter of a circle in it. The share of the hits, times $4$, is an estimate of $\pi$. There are
+five runs, and the blue funnel is the rule:</p>
+<img src="img/funnel.svg" alt="five running estimates of pi from random points, from 10 to 100,000 points on a log scale, inside a shaded funnel that narrows tenfold for every hundredfold increase in points" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>The green run has bad luck at the start and stays outside for a long time. Even so, in the end all five are close together.</p>
+
+<h3 id="the-mean-and-its-error">When It Isn't Yes or No</h3>
+<p>You measured four times how long a program runs, and got $4$, $6$, $5$ and $9$ seconds. The average is $6$. How far can you trust it?</p>
+<p><b>First see how much the values differ.</b> They are $2, 0, 1$ and $3$ away from $6$. Square these and add them up, which makes $14$. Divide by $3$, one less than
+the number of values, and take the root. That is $2.2$, the standard deviation.</p>
+<p><b>Then divide by the root of the number of values.</b> $2.2$ divided by $2$ is $1.1$. Take twice that for $95$ of $100$ cases. So the program takes
+$6$ seconds, give or take $2.2$. That says very little yet, and with only four values even this is too optimistic. Take $30$ or more. With $400$ runs
+it would be ten times as exact.</p>
+<p>In general $n$ values with the standard deviation $\sigma$ have an average that is off by about
+$$\frac{\sigma}{\sqrt n}.$$
+For yes or no $\sigma$ is never more than $\frac{1}{2}$, and twice that gives the rule from above. <a href="../welford/index.html">Welford's
+Algorithm</a> finds the average and $\sigma$ while the values come in, without storing them.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>Georges-Louis Leclerc, Comte de Buffon, estimated $\pi$ with a floor
-and needles, without counting points in a circle. Drop needles as long as
-the floorboards are wide. A needle crosses a crack with probability
-$2/\pi$, because its chance of crossing grows with the sine of its angle,
-and the average of $|\sin|$ over a half-turn is $2/\pi$. So
-$\pi \approx 2 \cdot \text{drops} / \text{crossings}$. The error behaves like
-any Monte Carlo error. Forty needles gave $3.20$, and the demo's code needed
-$100{,}000$ drops for $3.136$, about two correct digits. In 1901 Mario
-Lazzarini reported $355/113$, correct to six decimals, from $3{,}408$ drops.
-That is far more accurate than $\sigma / \sqrt n$ allows, which is how
-historians know that he stopped at a lucky moment:</p>
+<p>You can find $\pi$ with a wooden floor and needles. Drop needles that are as long as the boards are wide. How often does one lie across a
+crack? The Comte de Buffon found that it is $2/\pi$ of the time. So divide twice the number of needles by the number of those that cross:</p>
 <img src="img/buffon.svg" alt="forty needles on a floor of five boards: the 25 that cross a crack are red and the 15 that do not are blue; 2 times 40 over 25 is 3.20, and 100,000 simulated drops give 3.136" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>With $40$ needles you get $3.20$, and with $100{,}000$ it is $3.136$, two correct digits.</p>
+<p><b>Too good to be true.</b> In 1901 Mario Lazzarini reported $3.1415929$ after $3{,}408$ needles. That is right to six places. By the rule that is
+far too exact for so few. Either he stopped at a lucky moment, or he never dropped them all. So decide on the number before you start.
+<a href="../confidence-sequences/index.html">Confidence Sequences</a> are for those who want to look all the time.</p>
 
-<h3 id="beating-one-over-root-n">Beating 1/√n</h3>
-<p>The $\sqrt n$ cannot be avoided with independent samples, but $\sigma$
-can be made smaller:</p>
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Take it when trying is cheap and the exact answer is out of reach:</p>
 <ul>
-<li><em>Antithetic pairs</em>: use $u$ and $1 - u$ together. For a monotone
-$f$ the two errors tend to cancel. For $\int_0^1 e^x\,dx$ the demo's code
-got $30$ times less variance per evaluation.</li>
-<li><em>Control variates</em>: subtract $c\,(g(u) - E[g])$ for a function
-$g$ whose mean is known and which tracks $f$. With $g(u) = 1 + u$ the same
-integral had $61$ times less variance.</li>
-<li><em>Importance sampling</em>: sample where the contributions are and
-reweight by the ratio of densities. A rare event such as $P(Z &gt; 4)
-\approx 3.2 \times 10^{-5}$ for a standard normal $Z$ gives about one hit
-in $10{,}000$ plain samples. Sampling from a normal shifted to $4$ and
-reweighting each sample by $e^{8 - 4x}$ estimated it to within $2\%$ from
-those $10{,}000$.</li>
-<li><em>Quasi-random points</em>: replace independent samples by
-low-discrepancy sequences, which spread out evenly and give errors closer
-to $1/n$ for smooth integrands in low dimensions.</li>
+<li><b>Many things at once.</b> A model with ten unknowns and ten values for each has ten billion cases. Darts don't care about that. $10{,}000$ of
+them give you $1\%$ here too.</li>
+<li><b>Games.</b> Is this a good move? Play the game to the end at random a few hundred times, and count how often you win.
+<a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a> does this.</li>
+<li><b>Huge data.</b> Look at $10{,}000$ rows of a table and not at a billion. <a href="../minhash/index.html">MinHash and LSH</a> and
+<a href="../hyperloglog/index.html">HyperLogLog</a> use the same rule to say how exact they are.</li>
 </ul>
 
+<h3 id="beating-one-over-root-n">The Same Answer with Fewer Tries</h3>
+<p>You can't get rid of the root. But you can make the values differ less.</p>
+<p><b>Take pairs that balance each other.</b> What is the average of $e^x$ between $0$ and $1$? It is $1.718$. A single random $x$ gives anything from
+$1$ to $2.72$. Now take $0.2$ and also $1 - 0.2 = 0.8$. They give $1.22$ and $2.23$, and the average is $1.72$. One is too small, and so the
+other is too large. For this you need only a thirtieth of the tries.</p>
+<p><b>Use what you know already.</b> The average of $1 + x$ is $1.5$, and $e^x$ looks much the same. So let the darts find only the difference between
+the two. That takes a sixtieth.</p>
+<p><b>Look where it happens.</b> Something happens once in $30{,}000$ cases. Then $10{,}000$ tries will probably show nothing. So make it happen more
+often on purpose, and count every hit as less. That got within $2\%$ with the same $10{,}000$ tries. It is called importance sampling.</p>
+<p><b>Spread the darts evenly.</b> Random darts leave holes. <a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a> don't.</p>
+
 <h3 id="when-it-fails">When It Fails</h3>
-<p>Everything above assumes a finite variance. For the Cauchy distribution
-the mean of $n$ samples has exactly the same distribution as one sample,
-so averaging does nothing. In the demo's code the middle half of the
-means was $2.4$ wide for $n = 10$ and still $1.9$ wide for $n = 1{,}000$.
-Heavy tails are common in practice: file sizes, network flows and
-incomes. A few huge samples dominate the mean and the sample variance
-underestimates the truth, which is why
-<a href="../priority-sampling/index.html">Priority Sampling</a> samples
-large items with certainty. Samples that are not independent, such as
-the steps of a Markov chain, have a larger error than $\sigma / \sqrt n$,
-and confidence intervals must use the effective number of independent
-samples.</p>
-<p>The demo's code checked these claims. One hundred times more samples cut
-the standard error by $10.02$ times. $95\%$ intervals for
-$\int_0^1 x^2\,dx$ contained $1/3$ in $94.8\%$ of $2{,}000$ runs. The
-variance reductions and the rare-event estimate are the figures quoted
-above.</p>
+<p><b>One value outweighs all the others.</b> A lottery pays a million once in a million tickets. On average a ticket is worth $1$. Try $1{,}000$ tickets,
+and you will almost certainly find that it is worth nothing. Your values don't differ at all, so the rule even says that you are exact. File sizes
+and incomes are a little like this. Look for the rare large ones separately.</p>
+<p><b>The average doesn't exist.</b> There are quantities with such wild values that the average never settles, such as those of the Cauchy
+distribution. A thousand of them are no better than one.</p>
+<p><b>The tries aren't independent.</b> Ask ten people in one family, and you haven't asked ten people. The same goes for the steps of a
+<a href="../metropolis-hastings/index.html">Metropolis-Hastings</a> walk, where each one is close to the last.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>estimate(sample, n) {
-  mean <- 0; m2 <- 0
-  for k in 1..n {                    # Welford: one pass, no stored samples
-    x <- sample()
-    d <- x - mean; mean <- mean + d / k; m2 <- m2 + d * (x - mean)
+<pre><code># try n times; the average, and how far it may be off
+estimate(try_once, n) {
+  mean <- 0
+  squares <- 0
+  for k in 1..n {
+    x <- try_once()
+    d <- x - mean
+    mean <- mean + d / k
+    squares <- squares + d * (x - mean)
   }
-  se <- sqrt(m2 / (n - 1)) / sqrt(n)
-  return mean, [mean - 1.96 * se, mean + 1.96 * se]   # 95% interval
+  spread <- sqrt(squares / (n - 1))
+  return mean, 2 * spread / sqrt(n)
 }
+
+two_dice() = 1 if die() + die() >= 10, otherwise 0
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can estimate $\pi$ with any number of points and see the
-interval shrink, check how often $95\%$ intervals cover the truth, and
-compare plain sampling with the variance reductions on
-$\int_0^1 e^x\,dx = e - 1$.</p>
+<p>Throw darts at the square, and see how exact $\pi$ gets. Then check the promise of $95$ in $100$, and
+compare the ways to get by with fewer tries.</p>
 '''
 demo_js = ESC + r'''
 
@@ -136,31 +148,31 @@ function mcPi() {
     }
     const se = Math.sqrt(m2 / (n - 1)) / Math.sqrt(n);
     document.getElementById('mcfig').innerHTML = svg + '<path d="M0,0 A' + W + ',' + W + ' 0 0 1 ' + W + ',' + W + '" fill="none" stroke="blue" stroke-width="1.5"/></svg>';
-    document.getElementById('mcout').textContent = n.toLocaleString('en-US') + ' points' + (n > 3000 ? ' (3,000 drawn)' : '') + ': π ≈ ' + mean.toFixed(5) + ' ± ' + (1.96 * se).toFixed(5) + ' (95%), error ' + (mean - Math.PI).toExponential(2) + '. The interval ' + (Math.abs(mean - Math.PI) <= 1.96 * se ? 'contains' : 'misses') + ' π; ten times more points would make it about √10 ≈ 3.2 times narrower.';
+    document.getElementById('mcout').textContent = n.toLocaleString('en-US') + ' darts' + (n > 3000 ? ' (3,000 drawn)' : '') + ': π ≈ ' + mean.toFixed(5) + ' ± ' + (1.96 * se).toFixed(5) + '. It is off by ' + Math.abs(mean - Math.PI).toFixed(5) + (Math.abs(mean - Math.PI) <= 1.96 * se ? ', which is within that.' : ', which is more. That happens in 5 of 100 tries.');
 }
 function mcCover() {
     const runs = 1000, n = Math.max(5, Math.min(5000, Math.floor(+document.getElementById('mccn').value) || 5));
     let hit = 0;
     for (let t = 0; t < runs; t++) { const e = estimate(integralSample(x => x * x), n, makeRng(mcSeed++)); if (e.lo <= 1 / 3 && 1 / 3 <= e.hi) hit++; }
-    document.getElementById('mccout').textContent = 'Of ' + runs + ' independent estimates of ∫x² dx = 1/3 from ' + n + ' samples each, ' + hit + ' (' + (hit / 10).toFixed(1) + '%) of the 95% intervals contained 1/3.';
+    document.getElementById('mccout').textContent = 'The average of x² between 0 and 1 is 1/3. It was estimated ' + runs.toLocaleString('en-US') + ' times, from ' + n + ' tries each. The right value was within the promised distance in ' + (hit / 10).toFixed(1) + '% of them.';
 }
 function mcReduce() {
     const n = 10000, f = Math.exp, truth = Math.E - 1, seed = mcSeed++;
     const plain = estimate(integralSample(f), n, makeRng(seed)), anti = estimate(antitheticSample(f), n / 2, makeRng(seed)), cv = controlVariate(f, u => 1 + u, 1.5, n, makeRng(seed));
-    const line = (name, e, evals) => name + ': ' + e.mean.toFixed(6) + ' ± ' + (1.96 * e.se).toFixed(6) + ', error ' + (e.mean - truth).toExponential(1) + ' (' + evals.toLocaleString('en-US') + ' evaluations of eˣ)';
-    document.getElementById('mcrout').innerHTML = [line('plain', plain, n), line('antithetic', anti, n), line('control variate g(u) = 1 + u', cv, n)].join('<br/>') + '<br/>True value e − 1 = ' + truth.toFixed(6) + '.';
+    const line = (name, e) => name + ': ' + e.mean.toFixed(6) + ' ± ' + (1.96 * e.se).toFixed(6) + ', off by ' + Math.abs(e.mean - truth).toFixed(6);
+    document.getElementById('mcrout').innerHTML = 'The average of eˣ between 0 and 1, from ' + n.toLocaleString('en-US') + ' values each.<br/>' + [line('at random', plain), line('in pairs', anti), line('with the help of 1 + x', cv)].join('<br/>') + '<br/>The right value is ' + truth.toFixed(6) + '.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>points <input id="mcn" size="8" value="10000"/></label>
-  <button onClick="mcPi()">Estimate π</button>
+  <label>darts <input id="mcn" size="8" value="10000"/></label>
+  <button onClick="mcPi()">Throw</button>
   <div id="mcfig"></div>
   <p id="mcout"></p>
-  <label>samples per run <input id="mccn" size="5" value="50"/></label>
-  <button onClick="mcCover()">Check 95% coverage</button>
+  <label>tries <input id="mccn" size="5" value="50"/></label>
+  <button onClick="mcCover()">Is it 95 in 100?</button>
   <p id="mccout"></p>
-  <button onClick="mcReduce()">Compare variance reductions on ∫eˣ dx</button>
+  <button onClick="mcReduce()">Fewer tries</button>
   <p id="mcrout"></p>
 </div>'''
 further = [

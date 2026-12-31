@@ -9,48 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- polygon area
-def pa_ray():
-    poly = [(0.1, 0.2), (0.9, 0.1), (0.7, 0.5), (0.95, 0.9), (0.3, 0.75), (0.45, 0.45)]
-    X = lambda p: (14 + p[0] * 170, 8 + p[1] * 100)
-    out = [P([X(p) for p in poly], color="black", w=1.5, close=True, fill="#eeeeee")]
-    q = (0.2, 0.6); qx, qy = X(q)
-    out.append(L(qx, qy, 212, qy, color=Rd, w=1.4, arrow=True))
-    xs = []
-    for i in range(len(poly)):
-        a, b = poly[i], poly[(i + 1) % len(poly)]
-        if (a[1] > q[1]) != (b[1] > q[1]):
-            t = (q[1] - a[1]) / (b[1] - a[1]); x = a[0] + t * (b[0] - a[0])
-            if x > q[0]:
-                xs.append(x)
-    for x in xs:
-        out.append(C(*X((x, q[1])), 3.4, fill=Rd, stroke=Rd))
-    out.append(C(qx, qy, 3.5, fill=B, stroke=B))
-    out.append(lab(qx - 6, qy + 4, "q", B, anchor="end")); out.append(lab(212, qy - 8, f"{len(xs)}: {'in' if len(xs) % 2 else 'out'}", Rd, anchor="end"))
-    return pic(*out, h=116)
-
-
-def pa_shoelace():
-    poly = [(1, 0), (4, 1), (3, 4), (0, 3)]
-    A2 = sum(poly[i][0] * poly[(i + 1) % 4][1] - poly[(i + 1) % 4][0] * poly[i][1] for i in range(4))
-    s = 22; ox, oy = 56, 104
-    X = lambda p: (ox + p[0] * s, oy - p[1] * s)
-    out = []
-    for i in range(5):
-        out.append(L(ox, oy - i * s, ox + 4 * s, oy - i * s, color="#eeeeee", w=1)); out.append(L(ox + i * s, oy, ox + i * s, oy - 4 * s, color="#eeeeee", w=1))
-    cols = [B, G, O, Pu]
-    for i in range(4):
-        a, b = poly[i], poly[(i + 1) % 4]
-        out.append(P([X((0, 0)), X(a), X(b)], color=cols[i], w=1, fill=FILL[cols[i]], close=True))
-    out.append(P([X(p) for p in poly], color="black", w=1.6, close=True))
-    out.append(C(*X((0, 0)), 3, fill="black", stroke="black")); out.append(lab(ox - 5, oy + 1, "O", anchor="end"))
-    for p in poly:
-        x, y = X(p)
-        out.append(lab(x + (8 if p[0] >= 2 else -8), y + (12 if p[1] < 2 else -4), f"({p[0]},{p[1]})", Gy, anchor="start" if p[0] >= 2 else "end"))
-    out.append(lab(200, 30, f"A = {A2 / 2:g}", B, anchor="end"))
-    return pic(*out, h=118)
-
-
 # ---------------------------------------------------------------- rectangle union
 def ru_tree():
     ys = [0, 1, 3, 4, 6]
@@ -281,10 +239,6 @@ def seg_blocks():
 
 
 CUES = {
-"polygon-area": [
-    ("inside-or-outside", pa_ray(), "A ray from $q$ to the right crosses the boundary twice: even, so $q$, in the notch, is outside."),
-    ("the-shoelace-formula", pa_shoelace(), "Triangles from the origin to each edge of $(1,0), (4,1), (3,4), (0,3)$; their signed areas add up to $A = 10$.", "For vertices"),
-],
 "rectangle-union": [
     ("the-covered-length", ru_tree(), "Elementary intervals $0$-$1$, $1$-$3$, $3$-$4$, $4$-$6$ with cover counts $1, 0, 1, 0$: the covered length is $1 + 1 = 2$."),
 ],

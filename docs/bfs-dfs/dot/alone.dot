@@ -1,0 +1,31 @@
+graph g {
+  rankdir=LR; nodesep=0.35; ranksep=0.75;
+  node [fontname="Times", shape=circle, width=0.45, fixedsize=true];
+  { rank=same; s; }
+  { rank=same; a b; }
+  { rank=same; c d; }
+  { rank=same; e f; }
+  { rank=same; g; }
+  { rank=same; h; }
+  s [xlabel=<<font point-size="17" color="blue">1</font>>, color=red, fontcolor=red, penwidth=2];
+  a [xlabel=<<font point-size="17" color="blue">2</font>>];
+  b [xlabel=<<font point-size="17" color="blue">4</font>>];
+  c [xlabel=<<font point-size="17" color="blue">3</font>>];
+  d [xlabel=<<font point-size="17" color="blue">5</font>>];
+  e [xlabel=<<font point-size="17" color="blue">6</font>>];
+  f [xlabel=<<font point-size="17" color="blue">8</font>>];
+  g [xlabel=<<font point-size="17" color="blue">7</font>>];
+  h [xlabel=<<font point-size="17" color="blue">9</font>>];
+  s -- a [color=red, penwidth=2];
+  s -- b [style=dashed, color=gray];
+  a -- c [color=red, penwidth=2];
+  b -- c [color=red, penwidth=2];
+  b -- d [color=red, penwidth=2];
+  c -- e [style=dashed, color=gray];
+  d -- e [color=red, penwidth=2];
+  d -- f [style=dashed, color=gray];
+  e -- g [color=red, penwidth=2];
+  f -- g;
+  g -- h [color=red, penwidth=2];
+  a -- b [style=dashed, color=gray];
+}

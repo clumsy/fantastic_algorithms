@@ -2,127 +2,94 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Start with $0$, and again and again multiply by $5$, add $3$ and keep the
-remainder modulo $16$. You get $3, 2, 13, 4, 7, 6, 1, 8, 11, 10, 5, 12$ and so
-on. It looks random. Now look at which ones are odd: odd, even, odd, even, all
-the way. The numbers a computer calls random are made just like this, only
-better hidden.</p>
-<p>This post describes how programs make random numbers without any randomness. A
-pseudorandom number generator keeps a small state, a few words of memory. It updates the state with a
-fixed step and turns each new state into an output. Everything is fixed by the seed, the starting
-state. Simulations, games, shuffles and the sampling posts on this site all need these numbers, and the
-results are only as good as the generator.</p>
-<p>The post goes from the linear congruential generator of the 1950s
-to xorshift, xoshiro and PCG, which are used today. It also covers how to test a generator,
-how to turn its bits into integers and floats without bias, and why none of them may be used for
-secrets.</p>
-<p>I like the topic because each generator's weakness is visible in a single picture or in four
-outputs, once you know where to look.</p>
+<p>A computer can't throw dice. It does what it is told, and always the same. So where do the random numbers in a game come from, and how random are they?</p>
+<p>They come from a small calculation that makes a mess on purpose. For a game that is good enough. For a password it isn't. And some of these calculations are so bad that people had to throw away years of results.</p>
+<p>I like it because every bad one gives itself away in a single picture or in four numbers, once you know where to look.</p>
 
-<h3 id="linear-congruential">Linear Congruential Generators</h3>
-<p>The oldest design that is still common is $x \leftarrow (a x + c) \bmod m$. With $m = 2^{32}$ the
-modulus is free on any 32-bit processor. Hull and Dobell (1962) showed when the period is the full $m$:
-$c$ must be odd and $a \equiv 1 \pmod 4$. Two problems remain:</p>
-<ul>
-<li><em>Low bits.</em> Bit $k$ of the state depends only on bits $0..k$, so it repeats every
-$2^{k+1}$ steps. The lowest bit alternates $0, 1, 0, 1$. Pairs of consecutive low 4-bit values take only
-$16$ of the $256$ possible combinations. Code that uses <code>rand() % 2</code> or <code>rand() % 16</code> on such a
-generator gets these patterns. Real LCGs use $m = 2^{64}$ and output only the high bits.</li>
-<li><em>Planes.</em> Marsaglia (1968) showed that consecutive $d$-tuples of any LCG lie on a few
-parallel hyperplanes. For IBM's RANDU, $x \leftarrow 65539\,x \bmod 2^{31}$, it is extreme. Since
-$65539 = 2^{16} + 3$, every output obeys $x_{k+2} = 6 x_{k+1} - 9 x_k$, and all triples lie on
-$15$ planes:</li>
-</ul>
+<h3 id="linear-congruential">Times Five Plus Three</h3>
+<p>Start with $0$. Multiply by $5$, add $3$, and keep what is left over when you divide by $16$. Do it again with the result, and again:</p>
+<table class="steps">
+<tbody>
+<tr><td>0</td><td>3</td><td>2</td><td>13</td><td>4</td><td>7</td><td>6</td><td>1</td></tr>
+<tr><td>8</td><td>11</td><td>10</td><td>5</td><td>12</td><td>15</td><td>14</td><td>9</td></tr>
+</tbody>
+</table>
+<p>It looks random. Every number below $16$ comes once, and then everything starts again.</p>
+<p><b>Now look at which ones are odd.</b> Even, odd, even, odd, all the way. If you use this for heads and tails, nobody will be fooled.</p>
+<p><b>It is the same with large numbers.</b> For decades the random numbers of many programs were made like this, only with $2^{32}$ and not with $16$. Then it takes four billion steps until it starts again. But the last digit in binary still goes $0, 1, 0, 1$. The one before repeats
+after four steps, and the next after eight. So never write <code>rand() % 2</code> with such a generator. Take the digits at the front, which are much better.</p>
+
+<h3 id="planes">Fifteen Sheets</h3>
+<p>In the 1960s everybody used a generator by IBM called RANDU. It multiplies by $65{,}539$ and does nothing else. Take three numbers in a row as a point in space, and look from the right side:</p>
 <img src="img/planes.svg" alt="left, 4000 triples of RANDU outputs viewed edge-on to the planes 9x - 6y + z = constant, forming 15 horizontal lines; middle, the same view of xoshiro128** triples, an even cloud; right, a 16 by 16 grid of pairs of low 4-bit LCG outputs with only 16 cells filled, in a lattice" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>An LCG can also <em>jump</em>. Applying $x \mapsto a x + c$ twice gives
-$x \mapsto a^2 x + (a c + c)$, which is again affine. So
-<a href="../binary-exponentiation/index.html">Binary Exponentiation</a> on these pairs jumps $n$ steps ahead
-in $O(\log n)$. Parallel simulations use this to give each worker its own stretch of one sequence.
-Jumping $2^{32}$ steps of the 32-bit generator gives the identity map, as full period demands.</p>
+<p>All the points lie on $15$ thin sheets, and between them is nothing. A simulation of gas in a box never saw most of the box. In the middle is a modern generator, and there is nothing to be seen. On the right are the last four digits of a simple generator. Of $256$ pairs only
+$16$ ever come up.</p>
 
-<h3 id="xorshift-and-xoshiro">Xorshift and Xoshiro</h3>
-<p>Marsaglia's xorshift (2003) uses shifts and XORs only:
-<code>x ^= x &lt;&lt; 13; x ^= x &gt;&gt; 17; x ^= x &lt;&lt; 5</code>.
-Each step is a linear map on the state bits over GF(2), arithmetic where $1 + 1 = 0$. For the right
-shift amounts the map cycles through all $2^{32} - 1$ nonzero states, and it is very fast. But
-linearity is easy to spot. Every output bit, taken over time, satisfies a recurrence of order $32$, and
-<a href="../berlekamp-massey/index.html">Berlekamp-Massey</a> finds it from $64$ bits. A random sequence
-of $600$ bits needs a recurrence of order about $300$.</p>
-<p>That is the linear complexity test, and pure xorshift
-generators fail it.</p>
-<p>Blackman and Vigna's xoshiro family keeps a larger linear state, $128$ or $256$ bits with period
-$2^{128} - 1$ or $2^{256} - 1$, and passes it through a <em>scrambler</em>. For xoshiro128** the
-output is $\text{rotl}(5 s_1, 7) \cdot 9$. The multiplications mix bits nonlinearly, so the output's
-linear complexity looks random, and xoshiro passes the big test suites, TestU01 and PractRand. It is the
-default in several languages' standard libraries. O'Neill's PCG goes the other way. A 64-bit LCG
-moves the state, and the output function xorshifts the high bits and rotates them by an amount read from the
-top $5$ bits, which hides both the planes and the weak low bits.</p>
+<h3 id="xorshift-and-xoshiro">Better Ones</h3>
+<p>All generators work in the same way. They have a <b>state</b>, a few numbers in memory. With each step they stir the state, and then they make an output from it. The good ones do two things differently.</p>
+<p><b>They have a larger state.</b> xoshiro128** has $128$ bits. If you took a billion numbers each second, it would start again after a time that is far longer than the age of the universe.</p>
+<p><b>They don't show the state.</b> They stir it once more before you see anything. xoshiro shifts the bits of its state around, which is very fast, and then multiplies the output. PCG does it the other way round. It has the old "times and plus" inside, with $64$ bits, and gives you only the front
+part, turned round by a random amount.</p>
+<p>In most languages you get one of these today. If yours still has <code>rand()</code>, look for something better.</p>
 
-<h3 id="testing">Testing a Generator</h3>
-<p>No finite test proves a generator good. A test can only find a pattern that a given use would
-trip over. The serial test is a simple one. Take $d$ consecutive outputs, keep a few bits of each, and
-count how often each of the $2^{d \cdot \text{bits}}$ patterns occurs. For a good generator the chi-square
-statistic is close to the number of cells, within a few standard deviations. On $600{,}000$ triples of the top $4$ bits
-and $300{,}000$ pairs of the low $4$ bits, measured as standard deviations from that:</p>
-<ul>
-<li>RANDU: $2{,}496$ on the triples, $3.4$ million on the low-bit pairs.</li>
-<li>The 32-bit LCG: $0$ on the high-bit triples, which look fine, and $411{,}800$ on the low-bit pairs.</li>
-<li>xorshift32, xoshiro128** and PCG32: between $-1$ and $2$ on all three tests.</li>
-</ul>
-<p>Xorshift32 passes these, yet fails linear complexity. TestU01's BigCrush (L'Ecuyer and Simard, 2007) runs
-$106$ tests of this kind, and a generator for serious simulation should pass all of them.</p>
+<h3 id="from-bits-to-numbers">A Fair Die</h3>
+<p>You have a random number from $0$ to $7$ and want one from $0$ to $2$. The obvious way is to divide by $3$ and take what is left. But look what happens:</p>
+<table class="steps">
+<tbody>
+<tr><td>number</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+<tr><td>left over</td><td>0</td><td>1</td><td>2</td><td>0</td><td>1</td><td>2</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+<p>$0$ and $1$ come three times, and $2$ only twice. It isn't fair.</p>
+<p><b>Throw away what is too much.</b> If you get a $6$ or a $7$, take a new number. Then all three are equally likely.</p>
+<p><b>Does that matter with large numbers?</b> For a die hardly at all. But if you want a number below three billion out of $32$ bits, the small ones come twice as often as the others. Good libraries take care of that. Use theirs, and don't take the remainder yourself.</p>
+<p><b>For a number between $0$ and $1$</b> take $53$ random bits and divide by $2^{53}$. That is as fine as a computer can write it. The $1$ itself never comes.</p>
 
-<h3 id="from-bits-to-numbers">From Bits to Numbers</h3>
-<ul>
-<li><em>Floats in $[0, 1)$</em>: take $53$ random bits and multiply by $2^{-53}$. Every result is then a
-multiple of $2^{-53}$, equally likely, and $1$ never appears. Dividing a 32-bit output by $2^{32}$ leaves
-the low $21$ bits of the double empty.</li>
-<li><em>Integers in $[0, n)$</em>: <code>x % n</code> is biased whenever $n$ does not divide $2^{32}$. The
-first $2^{32} \bmod n$ values get one extra chance. For $n = 3 \times 10^9$ the low $1.29$ billion values
-are twice as likely as the rest, and $60.4\%$ of draws landed in that bottom $43\%$ of the range. Lemire's
-method takes the high $32$ bits of the 64-bit product $x \cdot n$ instead. It rejects only the few $x$
-whose low half falls below $2^{32} \bmod n$, so it is exactly uniform and almost never divides. Its draws
-put $43.2\%$ in the bottom $43\%$. <a href="../knuth-yao/index.html">Exact Sampling from Random Bits (Knuth-Yao)</a> and the Fast Dice
-Roller go further and spend the fewest possible bits.</li>
-<li><em>Seeding</em>: fill a large state from one number with a separate mixer, such as splitmix, so
-that seeds $1$ and $2$ give unrelated states. Never seed with all zeros: a linear generator stays at
-zero for ever.</li>
-</ul>
+<h3 id="testing">How Do You Test One?</h3>
+<p>You can't prove that a generator is good. You can only look for patterns. Take pairs of numbers, sort them into $256$ boxes, and count. If all boxes are about equally full, it has passed this test. The picture above shows one that hasn't.</p>
+<p>There are collections with more than a hundred such tests. The last digits of the simple generator fail after a few thousand numbers. xoshiro and PCG pass them all.</p>
 
-<h3 id="not-for-secrets">Not for Secrets</h3>
-<p>Every generator above is predictable from its output. The NR LCG's output is its whole state, so one
-output gives all the following ones.</p>
-<p>Xoshiro takes slightly more effort. Undo the scrambler by multiplying by the inverses of
-$9$ and $5$ modulo $2^{32}$ and rotating back, and each output gives $32$ linear equations over GF(2) in the
-$128$ state bits. Four outputs give $128$ equations, and Gaussian elimination solves them. In $40$ of $40$
-runs the demo's code recovered the state from four outputs and predicted the next $1{,}000$. Keys, tokens, nonces and
-shuffles that someone could profit from predicting need a cryptographic generator, such as the operating
-system's, or a stream cipher like <a href="../chacha20/index.html">ChaCha20</a>.</p>
-<p>The tests also checked the reference outputs published for each generator, the low-bit periods,
-Hull-Dobell's conditions against brute force for all moduli up to $2^{12}$, jumps against
-stepping, and RANDU's plane equation on $30{,}000$ consecutive triples.</p>
+<h3 id="not-for-secrets">Never for Secrets</h3>
+<p>Passing all tests only means that it looks random. It doesn't mean that nobody can work out the next number.</p>
+<p><b>The simple generator shows everything.</b> Its output is its state. If you know one number, you know all the following ones.</p>
+<p><b>xoshiro takes four numbers.</b> From four outputs in a row the demo computes the whole state, and then it tells you the next ones. Somebody who plays poker on a web site with such a generator knows the cards.</p>
+<p>So for passwords, keys and games for money take the generator of the operating system. It collects real chance from the machine, and it uses a cipher such as <a href="../chacha20/index.html">ChaCha20</a>. Nobody knows how to look into that.</p>
+
+<h3 id="seeds">Seeds</h3>
+<p>The number that you start with is called the seed. The same seed gives the same numbers.</p>
+<p><b>That is a good thing.</b> Write down the seed, and you can repeat a simulation or a bug exactly. Two players with the same seed see the same world.</p>
+<p><b>For several workers</b> don't take the seeds $1, 2, 3$ and hope for the best. Let the generator jump. "Times $5$ plus $3$" done twice is "times $25$ plus $18$", which is again of the same kind. So with <a href="../binary-exponentiation/index.html">Binary Exponentiation</a> you can jump a
+billion steps at once, and give each worker a stretch of its own.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>xoshiro128ss(s[0..3]) {               # 32-bit words, not all zero
-  result <- rotl(s[1] * 5, 7) * 9      # the scrambler
-  t <- s[1] << 9
-  s[2] ^= s[0]; s[3] ^= s[1]; s[1] ^= s[2]; s[0] ^= s[3]
-  s[2] ^= t; s[3] <- rotl(s[3], 11)    # the linear step
+<pre><code># the simple one: its output is its state
+simple() {
+  x <- (a * x + c) mod 2^32
+  return x
+}
+
+# xoshiro128**: four words, not all zero
+better() {
+  result <- rotate(s1 * 5, 7) * 9
+  t <- s1 &lt;&lt; 9
+  s2 ^= s0; s3 ^= s1; s1 ^= s2; s0 ^= s3
+  s2 ^= t
+  s3 <- rotate(s3, 11)
   return result
 }
-bounded(n) {                          # uniform in [0, n), Lemire
-  x <- next(); m <- x * n             # 64-bit product
-  if low32(m) < n {
-    t <- (2^32 - n) mod n
-    while low32(m) < t { x <- next(); m <- x * n }
+
+# a fair number below n
+fair(n) {
+  repeat {
+    x <- next()                  # 32 bits
+    if x &lt; 2^32 - (2^32 mod n): return x mod n
   }
-  return high32(m)
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can pick a generator and a seed and see its pairs or triples as points, with serial test
-scores. Beneath that, four outputs of xoshiro128** are enough to predict the rest.</p>
+<p>Choose a generator and look for a pattern. The number behind each test says how far it is from a good one, and more than $5$ is bad. Then let the program
+see four numbers of xoshiro128** and guess the next.</p>
 '''
 demo_js = ESC + r'''
 
@@ -146,35 +113,35 @@ function rgRun() {
     }
     const z = [serialChiSquare(mk(seed), 300000, 3, 4, 28).z, serialChiSquare(mk(seed), 150000, 2, 4, 0).z, serialChiSquare(mk(seed), 150000, 1, 8, 0).z];
     const L = linearComplexity(bitStream(mk(seed), 0, 400)), verdict = z.every(v => Math.abs(v) < 5) ? 'passes' : 'fails';
-    document.getElementById('rgout').innerHTML = '<p>' + name + ', seed ' + seed + '. Serial test, in standard deviations from a good generator: high-bit triples ' + z[0].toFixed(1) + ', low-bit pairs ' + z[1].toFixed(1) + ', low byte ' + z[2].toFixed(1) + ' (' + verdict + '). Linear complexity of the lowest bit over 400 outputs: ' + L + (L === 0 ? ', because that bit is always 0' : '') + ' (about 200 if random).</p>';
+    document.getElementById('rgout').innerHTML = '<p>' + name + ', seed ' + seed + '. First digits, three in a row: ' + z[0].toFixed(1) + '. Last digits, in pairs: ' + z[1].toFixed(1) + '. Last eight digits: ' + z[2].toFixed(1) + '. So it is ' + verdict + '.</p>';
 }
 function rgPredict() {
     const seed = rgSeed(), g = xoshiro128ss(seed), seen = Array.from({ length: 4 }, () => g()), st = xoshiroRecover(seen), out = document.getElementById('rgpred');
-    if (!st) { out.textContent = 'Not enough independent equations; try another seed.'; return; }
+    if (!st) { out.textContent = 'That was not enough. Try another seed.'; return; }
     const h = xoshiroFromState(st); for (let i = 0; i < 4; i++) h();
     const next = Array.from({ length: 6 }, () => g()), pred = Array.from({ length: 6 }, () => h());
-    out.innerHTML = '<p>Seen: ' + seen.join(', ') + '. Recovered state: ' + [...st].map(w => '0x' + w.toString(16).padStart(8, '0')).join(' ') + '.</p><p>Predicted next: ' + pred.join(', ') + '<br/>Actual next: ' + next.join(', ') + (pred.join() === next.join() ? ' (all correct)' : '') + '</p>';
+    out.innerHTML = '<p>It saw ' + seen.join(', ') + ' and found the state ' + [...st].map(w => '0x' + w.toString(16).padStart(8, '0')).join(' ') + '.</p><p>Its guess: ' + pred.join(', ') + '<br/>The truth: ' + next.join(', ') + (pred.join() === next.join() ? ' (all right)' : '') + '</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
   <select id="rggen" onchange="rgRun()">
     <option value="randu">RANDU</option>
-    <option value="lcg">LCG mod 2^32</option>
+    <option value="lcg">times and plus</option>
     <option value="xorshift">xorshift32</option>
     <option value="xoshiro">xoshiro128**</option>
     <option value="pcg">PCG32</option>
   </select>
   <select id="rgview" onchange="rgRun()">
-    <option value="planes">triples, edge-on to RANDU's planes</option>
-    <option value="low">pairs of the low 4 bits</option>
-    <option value="pairs">pairs of outputs</option>
+    <option value="planes">three in a row, as a point</option>
+    <option value="low">pairs of the last four digits</option>
+    <option value="pairs">pairs</option>
   </select>
   seed <input id="rgseed" value="1" size="10"/>
-  <button onClick="rgRun()">Draw</button>
+  <button onClick="rgRun()">Look</button>
   <div><canvas id="rgcv" width="320" height="320" style="width: 320px; max-width: 100%; border: 1px solid gray;"></canvas></div>
   <div id="rgout"></div>
-  <button onClick="rgPredict()">Predict xoshiro128** from four outputs</button>
+  <button onClick="rgPredict()">Guess the next ones</button>
   <div id="rgpred"></div>
 </div>'''
 further = [

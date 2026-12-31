@@ -2,130 +2,141 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You walk from $(0, 0)$ towards $(3, 1)$, and there is a tree at $(1, 2)$.
-Is it on your left or on your right? Compute
-$3 \cdot 2 - 1 \cdot 1 = 5$. It is positive, so the tree is on your left. That
-one little calculation, no angles and no roots, is behind nearly all of
-geometry on a computer.</p>
-<p>This post describes the two products of vectors that almost all plane geometry code is built from, and the
-basic tests they give: which side of a line a point is on, where two lines meet, whether two segments
-intersect and where, how far a point is from a segment, and how to sort directions by angle.</p>
-<p>The
-<em>dot product</em> $u \cdot v = u_x v_x + u_y v_y$ measures how far $v$ goes along $u$. The
-<em>cross product</em> $u \times v = u_x v_y - u_y v_x$ is the signed area of the parallelogram they span. Both
-use only multiplications and additions, so with integer coordinates every test below is exact, and no
-angle, square root or division is needed until an actual intersection point has to be written down. <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>, <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> and
-<a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> posts all use these tests.</p>
-<p>I like them because two
-lines of arithmetic replace all the trigonometry, and the special cases that make geometry code fragile come
-out as plain sign checks.</p>
+<p>You walk from $(0, 0)$ towards $(3, 1)$, and there is a tree at $(1, 2)$. Is it on your left or on your right? Compute
+$3 \cdot 2 - 1 \cdot 1 = 5$. It is positive, so the tree is on your left.</p>
+<p>That is all, without angles and without roots. You can answer many questions in this way. Is something in front of you or behind you? Does
+a fence block your way, and where do you hit it? How far is the tree from the path?</p>
+<p>Games ask such questions in every frame, and maps, drawing programs and robots ask them too. The
+<a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>, <a href="../polygon-area/index.html">Polygon Area and Point in
+Polygon</a> and <a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> are built on them.</p>
+<p>I like it because two lines of arithmetic replace all the trigonometry.</p>
 
-<h3 id="two-products">Two Products</h3>
-<p>With $\theta$ the angle from $u$ to $v$, $u \cdot v = |u||v| \cos\theta$ and
-$u \times v = |u||v| \sin\theta$. The dot product is $|u|$ times the length of $v$'s shadow on $u$: positive
-when $v$ points forward along $u$, zero when they are perpendicular, negative when backward. The cross
-product is the area of the parallelogram with sides $u$ and $v$, positive when $v$ is counter-clockwise from
-$u$, zero when they are parallel, negative when clockwise.</p>
-<p>Together they give the angle without any
-inverse cosine: $\theta = \operatorname{atan2}(u \times v,\ u \cdot v)$, which stays accurate where
-$\arccos$ of a dot product near $\pm 1$ does not. They also satisfy
-$(u \times v)^2 + (u \cdot v)^2 = |u|^2 |v|^2$.</p>
+<h3 id="left-or-right">Left or Right?</h3>
+<p>Around you are a tree, a stone and a well. You look towards $(3, 1)$. To see on which side something is, multiply crosswise: $3$ times
+its $y$, minus $1$ times its $x$:</p>
+<table class="steps">
+<thead><tr><th></th><th>at</th><th>3 · y</th><th>1 · x</th><th>minus</th><th></th></tr></thead>
+<tbody>
+<tr><td>tree</td><td>(1, 2)</td><td>6</td><td>1</td><td class="result">5</td><td>left</td></tr>
+<tr><td>stone</td><td>(2, 0)</td><td>0</td><td>2</td><td class="result">−2</td><td>right</td></tr>
+<tr><td>well</td><td>(6, 2)</td><td>6</td><td>6</td><td class="result">0</td><td>ahead</td></tr>
+</tbody>
+</table>
+<p>More than $0$ is left, less than $0$ is right, and $0$ is exactly on your line:</p>
+<img src="img/walk.svg" alt="a grid with you at (0, 0) looking along an arrow to (3, 1); the tree at (1, 2) is left of the line with the number 5, the stone at (2, 0) right of it with the number -2, and the well at (6, 2) lies on the line with the number 0" style="display: block; width: 85%; margin: 2em auto;"/>
+<p><b>This is the cross product.</b> For two arrows $u$ and $v$ it is
+$$u \times v = u_x v_y - u_y v_x.$$</p>
+<p><b>And if you don't start at $(0, 0)$?</b> Take away the place where you stand. You stand at $(2, 1)$ and look to $(5, 2)$, and a tree
+is at $(3, 3)$. Then the arrows are $(3, 1)$ and $(1, 2)$ again, and the tree is on your left. So for any three points $a$, $b$ and $c$ take
+$(b - a) \times (c - a)$. Most programs call this $\text{orient}(a, b, c)$.</p>
+
+<h3 id="two-products">In Front or Behind?</h3>
+<p>Now multiply straight and add: $3$ times its $x$, plus $1$ times its $y$:</p>
+<table class="steps">
+<thead><tr><th></th><th>at</th><th>3 · x</th><th>1 · y</th><th>plus</th><th></th></tr></thead>
+<tbody>
+<tr><td>tree</td><td>(1, 2)</td><td>3</td><td>2</td><td class="result">5</td><td>in front</td></tr>
+<tr><td>dog</td><td>(−1, 1)</td><td>−3</td><td>1</td><td class="result">−2</td><td>behind</td></tr>
+<tr><td>lamp</td><td>(−1, 3)</td><td>−3</td><td>3</td><td class="result">0</td><td>beside</td></tr>
+</tbody>
+</table>
+<p>At $0$ it stands at a right angle to your way. This is the dot product, $u \cdot v = u_x v_x + u_y v_y$.</p>
+<p><b>Together they give the angle.</b> The tree has $5$ for the side and $5$ for the front. As much one as the other, so it stands at $45$
+degrees to your left. A program gets this from $\operatorname{atan2}(5, 5)$.</p>
+<p><b>What do the numbers measure?</b> The dot product is the length of $u$ times the shadow that $v$ throws on it. The cross product is an
+area, that of the parallelogram between the two arrows:</p>
 <img src="img/products.svg" alt="vectors u and v from one point; the blue shadow of v on u is the dot product divided by the length of u, and the shaded parallelogram spanned by u and v is the cross product" style="display: block; width: 70%; margin: 2em auto;"/>
 
-<h3 id="left-or-right">Left or Right</h3>
-<p>For three points, $\text{orient}(a, b, c) = (b - a) \times (c - a)$ is positive if $c$ lies left of the
-directed line from $a$ to $b$, negative if right, and zero if the three are collinear. It is twice the
-signed area of triangle $abc$, so summing it around a polygon gives <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>. The same sign says whether a path turns left or
-right at $b$, which is the whole test inside the monotone-chain convex hull.</p>
-<p>With integer coordinates the sign is exact as long as the products fit. JavaScript numbers hold integers
-exactly up to $2^{53}$, and $|\text{orient}| \le 2D^2$ for coordinate differences up to $D$, so
-coordinates within $\pm 3.3 \times 10^7$ are safe; beyond that, BigInt or 128-bit integers keep the test exact.
-With floating-point coordinates the sign of a nearly zero product can be wrong, and an algorithm that asks the
-same question twice can get two different answers. Shewchuk's adaptive predicates compute the sign exactly,
-doing extra work only when the quick estimate is too close to zero to trust.</p>
-
-<h3 id="where-two-lines-meet">Where Two Lines Meet</h3>
-<p>Write the lines as $p + t\,r$ and $q + u\,s$. At their intersection
-$$p + t\,r = q + u\,s. \tag{1}$$
-Taking the cross product of both sides of (1) with $s$ removes $u$, because $s \times s = 0$:
-$p \times s + t\,(r \times s) = q \times s$, so $t = (q - p) \times s / (r \times s)$. Crossing (1) with $r$ instead
-removes $t$: $p \times r = q \times r + u\,(s \times r)$, and since $s \times r = -(r \times s)$,
-$$t = \frac{(q - p) \times s}{r \times s}, \qquad u = \frac{(q - p) \times r}{r \times s}.$$
-When $r \times s = 0$ the lines are parallel, and they are the same line if, in addition, $(q - p) \times r = 0$.
-The parameters say more than the point: the intersection lies on the first segment exactly when $0 \le t \le 1$,
-and on the second when $0 \le u \le 1$. A line can also be stored as $a x + b y = c$, with the normal
-$(a, b) = (q_y - p_y,\ p_x - q_x)$ and $c = a p_x + b p_y$. That form is convenient for half-planes, and
-it gives the same intersection by Cramer's rule.</p>
-
-<h3 id="do-two-segments-intersect">Do Two Segments Intersect?</h3>
-<p>Segments $ab$ and $cd$ cross at an interior point exactly when $c$ and $d$ are on opposite sides of the
-line through $a b$, and $a$ and $b$ are on opposite sides of the line through $c d$. Both conditions are
-needed: one alone allows the second segment to pass the first's line beyond its end. So the test is four
-orientations, with no division:</p>
+<h3 id="do-two-segments-intersect">Does the Fence Block Your Way?</h3>
+<p>Between the tree and the stone is a fence. You walk from $(0, 0)$ to $(3, 1)$ and stop there. Do you run into it?</p>
+<p><b>First question.</b> The tree has $5$ and the stone $-2$. One is on your left and the other on your right, so the fence crosses your
+line. But perhaps you stop before you get there.</p>
+<p><b>Second question.</b> Stand at the tree and look along the fence. The start of your walk is at $-4$, on the right. The end is at $3$, on the left.
+So your walk crosses the line of the fence too, and you run into it.</p>
+<p>You need both. In the right picture the ends of the fence $cd$ are on different sides of $ab$, but $a$ and $b$ are on the same side of the
+fence:</p>
 <img src="img/straddle.svg" alt="left: segments ab and cd cross, each one's endpoints on opposite sides of the other; right: c and d straddle the line ab, but a and b are both on one side of the line through c and d, so they do not cross" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>The rest are the touching cases, where some orientation is zero: an endpoint of one segment lies on the
-other, which is a collinearity test plus a bounding-box check. Two collinear segments may overlap along a
-stretch. Then the common part runs from the later of the two starts to the earlier of the two ends, ordered
-along the line. The code returns no intersection, one point, or that stretch. On $60{,}000$ random pairs with
-small coordinates, a fifth of them forced to be collinear, it agreed with a separate test that compares $t$
-and $u$ with $0$ and $1$ in integers. That covered $768$ overlapping pairs and $5{,}753$ parallel ones.</p>
+<p><b>If one of the four numbers is $0$,</b> that point is exactly on the other line. Then they touch if it also lies between the two ends, and
+for that you compare $x$ and $y$.</p>
 
-<h3 id="distances">Distances</h3>
-<p>The dot product projects. The point of the line through $a$ and $b$ closest to $p$ is $a + t\,(b - a)$ with
-$t = (p - a) \cdot (b - a) / |b - a|^2$. For the segment, clamp $t$ to $[0, 1]$: below $0$ the closest
-point is $a$, above $1$ it is $b$. The distance from $p$ to the whole line needs no projection at all. It is
-the parallelogram's area divided by its base, $|(b - a) \times (p - a)| / |b - a|$. Two segments that do not
-meet are closest at an endpoint of one of them, so their distance is the smallest of four point-to-segment
-distances.</p>
+<h3 id="where-two-lines-meet">Where Do You Hit It?</h3>
+<p>You know this already. The tree is $5$ away from your line on one side, and the stone is $2$ away on the other. So your line cuts the fence in
+the ratio of $5$ to $2$. Seen from the tree, that is after $\frac{5}{7}$ of the fence:</p>
+<img src="img/fence.svg" alt="the walk from (0, 0) to (3, 1) and the fence from the tree at (1, 2) to the stone at (2, 0); the walk cuts the fence into a part of 5 on the side of the tree and a part of 2 on the side of the stone, at about (1.71, 0.57)" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>From the tree to the stone it is $1$ to the right and $2$ down. Go $\frac{5}{7}$ of that. You get to
+$1 + \frac{5}{7} = \frac{12}{7}$ and $2 - \frac{10}{7} = \frac{4}{7}$, about $(1.71, 0.57)$.</p>
+<p><b>In general</b> you walk from $a$ to $b$, and the fence goes from $c$ to $d$. Let $s$ and $t$ be the numbers of $c$ and $d$, here $5$ and
+$-2$. The two lines meet at
+$$c + \frac{s}{s - t}\,(d - c).$$
+Up to here everything was adding and multiplying. This is the only place where you divide. If $s$ and $t$ are equal, there is nothing to divide
+by, and the lines are parallel.</p>
+
+<h3 id="distances">How Far Is It from the Path?</h3>
+<p>The $5$ of the tree isn't a distance yet. It is an area, and its base is your arrow, $\sqrt{10} \approx 3.16$ long. Divide the area by the base,
+and the tree is $1.58$ away from the path.</p>
+<p><b>Which place on the path is nearest?</b> Take the dot product, $5$, and divide it by the square of the length, $10$. That is
+$\frac{1}{2}$, so it is halfway, at $(1.5, 0.5)$.</p>
+<p><b>Mind the ends.</b> If you get less than $0$, the nearest place is where you start, and if you get more than $1$, it is where you stop.
+And if two fences don't meet, they are nearest at one of their four ends. Try all four, and take the smallest.</p>
 
 <h3 id="sorting-by-angle">Sorting by Angle</h3>
-<p>Sorting directions around a point is the first step of the angular sweep in
-<a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>, of
-<a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a> and of Graham's hull. $\operatorname{atan2}$ works,
-but it rounds, and two nearly equal angles can come out in either order. The exact comparison splits the
-plane in two halves first: directions with angle in $[0, \pi)$, that is $y > 0$, or $y = 0$ and $x > 0$, come
-before the rest. Within one half, $u$ comes before $v$ exactly when $u \times v > 0$. Comparing across
-halves would be wrong, because the cross product only says which way is shorter to turn, not which angle is
-smaller.</p>
+<p>Turn round once, to the left. In which order do you see the things around you? You could compute their angles, but then you have to round.
+The cross product compares two of them exactly. If the second one is on the left of the first, you see the first one earlier.</p>
+<p><b>That only works for half a turn.</b> Something at $200$ degrees is to the right of where you look at the start. So sort the things of the
+first half and those of the second half by themselves. <a href="../half-plane-intersection/index.html">Half-Plane Intersection</a> and
+<a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a> begin with this.</p>
+
+<h3 id="what-goes-wrong">What Goes Wrong</h3>
+<p>Look towards $(0.3, 0.1)$. The point $(0.9, 0.3)$ is exactly ahead. But a computer says $-0.000\,000\,000\,000\,000\,014$, so it is on the
+right. If you turn $x$ and $y$ round, it says that the point is on the left. The computer rounds $0.1$ and $0.3$, and then $0$ isn't $0$ any more.</p>
+<p><b>Use whole numbers if you can.</b> $(3, 1)$ and $(9, 3)$ give exactly $0$. In JavaScript this is safe as long as no coordinate is larger than
+$33$ million. After that the products get too large, so take BigInt.</p>
+<p><b>If it must be decimals,</b> there is a method by Jonathan Shewchuk that always finds the right side. It computes more digits only when the
+result is too close to $0$. Don't ask the same question in two ways, because you may get two answers.</p>
+<p><b>Test the special cases.</b> Fences that only touch, that are parallel, or that lie on top of each other are where programs fail. The code here
+got $60{,}000$ random pairs right, $768$ of them on top of each other.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+<pre><code># points and arrows are (x, y)
 dot(u, v)   = u.x * v.x + u.y * v.y
 cross(u, v) = u.x * v.y - u.y * v.x
-orient(a, b, c) = sign(cross(b - a, c - a))        # +1 left, -1 right, 0 collinear
-on_segment(a, b, p) = orient(a, b, p) = 0 and min(a.x, b.x) <= p.x <= max(a.x, b.x)
-                                         and min(a.y, b.y) <= p.y <= max(a.y, b.y)
-clamp(v, lo, hi) = min(max(v, lo), hi)
 
-line_intersection(p, r, q, s) {                    # lines p + t * r and q + u * s
-  d <- cross(r, s)
-  if d = 0: parallel (the same line if cross(q - p, r) = 0)
-  t <- cross(q - p, s) / d
-  return p + t * r
-}
+# more than 0: c is left of the way from a to b
+side(a, b, c) = cross(b - a, c - a)
+
+# p is on the way from a to b, ends included
+touches(a, b, p) = side(a, b, p) = 0
+    and p.x is between a.x and b.x
+    and p.y is between a.y and b.y
 
 segments_intersect(a, b, c, d) {
-  o1 <- orient(a, b, c); o2 <- orient(a, b, d)
-  o3 <- orient(c, d, a); o4 <- orient(c, d, b)
-  if o1 * o2 < 0 and o3 * o4 < 0: return true          # a proper crossing
-  return on_segment(a, b, c) or on_segment(a, b, d)
-      or on_segment(c, d, a) or on_segment(c, d, b)
+  if side(a, b, c) and side(a, b, d) have different signs
+     and side(c, d, a) and side(c, d, b) too: return true
+  return touches(a, b, c) or touches(a, b, d)
+      or touches(c, d, a) or touches(c, d, b)
 }
 
-dist_to_segment(a, b, p) {
-  t <- clamp(dot(p - a, b - a) / dot(b - a, b - a), 0, 1)
-  return |p - (a + t * (b - a))|
+lines_meet(a, b, c, d) {
+  s <- side(a, b, c)
+  t <- side(a, b, d)
+  if s = t: return "parallel"
+  return c + s / (s - t) * (d - c)
+}
+
+distance_to_segment(a, b, p) {
+  t <- dot(p - a, b - a) / dot(b - a, b - a)
+  t <- 0 if t < 0, 1 if t > 1
+  return length of p - (a + t * (b - a))
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Drag the four points. The panel shows the orientations, both products of the two directions, whether
-the segments meet and where, and the distance between them. Points snap to whole numbers, so collinear
-and touching positions are easy to reach.</p>
+<p>This is the walk and the fence from above, four times as large. Drag the four points, and see what
+changes. They snap to whole numbers, so you can also make them touch.</p>
 '''
 demo_js = ESC + r'''
 
-let dcPts = { a: [3, 3], b: [16, 11], c: [5, 12], d: [14, 2] }, dcDrag = null;
+let dcPts = { a: [3, 2], b: [15, 6], c: [7, 10], d: [11, 2] }, dcDrag = null;
 const DC_W = 480, DC_H = 330, DC_S = 22;
 const dcX = x => 20 + x * DC_S, dcY = y => DC_H - 20 - y * DC_S;
 function dcDraw() {
@@ -143,12 +154,12 @@ function dcDraw() {
     if (X && X.kind === 'point') svg += '<circle cx="' + dcX(X.p[0]) + '" cy="' + dcY(X.p[1]) + '" r="6" fill="darkorange"/>';
     for (const [k, p] of Object.entries(dcPts)) svg += '<circle cx="' + dcX(p[0]) + '" cy="' + dcY(p[1]) + '" r="8" fill="' + (k < 'c' ? 'blue' : 'red') + '" fill-opacity="0.85" style="cursor: grab;" data-k="' + k + '"/><text x="' + (dcX(p[0]) + 11) + '" y="' + (dcY(p[1]) - 9) + '" font-size="16" font-style="italic" fill="' + (k < 'c' ? 'blue' : 'red') + '">' + k + '</text>';
     document.getElementById('dcfig').innerHTML = svg + '</svg>';
-    const sg = v => v > 0 ? 'left' : v < 0 ? 'right' : 'on the line', f = v => Number.isInteger(v) ? String(v) : v.toFixed(3), pt = p => '(' + f(p[0]) + ', ' + f(p[1]) + ')';
+    const sg = v => v > 0 ? 'on the left' : v < 0 ? 'on the right' : 'on the line', f = v => Number.isInteger(v) ? String(v) : v.toFixed(3), pt = p => '(' + f(p[0]) + ', ' + f(p[1]) + ')';
     const lines = [
-        'c is ' + sg(orient(a, b, c)) + ' of a→b and d is ' + sg(orient(a, b, d)) + '; a is ' + sg(orient(c, d, a)) + ' of c→d and b is ' + sg(orient(c, d, b)) + '.',
-        'Directions u = b − a = ' + pt(r) + ', v = d − c = ' + pt(s) + ': u · v = ' + dot(r, s) + ', u × v = ' + cross(r, s) + ((r[0] || r[1]) && (s[0] || s[1]) ? ', angle ' + (angle(r, s) * 180 / Math.PI).toFixed(1) + '°.' : '.'),
+        'From a to b, c is ' + sg(orient(a, b, c)) + ' (' + cross(r, sub(c, a)) + ') and d is ' + sg(orient(a, b, d)) + ' (' + cross(r, sub(d, a)) + '). From c to d, a is ' + sg(orient(c, d, a)) + ' (' + cross(s, sub(a, c)) + ') and b is ' + sg(orient(c, d, b)) + ' (' + cross(s, sub(b, c)) + ').',
+        'The arrows are ' + pt(r) + ' and ' + pt(s) + '. Dot product ' + dot(r, s) + ', cross product ' + cross(r, s) + ((r[0] || r[1]) && (s[0] || s[1]) ? ', angle ' + (angle(r, s) * 180 / Math.PI).toFixed(1) + '°.' : '.'),
         X ? (X.kind === 'point' ? 'The segments meet at ' + pt(X.p) + '.' : 'The segments overlap from ' + pt(X.p) + ' to ' + pt(X.q) + '.')
-          : 'The segments do not meet' + (L.kind === 'point' ? '; their lines cross at ' + pt(L.p) + ' (t = ' + L.t.toFixed(3) + ', u = ' + L.u.toFixed(3) + ')' : L.kind === 'parallel' ? '; their lines are parallel' : '; they lie on one line') + '. Distance ' + segmentDistance(a, b, c, d).toFixed(3) + '.'
+          : 'The segments do not meet' + (L.kind === 'point' ? ', but their lines do, at ' + pt(L.p) : L.kind === 'parallel' ? '; their lines are parallel' : '; they lie on one line') + '. They are ' + segmentDistance(a, b, c, d).toFixed(3) + ' apart.'
     ];
     document.getElementById('dcnote').innerHTML = lines.map(escapeHtml).join('<br/>');
 }
@@ -164,7 +175,7 @@ function dcInit() {
     dcDraw();
 }
 function dcPreset(name) {
-    dcPts = { cross: { a: [3, 3], b: [16, 11], c: [5, 12], d: [14, 2] }, miss: { a: [2, 2], b: [16, 10], c: [3, 12], d: [8, 7] },
+    dcPts = { cross: { a: [3, 2], b: [15, 6], c: [7, 10], d: [11, 2] }, miss: { a: [2, 2], b: [16, 10], c: [3, 12], d: [8, 7] },
               touch: { a: [2, 2], b: [14, 8], c: [8, 5], d: [12, 12] }, overlap: { a: [1, 1], b: [13, 7], c: [7, 4], d: [19, 10] },
               parallel: { a: [2, 2], b: [14, 8], c: [2, 6], d: [14, 12] } }[name];
     dcDraw();
